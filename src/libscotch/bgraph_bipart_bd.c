@@ -48,6 +48,8 @@
 /**                                 to   : 31 aug 2019     **/
 /**                # Version 7.0  : from : 28 aug 2019     **/
 /**                                 to   : 17 jan 2023     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -380,7 +382,8 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
     return (1);
   }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
-  bndgrafdat.s.edgenbr = bndedgetmp - orggrafptr->s.baseval;
+  bndgrafdat.s.edgenbr =
+  bndgrafdat.s.edgesiz = bndedgetmp - orggrafptr->s.baseval;
   bndgrafdat.s.verttax[bndvertnnd + 2] = bndedgetmp; /* Mark end of edge array with anchor vertices             */
   for (bndvertnum = bndvlvlnum; bndvertnum < bndvertnnd; bndvertnum ++) { /* Fill anchor edge arrays            */
     if (bndgrafdat.s.verttax[bndvertnum + 1] > bndgrafdat.s.verttax[bndvertnum]) { /* If vertex is not isolated */

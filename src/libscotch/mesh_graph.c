@@ -49,6 +49,8 @@
 /**                                 to   : 07 jun 2021     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
 /**                                 to   : 27 dec 2026     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /**   NOTES      : # From a given mesh is created a graph, **/
 /**                  such that all vertices of the graph   **/
@@ -121,7 +123,7 @@ Graph * restrict const        grafptr)            /*+ Graph to build +*/
     return (1);
   }
   grafptr->verttax -= grafptr->baseval;
-  grafptr->vendtax  = grafptr->verttax + 1;
+  grafptr->vendtax  = grafptr->verttax + 1;       /* Graph is compact */
 
   grafptr->velotax = (meshptr->vnlotax != NULL)   /* Keep node part of mesh vertex load array as graph vertex load array       */
                      ? meshptr->vnlotax + meshptr->vnodbas - grafptr->baseval /* Since GRAPHVERTGROUP, no problem on graphFree */
@@ -210,7 +212,8 @@ Graph * restrict const        grafptr)            /*+ Graph to build +*/
   grafptr->verttax[vertnum] = edgenum;            /* Set end of vertex array */
 
   grafptr->edlosum =
-  grafptr->edgenbr = edgenum - grafptr->baseval;
+  grafptr->edgenbr =
+  grafptr->edgesiz = edgenum - grafptr->baseval;
   grafptr->degrmax = degrmax;
 
   memFree (hashtab);
@@ -364,8 +367,9 @@ test:         if (nghbnbr <= 0) {                 /* If new instance allows us t
   }
   grafptr->verttax[vertnum] = edgenum;            /* Set end of vertex array */
 
-  grafptr->edlosum =
-  grafptr->edgenbr = edgenum - grafptr->baseval;
+  grafptr->edgenbr =
+  grafptr->edgesiz =
+  grafptr->edlosum = edgenum - grafptr->baseval;
   grafptr->degrmax = degrmax;
 
   memFree (hashtab);

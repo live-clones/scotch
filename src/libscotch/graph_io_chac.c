@@ -54,6 +54,8 @@
 /**                                 to   : 03 aug 2016     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
 /**                                 to   : 26 dec 2026     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -126,7 +128,8 @@ const char * const          dataptr)              /* No use           */
   grafptr->baseval = 1;                           /* Chaco graphs are based */
   grafptr->vertnbr = chavertnbr;
   grafptr->vertnnd = chavertnbr + 1;
-  grafptr->edgenbr = chaedgenbr * 2;              /* We are counting arcs */
+  grafptr->edgenbr =                              /* We are counting arcs */
+  grafptr->edgesiz = chaedgenbr * 2;              /* Graph is compact     */
 
   vlblsiz = (chaflagstr[0] != '0') ? grafptr->vertnbr : 0;
   velosiz = (chaflagstr[1] != '0') ? grafptr->vertnbr : 0;

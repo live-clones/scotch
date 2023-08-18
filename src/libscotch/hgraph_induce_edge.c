@@ -1,4 +1,4 @@
-/* Copyright 2002,2003,2006,2010,2012,2014,2018 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2002,2003,2006,2010,2012,2014,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -48,6 +48,8 @@
 /**                                 to   : 24 oct 2010     **/
 /**                # Version 6.0  : from : 22 mar 2012     **/
 /**                                 to   : 23 may 2018     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -207,7 +209,8 @@ Hgraph * restrict const       indgrafptr)         /* Pointer to induced halo gra
   indgrafptr->s.vertnbr = indvertnnd - indgrafptr->s.baseval;
   indgrafptr->s.vertnnd = indvertnnd;
   indgrafptr->s.velosum = (indvelotax != NULL) ? indvelosum : indgrafptr->s.vertnbr;
-  indgrafptr->s.edgenbr = indedgenum - indgrafptr->s.baseval; /* Set actual number of edges */
+  indgrafptr->s.edgenbr =                         /* Set actual number of edges   */
+  indgrafptr->s.edgesiz = indedgenum - indgrafptr->s.baseval; /* Graph is compact */
   indgrafptr->s.edlosum = HGRAPHINDUCE2EDLOSUM;
   indgrafptr->s.degrmax = inddegrmax;
   indgrafptr->enlosum   = HGRAPHINDUCE2ENLOSUM;

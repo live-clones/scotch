@@ -53,6 +53,8 @@
 /**                                 to   : 27 jan 2020     **/
 /**                # Version 7.0  : from : 05 may 2019     **/
 /**                                 to   : 21 dec 2026     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /**   NOTES      : # Pre-hashing proves itself extremely   **/
 /**                  efficient, since for graphs that      **/
@@ -415,7 +417,8 @@ loop_failed: ;
   }
   coargrafdat.s.verttax[coarvertnum] = coaredgenum; /* Set end of compact vertex array */
   coargrafdat.s.edlosum =
-  coargrafdat.s.edgenbr = coaredgenum - coargrafdat.s.baseval;
+  coargrafdat.s.edgenbr =
+  coargrafdat.s.edgesiz = coaredgenum - coargrafdat.s.baseval; /* Graph is compact */
   coargrafdat.enlosum   =
   coargrafdat.enohnbr   = coargrafdat.s.edgenbr - 2 * (coaredgenum - coarenohnnd);
   coargrafdat.levlnum   = finegrafptr->levlnum;   /* Keep level  */

@@ -48,6 +48,8 @@
 /**                                 to   : 23 may 2018     **/
 /**                # Version 7.0  : from : 04 aug 2018     **/
 /**                                 to   : 20 dec 2026     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -177,7 +179,8 @@ Hgraph * restrict const     cgrfptr)              /*+ Centralized halo graph +*/
     cgrfptr->s.vendtax = cgrfptr->s.verttax + 1;  /* Compact edge array                                  */
     cgrfptr->s.velosum = dgrfptr->s.veloglbsum + reduglbtab[2]; /* Halo vertices have unity vertex loads */
     cgrfptr->s.vlbltax = NULL;
-    cgrfptr->s.edgenbr = edgenbr;
+    cgrfptr->s.edgenbr =
+    cgrfptr->s.edgesiz = edgenbr;
     cgrfptr->s.edlotax = NULL;
     cgrfptr->s.edlosum = edgenbr;
     cgrfptr->vnohnbr   = vnohnbr;

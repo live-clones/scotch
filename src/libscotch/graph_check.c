@@ -60,6 +60,8 @@
 /**                                 to   : 23 feb 2018     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
 /**                                 to   : 12 mar 2023     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -92,6 +94,7 @@ const Graph * const         grafptr)
   Gnum                velosum;                    /* Sum of vertex loads      */
   Gnum                edlosum;                    /* Sum of edge loads        */
   Gnum                edgenbr;                    /* Number of edges (arcs)   */
+  Gnum                edgennd;                    /* Size of edge array       */
   Gnum                edgenum;                    /* Number of current edge   */
   Gnum                degrmax;                    /* Maximum degree           */
 
@@ -107,14 +110,16 @@ const Graph * const         grafptr)
     errorPrint ("graphCheck: invalid vertex numbers");
     return (1);
   }
-  if ((grafptr->edgenbr < 0) ||
-      ((grafptr->edgenbr & 1) != 0)) {
+  if ((grafptr->edgenbr < 0) ||                   /* Should not have negative number of edges */
+      (grafptr->edgenbr > grafptr->edgesiz) ||    /* Should have enough space for edges       */
+      ((grafptr->edgenbr & 1) != 0)) {            /* Should have even number of edges (arcs)  */
     errorPrint ("graphCheck: invalid edge numbers");
     return (1);
   }
 
   degrmax =
   edgenbr = 0;
+  edgennd = baseval;                              /* Based value of maximum edge end value */
   velosum = (velotax == NULL) ? grafptr->vertnbr : 0;
   edlosum = (edlotax == NULL) ? grafptr->edgenbr : 0;
   for (vertnum = baseval; vertnum < grafptr->vertnnd; vertnum ++) {
@@ -130,6 +135,8 @@ const Graph * const         grafptr)
     if (degrval > degrmax)
       degrmax = degrval;
     edgenbr += degrval;
+    if (edgennd < vendtax[vertnum])               /* Compute maximum end index */
+      edgennd = vendtax[vertnum];
 
     for (edgenum = verttax[vertnum]; edgenum < vendtax[vertnum]; edgenum ++) {
       Gnum                vertend;                /* Number of end vertex      */
@@ -186,7 +193,10 @@ const Graph * const         grafptr)
       velosum = velotmp;
     }
   }
-  if (grafptr->edgenbr != edgenbr) {
+  edgennd -= baseval;                             /* Un-base maximum edge end index */
+
+  if ((grafptr->edgenbr != edgenbr) ||            /* Should have exact number of edges           */
+      (grafptr->edgesiz  < edgennd)) {            /* Should not underestimate size of edge array */
     errorPrint ("graphCheck: invalid number of edges");
     return (1);
   }

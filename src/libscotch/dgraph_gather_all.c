@@ -50,6 +50,8 @@
 /**                                 to   : 04 dec 2021     **/
 /**                # Version 7.0  : from : 04 aug 2018     **/
 /**                                 to   : 21 dec 2026     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /**   NOTES      : # The definitions of MPI_Gather and     **/
 /**                  MPI_Gatherv indicate that elements in **/
@@ -244,7 +246,8 @@ const int                     protnum)            /* -1 means allgather */
     cgrfptr->velosum = dgrfptr->veloglbsum;
     cgrfptr->vnumtax = vnumtax;
     cgrfptr->vlbltax = vlbltax;
-    cgrfptr->edgenbr = dgrfptr->edgeglbnbr;
+    cgrfptr->edgenbr =
+    cgrfptr->edgesiz = dgrfptr->edgeglbnbr;       /* Graph is compact */
     cgrfptr->edgetax = edgetax;
     cgrfptr->edlotax = edlotax;
     cgrfptr->edlosum = edlosum;

@@ -46,6 +46,8 @@
 /**                                 to   : 30 jun 2021     **/
 /**                # Version 7.0  : from : 24 aug 2019     **/
 /**                                 to   : 13 dec 2026     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /**   NOTES      : # This code derives from the code of    **/
 /**                  kdgraph_band.c in version 5.2 for     **/
@@ -647,7 +649,8 @@ fail:
 
   bandgrafptr->s.vendtax = bandgrafptr->s.verttax + 1; /* Band graph is compact */
   bandgrafptr->s.velosum = grafptr->s.velosum + domnnbr * bandvertancadj;
-  bandgrafptr->s.edgenbr = bandedgenbr;
+  bandgrafptr->s.edgenbr =
+  bandgrafptr->s.edgesiz = bandedgenbr;
   if (bandedlotax == NULL)
     bandedlosum = bandedgenbr;
   bandgrafptr->s.edlosum = bandedlosum;

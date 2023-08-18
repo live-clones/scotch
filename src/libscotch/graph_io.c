@@ -60,6 +60,8 @@
 /**                                 to   : 03 aug 2016     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
 /**                                 to   : 17 dec 2026     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -174,6 +176,7 @@ const GraphLoadFlag         flagval)              /* Graph loading flags        
   grafptr->vendtax  = grafptr->verttax + 1;       /* Use compact vertex array */
   grafptr->velotax  = (velosiz != 0) ? (grafptr->velotax - grafptr->baseval) : NULL;
   grafptr->vlbltax  = (vlblsiz != 0) ? (grafptr->vlbltax - grafptr->baseval) : NULL;
+  grafptr->edgesiz  = grafptr->edgenbr;           /* Graph is compact */
   grafptr->edgetax -= grafptr->baseval;
   grafptr->edlotax  = (edlosiz != 0) ? (grafptr->edlotax - grafptr->baseval) : NULL;
 

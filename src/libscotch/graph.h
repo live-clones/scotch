@@ -65,6 +65,8 @@
 /**                                 to   : 10 may 2019     **/
 /**                # Version 7.0  : from : 08 jun 2018     **/
 /**                                 to   : 16 aug 2025     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -132,21 +134,22 @@ typedef unsigned int GraphLoadFlag;               /*+ Graph property flags +*/
 /*+ The graph structure. +*/
 
 typedef struct Graph_ {
-  GraphFlag                 flagval;              /*+ Graph properties                          +*/
-  Gnum                      baseval;              /*+ Base index for edge/vertex arrays         +*/
-  Gnum                      vertnbr;              /*+ Number of vertices in graph               +*/
-  Gnum                      vertnnd;              /*+ Number of vertices in graph, plus baseval +*/
-  Gnum *                    verttax;              /*+ Vertex array [based]                      +*/
-  Gnum *                    vendtax;              /*+ End vertex array [based]                  +*/
-  Gnum *                    velotax;              /*+ Vertex load array (if present)            +*/
-  Gnum                      velosum;              /*+ Overall graph vertex load                 +*/
-  Gnum *                    vnumtax;              /*+ Vertex number in ancestor graph           +*/
-  Gnum *                    vlbltax;              /*+ Vertex label (from file)                  +*/
-  Gnum                      edgenbr;              /*+ Number of edges (arcs) in graph           +*/
-  Gnum *                    edgetax;              /*+ Edge array [based]                        +*/
-  Gnum *                    edlotax;              /*+ Edge load array (if present)              +*/
-  Gnum                      edlosum;              /*+ Sum of edge (in fact arc) loads           +*/
-  Gnum                      degrmax;              /*+ Maximum degree                            +*/
+  GraphFlag                 flagval;              /*+ Graph properties                                  +*/
+  Gnum                      baseval;              /*+ Base index for edge/vertex arrays                 +*/
+  Gnum                      vertnbr;              /*+ Number of vertices in graph                       +*/
+  Gnum                      vertnnd;              /*+ Number of vertices in graph, plus baseval         +*/
+  Gnum *                    verttax;              /*+ Vertex array [based]                              +*/
+  Gnum *                    vendtax;              /*+ End vertex array [based]                          +*/
+  Gnum *                    velotax;              /*+ Vertex load array (if present)                    +*/
+  Gnum                      velosum;              /*+ Overall graph vertex load                         +*/
+  Gnum *                    vnumtax;              /*+ Vertex number in ancestor graph                   +*/
+  Gnum *                    vlbltax;              /*+ Vertex label (from file)                          +*/
+  Gnum                      edgenbr;              /*+ Number of edges (arcs) in graph                   +*/
+  Gnum                      edgesiz;              /*+ Size of local edge array (= edgenbr when compact) +*/
+  Gnum *                    edgetax;              /*+ Edge array [based]                                +*/
+  Gnum *                    edlotax;              /*+ Edge load array (if present)                      +*/
+  Gnum                      edlosum;              /*+ Sum of edge (in fact arc) loads                   +*/
+  Gnum                      degrmax;              /*+ Maximum degree                                    +*/
 } Graph;
 
 /*

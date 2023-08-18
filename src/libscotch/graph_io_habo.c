@@ -53,6 +53,8 @@
 /**                                 to   : 27 aug 2019     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
 /**                                 to   : 10 nov 2026     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -342,7 +344,8 @@ fail:
   }
   grafptr->verttax[vertnum] = edgenum;            /* Set end of vertex array */
 
-  grafptr->edgenbr = edgenum - 1;
+  grafptr->edgenbr =
+  grafptr->edgesiz = edgenum - 1;                 /* Graph is compact */
   grafptr->edlosum = grafptr->edgenbr;
   grafptr->degrmax = degrmax;
 

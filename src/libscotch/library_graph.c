@@ -55,6 +55,8 @@
 /**                                 to   : 31 may 2021     **/
 /**                # Version 7.0  : from : 07 may 2019     **/
 /**                                 to   : 28 oct 2026     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -230,6 +232,7 @@ const SCOTCH_Num * const    edlotab)              /* Edge load array            
 {
   Graph *             srcgrafptr;                 /* Pointer to source graph structure */
   Gnum                vertnum;                    /* Current vertex number             */
+  Gnum                edgemax;                    /* Maximum index of edge sub-arrays  */
   Gnum                degrmax;                    /* Maximum degree                    */
 
 #ifdef SCOTCH_DEBUG_LIBRARY1
@@ -266,31 +269,40 @@ const SCOTCH_Num * const    edlotab)              /* Edge load array            
   if (srcgrafptr->edlotax == NULL) {              /* If no edge loads       */
     srcgrafptr->edlosum = srcgrafptr->edgenbr;    /* Edge load sum is known */
 
-    for (vertnum = srcgrafptr->baseval, degrmax = 0; /* Compute maximum degree only */
+    for (vertnum = edgemax = srcgrafptr->baseval, degrmax = 0; /* Compute maximum degree and size of edge array */
          vertnum < srcgrafptr->vertnnd; vertnum ++) {
+      Gnum                edgennd;                /* End of edge sub-array    */
       Gnum                degrval;                /* Degree of current vertex */
 
-      degrval = srcgrafptr->vendtax[vertnum] - srcgrafptr->verttax[vertnum];
+      edgennd = srcgrafptr->vendtax[vertnum];
+      degrval = edgennd - srcgrafptr->verttax[vertnum];
       if (degrval > degrmax)
         degrmax = degrval;
+      if (edgemax < edgennd)
+        edgemax = edgennd;
     }
   }
   else {                                          /* Graph has edge loads, compute edge load sum */
     Gnum                edlosum;
 
-    for (vertnum = srcgrafptr->baseval, edlosum = degrmax = 0;
+    for (vertnum = edgemax = srcgrafptr->baseval, edlosum = degrmax = 0;
          vertnum < srcgrafptr->vertnnd; vertnum ++) {
+      Gnum                edgennd;                /* End of edge sub-array    */
       Gnum                edgenum;
       Gnum                degrval;                /* Degree of current vertex */
 
-      degrval = srcgrafptr->vendtax[vertnum] - srcgrafptr->verttax[vertnum];
+      edgennd = srcgrafptr->vendtax[vertnum];
+      degrval = edgennd - srcgrafptr->verttax[vertnum];
       if (degrval > degrmax)
         degrmax = degrval;
-      for (edgenum = srcgrafptr->verttax[vertnum]; edgenum < srcgrafptr->vendtax[vertnum]; edgenum ++)
+      if (edgemax < edgennd)
+        edgemax = edgennd;
+      for (edgenum = srcgrafptr->verttax[vertnum]; edgenum < edgennd; edgenum ++)
         edlosum += srcgrafptr->edlotax[edgenum];
     }
     srcgrafptr->edlosum = edlosum;
   }
+  srcgrafptr->edgesiz = edgemax - srcgrafptr->baseval;
   srcgrafptr->degrmax = degrmax;
 
   return (0);

@@ -48,6 +48,8 @@
 /**                                 to   : 04 aug 2016     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
 /**                                 to   : 25 nov 2026     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -236,7 +238,8 @@ const char * const          dataptr)              /* Fake base value  */
   }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
-  grafptr->edgenbr = edgenum - baseval;
+  grafptr->edgenbr =
+  grafptr->edgesiz = edgenum - baseval;           /* Graph is compact */
   grafptr->edgetax = ((Gnum *) memRealloc (edgetax + baseval, grafptr->edgenbr * sizeof (Gnum))) - baseval; /* TRICK: keep only useful space in re-used array */
   grafptr->edlotax = NULL;
   grafptr->edlosum = grafptr->edgenbr;

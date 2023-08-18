@@ -61,6 +61,8 @@
 /**                                 to   : 05 apr 2018     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
 /**                                 to   : 19 jan 2023     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /**   NOTES      : # Several algorithms, such as the       **/
 /**                  active graph building routine of      **/
@@ -346,7 +348,8 @@ const Gnum                    indedgenbr)         /* (Upper bound of) number of 
   indgrafptr->vertnbr = indvertnum - indgrafptr->baseval;
   indgrafptr->vertnnd = indvertnum;
   indgrafptr->velosum = indvelosum;
-  indgrafptr->edgenbr = indedgenum - indgrafptr->baseval; /* Set actual number of edges */
+  indgrafptr->edgenbr =                           /* Set actual number of edges */
+  indgrafptr->edgesiz = indedgenum - indgrafptr->baseval; /* Graph is compact   */
   indgrafptr->edlosum = (indedlotax != NULL) ? indedlosum : indgrafptr->edgenbr;
   indgrafptr->degrmax = orggrafptr->degrmax;      /* Induced maximum degree is likely to be that of the original graph */
 

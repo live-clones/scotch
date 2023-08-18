@@ -60,6 +60,8 @@
 /**                                 to   : 29 apr 2019     **/
 /**                # Version 7.0  : from : 28 jul 2018     **/
 /**                                 to   : 29 dec 2026     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -485,6 +487,7 @@ GraphCoarsenData * restrict const coarptr)
         coargrafptr->edlotax = (Gnum *) (coaredgetab + coaredlooft) - baseval;
       }
     }
+    coargrafptr->edgesiz = coargrafptr->vendtax[coargrafptr->vertnnd - 1] - coargrafptr->baseval; /* Works for compact and non-compact graphs */
   }
 }
 

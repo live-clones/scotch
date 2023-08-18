@@ -42,6 +42,8 @@
 /**                                 to   : 22 feb 2018     **/
 /**                # Version 7.0  : from : 04 aug 2018     **/
 /**                                 to   : 19 jan 2023     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 27 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -101,34 +103,22 @@ Graph * restrict const          clngrafptr)
   clngrafptr->vertnnd = vertnnd = vertnbr + baseval;
 
   clngrafptr->verttax = datatab - baseval;        /* Manage verttab */
-  memCpy (datatab, orggrafptr->verttax + baseval, vertnbr * sizeof (Gnum));
+  memCpy (datatab, orggrafptr->verttax + baseval, vertnbr * sizeof (Gnum)); /* Copy non-compact part of vertex array */
   datatab += vertnbr;
 
-  if (orggrafptr->vendtax == (orggrafptr->verttax + 1)) { /* If compact array  */
-    clngrafptr->vendtax = clngrafptr->verttax + 1; /* Set compact array        */
-    edgesiz = orggrafptr->verttax[vertnnd];       /* Get end of compact array  */
-    clngrafptr->verttax[vertnnd] = edgesiz;       /* Copy end of compact array */
-    datatab ++;                                   /* Space for last index      */
+  if (orggrafptr->vendtax == (orggrafptr->verttax + 1)) { /* If compact array           */
+    clngrafptr->vendtax = clngrafptr->verttax + 1; /* Set compact array                 */
+    edgesiz = orggrafptr->verttax[vertnnd];       /* Get end of compact array           */
+    clngrafptr->verttax[vertnnd] = edgesiz;       /* Copy end of compact array          */
+    datatab ++;                                   /* Space for last index               */
+    edgesiz -= baseval;                           /* Edge size depends on highest index */
   }
-  else {
-    const Gnum * restrict orgvendptr;
-    Gnum * restrict       clnvendptr;
-    Gnum                  vertnum;
-
-    clngrafptr->vendtax = datatab - baseval;      /* Set vendtab */
-    clnvendptr = datatab;
-    orgvendptr = orggrafptr->vendtax + baseval;
-    for (vertnum = 0, edgesiz = 0; vertnum < vertnbr; vertnum ++) {
-      Gnum                vendval;
-
-      vendval = *orgvendptr ++;                   /* Copy vertex index */
-      *clnvendptr ++ = vendval;
-      if (vendval > edgesiz)                      /* Record highest end index */
-        edgesiz = vendval;
-    }
-    datatab = clnvendptr;                         /* Resume after end of cloned array */
+  else {                                          /* Non-compact array */
+    clngrafptr->vendtax = datatab - baseval;      /* Manage vendtab    */
+    memCpy (datatab, orggrafptr->vendtax + baseval, vertnbr * sizeof (Gnum));
+    datatab += vertnbr;                           /* Space for vendtab */
+    edgesiz = orggrafptr->edgesiz;
   }
-  edgesiz -= baseval;                             /* Edge size is given by highest index */
 
   if (orggrafptr->velotax != NULL) {              /* Account for velotab */
     memCpy (datatab, orggrafptr->velotax + baseval, vertnbr * sizeof (Gnum));
@@ -166,6 +156,7 @@ Graph * restrict const          clngrafptr)
   }
 
   clngrafptr->edgenbr = orggrafptr->edgenbr;
+  clngrafptr->edgesiz = orggrafptr->edgesiz;
 
   clngrafptr->edgetax = datatab - baseval;        /* Manage edgetab */
   memCpy (datatab, orggrafptr->edgetax + baseval, edgesiz * sizeof (Gnum));

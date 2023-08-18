@@ -46,6 +46,8 @@
 /**                                 to   : 23 may 2018     **/
 /**                # Version 7.0  : from : 04 aug 2018     **/
 /**                                 to   : 19 jan 2023     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /************************************************************/
 
@@ -134,6 +136,7 @@ Graph * restrict const        ugrfptr)
   ugrfptr->vnumtax = grafptr->s.vnumtax;
   ugrfptr->vlbltax = NULL;
   ugrfptr->edgenbr = grafptr->enohnbr;
+  ugrfptr->edgesiz = grafptr->s.edgesiz;
   ugrfptr->edgetax = grafptr->s.edgetax;
   ugrfptr->edlotax = grafptr->s.edlotax;
   ugrfptr->edlosum = grafptr->enlosum;

@@ -46,6 +46,8 @@
 /**                                 to   : 28 apr 2019     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
 /**                                 to   : 20 jan 2023     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /**   NOTES      : # From a given halo mesh is created a   **/
 /**                  halo graph, such that all vertices of **/
@@ -305,9 +307,10 @@ Hgraph * restrict const       grafptr)            /*+ Graph to build +*/
     if ((edgenum - grafptr->s.verttax[vertnum]) > degrmax) /* Compute maximum degree */
       degrmax = (edgenum - grafptr->s.verttax[vertnum]);
   }
-  grafptr->s.verttax[vertnum] = edgenum;          /* Set end of vertex array      */
-  grafptr->s.edlosum =                            /* Graph edges are not weighted */
-  grafptr->s.edgenbr = edgenum - grafptr->s.baseval;
+  grafptr->s.verttax[vertnum] = edgenum;          /* Set end of vertex array */
+  grafptr->s.edgenbr =
+  grafptr->s.edgesiz =                            /* Graph is compact                */
+  grafptr->s.edlosum = edgenum - grafptr->s.baseval; /* Graph edges are not weighted */
   grafptr->s.degrmax = degrmax;
 
   memFree (hashtab);

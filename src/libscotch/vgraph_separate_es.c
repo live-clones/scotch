@@ -54,6 +54,8 @@
 /**                                 to   : 01 nov 2021     **/
 /**                # Version 7.0  : from : 16 jan 2023     **/
 /**                                 to   : 16 jan 2023     **/
+/**                # Version 7.1  : from : 18 aug 2023     **/
+/**                                 to   : 18 aug 2023     **/
 /**                                                        **/
 /**   NOTES      : # This algorithm comes from:            **/
 /**                  "Computing the Block Triangular form  **/
@@ -563,11 +565,12 @@ const VgraphSeparateEsParam * const paraptr)      /*+ Method parameters +*/
         memFree    (actvnumtax + actgrafdat.s.baseval);
         return (1);
       }
-      bipgrafdat.vendtax = bipgrafdat.verttax + 1;
+      bipgrafdat.vendtax = bipgrafdat.verttax + 1; /* Graph is compact */
       if (actgrafdat.s.velotax == NULL)
         bipgrafdat.velotax = NULL;
       bipgrafdat.vlbltax = NULL;
-      bipgrafdat.edgenbr = bipedgenbr;
+      bipgrafdat.edgenbr =
+      bipgrafdat.edgesiz = bipedgenbr;
       bipgrafdat.edlotax = NULL;
       bipgrafdat.edlosum = bipedgenbr;
       bipgrafdat.degrmax = grafptr->s.degrmax;
