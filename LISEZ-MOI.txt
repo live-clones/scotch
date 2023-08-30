@@ -1,5 +1,5 @@
 Les clauses selon lesquelles cet exemplaire de la distribution
-logicielle Scotch 7.0 est mis à votre disposition sont définies dans
+logicielle Scotch 7.1 est mis à votre disposition sont définies dans
 le fichier "LICENCE_fr.txt", situé dans le même répertoire que le
 présent fichier.
 

@@ -31,9 +31,9 @@
 ##
 
 VERSION = 7
-RELEASE = 0
-PATCHLEVEL = 19
-CODENAME = "Sankara"
+RELEASE = 1
+PATCHLEVEL = 0
+CODENAME = "Koré"
 
 .PHONY				:	clean	default	install	ptscotch	realclean	required	scotch
 

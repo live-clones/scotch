@@ -1,4 +1,4 @@
-Scotch 7.0 installation instructions
+Scotch 7.1 installation instructions
 ====================================
 
 0) Documentation

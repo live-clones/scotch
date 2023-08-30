@@ -1,4 +1,4 @@
-## Copyright 2023 IPB, Universite de Bordeaux, INRIA & CNRS
+## Copyright 2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 ##
 ## This file is part of the Scotch software package for static mapping,
 ## graph partitioning and sparse matrix ordering.
@@ -30,7 +30,7 @@
 ## knowledge of the CeCILL-C license and that you accept its terms.
 ##
 
-VERSION		= 7.0
+VERSION		= 7.1
 
 HDSON		= scotch_hands-on$(VERSION)
 
