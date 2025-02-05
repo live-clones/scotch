@@ -258,6 +258,8 @@ set(SCOTCH_C_SOURCES
   graph_list.h
   graph_match.c
   graph_match.h
+  graph_quotient.c
+  graph_quotient.h
   hall_order_hd.c
   hall_order_hd.h
   hall_order_hf.c

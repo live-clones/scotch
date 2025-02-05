@@ -178,6 +178,7 @@ int                         graphInduceList     (const Graph * restrict const, c
 int                         graphInducePart     (const Graph * restrict const, const GraphPart * restrict const, const Gnum, const GraphPart, Graph * restrict const);
 int                         graphLoad           (Graph * const, FILE * const, const Gnum, const GraphLoadFlag);
 int                         graphLoad2          (const Gnum, const Gnum, const Gnum * const, const Gnum * const, Gnum * restrict const, const Gnum, const Gnum * const);
+int                         graphQuotient       (const Graph * restrict const, Graph * restrict const, const Gnum * restrict const, const Gnum, Context * restrict const);
 int                         graphSave           (const Graph * const, FILE * const);
 
 #ifdef SCOTCH_GEOM_H

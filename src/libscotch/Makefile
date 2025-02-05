@@ -387,6 +387,7 @@ LIBSCOTCHDEPS	=	arch$(OBJ)				\
 			graph_io_scot$(OBJ)			\
 			graph_list$(OBJ)			\
 			graph_match$(OBJ)			\
+			graph_quotient$(OBJ)			\
 			hall_order_hd$(OBJ)			\
 			hall_order_hf$(OBJ)			\
 			hall_order_hx$(OBJ)			\
@@ -1486,6 +1487,13 @@ graph_match$(OBJ)		:	graph_match.c				\
 					graph.h					\
 					graph_coarsen.h				\
 					graph_match.h
+
+graph_quotient$(OBJ)		:	graph_quotient.c			\
+					graph_quotient_edge.c			\
+					module.h				\
+					common.h				\
+					graph.h					\
+					graph_quotient.h
 
 hall_order_hd$(OBJ)		:	hall_order_hd.c				\
 					module.h				\
