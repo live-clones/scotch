@@ -402,6 +402,8 @@ set(SCOTCH_C_SOURCES
   library_graph_order_f.c
   library_graph_part_ovl.c
   library_graph_part_ovl_f.c
+  library_graph_quotient.c
+  library_graph_quotient_f.c
   library_mapping.c
   library_mapping.h
   library_memory.c

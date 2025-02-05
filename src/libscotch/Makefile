@@ -485,6 +485,8 @@ LIBSCOTCHDEPS	=	arch$(OBJ)				\
 			library_graph_order_f$(OBJ)		\
 			library_graph_part_ovl$(OBJ)		\
 			library_graph_part_ovl_f$(OBJ)		\
+			library_graph_quotient$(OBJ)		\
+			library_graph_quotient_f$(OBJ)		\
 			library_mapping$(OBJ)			\
 			library_memory$(OBJ)			\
 			library_memory_f$(OBJ)			\
@@ -2922,6 +2924,19 @@ library_graph_part_ovl$(OBJ)	:	library_graph_part_ovl.c		\
 					scotch.h
 
 library_graph_part_ovl_f$(OBJ)	:	library_graph_part_ovl_f.c		\
+					module.h				\
+					common.h				\
+					scotch.h
+
+library_graph_quotient$(OBJ)	:	library_graph_quotient.c		\
+					module.h				\
+					common.h				\
+					context.h				\
+					graph.h					\
+					graph_quotient.h			\
+					scotch.h
+
+library_graph_quotient_f$(OBJ)	:	library_graph_quotient_f.c		\
 					module.h				\
 					common.h				\
 					scotch.h

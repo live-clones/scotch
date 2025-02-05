@@ -56,6 +56,8 @@
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
 /**                                 to   : 29 dec 2026     **/
+/**                # Version 7.1  : from : 01 oct 2025     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -142,6 +144,7 @@
 #define SCOTCH_DEBUG_DGRAPH3
 #define SCOTCH_DEBUG_FIBO3
 #define SCOTCH_DEBUG_GAIN3
+#define SCOTCH_DEBUG_GRAPH3
 #define SCOTCH_DEBUG_KGRAPH3
 #define SCOTCH_DEBUG_PARSER3
 #define SCOTCH_DEBUG_VGRAPH3
@@ -906,6 +909,7 @@
 #define graphMatch                  SCOTCH_NAME_INTERN (graphMatch)
 #define graphMatchInit              SCOTCH_NAME_INTERN (graphMatchInit)
 #define graphMatchNone              SCOTCH_NAME_INTERN (graphMatchNone)
+#define graphQuotient               SCOTCH_NAME_INTERN (graphQuotient)
 #define graphGeomLoadChac           SCOTCH_NAME_INTERN (graphGeomLoadChac)
 #define graphGeomLoadHabo           SCOTCH_NAME_INTERN (graphGeomLoadHabo)
 #define graphGeomLoadMmkt           SCOTCH_NAME_INTERN (graphGeomLoadMmkt)
@@ -1350,6 +1354,7 @@
 #define SCOTCH_graphPartFixed       SCOTCH_NAME_PUBLIC (SCOTCH_graphPartFixed)
 #define SCOTCH_graphPartOvl         SCOTCH_NAME_PUBLIC (SCOTCH_graphPartOvl)
 #define SCOTCH_graphPartOvlView     SCOTCH_NAME_PUBLIC (SCOTCH_graphPartOvlView)
+#define SCOTCH_graphQuotient        SCOTCH_NAME_PUBLIC (SCOTCH_graphQuotient)
 #define SCOTCH_graphRemap           SCOTCH_NAME_PUBLIC (SCOTCH_graphRemap)
 #define SCOTCH_graphRemapCompute    SCOTCH_NAME_PUBLIC (SCOTCH_graphRemapCompute)
 #define SCOTCH_graphRemapFixed      SCOTCH_NAME_PUBLIC (SCOTCH_graphRemapFixed)
