@@ -182,6 +182,7 @@ realclean			:	clean
 					test_scotch_graph_map_copy		\
 					test_scotch_graph_order			\
 					test_scotch_graph_part_ovl		\
+					test_scotch_graph_quotient		\
 					test_scotch_dgraph_band			\
 					test_scotch_dgraph_check		\
 					test_scotch_dgraph_coarsen		\
@@ -221,6 +222,7 @@ CHECKSCOTCH = 		check_common_crc			\
 			check_scotch_graph_map_copy		\
 			check_scotch_graph_order		\
 			check_scotch_graph_part_ovl		\
+			check_scotch_graph_quotient		\
 			check_scotch_mesh_graph			\
 			check_libmetis_v3			\
 			check_libmetis_v5			\
@@ -557,6 +559,18 @@ check_scotch_graph_part_ovl	:	test_scotch_graph_part_ovl
 					$(EXECS) ./test_scotch_graph_part_ovl 4 data/m16x16_b100000.grf /dev/null
 
 test_scotch_graph_part_ovl	:	test_scotch_graph_part_ovl.c	\
+					$(SCOTCHLIBDIR)/libscotch$(LIB)
+
+##
+
+check_scotch_graph_quotient	:	test_scotch_graph_quotient
+					$(EXECS) ./test_scotch_graph_quotient data/bump.grf 5
+					$(EXECS) ./test_scotch_graph_quotient data/bump.grf 5000
+					$(EXECS) ./test_scotch_graph_quotient data/bump_b100000.grf 5
+					$(EXECS) ./test_scotch_graph_quotient data/m4x4_b1_elv.grf 3
+					$(EXECS) ./test_scotch_graph_quotient data/m16x16_b100000_v.grf 40
+
+test_scotch_graph_quotient	:	test_scotch_graph_quotient.c	\
 					$(SCOTCHLIBDIR)/libscotch$(LIB)
 
 ##

@@ -447,6 +447,14 @@ add_test_scotch(test_scotch_mesh_graph)
 
 add_test(NAME test_scotch_mesh_graph COMMAND test_scotch_mesh_graph ${dat}/ship001.msh)
 
+# test_scotch_graph_quotient
+add_test_scotch(test_scotch_graph_quotient)
+add_test(NAME test_scotch_graph_quotient_1 COMMAND test_scotch_graph_quotient ${dat}/bump.grf 5)
+add_test(NAME test_scotch_graph_quotient_2 COMMAND test_scotch_graph_quotient ${dat}/bump.grf 5000)
+add_test(NAME test_scotch_graph_quotient_3 COMMAND test_scotch_graph_quotient ${dat}/bump_b100000.grf 5)
+add_test(NAME test_scotch_graph_quotient_4 COMMAND test_scotch_graph_quotient ${dat}/m4x4_b1_elv.grf 3)
+add_test(NAME test_scotch_graph_quotient_5 COMMAND test_scotch_graph_quotient ${dat}/m16x16_b100000_v.grf 40)
+
 # test_strat_seq
 
 add_test_scotch(test_strat_seq 1)
