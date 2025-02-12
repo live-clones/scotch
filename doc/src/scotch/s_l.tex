@@ -3629,6 +3629,67 @@ with the logical unit of the graph file.
 successfully allocated and filled with the data read, and $1$ else.
 \end{itemize}
 
+\subsubsection{{\tt SCOTCH\_graphQuotient}}
+\label{sec-lib-func-graphquotient}
+
+\begin{itemize}
+\progsyn
+
+{\tt\begin{tabular}{l@{}ll}
+int SCOTCH\_graphQuotient ( & SCOTCH\_Graph *   & finegrafptr, \\
+                            & const SCOTCH\_Num & coarvertnbr, \\
+                            & SCOTCH\_Num *     & finecoartab, \\
+                            & SCOTCH\_Graph *   & coargrafptr) \\
+\end{tabular}}
+
+{\tt\begin{tabular}{l@{}ll}
+scotchfgraphquotient ( & doubleprecision (*)   & finegrafdat, \\
+                       & integer*{\it num}     & coarvertnbr, \\
+                       & integer*{\it num} (*) & finecoartab, \\
+                       & doubleprecision (*)   & coargrafdat, \\
+                       & integer               & ierr)
+\end{tabular}}
+
+\progdes
+
+The \texttt{SCOTCH\_graphQuotient} routine creates, in the
+\texttt{SCOTCH\_\lbt Graph} structure \texttt{coar\lbt graf\lbt dat}
+pointed to by \texttt{coar\lbt graf\lbt ptr}, a quotient graph with
+\texttt{coar\lbt vert\lbt nbr} vertices, coarsened from the
+\texttt{SCOTCH\_\lbt Graph} structure \texttt{fine\lbt graf\lbt dat}
+pointed to by \texttt{fine\lbt graf\lbt ptr}, using the mapping table
+provided in \texttt{fine\lbt coar\lbt tab} to merge fine vertices into
+coarse vertices. The weights of the coarse vertices and edges are
+equal to the sum of the weights of the fine vertices and edges that
+are merged into them, respectively.
+
+This routine can be used to make sure that some vertices will always
+remain in the same part in a constrained partitioning, by quotienting
+vertices that must stay together into the same coarse vertices, and
+then partitioning the quotient graph instead of the initial, finer
+graph.
+
+On input, the user-provided \texttt{fine\lbt coar\lbt tab} mapping
+array should contain the indices of the coarse vertices within which
+each vertex of the fine graph will be merged. Coarse vertices are
+numbered from \texttt{baseval} to $(\mbox{\texttt{baseval}} +
+\mbox{\texttt{coarvertnbr}} - 1)$, inclusive.
+Every coarse vertex must receive at least one fine vertex: empty
+coarse vertices are not allowed. Hence, when the fine-to-coarse array
+derives from a partition which may comprise empty parts, these parts
+have to be removed beforehand, by renumbering the non-empty ones
+contiguously.
+
+\texttt{coargrafdat} must have been initialized with the
+\texttt{SCOTCH\_\lbt graph\lbt Init} routine before
+\texttt{SCOTCH\_graph\lbt Quotient} is called.
+
+\progret
+
+\texttt{SCOTCH\_graphQuotient} returns $0$ if the quotient graph
+structure has been successfully created, and $1$ on error.
+\end{itemize}
+
 \subsubsection{{\tt SCOTCH\_graphSave}}
 
 \begin{itemize}
