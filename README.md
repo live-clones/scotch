@@ -200,3 +200,36 @@ Licence
 -------
 
 [https://gitlab.inria.fr/scotch/scotch/blob/master/LICENSE_en.txt](https://gitlab.inria.fr/scotch/scotch/blob/master/LICENSE_en.txt)
+
+
+Funding
+-------
+
+## Long-term funding
+
+The development of \scotch\ has been funded in the long run by CNRS,
+Bordeaux INP, Université de Bordeaux and Inria. These four entities
+are the co-right holders of the software code and of the
+\scotch\ registered brand.
+
+Engineering and software development work is now partially supported
+by The Scotch Consortium.
+
+## Project funding
+
+The development of \scotch\ was partially supported by the MICROCARD-2
+project (project ID 101172576). The project is supported by the
+EuroHPC Joint Undertaking and its members (including top-up funding by
+ANR, BMBF, and Ministero dello sviluppo economico).
+\\
+
+Funded by the European Union. Views and opinions expressed are however
+those of the author only and do not necessarily reflect those of the
+European Union or EuroHPC. Neither the European Union nor EuroHPC can
+be held responsible for them.
+
+<img height="50" hspace="50" src="doc/src/misc/logo_MICROCARD.svg">
+&emsp;&emsp;
+<img height="50" hspace="50" src="doc/src/misc/logo_EuroHPC.svg">
+&emsp;&emsp;
+<img height="50" hspace="50" src="doc/src/misc/logo_eu-cofund.svg">

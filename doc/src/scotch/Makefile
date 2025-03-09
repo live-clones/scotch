@@ -36,7 +36,7 @@ UMAN		= scotch_user$(VERSION)
 
 FLAGS		= -sPAPERSIZE=a4
 
-DEPS		= $(wildcard *.tex) $(wildcard *.eps) ../version.tex
+DEPS		= $(wildcard *.tex) $(wildcard *.eps) ../funding.tex ../version.tex
 
 MANS		= $(UMAN).ps.gz $(UMAN).pdf
 

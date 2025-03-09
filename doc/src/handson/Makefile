@@ -36,7 +36,7 @@ HDSON		= scotch_hands-on$(VERSION)
 
 FLAGS		= -sPAPERSIZE=a4
 
-DEPS		= $(wildcard *.tex) $(wildcard *.eps) ../version.tex
+DEPS		= $(wildcard *.tex) $(wildcard *.eps) ../funding.tex ../version.tex
 
 HDSONS		= $(HDSON).ps.gz $(HDSON).pdf
 
