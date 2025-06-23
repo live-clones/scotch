@@ -60,6 +60,8 @@
 /**                                 to   : 28 aug 2021     **/
 /**                # Version 7.0  : from : 31 aug 2021     **/
 /**                                 to   : 21 dec 2026     **/
+/**                # Version 7.1  : from : 23 jun 2025     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -431,23 +433,53 @@ const C_Geometry * const    geomptr,              /* Graph geometry, sorted by v
 const C_Mapping * const     mappptr,              /* Result mapping, sorted by vertex label  */
 FILE * const                fileptr)              /* Output stream                           */
 {
-  int *               nonztab;                    /* Array of non-zero entries               */
-  SCOTCH_Num          nonzfrst;                   /* First non-zero entry of area            */
-  SCOTCH_Num          nonzlast;                   /* Last non-zero entry of area             */
-  double              pictcoorsiz;                /* Number of distinct coordinates          */
-  double              pictdispsiz;                /* Size of the matrix display (in inches)  */
-  time_t              timedat;                    /* Creation time                           */
-  char *              timeptr;                    /* Pointer to string form of creation time */
-  SCOTCH_Num          vertnum;
+  SCOTCH_Num * restrict       peritab;            /* Inverse permutation, unbased            */
+  SCOTCH_Num                  perisiz;            /* Size of inverse permutation array       */
+  const SCOTCH_Num * restrict permtax;            /* Direct permutation, based               */
+  SCOTCH_Num                  permnbr;
+  SCOTCH_Num                  permnum;
+  SCOTCH_Num * restrict       nonztab;            /* Array of non-zero entries               */
+  double                      pictcoorsiz;        /* Number of distinct coordinates          */
+  double                      pictdispsiz;        /* Size of the matrix display (in inches)  */
+  time_t                      timedat;            /* Creation time                           */
+  char *                      timeptr;            /* Pointer to string form of creation time */
+  SCOTCH_Num                  colunum;
 
   const SCOTCH_Num                  baseval = grafptr->baseval;
+  const SCOTCH_Num                  vertnbr = grafptr->vertnbr;
   const SCOTCH_Num                  vertnnd = grafptr->vertnbr + grafptr->baseval;
   const SCOTCH_Num * restrict const verttax = grafptr->verttax;
   const SCOTCH_Num * restrict const vendtax = grafptr->vendtax;
   const SCOTCH_Num * restrict const edgetax = grafptr->edgetax;
-  const SCOTCH_Num * restrict const labltax = mappptr->labltab - baseval;
+  const SCOTCH_Num * restrict const permtab = mappptr->labltab;
 
-  if ((nonztab = memAlloc ((grafptr->vertnbr + 1) * sizeof (int))) == NULL) {
+  for (permnum = permnbr = 0; permnum < vertnbr; permnum ++) { /* Quickly check consistency of permutation */
+    if (permtab[permnum] == ~0)                   /* Count numbers of valid entries in permutation         */
+      continue;
+    permnbr ++;                                   /* One more entry in permutation */
+    if ((permtab[permnum] <  baseval) ||
+        (permtab[permnum] >= vertnnd)) {
+      errorPrint ("outDrawPosMatr: invalid permutation (1)");
+      return (1);
+    }
+  }
+  if ((permnbr != 0) && (permnbr != vertnbr)) {   /* Either we should have a full permutation or an empty one */
+    errorPrint ("outDrawPosMatr: invalid permutation (2)");
+    return (1);
+  }
+
+  if (permnbr == 0) {                             /* If empty permutation        */
+    permtax = NULL;                               /* Do not use permutation data */
+    perisiz = 0;
+  }
+  else {
+    permtax = permtab - baseval;                  /* Else use provided permutation       */
+    perisiz = vertnbr;                            /* And we need the inverse permutation */
+  }
+
+  if (memAllocGroup ((void **) (void *)
+                     &nonztab, (size_t) ((vertnbr + 1) * sizeof (SCOTCH_Num)), /* TRICK: +1 for sentinel */
+                     &peritab, (size_t) ( perisiz      * sizeof (SCOTCH_Num)), NULL) == NULL) {
     errorPrint ("outDrawPosMatr: out of memory");
     return (1);
   }
@@ -456,6 +488,20 @@ FILE * const                fileptr)              /* Output stream              
   timeptr = ctime (&timedat);
   pictcoorsiz = (double) (grafptr->vertnbr + 1);  /* Get matrix size */
   pictdispsiz = MIN (O_PSPICTWIDTH, O_PSPICTHEIGHT);
+
+  if (permtax != NULL) {                          /* If direct permutation exists                       */
+    memSet (peritab, ~0, vertnbr * sizeof (SCOTCH_Num)); /* Mark all inverse permutation slots as empty */
+    for (permnum = 0; permnum < permnbr; permnum ++) { /* Compute un-based inverse permutation          */
+      if (peritab[permtab[permnum] - baseval] != ~0) { /* If index already used, not a permutation      */
+        errorPrint ("outDrawPosMatr: invalid permutation (3)");
+        memFree    (nonztab);                     /* Free group leader */
+        return (1);
+      }
+      peritab[permtab[permnum] - baseval] = permnum;
+    }
+  }
+  else
+    peritab = NULL;
 
   if (O_outParam.PosMatr.typeval == 'e') {        /* EPSF-type output */
     fprintf (fileptr, "%%!PS-Adobe-2.0 EPSF-2.0\n");
@@ -495,45 +541,62 @@ FILE * const                fileptr)              /* Output stream              
            (int) (grafptr->vertnbr + 1));
   fprintf (fileptr, "0 setgray newpath\n");       /* Select black color */
 
-  for (vertnum = baseval; vertnum < vertnnd; vertnum ++) {
-    SCOTCH_Num          colunum;
-    SCOTCH_Num          edgennd;
+  for (colunum = 0; colunum < vertnbr; colunum ++) { /* For all columns of the permuted matrix */
+    SCOTCH_Num          nonznbr;                  /* Number of non-zero entries for column     */
+    SCOTCH_Num          nonznum;
+    SCOTCH_Num          vertnum;
     SCOTCH_Num          edgenum;
+    SCOTCH_Num          edgennd;
 
-    colunum = (labltax[vertnum] == ~0) ? vertnum : labltax[vertnum];
+    fprintf (fileptr, SCOTCH_NUMSTRING,           /* Write down column index */
+             colunum);
 
-    fprintf (fileptr, SCOTCH_NUMSTRING "\n",      /* Set column value */
-             colunum - baseval);
-    memset (nonztab, 0, (colunum - baseval + 2) * sizeof (int));
-    for (edgenum = verttax[colunum], edgennd = vendtax[colunum]; edgenum < edgennd; edgenum ++) {
+    nonznbr = 0;                                  /* No non-zeros yet */
+    vertnum = ((peritab != NULL) ? peritab[colunum] : colunum) + baseval; /* Get initial vertex number */
+
+    for (edgenum = verttax[vertnum], edgennd = vendtax[vertnum];
+         edgenum < edgennd; edgenum ++) {
+      SCOTCH_Num          vertend;
       SCOTCH_Num          coluend;
 
-      coluend = edgetax[edgenum];
-      if (coluend < colunum)
-        nonztab[coluend - baseval] = 1;
+      vertend = edgetax[edgenum];
+      coluend = ((permtax != NULL) ? permtax[vertend] : vertend) - baseval;
+      if (coluend < colunum)                      /* If extra-diagonal is below the diagonal */
+        nonztab[nonznbr ++] = coluend;            /* Record it                               */
     }
-    nonztab[colunum - baseval] = 1;               /* Diagonal is non-zero */
-    for (nonzfrst = 0; nonzfrst <= colunum - baseval; nonzfrst ++) {
-      if (nonztab[nonzfrst] != 0) {               /* A non-zero has been found */
-        for (nonzlast = nonzfrst; nonztab[nonzlast] != 0; nonzlast ++) ;
-        if ((nonzlast - nonzfrst) > 1)            /* Draw row block coefficient */
-          fprintf (fileptr, SCOTCH_NUMSTRING " " SCOTCH_NUMSTRING " b\n",
-                   nonzfrst,
-                   (nonzlast - nonzfrst));
-        else
-          fprintf (fileptr, SCOTCH_NUMSTRING " c\n",
-                   nonzfrst);
-        nonzfrst = nonzlast - 1;
+    intSort1asc1 (nonztab, nonznbr);              /* Sort column indices in ascending order */
+    nonztab[nonznbr ++] = colunum;                /* Add diagonal element                   */
+    nonztab[nonznbr]    = -1;                     /* TRICK: add sentinel element            */
+
+    nonznum = 0;
+    do {                                          /* For all potential blocks (including diagonal) */
+      SCOTCH_Num          nonztmp;
+      SCOTCH_Num          colutmp;
+
+      nonztmp = nonznum ++;                       /* Record start of block to output */
+      colutmp = nonztab[nonztmp];
+      while (nonztab[nonznum] == colutmp + 1) {   /* As long as there are consecutive columns */
+        colutmp ++;                               /* Search for next consecutive column       */
+        nonznum ++;
       }
-    }
-    fprintf (fileptr, "p ");                      /* Close current column */
+
+      if ((nonznum - nonztmp) > 1)                /* If several contiguous indices          */
+        fprintf (fileptr, " " SCOTCH_NUMSTRING " " SCOTCH_NUMSTRING " b", /* Draw row block */
+                 nonztab[nonztmp],
+                 nonznum - nonztmp);
+      else
+        fprintf (fileptr, " " SCOTCH_NUMSTRING " c", /* Draw column */
+                 nonztab[nonztmp]);
+    } while (nonznum < nonznbr);                  /* Until all column indices processed */
+
+    fprintf (fileptr, " p\n");                    /* Close current column */
   }
 
   fprintf (fileptr, "\ngrestore\n");              /* Restore context     */
   if (O_outParam.PosMatr.typeval == 'f')          /* If full page output */
     fprintf (fileptr, "showpage\n");              /* Display the page    */
 
-  memFree (nonztab);
+  memFree (nonztab);                              /* Free group leader */
 
   return (0);
 }
