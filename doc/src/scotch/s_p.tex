@@ -972,12 +972,12 @@ Print the program version and copyright.
 
 \begin{itemize}
 \progsyn
-\texttt{gout} [{\it input\_graph\_file} [{\it input\_geometry\_file} [{\it input\_\lbt mapping\_\lbt file} [{\it output\_\lbt visualization\_\lbt file}]]]] {\it options}
+\texttt{gout} [{\it input\_graph\_file} [{\it input\_geometry\_file} [{\it input\_\lbt mapping-or-permutation\_\lbt file} [{\it output\_\lbt visualization\_\lbt file}]]]] {\it options}
 
 \progdes
 The \texttt{gout} program is the graph, matrix, and mapping viewer program. It
 takes on input a source graph, its geometry file, and optionally a mapping
-result file, and produces a file suitable for display.
+or ordering result file, and produces a file suitable for display.
 For the time being, \texttt{gout} can generate plain and encapsulated PostScript
 files for the display of adjacency matrix patterns and the
 display of planar graphs (although tridimensional objects
@@ -1030,6 +1030,10 @@ can be restricted to a subgraph of the original graph.
          of the same color are mapped onto the same processor.}
 \label{fig-out-ps}
 \end{figure}
+
+When displaying a matrix pattern with the `\texttt{-om}' option, if a
+permutation file is provided (hence not using the `\texttt{-mn}'
+option), the permuted matrix pattern will be displayed.
 
 \progopt
 \begin{itemize}
@@ -1088,7 +1092,8 @@ Opposite of \texttt{r}.
 \end{itemize}
 \iteme[\texttt{m}]
 Output the pattern of the adjacency matrix associated with the source graph,
-in Adobe's PostScript format. The optional parameters are given below.
+in Adobe's PostScript format, with or without permutation. The
+optional parameters are given below.
 \begin{itemize}
 \iteme[\texttt{e}]
 Encapsulated PostScript output, suitable for \LaTeX\ use with \texttt{epsf}.
