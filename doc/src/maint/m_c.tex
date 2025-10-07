@@ -836,9 +836,9 @@ did its first communication towards it.
 orgvertcnttab = { 0, 0, 0, 20, 40, 40, 40, 100 }
 partval = 1
 vertglbmax = 100
-Proc [0] (SND) 0 -> 0 : 
-Proc [1] (SND) 0 -> 0 : 
-Proc [2] (SND) 0 -> 0 : 
+Proc [0] (SND) 0 -> 0 :
+Proc [1] (SND) 0 -> 0 :
+Proc [2] (SND) 0 -> 0 :
 Proc [3] (SND) 20 -> 0 : { [4] <- 20 }
 Proc [4] (RCV) 40 -> 60 : { [3] -> 20 }
 Proc [5] (RCV) 40 -> 60 : { [7] -> 20 }
@@ -1068,7 +1068,7 @@ arrays. Hence, prior to building the element-to-element adjacency,
 these arrays are allocated. Since the distributed graph will be
 compact, \texttt{vert\lbt loc\lbt tax} is of size
 $(\texttt{velm\lbt loc\lbt nbr} + 1)$. Since the number of
-edges cannot be estimated in advance, the size of the 
+edges cannot be estimated in advance, the size of the
 \texttt{edge\lbt loc\lbt tax} array, starting from a plausible size,
 may have to be dynamically increased during its filling-in, each time
 by $25\,\%$ more.
@@ -1418,6 +1418,165 @@ test is reliable), as well as the mating array if it was allocated
 internally, and returns $2$. Else, if the coarse graph would have been
 too large, it returns $1$. Else, it returns $0$.
 
+\subsection{\texttt{graphQuotient()}}
+\label{sec-code-graphquotient}
+
+The \texttt{graphQuotient()} routine creates a quotient coarse graph
+from a fine graph, using a user-provided fine-to-coarse-vertex mapping
+array. The contents of this array must be based according to the
+\texttt{baseval} of the fine graph, which will be the base of the
+coarse graph as well. Coarse vertex loads are the sums of the loads
+of their fine vertices. Coarse edge loads are the sums of the loads
+of the fine edges they merge or, when the fine graph has no edge
+loads, the numbers of these fine edges; hence, the coarse graph always
+has an edge load array.
+
+The routine is multi-threaded. When more than one thread is used,
+coarse vertices are evenly distributed across threads, by way of the
+\texttt{DATASCAN} macro, and a non-compact coarse graph is produced.
+With a single thread, the coarse graph is always compact.
+
+The provided part array should be dense, \ie, all part indices from
+\texttt{baseval} to $(\mathtt{baseval} + \mathtt{coarvertnbr} - 1)$
+should exist at least once in the part array. Empty coarse vertices
+are not allowed because a zero-load coarse vertex created from an
+empty one could not be told apart from a coarse vertex made of
+zero-load fine vertices. Callers whose mapping derives from a partition
+with possibly empty parts have therefore to renumber the non-empty
+parts beforehand.
+
+\subsubsection{Coarse-to-fine vertex mapping}
+
+Unlike for graph coarsening, coarse vertices may be created from
+merging an arbitrary number of fine vertices. Hence, coarse-to-fine
+vertex indexing cannot take the form of a fixed-size multinode
+array. Instead, a set of linked lists is used, one for each coarse
+vertex:
+\begin{itemize}
+\iteme[\texttt{frsttax}]
+  This array, of size \texttt{coarvertnbr}, contains the indices of
+  the first fine vertices to be merged into each of the coarse
+  vertices.
+\iteme[\texttt{nexttax}]
+  This array, of size \texttt{finevertnbr}, contains the indices of the
+  successors of any fine vertex in its linked list, or \texttt{-1} else.
+\end{itemize}
+Hence, to iterate over the list of fine vertices of some coarse vertex
+\texttt{coarvertnum}, one has to start from
+\texttt{fine\lbt vert\lbt num = frsttax[coar\lbt vert\lbt num]},
+which always exists, since each quotient vertex contains at least one
+fine vertex, and to traverse the list with
+\texttt{fine\lbt vert\lbt num = nexttax[fine\lbt vert\lbt num]},
+until the index equals \mbox{\texttt{-1}}. Consequently, all loops
+over these lists, including those of the
+\texttt{graph\_\lbt quotient\_\lbt edge.c} template, are
+\texttt{do}~\ldots~\texttt{while} loops, which use the first index
+without testing it.
+
+Since an empty coarse vertex results from a user error rather than
+from a programming error, it is checked for in all builds, at no
+noticeable cost. While filling the lists, each thread counts the fine
+vertices that are the first ones to be inserted in their list, \ie,
+whose successor index is \mbox{\texttt{-1}}, and records this count
+in its cell of the \texttt{thrdtab} array. After the barrier that
+ends this phase, every thread sums these counts. If the sum differs
+from \texttt{coarvertnbr}, thread~$0$ reports the first empty coarse
+vertex, and all threads give up, since they all computed the same
+sum. When \texttt{SCOTCH\_DEBUG\_GRAPH2} is set,
+\texttt{graph\lbt Quotient()} also checks that all coarse vertex
+indices are within range. When \texttt{SCOTCH\_DEBUG\_GRAPH3} is set,
+\texttt{graph\lbt Quotient3()} also checks that the lists contain all
+fine vertices.
+
+In the multi-threaded case, these two arrays are filled concurrently,
+and updating \texttt{frsttax} requires an atomic instruction to
+prevent race conditions. Consequently, the order of fine vertices in
+each list depends on thread scheduling.
+
+\subsubsection{Building the coarse graph}
+
+The adjacency of each coarse vertex is aggregated from the fine
+adjacencies of its fine vertices by means of a local, resizable hash
+table, one per thread. The functioning of these hash tables is
+described in Section~\ref{sec-type-hash-table} of this manual.
+
+If more than one thread is used, the starting index of the edge
+sub-array of each thread, \texttt{coaredgebas}, must be computed
+beforehand, by way of the \texttt{threadScan()} routine, from a
+per-thread number of edges.
+
+For non-compact graphs, this number is an upper bound: the sum of the
+degrees of the fine vertices of the local coarse vertices, computed
+using \texttt{frsttax} and \texttt{nexttax}. The coarse graph then has
+holes in its edge array, hence a \texttt{vendtax} array of its own.
+
+To obtain a compact graph, this number is the exact number of local
+coarse edges, computed by a first pass of the hash-table aggregation,
+the \texttt{graph\lbt Quotient\lbt EdgeCt()} instance of the
+\texttt{graph\_\lbt quotient\_\lbt edge.c} template. The hash tables
+are re-initialized afterwards.
+\\
+
+Then, all threads build their local part of the coarse graph edge
+array, by way of the \texttt{graph\lbt Quotient\lbt EdgeLl()} or
+\texttt{graph\lbt Quotient\lbt EdgeLu()} instances of the template,
+depending on whether the fine graph has edge loads or not. Then, a
+reduction computes the number of coarse edges, the coarse edge load
+sum and the maximum degree. When the coarse graph is compact, its
+edge array, which was allocated for as many edges as the fine graph,
+is shrunk to its exact size.
+
+In deterministic mode (\texttt{CONTEXT\lbt OPTION\lbt NUM\lbt
+DETERMINISTIC}), the order of coarse edges, which derives from the
+order of fine vertices in the linked lists, must not depend on thread
+scheduling. Hence, after a last barrier, the edges of every coarse
+vertex are sorted by ascending end vertex index, together with their
+loads.
+
+\subsubsection{Error handling in the threaded core}
+
+The threaded core, \texttt{graph\lbt Quotient3()}, comprises five
+phases, separated by barriers (or by the scan and reduction routines,
+which comprise barriers):
+\begin{itemize}
+\iteme[0]
+  allocation of the coarse graph, by thread $0$;
+\iteme[1]
+  building of the linked lists, and allocation of the local hash
+  tables;
+\iteme[2]
+  count of coarse edges, closed by the scan;
+\iteme[3]
+  building of coarse edges, closed by the reduction;
+\iteme[4]
+  sorting of coarse edges, in deterministic mode.
+\end{itemize}
+
+Errors are recorded in the two-slot \texttt{retutab} array of the
+\texttt{Graph\lbt Quotient\lbt Data} structure. Both slots are set to
+zero by \texttt{graph\lbt Quotient2()} before the threads are
+launched. A thread that fails during some phase writes a non-zero
+value into the slot of this phase, given by the
+\texttt{GRAPH\lbt QUOTIENT\lbt ERROR\lbt SLOT()} macro: even phases
+use slot $0$, and odd phases use slot $1$. Threads never write zero
+values; hence, the error of a thread cannot be erased by another
+thread, and concurrent writes are harmless. The reason of the failure
+is reported by the failing thread itself.
+
+After the barrier that closes a phase, every thread tests the slot of
+this phase only, and all threads give up together if it is set. Since
+barriers separate phases, threads are at most one phase apart.
+Consequently, a thread that tests the slot of the phase it has just
+completed cannot see an error raised in the next phase by a faster
+thread, which writes into the other slot. A single error flag shared
+by all phases would not be enough: a slow thread could give up alone,
+because of an error raised in the next phase, while the other threads
+would wait for it at the next barrier.
+
+Whatever the outcome, all threads leave through the same exit point,
+which frees the local hash table on error. After the threads have
+completed, \texttt{graph\lbt Quotient2()} tests both slots and, if any
+is set, frees the partly built coarse graph and returns an error.
 \subsection{\texttt{vgraphSeparateGg()}}
 
 The \texttt{vgraphSeparateGg()} routine computes a vertex separator of
