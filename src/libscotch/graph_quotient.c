@@ -58,6 +58,7 @@
 #include "context.h"
 #include "arch.h"
 #include "graph.h"
+#include "graph_quotient_edge.h"
 #include "graph_quotient.h"
 
 /*****************************************/
@@ -140,6 +141,34 @@ Gnum                            coarvertnum)
 /* The edge array building subroutines. */
 /*                                      */
 /****************************************/
+
+#define GRAPHQUOTIENTDATA           GraphQuotientData
+#define GRAPHQUOTIENTTHREAD         GraphQuotientThread
+#define GRAPHQUOTIENTITERDECL                                           \
+  Gnum                coarhashmax;                                      \
+  Gnum                coarhashmsk;                                      \
+  Gnum                coarhashnbr;                                      \
+  const Gnum * restrict const       finecoartax = coarptr->finecoartax; \
+  const Gnum * const                frsttax = coarptr->frsttax;         \
+  const Gnum * const                nexttax = coarptr->nexttax;
+#define GRAPHQUOTIENTITERINIT                                                              \
+    coarhashmax = thrdptr->coarhashmax;                                                    \
+    coarhashmsk = thrdptr->coarhashsiz - 1;                                                \
+    coarhashnbr = 0;                                /* Start from scratch in hash table */ \
+    finevertnum = frsttax[coarvertnum];             /* Coarse vertices are never empty */  \
+    do {
+#define GRAPHQUOTIENTITERHADD                                                                                        \
+              coarhashnbr ++;                                                                                        \
+              if (coarhashnbr > coarhashmax) {    /* Table should not be filled-in to capacity */                    \
+                if (graphQuotientHashResize (&thrdptr->coarhashtab, &coarhashmax, &coarhashmsk, coarvertnum) != 0) { \
+                  errorPrint (STRINGIFY (GRAPHQUOTIENTEDGENAME) ": cannot resize hash table");                       \
+                  return (1);                                                                                        \
+                }                                                                                                    \
+                coarhashtab = thrdptr->coarhashtab;                                                                  \
+              }
+#define GRAPHQUOTIENTITERNEXT                                                          \
+      finevertnum = nexttax[finevertnum];         /* Get next fine vertex           */ \
+    } while (finevertnum != ~0);                  /* Skip to next quotiented vertex */
 
 #define GRAPHQUOTIENTEDGENAME        graphQuotientEdgeLl
 #define GRAPHQUOTIENTEDLOTAB

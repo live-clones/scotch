@@ -1,4 +1,4 @@
-/* Copyright 1992-1996,1998,2001,2004,2011-2013,2015,2018-2020,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1992-1996,1998,2001,2004,2011-2013,2015,2018-2020,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -58,6 +58,8 @@
 /**                                 to   : 30 aug 2020     **/
 /**                # Version 7.0  : from : 28 jul 2018     **/
 /**                                 to   : 23 dec 2026     **/
+/**                # Version 7.1  : from : 09 sep 2024     **/
+/**                                 to   : 18 jan 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -79,7 +81,7 @@
 #define GRAPHCOARSENHASMULT         0x0004        /* Multinode array provided                           */
 #define GRAPHCOARSENUSEMATE         0x0008        /* Matching array data provided                       */
 
-#define GRAPHCOARSENNOCOMPACT       0x1000        /* Create a non-compact graph                         */
+#define GRAPHCOARSENNOCOMPACT       0x1000        /* Create a non-compact graph [TRICK: = QUOTIENT]     */
 #define GRAPHCOARSENDETERMINISTIC   0x2000        /* Use deterministic algorithms only                  */
 #define GRAPHCOARSENNOMERGE         0x4000        /* Do not merge isolated vertices                     */
 
@@ -104,7 +106,7 @@
 
 /*+ Prime number for hashing vertex numbers. +*/
 
-#define GRAPHCOARSENHASHPRIME       1049          /*+ Prime number +*/
+#define GRAPHCOARSENHASHPRIME       17            /*+ Prime number +*/
 
 /*
 **  The type and structure definitions.
@@ -130,20 +132,12 @@ typedef struct GraphCoarsenMulti_ {
   Gnum                      vertnum[2];           /*+ Numbers of the collapsed vertices of a multinode +*/
 } GraphCoarsenMulti;
 
-/*+ A table made of such elements is used during
-    coarsening to build the edge array of the new
-    graph, after the labeling of the vertices.    +*/
-
-typedef struct GraphCoarsenHash_ {
-  Gnum                      vertorgnum;           /*+ Origin vertex (i.e. pass) number +*/
-  Gnum                      vertendnum;           /*+ Other end vertex number          +*/
-  Gnum                      edgenum;              /*+ Number of corresponding edge     +*/
-} GraphCoarsenHash;
+#if (defined SCOTCH_GRAPH_COARSEN) || (defined SCOTCH_GRAPH_MATCH)
 
 /*+ The thread-specific data block. +*/
 
 typedef struct GraphCoarsenThread_ {
-  GraphCoarsenHash *        coarhashtab;          /*+ End vertex hash table (may be local)                    +*/
+  GraphQuotientHash *       coarhashtab;          /*+ End vertex hash table (may be local)                    +*/
   Gnum                      coarvertnnd;          /*+ After-last coarse vertex number                         +*/
   Gnum                      coarvertbas;          /*+ Minimum coarse vertex number                            +*/
   Gnum                      coarvertnbr;          /*+ Number of coarse vertices to date                       +*/
@@ -182,16 +176,18 @@ typedef struct GraphCoarsenData_ {
   Context *                 contptr;              /*+ Execution context                               +*/
 } GraphCoarsenData;
 
+#endif /* (defined SCOTCH_GRAPH_COARSEN) || (defined SCOTCH_GRAPH_MATCH) */
+
 /*
 **  The function prototypes.
 */
 
 #ifdef SCOTCH_GRAPH_COARSEN
 #ifndef GRAPHCOARSENNOTHREAD
-static void                 graphCoarsenEdgeCt  (const GraphCoarsenData * restrict const, GraphCoarsenThread * restrict const);
+static int                  graphCoarsenEdgeCt  (const GraphCoarsenData * restrict const, GraphCoarsenThread * restrict const);
 #endif /* GRAPHCOARSENNOTHREAD */
-static void                 graphCoarsenEdgeLl  (const GraphCoarsenData * restrict const, GraphCoarsenThread * restrict const);
-static void                 graphCoarsenEdgeLu  (const GraphCoarsenData * restrict const, GraphCoarsenThread * restrict const);
+static int                  graphCoarsenEdgeLl  (const GraphCoarsenData * restrict const, GraphCoarsenThread * restrict const);
+static int                  graphCoarsenEdgeLu  (const GraphCoarsenData * restrict const, GraphCoarsenThread * restrict const);
 #endif /* SCOTCH_GRAPH_COARSEN */
 
 int                         graphCoarsen        (const Graph * restrict const, Graph * restrict const, Gnum * restrict * restrict const, GraphCoarsenMulti * restrict * restrict const, const Gnum, const double, const Gnum, const Anum * restrict const, const Anum * restrict const, const Gnum, Context * restrict const);

@@ -1,4 +1,4 @@
-/* Copyright 2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2001,2004,2006,2009,2012,2015,2018,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -33,34 +33,43 @@
 /**                                                        **/
 /**   NAME       : graph_quotient_edge.c                   **/
 /**                                                        **/
-/**   AUTHOR     : Xavier MULLER                           **/
-/**                Francois PELLEGRINI                     **/
+/**   AUTHOR     : Francois PELLEGRINI                     **/
+/**                Xavier MULLER                           **/
 /**                                                        **/
 /**   FUNCTION   : This commodity file contains the edge   **/
 /**                arrays building subroutine which is     **/
 /**                duplicated, with minor modifications,   **/
-/**                into graph_quotient.c.                  **/
+/**                into graph_quotient.c and               **/
+/**                graph_coarsen.c                         **/
 /**                                                        **/
-/**   DATES      : # Version 7.1  : from : 24 jan 2025     **/
-/**                                 to   : 01 oct 2025     **/
+/**   DATES      : # Version 4.0  : from : 17 dec 2001     **/
+/**                                 to   : 25 feb 2004     **/
+/**                # Version 5.0  : from : 13 dec 2006     **/
+/**                                 to   : 14 dec 2006     **/
+/**                # Version 5.1  : from : 30 oct 2009     **/
+/**                                 to   : 30 oct 2009     **/
+/**                # Version 6.0  : from : 28 oct 2012     **/
+/**                                 to   : 28 feb 2015     **/
+/**                # Version 7.0  : from : 28 jul 2018     **/
+/**                                 to   : 28 oct 2025     **/
+/**                # Version 7.1  : from : 24 jan 2025     **/
+/**                                 to   : 18 jan 2026     **/
 /**                                                        **/
-/**   NOTES      : # This code greatly derives from that   **/
-/**                  in "graph_coarsen_edge.c".            **/
+/**   NOTES      : # This code directly derives from that  **/
+/**                  of "graph_coarsen_edge.c", which has  **/
+/**                  been factorized.                      **/
 /**                                                        **/
 /************************************************************/
 
 static
 int
 GRAPHQUOTIENTEDGENAME (
-const GraphQuotientData * restrict const  coarptr, /* The coarptr structure is constant during all of this process */
-GraphQuotientThread * restrict const      thrdptr)
+const GRAPHQUOTIENTDATA * restrict const  coarptr, /* The coarptr structure is constant during all of this process */
+GRAPHQUOTIENTTHREAD * restrict const      thrdptr)
 {
   Gnum                coarvertnnd;
   Gnum                coarvertnum;
   Gnum                coaredgenum;
-  Gnum                coarhashmax;
-  Gnum                coarhashmsk;
-  Gnum                coarhashnbr;
 #ifndef GRAPHQUOTIENTEDGECOUNT
   Gnum                coaredloadj;                /* Edge load sum adjust with respect to fine graph edge load sum */
   Gnum                coardegrmax;
@@ -73,7 +82,6 @@ GraphQuotientThread * restrict const      thrdptr)
 #ifdef GRAPHQUOTIENTEDLOTAB
   const Gnum * restrict const       fineedlotax = finegrafptr->edlotax;
 #endif /* GRAPHQUOTIENTEDLOTAB */
-  const Gnum * restrict const       finecoartax = coarptr->finecoartax;
 #ifndef GRAPHQUOTIENTEDGECOUNT
   const Gnum * restrict const       finevelotax = finegrafptr->velotax;
   const Graph * restrict const      coargrafptr = coarptr->coargrafptr;
@@ -83,11 +91,8 @@ GraphQuotientThread * restrict const      thrdptr)
   Gnum * restrict const             coaredlotax = coargrafptr->edlotax;
 #endif /* GRAPHCOARSENEDGECOUNT */
   GraphQuotientHash * restrict      coarhashtab = thrdptr->coarhashtab; /* Hash table is thread-dependent for memory locality */
-  const Gnum * const                frsttax     = coarptr->frsttax;
-  const Gnum * const                nexttax     = coarptr->nexttax;
 
-  coarhashmax = thrdptr->coarhashmax;
-  coarhashmsk = thrdptr->coarhashsiz - 1;
+  GRAPHQUOTIENTITERDECL                           /* Variable declarations for iteration over fine vertices */
 
 #ifndef GRAPHQUOTIENTEDGECOUNT
   coaredloadj = 0;
@@ -107,9 +112,7 @@ GraphQuotientThread * restrict const      thrdptr)
     coarveloval = 0;
 #endif /* GRAPHQUOTIENTEDGECOUNT */
 
-    coarhashnbr = 0;                              /* Start from scratch in hash table         */
-    finevertnum = frsttax[coarvertnum];           /* Coarse vertices are never empty          */
-    do {                                          /* For all fine edges of multinode vertices */
+    GRAPHQUOTIENTITERINIT                         /* For all fine edges of multinode vertices */
       Gnum                fineedgenum;
 
 #ifndef GRAPHQUOTIENTEDGECOUNT                    /* If we do not only want to count */
@@ -138,14 +141,8 @@ GraphQuotientThread * restrict const      thrdptr)
 #endif /* GRAPHQUOTIENTEDGECOUNT */
               coaredgenum ++;
 
-              coarhashnbr ++;
-              if (coarhashnbr > coarhashmax) {    /* Table should not be filled-in to capacity */
-                if (graphQuotientHashResize (&thrdptr->coarhashtab, &coarhashmax, &coarhashmsk, coarvertnum) != 0) {
-                  errorPrint ("GRAPHQUOTIENTEDGENAME: cannot resize hash table");
-                  return (1);
-                }
-                coarhashtab = thrdptr->coarhashtab;
-              }
+              GRAPHQUOTIENTITERHADD               /* Account for addition into hash table, if variable-sized */
+
               break;                              /* Give up hashing */
             }
             if (coarhashtab[hashnum].coarvertend == coarvertend) { /* If coarse edge already exists */
@@ -170,8 +167,7 @@ GraphQuotientThread * restrict const      thrdptr)
         }
 #endif /* GRAPHQUOTIENTEDGECOUNT */
       }
-      finevertnum = nexttax[finevertnum];         /* Get next fine vertex           */
-    } while (finevertnum != ~0);                  /* Skip to next quotiented vertex */
+    GRAPHQUOTIENTITERNEXT                         /* Skip to next quotiented vertex */
 
 #ifndef GRAPHQUOTIENTEDGECOUNT                    /* If we do not only want to count  */
     coarvelotax[coarvertnum] = coarveloval;       /* Create coarse vertex load array  */

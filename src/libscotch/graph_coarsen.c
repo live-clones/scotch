@@ -61,7 +61,7 @@
 /**                # Version 7.0  : from : 28 jul 2018     **/
 /**                                 to   : 29 dec 2026     **/
 /**                # Version 7.1  : from : 18 aug 2023     **/
-/**                                 to   : 18 aug 2023     **/
+/**                                 to   : 18 jan 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -75,6 +75,7 @@
 #include "common.h"
 #include "arch.h"
 #include "graph.h"
+#include "graph_quotient_edge.h"
 #include "graph_coarsen.h"
 #include "graph_match.h"
 
@@ -84,22 +85,37 @@
 /*                                      */
 /****************************************/
 
-#define GRAPHCOARSENEDGENAME        graphCoarsenEdgeLl
-#define GRAPHCOARSENEDLOTAB
-#include "graph_coarsen_edge.c"
-#undef GRAPHCOARSENEDGENAME
-#undef GRAPHCOARSENEDLOTAB
+#define GRAPHQUOTIENTDATA           GraphCoarsenData
+#define GRAPHQUOTIENTTHREAD         GraphCoarsenThread
+#define GRAPHQUOTIENTITERDECL                                                                          \
+  const Gnum                                coarhashmsk = coarptr->coarhashmsk;                        \
+  const GraphCoarsenMulti * restrict const  coarmulttax = coarptr->coarmulttab - finegrafptr->baseval; \
+  const Gnum * restrict const               finecoartax = coarptr->finematetax;
+#define GRAPHQUOTIENTITERINIT                            \
+    int                 i;                               \
+    i = 0;                                               \
+    do {                                                 \
+      finevertnum = coarmulttax[coarvertnum].vertnum[i];
+#define GRAPHQUOTIENTITERHADD
+#define GRAPHQUOTIENTITERNEXT                                           \
+    } while (i ++, finevertnum != coarmulttax[coarvertnum].vertnum[1]); /* Skip to next matched vertex if both vertices not equal */
 
-#define GRAPHCOARSENEDGENAME        graphCoarsenEdgeLu
-#include "graph_coarsen_edge.c"
-#undef GRAPHCOARSENEDGENAME
+#define GRAPHQUOTIENTEDGENAME       graphCoarsenEdgeLl
+#define GRAPHQUOTIENTEDLOTAB
+#include "graph_quotient_edge.c"
+#undef GRAPHQUOTIENTEDGENAME
+#undef GRAPHQUOTIENTEDLOTAB
+
+#define GRAPHQUOTIENTEDGENAME       graphCoarsenEdgeLu
+#include "graph_quotient_edge.c"
+#undef GRAPHQUOTIENTEDGENAME
 
 #ifndef GRAPHCOARSENNOTHREAD                      /* Only relevant when threads are enabled */
-#define GRAPHCOARSENEDGENAME        graphCoarsenEdgeCt
-#define GRAPHCOARSENEDGECOUNT                     /* Local coarse edge count routine */
-#include "graph_coarsen_edge.c"
-#undef GRAPHCOARSENEDGENAME
-#undef GRAPHCOARSENEDGECOUNT
+#define GRAPHQUOTIENTEDGENAME       graphCoarsenEdgeCt
+#define GRAPHQUOTIENTEDGECOUNT                    /* Local coarse edge count routine */
+#include "graph_quotient_edge.c"
+#undef GRAPHQUOTIENTEDGENAME
+#undef GRAPHQUOTIENTEDGECOUNT
 #endif /* GRAPHCOARSENNOTHREAD */
 
 /***************************/
@@ -254,7 +270,7 @@ GraphCoarsenData * restrict const coarptr)
     }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
-    coarvendsiz = ((coarptr->flagval & GRAPHCOARSENNOCOMPACT) != 0) ? coarvertnbr : 1; /* TRICK: If not a compact graph, allocate a whole array for vendtab */
+    coarvendsiz = ((coarptr->flagval & GRAPHCOARSENNOCOMPACT) != 0) ? coarvertnbr : 1; /* TRICK: if not a compact graph, allocate a whole array for vendtab */
     coarmultsiz = ((coarptr->flagval & GRAPHCOARSENHASMULT)   == 0) ? coarvertnbr : 0; /* If coarmulttab is not user-provided, allocate it among graph data */
 
     memSet (coargrafptr, 0, sizeof (Graph));      /* Initialize coarse graph on thread 0 */
@@ -385,12 +401,12 @@ GraphCoarsenData * restrict const coarptr)
   }
 
   coarhashnbr = coarptr->coarhashmsk + 1;
-  if ((thrdptr->coarhashtab = memAlloc (coarhashnbr * sizeof (GraphCoarsenHash))) == NULL) { /* Allocate local thread memory */
+  if ((thrdptr->coarhashtab = memAlloc (coarhashnbr * sizeof (GraphQuotientHash))) == NULL) { /* Allocate local thread memory */
     errorPrint ("graphCoarsen3: out of memory (2)");
     coarptr->retutab[GRAPHCOARSENERRORSLOT (3)] = 1; /* Phase 3: allocation of hash tables; concurrent writes allowed */
   }
   else
-    memSet (thrdptr->coarhashtab, ~0, coarhashnbr * sizeof (GraphCoarsenHash)); /* Initialize (local) hash table */
+    memSet (thrdptr->coarhashtab, ~0, coarhashnbr * sizeof (GraphQuotientHash)); /* Initialize (local) hash table */
 
 #ifndef GRAPHCOARSENNOTHREAD
   if (thrdnbr > 1) {                              /* If more than one thread                                      */
@@ -425,9 +441,9 @@ GraphCoarsenData * restrict const coarptr)
       thrdptr->coaredgebas = coaredgenbr;         /* Save upper bound on local number of coarse edges for scan */
     }
     else {
-      thrdptr->coaredgebas = 0;                   /* No coarse edges accounted for yet                                */
-      graphCoarsenEdgeCt (coarptr, thrdptr);      /* Count number of coarse local edges in thrdptr->coaredgebas       */
-      memSet (thrdptr->coarhashtab, ~0, coarhashnbr * sizeof (GraphCoarsenHash)); /* Re-initialize (local) hash table */
+      thrdptr->coaredgebas = 0;                   /* No coarse edges accounted for yet                                 */
+      graphCoarsenEdgeCt (coarptr, thrdptr);      /* Count number of coarse local edges in thrdptr->coaredgebas        */
+      memSet (thrdptr->coarhashtab, ~0, coarhashnbr * sizeof (GraphQuotientHash)); /* Re-initialize (local) hash table */
     }
     thrdptr->scantab[0] = thrdptr->coaredgebas;
     threadScan (descptr, &thrdptr->scantab[0], sizeof (GraphCoarsenThread), (ThreadScanFunc) graphCoarsenScan, NULL); /* Compute scan on coarse edge indices */
@@ -630,6 +646,10 @@ Context * restrict const                      contptr) /*+ Execution context    
   int                 o;
 
 #ifdef SCOTCH_DEBUG_GRAPH1
+  if (GRAPHCOARSENNOCOMPACT != GRAPHQUOTIENTNOCOMPACT) { /* TRICK: should be the same */
+    errorPrint ("graphCoarsen: internal error");
+    return (1);
+  }
   if (coarval < 0.5L)                             /* If impossible coarsening ratio wanted */
     return (1);                                   /* We will never succeed                 */
 #endif /* SCOTCH_DEBUG_GRAPH1 */

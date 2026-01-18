@@ -1,4 +1,4 @@
-## Copyright 2004,2007-2021,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
+## Copyright 2004,2007-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 ##
 ## This file is part of the Scotch software package for static mapping,
 ## graph partitioning and sparse matrix ordering.
@@ -1412,10 +1412,11 @@ graph_clone$(OBJ)		:	graph_clone.c				\
 					graph.h
 
 graph_coarsen$(OBJ)		:	graph_coarsen.c				\
-					graph_coarsen_edge.c			\
+					graph_quotient_edge.c			\
 					module.h				\
 					common.h				\
 					graph.h					\
+					graph_quotient_edge.h			\
 					graph_coarsen.h
 
 graph_diam$(OBJ)		:	graph_diam.c				\
@@ -1487,6 +1488,7 @@ graph_match$(OBJ)		:	graph_match.c				\
 					context.h				\
 					arch.h					\
 					graph.h					\
+					graph_quotient_edge.h			\
 					graph_coarsen.h				\
 					graph_match.h
 
@@ -1495,6 +1497,7 @@ graph_quotient$(OBJ)		:	graph_quotient.c			\
 					module.h				\
 					common.h				\
 					graph.h					\
+					graph_quotient_edge.h			\
 					graph_quotient.h
 
 hall_order_hd$(OBJ)		:	hall_order_hd.c				\

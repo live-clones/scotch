@@ -1,4 +1,4 @@
-/* Copyright 2012,2015,2018-2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2012,2015,2018-2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,6 +43,8 @@
 /**                                 to   : 30 aug 2020     **/
 /**                # Version 7.0  : from : 28 jul 2018     **/
 /**                                 to   : 29 dec 2026     **/
+/**                # Version 7.1  : from : 09 sep 2024     **/
+/**                                 to   : 18 jan 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -57,6 +59,7 @@
 #include "context.h"
 #include "arch.h"
 #include "graph.h"
+#include "graph_quotient_edge.h"
 #include "graph_coarsen.h"
 #include "graph_match.h"
 

@@ -1370,6 +1370,16 @@ of which is closed by a synchronization barrier:
   graph data, and shrinks its edge array to its exact size. If this
   shrinking fails, the larger array is kept.
 \end{itemize}
+The coarse edges are counted and built by the
+\texttt{graph\lbt Coarsen\lbt EdgeCt()},
+\texttt{graph\lbt Coarsen\lbt EdgeLl()} and
+\texttt{graph\lbt Coarsen\lbt EdgeLu()} instances of the
+\texttt{graph\_\lbt quotient\_\lbt edge.c} template, which is shared
+with \texttt{graph\lbt Quotient()} (see
+Section~\ref{sec-code-graphquotient}). For coarsening, its iteration
+macros traverse the one or two fine vertices of each multinode, and
+the hash tables, which are sized after the maximum degree of the fine
+graph, are never resized.
 In the single-threaded case, the same steps are performed by
 thread~$0$ only, without barriers. When the code is compiled with
 \texttt{GRAPH\lbt COARSEN\lbt NOTHREAD}, only thread~$0$ works, the
@@ -1468,7 +1478,7 @@ which always exists, since each quotient vertex contains at least one
 fine vertex, and to traverse the list with
 \texttt{fine\lbt vert\lbt num = nexttax[fine\lbt vert\lbt num]},
 until the index equals \mbox{\texttt{-1}}. Consequently, all loops
-over these lists, including those of the
+over these lists, including the iteration macros of the
 \texttt{graph\_\lbt quotient\_\lbt edge.c} template, are
 \texttt{do}~\ldots~\texttt{while} loops, which use the first index
 without testing it.

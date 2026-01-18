@@ -56,17 +56,6 @@
 #define GRAPHQUOTIENTNOTHREAD
 #endif /* (! defined SCOTCH_PTHREAD) && (! defined GRAPHQUOTIENTNOTHREAD) */
 
-/*+ Graph option flags. Their values must be equal
-    to those defined in library.h and library_f.h  +*/
-
-#define GRAPHQUOTIENTNONE            0x0000        /*+ No options set             +*/
-
-#define GRAPHQUOTIENTNOCOMPACT       0x1000        /*+ Create a non-compact graph +*/
-
-/*+ Prime number for hashing vertex numbers. +*/
-
-#define GRAPHQUOTIENTHASHPRIME       1049          /*+ Prime number +*/
-
 /*+ Index of the error slot of a phase of the
     threaded algorithm, given the phase number
     (from 0 to 4, see graphQuotient3()): even
@@ -86,16 +75,6 @@
 */
 
 #ifdef SCOTCH_GRAPH_QUOTIENT
-
-/*+ A table made of such elements is used during
-    coarsening to build the edge array of the new
-    graph, after the labeling of the vertices.    +*/
-
-typedef struct GraphQuotientHash_ {
-  Gnum                      coarvertnum;          /*+ Origin vertex (i.e. pass) number +*/
-  Gnum                      coarvertend;          /*+ Other end vertex number          +*/
-  Gnum                      coaredgenum;          /*+ Number of corresponding edge     +*/
-} GraphQuotientHash;
 
 /*+ The thread-specific data block. +*/
 
