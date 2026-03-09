@@ -2998,6 +2998,44 @@ been successfully computed, and $1$ else. In this last case, the
 filled, but their contents is not significant.
 \end{itemize}
 
+\subsubsection{{\tt SCOTCH\_dgraphMapBuild}}
+\label{sec-lib-func-dgraphmapbuild}
+
+\begin{itemize}
+\progsyn
+
+{\tt\begin{tabular}{l@{}ll}
+int SCOTCH\_dgraphMapBuild ( & const SCOTCH\_Dgraph * & grafptr, \\
+                             & SCOTCH\_Dmapping *     & mappptr, \\
+                             & SCOTCH\_Num *          & termloctab)
+\end{tabular}}
+
+{\tt\begin{tabular}{l@{}ll}
+scotchfdgraphmapbuild ( & doubleprecision (*)   & grafdat,    \\
+                        & doubleprecision (*)   & mappdat,    \\
+                        & integer*{\it num} (*) & termloctab, \\
+                        & integer               & ierr)
+\end{tabular}}
+
+\progdes
+
+The \texttt{SCOTCH\_dgraphMapBuild} routine attaches the distributed
+mapping information provided by local \texttt{term\lbt loc\lbt tab}
+arrays to the given \texttt{SCOTCH\_\lbt Dmapping} structure pointed to
+by \texttt{mapp\lbt ptr}, which must have been initialized by
+\texttt{SCOTCH\_\lbt dgraph\lbt Map\lbt Init}.
+On each process, the \texttt{term\lbt loc\lbt tab} array holds, for
+each local vertex, the number of the terminal domain of the target
+architecture onto which it is mapped, ranging from $0$ to the number of
+terminal domains minus one. Its contents are copied, so that it can be
+freed or reused afterwards.
+
+\progret
+
+\texttt{SCOTCH\_dgraphMapBuild} returns $0$ if the partition data has
+been successfully attached, and $1$ else.
+\end{itemize}
+
 \subsubsection{{\tt SCOTCH\_dgraphMapCompute}}
 
 \begin{itemize}
