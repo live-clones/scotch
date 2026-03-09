@@ -545,6 +545,14 @@ if(BUILD_PTSCOTCH)
 
   add_test_ptscotch(test_scotch_dgraph_induce ${dat}/bump_b100000.grf)
 
+  # test_scotch_dgraph_map_build
+
+  add_exec_ptscotch(test_scotch_dgraph_map_build)
+
+  add_test_ptscotch(test_scotch_dgraph_map_build ${dat}/bump.grf)
+
+  add_test_ptscotch(test_scotch_dgraph_map_build ${dat}/bump_b100000.grf)
+
   # test_scotch_dgraph_redist
 
   add_exec_ptscotch(test_scotch_dgraph_redist)
@@ -552,6 +560,7 @@ if(BUILD_PTSCOTCH)
   add_test_ptscotch(test_scotch_dgraph_redist ${dat}/bump.grf)
 
   add_test_ptscotch(test_scotch_dgraph_redist ${dat}/bump_b100000.grf)
+
   if(BUILD_LIBSCOTCHMETIS)
     set(version 3)
 

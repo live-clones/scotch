@@ -189,6 +189,7 @@ realclean			:	clean
 					test_scotch_dgraph_order		\
 					test_scotch_dgraph_grow			\
 					test_scotch_dgraph_induce		\
+					test_scotch_dgraph_map_build		\
 					test_scotch_dgraph_redist		\
 					test_scotch_mesh_build_f		\
 					test_scotch_mesh_build_f.f90		\
@@ -266,6 +267,7 @@ CHECKPTSCOTCH = 	check_strat_par				\
 			check_scotch_dgraph_order		\
 			check_scotch_dgraph_grow		\
 			check_scotch_dgraph_induce     		\
+			check_scotch_dgraph_map_build		\
 			check_scotch_dgraph_redist		\
 			check_libparmetis_v3			\
 			check_libparmetis_dual          	\
@@ -674,6 +676,14 @@ check_scotch_dgraph_induce	:	test_scotch_dgraph_induce
 
 test_scotch_dgraph_induce	:	test_scotch_dgraph_induce.c	\
 					$(SCOTCHLIBDIR)/libptscotch$(LIB)
+
+##
+
+check_scotch_dgraph_map_build	:	test_scotch_dgraph_map_build
+					$(EXECP3) ./test_scotch_dgraph_map_build data/bump.grf
+					$(EXECP3) ./test_scotch_dgraph_map_build data/bump_b100000.grf
+
+test_scotch_dgraph_map_build	:	test_scotch_dgraph_map_build.c
 
 ##
 
