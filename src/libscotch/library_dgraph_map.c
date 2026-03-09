@@ -34,6 +34,7 @@
 /**   NAME       : library_dgraph_map.c                    **/
 /**                                                        **/
 /**   AUTHOR     : Francois PELLEGRINI                     **/
+/**              : Xavier MULLER                           **/
 /**                                                        **/
 /**   FUNCTION   : This module is the API for the distri-  **/
 /**                buted graph mapping routines of the     **/
@@ -45,6 +46,8 @@
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
 /**                                 to   : 14 dec 2026     **/
+/**                # Version 7.1  : from : 09 mar 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -111,6 +114,109 @@ const SCOTCH_Dgraph * const grafptr,
 SCOTCH_Dmapping * const     mappptr)
 {
   dmapExit (&((LibDmapping *) mappptr)->m);
+}
+
+/* This routine attaches a user-provided mapping
+** to the given opaque mapping.
+** It returns:
+** - 0   : on success.
+** - !0  : on error.
+*/
+
+int
+SCOTCH_dgraphMapBuild (
+const SCOTCH_Dgraph * const libgrafptr,           /*+ Graph with user mapping    +*/
+SCOTCH_Dmapping * const     libmappptr,           /*+ Mapping structure to build +*/
+SCOTCH_Num * const          termloctab)           /*+ User mapping array         +*/
+{
+  Gnum                domnnbr;
+  Anum                domnnum;
+  ArchDom *           domnloctab;
+  DmappingFrag *      fraglocptr;
+  Anum *              partloctab;
+  Gnum                vertlocadj;
+  Gnum                vertlocnum;
+  Gnum *              vnumloctab;
+  ArchDom             domorgdat;
+  int                 cheklocval;
+  int                 chekglbval;
+
+  Dgraph * restrict const       grafptr    = (Dgraph *) CONTEXTOBJECT (libgrafptr);
+  LibDmapping * restrict const  mappptr    = (LibDmapping *) libmappptr;
+  Arch * restrict const         archptr    = (Arch *) &mappptr->m.archdat;
+  const Gnum                    vertlocnbr = grafptr->vertlocnbr;
+
+  archDomFrst ((Arch *) archptr, &domorgdat);
+  domnnbr = archDomSize ((Arch *) archptr, &domorgdat);
+
+  if (termloctab == NULL) {
+    errorPrint (STRINGIFY (SCOTCH_dgraphMapBuild) ": invalid parameters (1)");
+    return (1);
+  }
+#ifdef SCOTCH_DEBUG_DGRAPH1
+  for (vertlocnum = 0; vertlocnum < vertlocnbr; vertlocnum ++) {
+    if ((termloctab[vertlocnum] < 0) || (termloctab[vertlocnum] >= domnnbr)) {
+      errorPrint (STRINGIFY (SCOTCH_dgraphMapBuild) ": invalid parameters (2)");
+      return (1);
+    }
+  }
+#endif /* SCOTCH_DEBUG_DGRAPH1 */
+
+  cheklocval = 0;
+  fraglocptr = NULL;
+  domnloctab = NULL;
+  partloctab = NULL;
+  if (((fraglocptr = memAlloc (sizeof (DmappingFrag)))         == NULL) ||
+      ((domnloctab = memAlloc (sizeof (ArchDom) * domnnbr))    == NULL) ||
+      ((partloctab = memAlloc (sizeof (Anum)    * vertlocnbr)) == NULL) || /* Has to be cloned because will be freed by Scotch */
+      ((vnumloctab = memAlloc (sizeof (Gnum)    * vertlocnbr)) == NULL)) {
+    if (partloctab != NULL)
+      memFree (partloctab);
+    if (domnloctab != NULL)
+      memFree (domnloctab);
+    if (fraglocptr != NULL)
+      memFree (fraglocptr);
+
+    cheklocval = 1;
+  }
+  if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, grafptr->proccomm) != MPI_SUCCESS) {
+    errorPrint (STRINGIFY (SCOTCH_dgraphMapBuild) ": communication error");
+    return (1);
+  }
+  if (chekglbval != 0) {                          /* If some process could not allocate its arrays */
+    if (cheklocval != 0)
+      errorPrint (STRINGIFY (SCOTCH_dgraphMapBuild) ": out of memory");
+    else {
+      memFree (vnumloctab);
+      memFree (partloctab);
+      memFree (domnloctab);
+      memFree (fraglocptr);
+    }
+    return (1);
+  }
+
+  for (vertlocnum = 0, vertlocadj = grafptr->procvrttab[grafptr->proclocnum];
+       vertlocnum < vertlocnbr; vertlocnum ++) {
+    partloctab[vertlocnum] = (Anum) termloctab[vertlocnum]; /* Clone mapping fragment array, as Anum's */
+    vnumloctab[vertlocnum] = vertlocadj + vertlocnum;
+  }
+
+  for (domnnum = 0; domnnum < domnnbr; domnnum ++) /* Domain array is indexed by terminal number */
+    archDomTerm (archptr, &domnloctab[domnnum], domnnum);
+
+  fraglocptr->vnumtab = vnumloctab;
+  fraglocptr->parttab = partloctab;
+  fraglocptr->domntab = domnloctab;
+  fraglocptr->nextptr = NULL;
+  fraglocptr->vertnbr = vertlocnbr;
+  fraglocptr->domnnbr = domnnbr;
+
+  mappptr->m.fragptr    = fraglocptr;
+  mappptr->m.vertlocmax =
+  mappptr->m.vertlocnbr = vertlocnbr;
+  mappptr->m.fragnbr    = 1;
+
+  return (0);
 }
 
 /* This routine saves the contents of

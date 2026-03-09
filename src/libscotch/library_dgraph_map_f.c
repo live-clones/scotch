@@ -34,6 +34,7 @@
 /**   NAME       : library_dgraph_map_f.c                  **/
 /**                                                        **/
 /**   AUTHOR     : Francois PELLEGRINI                     **/
+/**                Xavier MULLER                           **/
 /**                                                        **/
 /**   FUNCTION   : This module is the Fortran API for the  **/
 /**                parallel mapping routines of the        **/
@@ -45,6 +46,8 @@
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
 /**                                 to   : 17 dec 2026     **/
+/**                # Version 7.1  : from : 09 mar 2026     **/
+/**                                 to   : 09 mar 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -126,6 +129,21 @@ int * const                 revaptr), \
   fclose (stream);                                /* This closes filenum too */
 
   *revaptr = o;
+}
+
+/*
+**
+*/
+
+SCOTCH_FORTRAN (                        \
+DGRAPHMAPBUILD, dgraphmapbuild, (       \
+SCOTCH_Dgraph * const       grafptr,    \
+SCOTCH_Dmapping * const     mappptr,    \
+SCOTCH_Num * const          partlocptr, \
+int * const                 revaptr),   \
+(grafptr, mappptr, partlocptr, revaptr))
+{
+  *revaptr = SCOTCH_dgraphMapBuild (grafptr, mappptr, partlocptr);
 }
 
 /*
