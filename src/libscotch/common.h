@@ -59,6 +59,8 @@
 /**                                 to   : 24 jun 2021     **/
 /**                # Version 7.0  : from : 03 jun 2018     **/
 /**                                 to   : 29 dec 2026     **/
+/**                # Version 7.1  : from : 14 jul 2026     **/
+/**                                 to   : 14 jul 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -185,6 +187,7 @@
 #define memFree(ptr)                free ((char *) (ptr))
 #endif /* ((defined COMMON_MEMORY_TRACE) || (defined COMMON_MEMORY_CHECK)) */
 
+#define memAlloca(size)             alloca (size)
 #define memSet(ptr,val,siz)         memset ((void *) (ptr), (val), (siz))
 #define memCpy(dst,src,siz)         memcpy ((void *) (dst), (void *) (src), (siz))
 #define memMov(dst,src,siz)         memmove ((void *) (dst), (void *) (src), (siz))
