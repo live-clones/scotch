@@ -178,19 +178,19 @@
 */
 
 #if ((defined COMMON_MEMORY_TRACE) || (defined COMMON_MEMORY_CHECK))
-#define memAlloc(size)              memAllocRecord ((size) | 8)
-#define memRealloc(ptr,size)        memReallocRecord ((ptr), ((size) | 8))
+#define memAlloc(size)              memAllocRecord ((size_t) ((size) | 8))
+#define memRealloc(ptr,size)        memReallocRecord ((ptr), (size_t) ((size) | 8))
 #define memFree(ptr)                memFreeRecord ((void *) (ptr))
 #else /* ((defined COMMON_MEMORY_TRACE) || (defined COMMON_MEMORY_CHECK)) */
-#define memAlloc(size)              malloc ((size) | 8) /* For platforms which return NULL for malloc(0) */
-#define memRealloc(ptr,size)        realloc ((ptr), ((size) | 8))
+#define memAlloc(size)              malloc ((size_t) ((size) | 8)) /* For platforms which return NULL for malloc(0) */
+#define memRealloc(ptr,size)        realloc ((ptr), (size_t) ((size) | 8))
 #define memFree(ptr)                free ((char *) (ptr))
 #endif /* ((defined COMMON_MEMORY_TRACE) || (defined COMMON_MEMORY_CHECK)) */
 
-#define memAlloca(size)             alloca (size)
-#define memSet(ptr,val,siz)         memset ((void *) (ptr), (val), (siz))
-#define memCpy(dst,src,siz)         memcpy ((void *) (dst), (void *) (src), (siz))
-#define memMov(dst,src,siz)         memmove ((void *) (dst), (void *) (src), (siz))
+#define memAlloca(siz)              alloca ((size_t) (siz))
+#define memSet(ptr,val,siz)         memset ((void *) (ptr), (val), (size_t) (siz))
+#define memCpy(dst,src,siz)         memcpy ((void *) (dst), (void *) (src), (size_t) (siz))
+#define memMov(dst,src,siz)         memmove ((void *) (dst), (void *) (src), (size_t) (siz))
 
 #ifndef MIN
 #define MIN(x,y)                    (((x) < (y)) ? (x) : (y))
