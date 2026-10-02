@@ -51,7 +51,7 @@
 /**                # Version 7.0  : from : 04 aug 2018     **/
 /**                                 to   : 21 dec 2026     **/
 /**                # Version 7.1  : from : 18 aug 2023     **/
-/**                                 to   : 18 aug 2023     **/
+/**                                 to   : 02 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # The definitions of MPI_Gather and     **/
 /**                  MPI_Gatherv indicate that elements in **/
@@ -90,10 +90,10 @@ static
 int
 dgraphGatherAll3 (
 Gnum * const                senddattab,
-const Gnum                  sendcntnbr,
+const Cnum                  sendcntnbr,
 Gnum * const                recvdattab,
-Gnum * const                recvcnttab,
-Gnum * const                recvdsptab,
+Cnum * const                recvcnttab,
+Cnum * const                recvdsptab,
 const int                   rootnum,
 MPI_Comm                    comm)
 {
@@ -122,8 +122,8 @@ const int                     protnum)            /* -1 means allgather */
   Gnum *              vertloctax;                 /* Temporary vertex array if graph is not compact [norestrict]        */
   Gnum                edgelocnbr;                 /* Size of temporary distributed edge array                           */
   Gnum *              edgeloctab;                 /* Temporary edge array if distributed graph not compact [norestrict] */
-  Gnum *              recvcnttab;                 /* Count array for gather operations [norestrict]                     */
-  Gnum *              recvdsptab;                 /* Displacement array for gather operations [norestrict]              */
+  Cnum *              recvcnttab;                 /* Count array for gather operations [norestrict]                     */
+  Cnum *              recvdsptab;                 /* Displacement array for gather operations [norestrict]              */
   int                 cheklocval;
   int                 chekglbval;
 
@@ -193,8 +193,8 @@ const int                     protnum)            /* -1 means allgather */
 
   if (cheklocval == 0) {
     if (memAllocGroup ((void **) (void *)
-                       &recvcnttab, (size_t) (dgrfptr->procglbnbr * sizeof (Gnum)), /* Allocated for non-roots too but don't care as these are very small */
-                       &recvdsptab, (size_t) (dgrfptr->procglbnbr * sizeof (Gnum)),
+                       &recvcnttab, (size_t) (dgrfptr->procglbnbr * sizeof (Cnum)), /* Allocated for non-roots too but don't care as these are very small */
+                       &recvdsptab, (size_t) (dgrfptr->procglbnbr * sizeof (Cnum)),
                        &vertloctax, (size_t) (vertlocnbr          * sizeof (Gnum)),
                        &edgeloctab, (size_t) (edgelocnbr          * sizeof (Gnum)), NULL) == NULL) {
       errorPrint ("dgraphGatherAll2: out of memory (3)");
@@ -281,8 +281,8 @@ const int                     protnum)            /* -1 means allgather */
         Gnum                vertnnd;
         Gnum                edgedlt;
 
-        for (vertnum = dgrfptr->procdsptab[procnum] + 1,
-             vertnnd = dgrfptr->proccnttab[procnum] + vertnum,
+        for (vertnum = (Gnum) dgrfptr->procdsptab[procnum] + 1,
+             vertnnd = (Gnum) dgrfptr->proccnttab[procnum] + vertnum,
              edgedlt = verttax[vertnum - 1] - baseval;
              vertnum < vertnnd; vertnum ++)
           verttax[vertnum] += edgedlt;
@@ -364,13 +364,16 @@ const int                     protnum)            /* -1 means allgather */
 
     for (procnum = 0, edgenum = baseval;          /* Build arrays for MPI_Gatherv on edge arrays */
          procnum < dgrfptr->procglbnbr; procnum ++) {
-      recvcnttab[procnum] = verttax[dgrfptr->procdsptab[procnum] + dgrfptr->proccnttab[procnum]] -
-                            verttax[dgrfptr->procdsptab[procnum]]; /* verttax used twice since centralized graph is compact */
-      recvdsptab[procnum] = edgenum;
-      edgenum += recvcnttab[procnum];
+      Gnum                edgetmp;
+
+      edgetmp = verttax[dgrfptr->procdsptab[procnum] + dgrfptr->proccnttab[procnum]] -
+                verttax[dgrfptr->procdsptab[procnum]]; /* verttax used twice since centralized graph is compact */
+      recvdsptab[procnum] = (Cnum) edgenum;
+      recvcnttab[procnum] = (Cnum) edgetmp;
+      edgenum += edgetmp;
     }
 #ifdef SCOTCH_DEBUG_DGRAPH2
-    if ((recvdsptab[dgrfptr->procglbnbr - 1] + recvcnttab[dgrfptr->procglbnbr - 1]) != (cgrfptr->edgenbr + baseval)) {
+    if ((Gnum) (recvdsptab[dgrfptr->procglbnbr - 1] + recvcnttab[dgrfptr->procglbnbr - 1]) != (cgrfptr->edgenbr + baseval)) {
       errorPrint ("dgraphGatherAll2: internal error (2)");
       return (1);
     }

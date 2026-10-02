@@ -1,4 +1,4 @@
-/* Copyright 1997,1998,2005,2006,2010,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1997,1998,2005,2006,2010,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -49,6 +49,8 @@
 /**                                 to   : 12 aug 2010     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
 /**                                 to   : 29 sep 2025     **/
+/**                # Version 7.1  : from : 05 oct 2026     **/
+/**                                 to   : 05 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -149,14 +151,14 @@ FILE * const                  stream)
                  grafptr->procngbtab[procngbnum]);
       fprintf (stream, "\n  procrcvtab:");
       for (procngbnum = 0; procngbnum < grafptr->procglbnbr; procngbnum ++)
-        fprintf (stream, " %d",
-                 grafptr->procrcvtab[procngbnum]);
-      fprintf (stream, "\n  procsndnbr: %d",
-               grafptr->procsndnbr);
+        fprintf (stream, " " GNUMSTRING,
+                 (Gnum) grafptr->procrcvtab[procngbnum]);
+      fprintf (stream, "\n  procsndnbr: " GNUMSTRING,
+               (Gnum) grafptr->procsndnbr);
       fprintf (stream, "\n  procsndtab:");
       for (procngbnum = 0; procngbnum < grafptr->procglbnbr; procngbnum ++)
-        fprintf (stream, " %d",
-                 grafptr->procsndtab[procngbnum]);
+        fprintf (stream, " " GNUMSTRING,
+                 (Gnum) grafptr->procsndtab[procngbnum]);
       fprintf (stream, "\n  degrglbmax: " GNUMSTRING,
                (Gnum) grafptr->degrglbmax);
       fprintf (stream, "\n");

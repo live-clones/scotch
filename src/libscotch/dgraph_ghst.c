@@ -55,6 +55,8 @@
 /**                                 to   : 21 nov 2011     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
 /**                                 to   : 18 nov 2026     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 02 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -91,10 +93,11 @@ Dgraph * restrict const     grafptr,              /* Graph structure  */
 const int                   flagval)              /* Replacement flag */
 {
   int                       procngbnbr;           /* Number of neighboring processes             */
-  int * restrict            procsndtab;
-  Gnum                      procsndnbr;
+  Cnum * restrict           procsndtab;
+  Cnum                      procsndnbr;
   int * restrict            procsidtab;           /* Send index array                            */
-  int                       procsidnbr;           /* Number of entries in send index array       */
+  Gnum                      procsidsiz;           /* Size of send index array                    */
+  Gnum                      procsidnbr;           /* Number of entries in send index array       */
   Gnum                      vertsidnum;           /* Last vertex index in send index array       */
   Gnum                      vertlocmin;           /* Smallest index of local vertices            */
   Gnum                      vertlocmax;           /* Largest index of local vertices, + 1        */
@@ -110,7 +113,7 @@ const int                   flagval)              /* Replacement flag */
   Gnum                      reduglbtab[3];
   int                       cheklocval;
 
-  const Gnum * restrict const procvrttab = grafptr->procvrttab;
+  const Cnum * restrict const procvrttab = grafptr->procvrttab;
   const Gnum * restrict const vertloctax = grafptr->vertloctax;
   const Gnum * restrict const vendloctax = grafptr->vendloctax;
   const Gnum * restrict const edgeloctax = grafptr->edgeloctax; /* Pointer to original edgeloctax array */
@@ -137,11 +140,12 @@ const int                   flagval)              /* Replacement flag */
         grafptr->flagval |= DGRAPHFREEEDGEGST;    /* It is edgegsttax which will free edloloctax if edge arrays are grouped */
     }
   }
+  procsidsiz = grafptr->edgelocnbr + grafptr->vertlocnbr; /* Probable upper bound on send array */
   if ((cheklocval == 0) &&
       (memAllocGroup ((void **) (void *)
-                      &procsidtab, (size_t) ((grafptr->edgelocnbr + grafptr->vertlocnbr) * sizeof (int)),
-                      &vertsidtab, (size_t) (grafptr->procglbnbr                         * sizeof (Gnum)),
-                      &sortloctab, (size_t) ((grafptr->edgelocnbr + 1)                   * sizeof (DgraphGhstSort)), NULL) == NULL)) {
+                      &procsidtab, (size_t) (procsidsiz                * sizeof (int)),
+                      &vertsidtab, (size_t) (grafptr->procglbnbr       * sizeof (Gnum)),
+                      &sortloctab, (size_t) ((grafptr->edgelocnbr + 1) * sizeof (DgraphGhstSort)), NULL) == NULL)) {
     errorPrint ("dgraphGhst: out of memory (2)");
     cheklocval = 1;
   }
@@ -159,8 +163,8 @@ const int                   flagval)              /* Replacement flag */
   vertlocmin = procvrttab[grafptr->proclocnum];
   vertlocmax = procvrttab[grafptr->proclocnum + 1];
   vertlocbas = vertlocmin - grafptr->baseval;
-  memSet (grafptr->procrcvtab, 0, grafptr->procglbnbr * sizeof (int));
-  memSet (grafptr->procsndtab, 0, grafptr->procglbnbr * sizeof (int));
+  memSet (grafptr->procrcvtab, 0, grafptr->procglbnbr * sizeof (Cnum));
+  memSet (grafptr->procsndtab, 0, grafptr->procglbnbr * sizeof (Cnum));
   memSet (vertsidtab,         ~0, grafptr->procglbnbr * sizeof (Gnum));
 
   edgegsttax = grafptr->edgegsttax;
@@ -210,18 +214,39 @@ const int                   flagval)              /* Replacement flag */
           procsndtab[procngbnum] ++;              /* One more vertex to send to this neighbor */
 
           while ((vertlocnum - vertsidnum) >= (Gnum) DGRAPHGHSTSIDMAX) { /* If Gnum range too long for int */
+#ifdef SCOTCH_DEBUG_DGRAPH2
+            if (procsidnbr >= procsidsiz) {
+              errorPrint ("dgraphGhst: internal error (1)");
+              goto fail;
+            }
+#endif /* SCOTCH_DEBUG_DGRAPH2 */
             procsidtab[procsidnbr ++] = -DGRAPHGHSTSIDMAX; /* Decrease by maximum int distance             */
             vertsidnum               += DGRAPHGHSTSIDMAX;
           }
           if (vertsidnum != vertlocnum) {         /* If communication concerns new local vertex   */
+#ifdef SCOTCH_DEBUG_DGRAPH2
+            if (procsidnbr >= procsidsiz) {
+              errorPrint ("dgraphGhst: internal error (2)");
+              goto fail;
+            }
+#endif /* SCOTCH_DEBUG_DGRAPH2 */
             procsidtab[procsidnbr ++] = - (vertlocnum - vertsidnum); /* Encode jump in procsidtab */
             vertsidnum = vertlocnum;              /* Current local vertex is last send vertex     */
           }
+#ifdef SCOTCH_DEBUG_DGRAPH2
+          if (procsidnbr >= procsidsiz) {
+            errorPrint ("dgraphGhst: internal error (3)");
+            goto fail;
+          }
+#endif /* SCOTCH_DEBUG_DGRAPH2 */
           procsidtab[procsidnbr ++] = procngbnum; /* Send this vertex data to this processor */
         }
       }
     }
   }
+#ifdef SCOTCH_DEBUG_DGRAPH2
+fail:
+#endif /* SCOTCH_DEBUG_DGRAPH2 */
 
   vertgstnum = grafptr->vertlocnnd;               /* No ghost vertices yet     */
   procngbnbr = 0;                                 /* No neighbor processes yet */
@@ -242,7 +267,7 @@ const int                   flagval)              /* Replacement flag */
 #ifdef SCOTCH_DEBUG_DGRAPH2
         if ((procngbnum > grafptr->procglbnbr) || /* If we have skipped a neighbor to which we have to send something */
             (procsndtab[procngbnum] != 0)) {
-          errorPrint ("dgraphGhst: internal error (1)");
+          errorPrint ("dgraphGhst: internal error (4)");
           if (dgraphAllreduceMaxSum (reduloctab, reduglbtab, 2, 1, grafptr->proccomm) != 0)
             errorPrint ("dgraphGhst: communication error (3)");
           memFree (procsidtab);                   /* Free group leader */
@@ -252,7 +277,7 @@ const int                   flagval)              /* Replacement flag */
       }
 #ifdef SCOTCH_DEBUG_DGRAPH2
       if (procsndtab[procngbnum] == 0) {          /* If we had in fact no edges to send to this neighbor */
-        errorPrint ("dgraphGhst: internal error (2)");
+        errorPrint ("dgraphGhst: internal error (5)");
         if (dgraphAllreduceMaxSum (reduloctab, reduglbtab, 2, 1, grafptr->proccomm) != 0)
           errorPrint ("dgraphGhst: communication error (4)");
         return (1);
@@ -305,7 +330,7 @@ const int                   flagval)              /* Replacement flag */
 
 #ifdef SCOTCH_DEBUG_DGRAPH2
   if (dgraphHaloCheck (grafptr) != 0) {
-    errorPrint ("dgraphGhst: internal error (3)");
+    errorPrint ("dgraphGhst: internal error (6)");
     return (1);
   }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */

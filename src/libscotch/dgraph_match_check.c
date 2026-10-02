@@ -45,6 +45,8 @@
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
 /**                                 to   : 28 oct 2026     **/
+/**                # Version 7.1  : from : 03 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -97,7 +99,7 @@ DgraphMatchData * restrict const    mateptr)
   const Gnum * restrict const               edgegsttax = grafptr->edgegsttax;
   const Gnum * restrict const               vertloctax = grafptr->vertloctax;
   const Gnum * restrict const               vendloctax = grafptr->vendloctax;
-  int * restrict const                      nsndidxtab = mateptr->c.nsndidxtab;
+  Cnum * restrict const                     nsndidxtab = mateptr->c.nsndidxtab;
 
   baseval = grafptr->baseval;
 
@@ -161,7 +163,7 @@ DgraphMatchData * restrict const    mateptr)
     if (vertglbend < 0) {                         /* If end vertex is remote */
       Gnum                edgelocnum;
       Gnum                vertgstend;
-      int                 vsndidxnum;
+      Cnum                vsndidxnum;
       int                 procngbnum;
 
       edgelocnum = -2 - vertglbend;

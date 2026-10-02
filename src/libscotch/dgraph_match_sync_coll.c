@@ -45,6 +45,8 @@
 /**                                 to   : 27 dec 2021     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
 /**                                 to   : 24 dec 2026     **/
+/**                # Version 7.1  : from : 03 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -54,6 +56,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "dgraph.h"
 #include "dgraph_coarsen.h"
 #include "dgraph_match.h"
@@ -86,10 +89,10 @@ DgraphMatchData * restrict  mateptr)              /* [norestrict:async] */
   int                 procngbnbr;
   int                 procngbidx;
   int                 procngbnum;
-  int * restrict      vsndcnttab;
-  int * restrict      vrcvcnttab;
-  int * restrict      vsnddsptab;
-  int * restrict      vrcvdsptab;
+  Cnum * restrict     vsndcnttab;
+  Cnum * restrict     vrcvcnttab;
+  Cnum * restrict     vsnddsptab;
+  Cnum * restrict     vrcvdsptab;
 
   Dgraph * const                      grafptr    = mateptr->c.finegrafptr; /* [norestrict:async] */
   const int * restrict const          procngbtab = grafptr->procngbtab;
@@ -102,7 +105,7 @@ DgraphMatchData * restrict  mateptr)              /* [norestrict:async] */
   Gnum * restrict const               queuloctab = mateptr->queuloctab;
   Gnum * restrict const               mategsttax = mateptr->mategsttax;
   DgraphCoarsenMulti * restrict const multloctab = mateptr->c.multloctab;
-  int * restrict const                nsndidxtab = mateptr->c.nsndidxtab;
+  Cnum * restrict const               nsndidxtab = mateptr->c.nsndidxtab;
   DgraphCoarsenVert * const           vsnddattab = mateptr->c.vsnddattab; /* [norestrict:async] */
 
   procngbnbr = grafptr->procngbnbr;
@@ -126,7 +129,7 @@ DgraphMatchData * restrict  mateptr)              /* [norestrict:async] */
   for (procngbnum = 0; procngbnum < procngbnbr; procngbnum ++) /* Reset indices for sending messages */
     nsndidxtab[procngbnum] = mateptr->c.vsnddsptab[procngbtab[procngbnum]];
 
-  vertlocadj = grafptr->procvrttab[grafptr->proclocnum] - grafptr->baseval;
+  vertlocadj = (Gnum) grafptr->procvrttab[grafptr->proclocnum] - grafptr->baseval;
   for (queulocnum = 0, queulocnbr = mateptr->queulocnbr; queulocnum < queulocnbr; queulocnum ++) {
     Gnum                vertlocnum;
     Gnum                vertgstnum;
@@ -134,7 +137,7 @@ DgraphMatchData * restrict  mateptr)              /* [norestrict:async] */
     Gnum                mategstnum;
     Gnum                mateglbnum;
     int                 procngbnum;
-    int                 vsndidxnum;
+    Cnum                vsndidxnum;
 
     vertlocnum = queuloctab[queulocnum];          /* Get local vertex index  */
     mategstnum = mategsttax[vertlocnum];          /* Get mate (edge ?) index */
@@ -190,7 +193,7 @@ DgraphMatchData * restrict  mateptr)              /* [norestrict:async] */
     vsnddattab[vsndidxnum].datatab[1] = mateglbnum;
   }
 
-  memSet (vsnddsptab, 0, 3 * grafptr->procglbnbr * sizeof (int)); /* TRICK: resets vsnddsptab, vsndcnttab, vrcvdsptab */
+  memSet (vsnddsptab, 0, 3 * grafptr->procglbnbr * sizeof (Cnum)); /* TRICK: resets vsnddsptab, vsndcnttab, vrcvdsptab */
   for (procngbnum = 0; procngbnum < procngbnbr; procngbnum ++) {
     int                 procglbnum;
 
@@ -200,11 +203,11 @@ DgraphMatchData * restrict  mateptr)              /* [norestrict:async] */
     vsndcnttab[procglbnum] = 2 * (nsndidxtab[procngbnum] - mateptr->c.vsnddsptab[procglbnum]);
   }
 
-  if (MPI_Alltoall (vsndcnttab, 1, MPI_INT, vrcvcnttab, 1, MPI_INT, grafptr->proccomm) != MPI_SUCCESS) {
+  if (MPI_Alltoall (vsndcnttab, 1, CNUM_MPI, vrcvcnttab, 1, CNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphMatchSyncColl: communication error (2)");
     return (1);
   }
-  if (MPI_Alltoallv (vsnddattab,            vsndcnttab, vsnddsptab, GNUM_MPI,
+  if (commAlltoallv (vsnddattab,            vsndcnttab, vsnddsptab, GNUM_MPI,
                      mateptr->c.vrcvdattab, vrcvcnttab, vrcvdsptab, GNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphMatchSyncColl: communication error (3)");
     return (1);
@@ -217,7 +220,7 @@ DgraphMatchData * restrict  mateptr)              /* [norestrict:async] */
   for (procngbidx = 0; procngbidx < procngbnbr; procngbidx ++) {
     int                 procngbnum;
     int                 procglbnum;
-    int                 vrcvidxnnd;
+    Cnum                vrcvidxnnd;
     int                 requrcvnum;
     int                 requnxtnum;               /* Index of location where to pack requests to process when all messages arrive */
 
@@ -317,8 +320,8 @@ DgraphMatchData * restrict  mateptr)              /* [norestrict:async] */
   for (procngbidx = 0; procngbidx < procngbnbr; procngbidx ++) {
     int                 procngbnum;
     int                 procglbnum;
-    int                 vsndidxnnd;
-    int                 vsndidxnum;
+    Cnum                vsndidxnnd;
+    Cnum                vsndidxnum;
 
     DgraphCoarsenVert * restrict const  vrcvdattab = mateptr->c.vrcvdattab; /* Local restrict pointer only once data received */
 
@@ -351,7 +354,7 @@ DgraphMatchData * restrict  mateptr)              /* [norestrict:async] */
     }
   }
 
-  if (MPI_Alltoallv (mateptr->c.vrcvdattab, vrcvcnttab, vrcvdsptab, GNUM_MPI,
+  if (commAlltoallv (mateptr->c.vrcvdattab, vrcvcnttab, vrcvdsptab, GNUM_MPI,
                      vsnddattab,            vsndcnttab, vsnddsptab, GNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphMatchSyncColl: communication error (3)");
     return (1);
@@ -360,8 +363,8 @@ DgraphMatchData * restrict  mateptr)              /* [norestrict:async] */
   for (procngbidx = 0; procngbidx < procngbnbr; procngbidx ++) {
     int                 procngbnum;
     int                 procglbnum;
-    int                 vrcvidxnnd;
-    int                 vrcvidxnum;
+    Cnum                vrcvidxnnd;
+    Cnum                vrcvidxnum;
 
     procngbnum = (procngbidx + mateptr->c.procngbnxt) % procngbnbr;
     procglbnum = procngbtab[procngbnum];

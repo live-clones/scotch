@@ -1117,12 +1117,14 @@ dgraph_band$(OBJ)		:	dgraph_band.c				\
 					dgraph_band_grow.c			\
 					module.h				\
 					common.h				\
+					comm.h					\
 					context.h				\
 					dgraph.h
 
 dgraph_build$(OBJ)		:	dgraph_build.c				\
 					module.h				\
 					common.h				\
+					comm.h					\
 					dgraph.h				\
 					dgraph_allreduce.h			\
 					dgraph_build.h
@@ -1147,6 +1149,7 @@ dgraph_check$(OBJ)		:	dgraph_check.c				\
 dgraph_coarsen$(OBJ)		:	dgraph_coarsen.c			\
 					module.h				\
 					common.h				\
+					comm.h					\
 					context.h				\
 					dgraph.h				\
 					dgraph_allreduce.h			\
@@ -1203,6 +1206,7 @@ dgraph_halo$(OBJ)		:	dgraph_halo.c				\
 					dgraph_halo_fill.c			\
 					module.h				\
 					common.h				\
+					comm.h					\
 					dgraph.h				\
 					dgraph_halo.h
 
@@ -1214,6 +1218,7 @@ dgraph_induce$(OBJ)		:	dgraph_induce.c				\
 dgraph_io_load$(OBJ)		:	dgraph_io_load.c			\
 					module.h				\
 					common.h				\
+					comm.h					\
 					graph.h					\
 					dgraph.h				\
 					dgraph_allreduce.h			\
@@ -1242,6 +1247,7 @@ dgraph_match_check$(OBJ)	:	dgraph_match_check.c			\
 dgraph_match_sync_coll$(OBJ)	:	dgraph_match_sync_coll.c		\
 					module.h				\
 					common.h				\
+					comm.h					\
 					dgraph.h				\
 					dgraph_coarsen.h			\
 					dgraph_match.h
@@ -1249,6 +1255,7 @@ dgraph_match_sync_coll$(OBJ)	:	dgraph_match_sync_coll.c		\
 dgraph_match_sync_ptop$(OBJ)	:	dgraph_match_sync_ptop.c		\
 					module.h				\
 					common.h				\
+					comm.h					\
 					context.h				\
 					dgraph.h				\
 					dgraph_coarsen.h			\
@@ -1257,17 +1264,20 @@ dgraph_match_sync_ptop$(OBJ)	:	dgraph_match_sync_ptop.c		\
 dgraph_quotient$(OBJ)		:	dgraph_quotient.c			\
 					module.h				\
 					common.h				\
+					comm.h					\
 					dgraph.h
 
 dgraph_redist$(OBJ)		:	dgraph_redist.c				\
 					module.h				\
 					common.h				\
+					comm.h					\
 					graph.h					\
 					dgraph.h
 
 dgraph_scatter$(OBJ)		:	dgraph_scatter.c			\
 					module.h				\
 					common.h				\
+					comm.h					\
 					graph.h					\
 					dgraph.h
 

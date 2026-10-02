@@ -53,6 +53,8 @@
 /**                                 to   : 27 dec 2021     **/
 /**                # Version 7.0  : from : 14 jan 2020     **/
 /**                                 to   : 24 dec 2026     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -64,6 +66,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "dgraph.h"
 #include "dgraph_allreduce.h"
 #include "dgraph_coarsen.h"
@@ -87,18 +90,18 @@ Dgraph * restrict const             coargrafptr)  /*+ Coarse graph to build     
   int                 procngbnbr;
   int                 procngbnum;
   int                 procngbnxt;
-  int                 vertrcvnbr;
-  int                 vertsndnbr;
+  Cnum                vertrcvnbr;
+  Cnum                vertsndnbr;
   Gnum                vertlocnbr;
   Gnum                vertgstnbr;
-  int                 vdsprcvnum;
-  int                 vdspsndnum;
+  Cnum                vdsprcvnum;
+  Cnum                vdspsndnum;
   byte *              bufftab;
   size_t              buffsiz;
 
   const int * restrict const  fineprocngbtab = finegrafptr->procngbtab;
-  const int * restrict const  fineprocrcvtab = finegrafptr->procrcvtab;
-  const int * restrict const  fineprocsndtab = finegrafptr->procsndtab;
+  const Cnum * restrict const fineprocrcvtab = finegrafptr->procrcvtab;
+  const Cnum * restrict const fineprocsndtab = finegrafptr->procsndtab;
 
   vertlocnbr = finegrafptr->vertlocnbr;
   vertgstnbr = finegrafptr->vertgstnbr;
@@ -114,11 +117,11 @@ Dgraph * restrict const             coargrafptr)  /*+ Coarse graph to build     
   coarptr->thrdtab    = NULL;
 
   if ((coarptr->coarprvptr = memAllocGroup ((void **) (void *) /* Allocate distributed coarse graph private data */
-                                            &coargrafptr->procdsptab, (size_t) ((procglbnbr + 1) * sizeof (Gnum)),
-                                            &coargrafptr->proccnttab, (size_t) (procglbnbr       * sizeof (Gnum)),
+                                            &coargrafptr->procdsptab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)),
+                                            &coargrafptr->proccnttab, (size_t) (procglbnbr       * sizeof (Cnum)),
                                             &coargrafptr->procngbtab, (size_t) (procglbnbr       * sizeof (int)),
-                                            &coargrafptr->procrcvtab, (size_t) (procglbnbr       * sizeof (int)),
-                                            &coargrafptr->procsndtab, (size_t) (procglbnbr       * sizeof (int)), NULL)) == NULL) {
+                                            &coargrafptr->procrcvtab, (size_t) (procglbnbr       * sizeof (Cnum)),
+                                            &coargrafptr->procsndtab, (size_t) (procglbnbr       * sizeof (Cnum)), NULL)) == NULL) {
     errorPrint ("dgraphCoarsenInit: out of memory (1)");
     return (1);
   }
@@ -145,8 +148,8 @@ Dgraph * restrict const             coargrafptr)  /*+ Coarse graph to build     
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
   if (memAllocGroup ((void **) (void *)           /* Data used up to edge exchange phase at coarse graph build time */
-                     &coarptr->nrcvidxtab, (size_t) (procngbnbr * sizeof (int)),
-                     &coarptr->vrcvdsptab, (size_t) ((procglbnbr + 1) * sizeof (int)), /* TRICK: "+1" for size count */
+                     &coarptr->nrcvidxtab, (size_t) (procngbnbr * sizeof (Cnum)),
+                     &coarptr->vrcvdsptab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)), /* TRICK: "+1" for size count */
                      &coarptr->coargsttax, (size_t) (vertgstnbr * sizeof (Gnum)),
                      &coarptr->procgsttax, (size_t) (vertrcvnbr * sizeof (int)), /* TRICK: Only purely ghost part of array will be used */
                      &coarptr->vrcvdattab, (size_t) (vertrcvnbr * sizeof (DgraphCoarsenVert)), NULL) == NULL) {
@@ -155,10 +158,10 @@ Dgraph * restrict const             coargrafptr)  /*+ Coarse graph to build     
     return (1);
   }
 
-  buffsiz = 2 * MAX ((procngbnbr * sizeof (MPI_Request)), (procglbnbr * sizeof (int)));
+  buffsiz = 2 * MAX ((procngbnbr * sizeof (MPI_Request)), (procglbnbr * sizeof (Cnum)));
   if (memAllocGroup ((void **) (void *)           /* Data released after coarse vertex index exchange phase */
-                     &coarptr->nsndidxtab, (size_t) (procngbnbr * sizeof (int)),
-                     &coarptr->vsnddsptab, (size_t) ((procglbnbr + 1) * sizeof (int)), /* TRICK: "+1" for size count check */
+                     &coarptr->nsndidxtab, (size_t) (procngbnbr * sizeof (Cnum)),
+                     &coarptr->vsnddsptab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)), /* TRICK: "+1" for size count check */
                      &bufftab,             (size_t) buffsiz,
                      &coarptr->dcntloctab, (size_t) (procglbnbr * sizeof (DgraphCoarsenCount)),
                      &coarptr->dcntglbtab, (size_t) (procglbnbr * sizeof (DgraphCoarsenCount)),
@@ -176,7 +179,7 @@ Dgraph * restrict const             coargrafptr)  /*+ Coarse graph to build     
 #endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
   coarptr->nrcvreqtab = (MPI_Request *) (void *) bufftab; /* TRICK: point-to-point requests and collective arrays share same space */
   coarptr->nsndreqtab = coarptr->nrcvreqtab + procngbnbr;
-  coarptr->vrcvcnttab = (int *) (void *) bufftab;
+  coarptr->vrcvcnttab = (Cnum *) (void *) bufftab;
   coarptr->vsndcnttab = coarptr->vrcvcnttab + procglbnbr;
 
   for (procglbnum = 0, vdsprcvnum = vdspsndnum = 0; /* Build communication index arrays */
@@ -247,15 +250,15 @@ DgraphCoarsenData * restrict const  coarptr)
   const int                     procngbnbr = grafptr->procngbnbr;
   const int * restrict const    procngbtab = grafptr->procngbtab;
   Gnum * restrict const         coargsttax = coarptr->coargsttax;
-  int * restrict const          vsndcnttab = coarptr->vsndcnttab;
-  int * restrict const          vrcvdsptab = coarptr->coargrafptr->procrcvtab; /* TRICK: use coarse graph procrcvtab and procsndtab */
-  int * restrict const          vsnddsptab = coarptr->coargrafptr->procsndtab;
-  int * restrict const          nrcvidxtab = coarptr->nrcvidxtab;
-  int * restrict const          nsndidxtab = coarptr->nsndidxtab;
+  Cnum * restrict const         vsndcnttab = coarptr->vsndcnttab;
+  Cnum * restrict const         vrcvdsptab = coarptr->coargrafptr->procrcvtab; /* TRICK: use coarse graph procrcvtab and procsndtab */
+  Cnum * restrict const         vsnddsptab = coarptr->coargrafptr->procsndtab;
+  Cnum * restrict const         nrcvidxtab = coarptr->nrcvidxtab;
+  Cnum * restrict const         nsndidxtab = coarptr->nsndidxtab;
 
-  memSet (vsndcnttab, 0, grafptr->procglbnbr * sizeof (int));
-  memSet (vrcvdsptab, 0, grafptr->procglbnbr * sizeof (int));
-  memSet (vsnddsptab, 0, grafptr->procglbnbr * sizeof (int));
+  memSet (vsndcnttab, 0, grafptr->procglbnbr * sizeof (Cnum));
+  memSet (vrcvdsptab, 0, grafptr->procglbnbr * sizeof (Cnum));
+  memSet (vsnddsptab, 0, grafptr->procglbnbr * sizeof (Cnum));
   for (procngbnum = 0; procngbnum < procngbnbr; procngbnum ++) {
     int                 procglbnum;
 
@@ -265,21 +268,21 @@ DgraphCoarsenData * restrict const  coarptr)
     vsnddsptab[procglbnum] = 2 * coarptr->vsnddsptab[procglbnum];
   }
 
-  if (MPI_Alltoall (vsndcnttab, 1, MPI_INT, coarptr->vrcvcnttab, 1, MPI_INT, proccomm) != MPI_SUCCESS) {
+  if (MPI_Alltoall (vsndcnttab, 1, CNUM_MPI, coarptr->vrcvcnttab, 1, CNUM_MPI, proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphCoarsenBuildColl: communication error (1)");
     return (1);
   }
-  if (MPI_Alltoallv (coarptr->vsnddattab, vsndcnttab,          vsnddsptab, GNUM_MPI,
+  if (commAlltoallv (coarptr->vsnddattab, vsndcnttab,          vsnddsptab, GNUM_MPI,
                      coarptr->vrcvdattab, coarptr->vrcvcnttab, vrcvdsptab, GNUM_MPI, proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphCoarsenBuildColl: communication error (2)");
     return (1);
   }
 
   for (procngbnum = 0; procngbnum < procngbnbr; procngbnum ++) { /* For all received data chunks */
-    int                 vrcvidxnnd;
-    int                 vrcvidxnum;
+    Cnum                vrcvidxnnd;
+    Cnum                vrcvidxnum;
     int                 procglbnum;
-    int                 statsiz;
+    Cnum                statsiz;
 
     const DgraphCoarsenVert * restrict const  vrcvdattab = coarptr->vrcvdattab; /* After data is received */
 
@@ -323,10 +326,10 @@ DgraphCoarsenData * restrict const  coarptr)
   const int                     procngbnbr = grafptr->procngbnbr;
   const int * restrict const    procngbtab = grafptr->procngbtab;
   Gnum * restrict const         coargsttax = coarptr->coargsttax;
-  const int * restrict const    vrcvdsptab = coarptr->vrcvdsptab;
-  const int * restrict const    vsnddsptab = coarptr->vsnddsptab;
-  int * restrict const          nrcvidxtab = coarptr->nrcvidxtab;
-  int * restrict const          nsndidxtab = coarptr->nsndidxtab;
+  const Cnum * restrict const   vrcvdsptab = coarptr->vrcvdsptab;
+  const Cnum * restrict const   vsnddsptab = coarptr->vsnddsptab;
+  Cnum * restrict const         nrcvidxtab = coarptr->nrcvidxtab;
+  Cnum * restrict const         nsndidxtab = coarptr->nsndidxtab;
 
   if (procngbnbr > 0) {                           /* If we have neighbors to communication with */
     procngbnum = coarptr->procngbnxt;             /* Post receives in descending order          */
@@ -335,7 +338,7 @@ DgraphCoarsenData * restrict const  coarptr)
 
       procngbnum = (procngbnum + (procngbnbr - 1)) % procngbnbr; /* Pre-decrement neighbor rank */
       procglbnum = procngbtab[procngbnum];
-      if (MPI_Irecv (coarptr->vrcvdattab + vrcvdsptab[procglbnum], 2 * (vrcvdsptab[procglbnum + 1] - vrcvdsptab[procglbnum]), GNUM_MPI,
+      if (commIrecv (coarptr->vrcvdattab + vrcvdsptab[procglbnum], 2 * (vrcvdsptab[procglbnum + 1] - vrcvdsptab[procglbnum]), GNUM_MPI,
                      procglbnum, TAGCOARSEN, proccomm, &coarptr->nrcvreqtab[procngbnum]) != MPI_SUCCESS) {
         errorPrint ("dgraphCoarsenBuildPtop: communication error (1)");
         return (1);
@@ -347,7 +350,7 @@ DgraphCoarsenData * restrict const  coarptr)
       int                 procglbnum;
 
       procglbnum = procngbtab[procngbnum];
-      if (MPI_Isend (coarptr->vsnddattab + vsnddsptab[procglbnum], 2 * (nsndidxtab[procngbnum] - vsnddsptab[procglbnum]), GNUM_MPI,
+      if (commIsend (coarptr->vsnddattab + vsnddsptab[procglbnum], 2 * (nsndidxtab[procngbnum] - vsnddsptab[procglbnum]), GNUM_MPI,
                      procglbnum, TAGCOARSEN, proccomm, &coarptr->nsndreqtab[procngbnum]) != MPI_SUCCESS) {
         errorPrint ("dgraphCoarsenBuildPtop: communication error (2)");
         return (1);
@@ -357,11 +360,11 @@ DgraphCoarsenData * restrict const  coarptr)
   }
 
   for (vrcvreqnbr = procngbnbr; vrcvreqnbr > 0; vrcvreqnbr --) { /* For all pending receive requests */
-    int                 vrcvidxnnd;
-    int                 vrcvidxnum;
+    Cnum                vrcvidxnnd;
+    Cnum                vrcvidxnum;
     int                 procngbnum;
     MPI_Status          statdat;
-    int                 statsiz;
+    Cnum                statsiz;
     int                 o;
 
 #ifdef SCOTCH_DEBUG_DGRAPH2
@@ -372,7 +375,7 @@ DgraphCoarsenData * restrict const  coarptr)
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
     if ((o != MPI_SUCCESS) ||
-        (MPI_Get_count (&statdat, GNUM_MPI, &statsiz) != MPI_SUCCESS)) {
+        (commGetcount (&statdat, GNUM_MPI, &statsiz) != MPI_SUCCESS)) {
       errorPrint ("dgraphCoarsenBuildPtop: communication error (3)");
       return (1);
     }
@@ -445,7 +448,7 @@ Gnum                                coaredgelocnum,
 Gnum * restrict const               coaredloloctax,
 const Gnum                          vertlocadj,   /* Fine vertex local adjustment */
 const Gnum * restrict const         coargsttax,
-int * restrict const                ercvdsptab,
+Cnum * restrict const               ercvdsptab,
 const Gnum * restrict const         ercvdattab,
 const int * restrict const          procgsttax,
 DgraphCoarsenHash * restrict const  coarhashtab,
@@ -471,7 +474,7 @@ const Gnum                          coarhashmsk)
     Gnum                edgelocnnd;
     Gnum                degrlocval;
     int                 procngbnum;
-    int                 ercvidxnum;
+    Cnum                ercvidxnum;
 
     coarvelolocval += (veloloctax != NULL) ? veloloctax[vertlocnum] : 1;
     for (edgelocnum = vertloctax[vertlocnum], edgelocnnd = vendloctax[vertlocnum]; /* Loop on edges of first (and sometimes second) local mate */
@@ -599,7 +602,7 @@ DgraphCoarsenData * restrict const  coarptr)
   const Gnum                          vertlocadj     = finegrafptr->procvrttab[finegrafptr->proclocnum] - finegrafptr->baseval;
   const int * restrict const          procgsttax     = coarptr->procgsttax;
   const Gnum * restrict const         ercvdattab     = coarptr->ercvdattab;
-  int * restrict const                ercvdsptab     = coarptr->ercvdsptab; /* Use global displacement data */
+  Cnum * restrict const               ercvdsptab     = coarptr->ercvdsptab; /* Use global displacement data */
   DgraphCoarsenMulti * restrict const multloctax     = coarptr->multloctab - finegrafptr->baseval;
   const Gnum                          multlocadj     = coargrafptr->procdsptab[finegrafptr->proclocnum] - finegrafptr->baseval;
   Gnum * restrict const               coarvertloctax = coargrafptr->vertloctax;
@@ -695,7 +698,7 @@ DgraphCoarsenData * restrict const  coarptr)
   Gnum                          coardegrlocmax;
   DgraphCoarsenHash * restrict  coarhashtab;      /* Table for merging vertex edges to same multinode */
   size_t                        coarhashsiz;      /* Size of hash table                               */
-  int * restrict                ercvdsptab;
+  Cnum * restrict               ercvdsptab;
   int                           procngbnum;
   int                           o;
 
@@ -704,7 +707,7 @@ DgraphCoarsenData * restrict const  coarptr)
   Dgraph * restrict const             finegrafptr    = coarptr->finegrafptr;
   Dgraph * restrict const             coargrafptr    = coarptr->coargrafptr;
   const Gnum * restrict const         coargsttax     = coarptr->coargsttax;
-  const Gnum                          vertlocadj     = finegrafptr->procvrttab[finegrafptr->proclocnum] - finegrafptr->baseval;
+  const Gnum                          vertlocadj     = (Gnum) finegrafptr->procvrttab[finegrafptr->proclocnum] - finegrafptr->baseval;
   const int * restrict const          procgsttax     = coarptr->procgsttax;
   const int                           procngbnbr     = finegrafptr->procngbnbr;
   const Gnum * restrict const         ercvdattab     = coarptr->ercvdattab;
@@ -730,7 +733,7 @@ DgraphCoarsenData * restrict const  coarptr)
   coarhashsiz = (coarhashmsk + 1) * sizeof (DgraphCoarsenHash); /* TRICK: (coarhashmsk + 1) is power of two */
   if (memAllocGroup ((void **) (void *)
                      &coarhashtab, (size_t) coarhashsiz,
-                     &ercvdsptab,  (size_t) (procngbnbr * sizeof (int)), NULL) == NULL) {
+                     &ercvdsptab,  (size_t) (procngbnbr * sizeof (Cnum)), NULL) == NULL) {
     errorPrint ("dgraphCoarsenBuildThr: out of memory");
     goto fail2;
   }
@@ -751,7 +754,7 @@ DgraphCoarsenData * restrict const  coarptr)
     coaredgelocbas += coarptr->thrdtab[thrdnum].edgelocsum; /* Skip all local edges for this thread    */
     for (procngbnum = 0; procngbnum < procngbnbr; procngbnum ++) {
       if (coarptr->ercvcnttab[procngbnum] > 0) {  /* If we have received data from this neighbor */
-        int                 ercvdspidx;           /* Start index of neighbor sub-array           */
+        Cnum                ercvdspidx;           /* Start index of neighbor sub-array           */
 
         ercvdspidx = coarptr->ercvdsptab[procngbnum];
         ercvdsptab[procngbnum] = ercvdspidx + ercvdattab[ercvdspidx + (2 * thrdnum) - 1]; /* Get start index for thread slot       */
@@ -824,29 +827,29 @@ DgraphCoarsenData * restrict const  coarptr)
 {
   Gnum                          vendlocsiz;       /* Size of local vertex end array (if any) */
   Gnum                          edgelocsiz;       /* Size of local coarse edge array         */
-  int                           ercvdatsiz;       /* Size of adjacency receive data array    */
-  int                           esnddatsiz;       /* Size of adjacency send data array       */
+  Cnum                          ercvdatsiz;       /* Size of adjacency receive data array    */
+  Cnum                          esnddatsiz;       /* Size of adjacency send data array       */
   Gnum * restrict               ercvdattab;       /* Adjacency receive data array            */
   Gnum * restrict               esnddattab;       /* Adjacency send data array               */
-  int * restrict                ercvcnttab;       /* Adjacency receive count array           */
-  int * restrict                esndcnttab;       /* Adjacency send count array              */
-  int * restrict                ercvdsptab;       /* Adjacency receive displacement array    */
-  int * restrict                esnddsptab;       /* Adjacency send displacement array       */
-  int                           ercvdspidx;       /* Current receive displacement index      */
-  int                           esnddspidx;       /* Current send displacement index         */
+  Cnum * restrict               ercvcnttab;       /* Adjacency receive count array           */
+  Cnum * restrict               esndcnttab;       /* Adjacency send count array              */
+  Cnum * restrict               ercvdsptab;       /* Adjacency receive displacement array    */
+  Cnum * restrict               esnddsptab;       /* Adjacency send displacement array       */
+  Cnum                          ercvdspidx;       /* Current receive displacement index      */
+  Cnum                          esnddspidx;       /* Current send displacement index         */
   Gnum                          multlocnum;
   int                           procngbnum;
   int                           procnum;
   Gnum                          coarhashnbr;      /* Size of adjacency hash table            */
-  int                           vertmltval;
-  int                           edgemltval;
+  Cnum                          vertmltval;
+  Cnum                          edgemltval;
   Gnum                          reduloctab[6];
   Gnum                          reduglbtab[6];
   int                           cheklocval;
   int                           chekglbval;
 #ifdef SCOTCH_DEBUG_DGRAPH2
   Gnum                          vertlocnum;
-  int * restrict                ercvdbgtab;
+  Cnum * restrict               ercvdbgtab;
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 #if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
   Gnum                          coarlocnnd;       /* Boundary for current thread slot in neighbor    */
@@ -871,12 +874,12 @@ DgraphCoarsenData * restrict const  coarptr)
   const Gnum * restrict const               edgeloctax  = finegrafptr->edgeloctax;
   const Gnum * restrict const               edgegsttax  = finegrafptr->edgegsttax;
   const Gnum * restrict const               edloloctax  = finegrafptr->edloloctax;
-  const Gnum                                vertlocadj  = finegrafptr->procvrttab[finegrafptr->proclocnum] - finegrafptr->baseval;
-  const Gnum                                multlocadj  = coargrafptr->procdsptab[finegrafptr->proclocnum];
+  const Gnum                                vertlocadj  = (Gnum) finegrafptr->procvrttab[finegrafptr->proclocnum] - finegrafptr->baseval;
+  const Gnum                                multlocadj  = (Gnum) coargrafptr->procdsptab[finegrafptr->proclocnum];
   const DgraphCoarsenMulti * restrict const multloctab  = coarptr->multloctab;
   DgraphCoarsenVert * const                 vrcvdattab  = coarptr->vrcvdattab; /* [norestrict:async] */
   DgraphCoarsenVert * restrict const        vsnddattab  = coarptr->vsnddattab;
-  int * restrict const                      nsndidxtab  = coarptr->nsndidxtab;
+  Cnum * restrict const                     nsndidxtab  = coarptr->nsndidxtab;
 
 #ifdef SCOTCH_DEBUG_DGRAPH2
   memSet (coargsttax + finegrafptr->baseval, ~0, finegrafptr->vertgstnbr * sizeof (Gnum)); /* To ckeck no data will be left uninitialized */
@@ -943,7 +946,7 @@ DgraphCoarsenData * restrict const  coarptr)
       Gnum                edgelocnum;             /* Fine edge number to remote fine vertex */
       Gnum                ver1glbnum;             /* Global number of fine end vertex       */
       Gnum                ver1gstnum;             /* Local ghost number of fine end vertex  */
-      int                 coarsndidx;             /* Index in request send array            */
+      Cnum                coarsndidx;             /* Index in request send array            */
       int                 procngbnum;             /* Number of target process               */
 
 #if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
@@ -1076,12 +1079,12 @@ DgraphCoarsenData * restrict const  coarptr)
       ((coargrafptr->edgeloctax = memAlloc (edgelocsiz * sizeof (Gnum))) == NULL) ||
       ((coargrafptr->edloloctax = memAlloc (edgelocsiz * sizeof (Gnum))) == NULL) ||
       (memAllocGroup ((void **) (void *)
-                      &esndcnttab,  (size_t) (finegrafptr->procglbnbr * sizeof (int)),
-                      &esnddsptab,  (size_t) (finegrafptr->procglbnbr * sizeof (int)),
+                      &esndcnttab,  (size_t) (finegrafptr->procglbnbr * sizeof (Cnum)),
+                      &esnddsptab,  (size_t) (finegrafptr->procglbnbr * sizeof (Cnum)),
                       &esnddattab,  (size_t) (esnddatsiz * sizeof (Gnum)),
                       &ercvdattab,  (size_t) (ercvdatsiz * sizeof (Gnum)),
 #ifdef SCOTCH_DEBUG_DGRAPH2
-                      &ercvdbgtab,  (size_t) (finegrafptr->procglbnbr * sizeof (int)),
+                      &ercvdbgtab,  (size_t) (finegrafptr->procglbnbr * sizeof (Cnum)),
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
                       NULL) == NULL)) {
     errorPrint ("dgraphCoarsenBuild: out of memory (2)");
@@ -1114,9 +1117,9 @@ DgraphCoarsenData * restrict const  coarptr)
   for (procngbnum = procnum = 0, esnddspidx = 0;  /* Fill-in adjacency arrays to be sent to neighbor processes */
        procngbnum < procngbnbr; procngbnum ++, procnum ++) {
     int                 procglbnum;
-    int                 vrcvidxnnd;
-    int                 vrcvidxnum;
-    int                 esnddspbas;
+    Cnum                vrcvidxnnd;
+    Cnum                vrcvidxnum;
+    Cnum                esnddspbas;
 #if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
     Gnum                coarngbnbr;               /* Number of coarse vertices in neighbor process         */
     Gnum                coarngbadj;               /* Adjustment value for global coarse vertex number      */
@@ -1150,8 +1153,8 @@ DgraphCoarsenData * restrict const  coarptr)
     esnddspidx += 2 * (thrdmin - 1);              /* Reserve space for thread slot index */
 
     thrdnum = 1;
-    coarngbnbr = coargrafptr->proccnttab[procglbnum]; /* Get initial value and number of coarse vertices for this neighbor */
-    coarngbadj = coargrafptr->procdsptab[procglbnum];
+    coarngbnbr = (Gnum) coargrafptr->proccnttab[procglbnum]; /* Get initial value and number of coarse vertices for this neighbor */
+    coarngbadj = (Gnum) coargrafptr->procdsptab[procglbnum];
     coarngbnnd = coarngbadj + DATASCAN (coarngbnbr, thrdmin, 1); /* Compute first thread slot boundary */
     edgengbsum = 0;
 #endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
@@ -1212,7 +1215,7 @@ DgraphCoarsenData * restrict const  coarptr)
     goto fail;
   }
 
-  if (MPI_Alltoall (esndcnttab, 1, MPI_INT, ercvdbgtab, 1, MPI_INT, proccomm) != MPI_SUCCESS) {
+  if (MPI_Alltoall (esndcnttab, 1, CNUM_MPI, ercvdbgtab, 1, CNUM_MPI, proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphCoarsenBuild: communication error (3)");
     goto fail;
   }
@@ -1223,7 +1226,7 @@ DgraphCoarsenData * restrict const  coarptr)
     }
   }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
-  if (MPI_Alltoallv (esnddattab, esndcnttab, esnddsptab, GNUM_MPI,
+  if (commAlltoallv (esnddattab, esndcnttab, esnddsptab, GNUM_MPI,
                      ercvdattab, ercvcnttab, ercvdsptab, GNUM_MPI, proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphCoarsenBuild: communication error (4)");
 #ifdef SCOTCH_DEBUG_DGRAPH2
@@ -1341,6 +1344,7 @@ const int                             flagval,    /*+ Flag value                
 Context * restrict const              contptr)    /*+ Execution context                   +*/
 {
   DgraphMatchData           matedat;              /* Matching state data; includes coarsening handling data   */
+  Gnum                      vertglbnbr;           /* Global number of vertices in coarsened graph             */
   Gnum                      vertrcvnbr;           /* Overall number of vertices to be received from neighbors */
   Gnum                      edgercvnbr;           /* Overall number of edges to be received from neighbors    */
   Gnum                      vertsndnbr;           /* Overall number of vertices to be sent to neighbors       */
@@ -1418,8 +1422,8 @@ Context * restrict const              contptr)    /*+ Execution context         
   vertsndnbr =
   edgesndnbr = 0;
   for (procnum = 0; procnum < finegrafptr->procglbnbr; procnum ++) {
-    vertsndnbr += matedat.c.dcntloctab[procnum].vertsndnbr;
-    edgesndnbr += matedat.c.dcntloctab[procnum].edgesndnbr;
+    vertsndnbr += (Cnum) matedat.c.dcntloctab[procnum].vertsndnbr;
+    edgesndnbr += (Cnum) matedat.c.dcntloctab[procnum].edgesndnbr;
     matedat.c.dcntloctab[procnum].vertlocnbr = matedat.c.multlocnbr;
   }
   matedat.c.vertsndnbr = vertsndnbr;
@@ -1431,20 +1435,22 @@ Context * restrict const              contptr)    /*+ Execution context         
     return (2);
   }
 
+  vertglbnbr = 0;
   vertrcvnbr =
   edgercvnbr = 0;
-  coargrafptr->procdsptab[0] = finegrafptr->baseval; /* Build vertex-to-process array */
+  coargrafptr->procdsptab[0] = (Cnum) finegrafptr->baseval; /* Build vertex-to-process array */
   for (procnum = 0; procnum < finegrafptr->procglbnbr; procnum ++) {
-    Gnum                proccntval;
+    Cnum                proccntval;
 
-    vertrcvnbr += matedat.c.dcntglbtab[procnum].vertsndnbr;
-    edgercvnbr += matedat.c.dcntglbtab[procnum].edgesndnbr;
-    proccntval  = matedat.c.dcntglbtab[procnum].vertlocnbr;
+    vertrcvnbr += (Cnum) matedat.c.dcntglbtab[procnum].vertsndnbr;
+    edgercvnbr += (Cnum) matedat.c.dcntglbtab[procnum].edgesndnbr;
+    proccntval  = (Cnum) matedat.c.dcntglbtab[procnum].vertlocnbr;
+    vertglbnbr +=        matedat.c.dcntglbtab[procnum].vertlocnbr;
     coargrafptr->proccnttab[procnum] = proccntval;
     coargrafptr->procdsptab[procnum + 1] = coargrafptr->procdsptab[procnum] + proccntval;
   }
   coargrafptr->vertlocnbr = matedat.c.multlocnbr;
-  coargrafptr->vertglbnbr = coargrafptr->procdsptab[finegrafptr->procglbnbr] - finegrafptr->baseval;
+  coargrafptr->vertglbnbr = vertglbnbr;
   matedat.c.vertrcvnbr = vertrcvnbr;
   matedat.c.edgercvnbr = edgercvnbr;
 

@@ -58,6 +58,8 @@
 /**                                 to   : 31 aug 2019     **/
 /**                # Version 7.0  : from : 03 may 2019     **/
 /**                                 to   : 21 dec 2026     **/
+/**                # Version 7.1  : from : 05 oct 2026     **/
+/**                                 to   : 05 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -96,7 +98,7 @@ const Dgraph * restrict const grafptr)
   int                 procsndnum;                 /* Number of process to which to send           */
   int                 procngbsel;                 /* Value of the currently used neighbor buffers */
   int                 procngbnum;                 /* Number of current neighbor process           */
-  Gnum *              procngbtab;                 /* Array of neighbor vertex ranges              */
+  Cnum *              procdattab;                 /* Array of neighbor vertex ranges              */
   int                 procnum;
   Gnum                vertlocnum;
   Gnum                vertngbmin;                 /* Smallest vertex number of neighbor process   */
@@ -180,7 +182,7 @@ const Dgraph * restrict const grafptr)
   procrcvnum = (proclocnum + 1) % procglbnbr;     /* Compute indices of neighbors */
   procsndnum = (proclocnum - 1 + procglbnbr) % procglbnbr;
 
-  if ((procngbtab = (Gnum *) memAlloc ((procglbnbr + 1) * sizeof (Gnum))) == NULL) {
+  if ((procdattab = (Cnum *) memAlloc ((procglbnbr + 1) * sizeof (Cnum))) == NULL) {
     errorPrint ("dgraphCheck: out of memory (1)");
     cheklocval = 1;
   }
@@ -189,33 +191,33 @@ const Dgraph * restrict const grafptr)
     return (1);
   }
   if (chekglbval != 0) {
-    if (procngbtab != NULL)
-      memFree (procngbtab);
+    if (procdattab != NULL)
+      memFree (procdattab);
     return (1);
   }
 
-  MPI_Sendrecv (grafptr->procdsptab, procglbnbr + 1, GNUM_MPI, procsndnum, TAGPROCVRTTAB, /* Check vertex range array */
-                procngbtab,          procglbnbr + 1, GNUM_MPI, procrcvnum, TAGPROCVRTTAB,
+  MPI_Sendrecv (grafptr->procdsptab, procglbnbr + 1, CNUM_MPI, procsndnum, TAGPROCVRTTAB, /* Check vertex range array */
+                procdattab,          procglbnbr + 1, CNUM_MPI, procrcvnum, TAGPROCVRTTAB,
                 proccomm, &statloctab[0]);
   for (procngbnum = 0; procngbnum <= procglbnbr; procngbnum ++) {
-    if (grafptr->procdsptab[procngbnum] != procngbtab[procngbnum]) {
+    if (grafptr->procdsptab[procngbnum] != procdattab[procngbnum]) {
       errorPrint ("dgraphCheck: inconsistent communication data (5)");
       cheklocval = 1;
       break;
     }
   }
 
-  MPI_Sendrecv (grafptr->procvrttab, procglbnbr + 1, GNUM_MPI, procsndnum, TAGPROCVRTTAB, /* Check vertex range array */
-                procngbtab,          procglbnbr + 1, GNUM_MPI, procrcvnum, TAGPROCVRTTAB,
+  MPI_Sendrecv (grafptr->procvrttab, procglbnbr + 1, CNUM_MPI, procsndnum, TAGPROCVRTTAB, /* Check vertex range array */
+                procdattab,          procglbnbr + 1, CNUM_MPI, procrcvnum, TAGPROCVRTTAB,
                 proccomm, &statloctab[0]);
   for (procngbnum = 0; procngbnum <= procglbnbr; procngbnum ++) {
-    if (grafptr->procvrttab[procngbnum] != procngbtab[procngbnum]) {
+    if (grafptr->procvrttab[procngbnum] != procdattab[procngbnum]) {
       errorPrint ("dgraphCheck: inconsistent communication data (6)");
       cheklocval = 1;
       break;
     }
   }
-  memFree (procngbtab);
+  memFree (procdattab);
 
   if ((grafptr->baseval    < 0) ||                /* Elementary constraints on graph fields */
       (grafptr->vertlocnbr < 0) ||

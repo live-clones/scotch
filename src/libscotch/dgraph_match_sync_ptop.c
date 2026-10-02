@@ -1,4 +1,4 @@
-/* Copyright 2008,2009,2012,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2008,2009,2012,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -48,6 +48,8 @@
 /**                                 to   : 27 dec 2021     **/
 /**                # Version 7.0  : from : 22 oct 2021     **/
 /**                                 to   : 30 mar 2023     **/
+/**                # Version 7.1  : from : 03 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -57,6 +59,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "context.h"
 #include "dgraph.h"
 #include "dgraph_coarsen.h"
@@ -104,7 +107,7 @@ DgraphMatchData * const     mateptr)              /* [norestrict:async] */
   Gnum * restrict const               queuloctab = mateptr->queuloctab;
   Gnum * restrict const               mategsttax = mateptr->mategsttax;
   DgraphCoarsenMulti * restrict const multloctab = mateptr->c.multloctab;
-  int * restrict const                nsndidxtab = mateptr->c.nsndidxtab;
+  Cnum * restrict const               nsndidxtab = mateptr->c.nsndidxtab;
   DgraphCoarsenVert * const           vsnddattab = mateptr->c.vsnddattab; /* [norestrict:async] */
 
   procngbnbr = grafptr->procngbnbr;
@@ -131,7 +134,7 @@ DgraphMatchData * const     mateptr)              /* [norestrict:async] */
     Gnum                mategstnum;
     Gnum                mateglbnum;
     int                 procngbnum;
-    int                 vsndidxnum;
+    Cnum                vsndidxnum;
 
     vertlocnum = queuloctab[queulocnum];          /* Get local vertex index  */
     mategstnum = mategsttax[vertlocnum];          /* Get mate (edge ?) index */
@@ -193,7 +196,7 @@ DgraphMatchData * const     mateptr)              /* [norestrict:async] */
 
     procngbnum = (mateptr->c.procngbnxt + (procngbnbr - 1) - procngbidx) % procngbnbr;
     procglbnum = procngbtab[procngbnum];
-    if (MPI_Irecv (mateptr->c.vrcvdattab + mateptr->c.vrcvdsptab[procglbnum],
+    if (commIrecv (mateptr->c.vrcvdattab + mateptr->c.vrcvdsptab[procglbnum],
                    2 * (mateptr->c.vrcvdsptab[procglbnum + 1] - mateptr->c.vrcvdsptab[procglbnum]), GNUM_MPI,
                    procglbnum, TAGMATCH, grafptr->proccomm, &mateptr->c.nrcvreqtab[procngbnum]) != MPI_SUCCESS) {
       errorPrint ("dgraphMatchSyncPtop: communication error (2)");
@@ -207,7 +210,7 @@ DgraphMatchData * const     mateptr)              /* [norestrict:async] */
 
     procngbnum = (procngbidx + mateptr->c.procngbnxt) % procngbnbr;
     procglbnum = procngbtab[procngbnum];
-    if (MPI_Isend (vsnddattab + mateptr->c.vsnddsptab[procglbnum],
+    if (commIsend (vsnddattab + mateptr->c.vsnddsptab[procglbnum],
                    2 * (nsndidxtab[procngbnum] - mateptr->c.vsnddsptab[procglbnum]), GNUM_MPI,
                    procglbnum, TAGMATCH, grafptr->proccomm, &mateptr->c.nsndreqtab[procngbnum]) != MPI_SUCCESS) {
       errorPrint ("dgraphMatchSyncPtop: communication error (3)");
@@ -224,11 +227,11 @@ DgraphMatchData * const     mateptr)              /* [norestrict:async] */
   for (vrcvreqnbr = procngbnbr; vrcvreqnbr > 0; vrcvreqnbr --) { /* For all pending receive requests */
     int                 procglbnum;
     int                 procngbnum;
-    int                 vrcvidxnnd;
+    Cnum                vrcvidxnnd;
     int                 requrcvnum;
     int                 requnxtnum;               /* Index of location where to pack requests to process when all messages arrive */
     MPI_Status          statdat;
-    int                 statsiz;
+    Cnum                statsiz;
     int                 o;
 
     if (deteval) {
@@ -239,7 +242,7 @@ DgraphMatchData * const     mateptr)              /* [norestrict:async] */
       o = MPI_Waitany (procngbnbr, mateptr->c.nrcvreqtab, &procngbnum, &statdat);
 
     if ((o != MPI_SUCCESS) ||
-        (MPI_Get_count (&statdat, GNUM_MPI, &statsiz) != MPI_SUCCESS)) {
+        (commGetcount (&statdat, GNUM_MPI, &statsiz) != MPI_SUCCESS)) {
       errorPrint ("dgraphMatchSyncPtop: communication error (4)");
       return (1);
     }
@@ -257,8 +260,8 @@ DgraphMatchData * const     mateptr)              /* [norestrict:async] */
       continue;                                   /* Skip message processing   */
     }
     else {
-      Gnum                vertsndnbr;             /* Number of vertices to be sent to requesting neighbor */
-      Gnum                edgesndnbr;             /* Number of edges to be sent to requesting neighbor    */
+      Cnum                vertsndnbr;             /* Number of vertices to be sent to requesting neighbor */
+      Cnum                edgesndnbr;             /* Number of edges to be sent to requesting neighbor    */
 
       DgraphCoarsenVert * restrict const  vrcvdattab = mateptr->c.vrcvdattab; /* Local restrict pointer only when data available (has been received) */
 
@@ -372,7 +375,7 @@ DgraphMatchData * const     mateptr)              /* [norestrict:async] */
       continue;
     }
 
-    if (MPI_Irecv (vsnddattab + mateptr->c.vsnddsptab[procglbnum],
+    if (commIrecv (vsnddattab + mateptr->c.vsnddsptab[procglbnum],
                    2 * (mateptr->c.vsnddsptab[procglbnum + 1] - mateptr->c.vsnddsptab[procglbnum]), GNUM_MPI,
                    procglbnum, TAGMATCH + 1, grafptr->proccomm, &mateptr->c.nrcvreqtab[procngbnum]) != MPI_SUCCESS) {
       errorPrint ("dgraphMatchSyncPtop: communication error (7)");
@@ -383,13 +386,13 @@ DgraphMatchData * const     mateptr)              /* [norestrict:async] */
   for (procngbidx = 0; procngbidx < procngbnbr; procngbidx ++) { /* Post sends of mating requests in ascending order */
     int                 procngbnum;
     int                 procglbnum;
-    int                 vsndidxnnd;
+    Cnum                vsndidxnnd;
 
     procngbnum = (procngbidx + mateptr->c.procngbnxt) % procngbnbr;
     procglbnum = procngbtab[procngbnum];
     vsndidxnnd = mateptr->c.nrcvidxtab[procngbnum]; /* Re-send (or not) the messages we have received to acknowledge   */
     if (vsndidxnnd >= 0) {                        /* If we had received a non-empty message (but reply might be empty) */
-      int                 vsndidxnum;
+      Cnum                vsndidxnum;
 
       DgraphCoarsenVert * restrict const  vrcvdattab = mateptr->c.vrcvdattab; /* Local restrict pointer only when data available */
 
@@ -412,7 +415,7 @@ DgraphMatchData * const     mateptr)              /* [norestrict:async] */
         }
       }
 
-      if (MPI_Isend (vrcvdattab + mateptr->c.vrcvdsptab[procglbnum], 2 * (vsndidxnnd - mateptr->c.vrcvdsptab[procglbnum]), GNUM_MPI,
+      if (commIsend (vrcvdattab + mateptr->c.vrcvdsptab[procglbnum], 2 * (vsndidxnnd - mateptr->c.vrcvdsptab[procglbnum]), GNUM_MPI,
                      procglbnum, TAGMATCH + 1, grafptr->proccomm, &mateptr->c.nsndreqtab[procngbnum]) != MPI_SUCCESS) {
         errorPrint ("dgraphMatchSyncPtop: communication error (8)");
         return (1);
@@ -432,8 +435,8 @@ DgraphMatchData * const     mateptr)              /* [norestrict:async] */
     vrcvreqnbr = procngbnbr;                      /* For deterministic behavior, consider all neighbors in order, whether communicating or not */
 
   for ( ; vrcvreqnbr > 0; vrcvreqnbr --) {        /* For all pending receive requests */
-    int                 vrcvidxnnd;
-    int                 vrcvidxnum;
+    Cnum                vrcvidxnnd;
+    Cnum                vrcvidxnum;
     int                 procngbnum;
     MPI_Status          statdat;
     int                 statsiz;

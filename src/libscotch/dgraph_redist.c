@@ -42,6 +42,8 @@
 /**                                 to   : 13 sep 2012     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
 /**                                 to   : 24 dec 2026     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -53,6 +55,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "dgraph.h"
 #include "dgraph_redist.h"
 
@@ -80,22 +83,22 @@ const Gnum                  dstvertlocdlt,        /* Extra size of local vertex 
 const Gnum                  dstedgelocdlt,        /* Extra size of local edge array   */
 Dgraph * restrict const     dstgrafptr)           /* Destination distributed graph    */
 {
-  Gnum * restrict       permgsttax;
-  const Gnum * restrict permgsttmp;
-  Gnum                  permgstnbr;
-  Gnum * restrict       procdsptab;
-  Gnum * restrict       procvrttab;
-  Gnum * restrict       vadjloctab;
-  Gnum * restrict       vadjglbtab;
-  Gnum                  vadjglbnbr;
-  Gnum                  vertlocnum;
-  int                   cheklocval;
-  int                   chekglbval;
-  Gnum                  procdspval;
-  Gnum                  procvrtval;
-  int                   procglbnbr;
-  int                   procnum;
-  int                   o;
+  Gnum *              permgsttax;
+  const Gnum *        permgsttmp;
+  Gnum                permgstnbr;
+  Cnum * restrict     procdsptab;
+  Cnum * restrict     procvrttab;
+  Cnum * restrict     vadjloctab;
+  Cnum * restrict     vadjglbtab;
+  Gnum                vadjglbnbr;
+  Gnum                vertlocnum;
+  int                 cheklocval;
+  int                 chekglbval;
+  Cnum                procdspval;
+  Cnum                procvrtval;
+  int                 procglbnbr;
+  int                 procnum;
+  int                 o;
 
   if (srcpartloctax == NULL) {
     errorPrint ("dgraphRedist: part array must be provided");
@@ -118,10 +121,10 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
     vadjglbnbr = procglbnbr;
   }
   if (memAllocGroup ((void **) (void *)
-                     &procvrttab, (size_t) ((procglbnbr + 1) * sizeof (Gnum)),
-                     &procdsptab, (size_t) ((procglbnbr + 1) * sizeof (Gnum)),
-                     &vadjloctab, (size_t) (procglbnbr       * sizeof (Gnum)),
-                     &vadjglbtab, (size_t) (vadjglbnbr       * sizeof (Gnum)),
+                     &procvrttab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)),
+                     &procdsptab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)),
+                     &vadjloctab, (size_t) (procglbnbr       * sizeof (Cnum)),
+                     &vadjglbtab, (size_t) (vadjglbnbr       * sizeof (Cnum)),
                      &permgsttax, (size_t) (permgstnbr       * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("dgraphRedist: out of memory");
     cheklocval = 1;
@@ -140,24 +143,25 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
     return (1);
   }
 
-  memSet (vadjloctab, 0, procglbnbr * sizeof (Gnum));
+  memSet (vadjloctab, 0, procglbnbr * sizeof (Cnum));
 
   for (vertlocnum = srcgrafptr->baseval; vertlocnum < srcgrafptr->vertlocnnd; vertlocnum ++) /* Count number of vertices for each processor */
     vadjloctab[srcpartloctax[vertlocnum]] ++;
 
-  if (MPI_Allreduce (vadjloctab, procdsptab, procglbnbr, GNUM_MPI, MPI_SUM, srcgrafptr->proccomm) != MPI_SUCCESS) {
+  if (MPI_Allreduce (vadjloctab, procdsptab, procglbnbr, CNUM_MPI, MPI_SUM, srcgrafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphRedist: communication error (2)");
     return (1);
   }
 
-  for (procnum = 0, procdspval = procvrtval = srcgrafptr->baseval; procnum < procglbnbr; procnum ++) { /* Create vertex range arrays */
-    Gnum                      procglbval;
+  for (procnum = 0, procdspval = procvrtval = (Cnum) srcgrafptr->baseval; /* Create vertex range arrays */
+       procnum < procglbnbr; procnum ++) {
+    Cnum                procglbval;
 
     procglbval = procdsptab[procnum];
     procdsptab[procnum] = procdspval;             /* Build displacement array */
     procdspval += procglbval;
     procvrttab[procnum] = procvrtval;             /* Build vertex index array by adding vertlocdlt */
-    procvrtval += procglbval + dstvertlocdlt;
+    procvrtval += procglbval + (Cnum) dstvertlocdlt;
   }
   procdsptab[procnum] = procdspval;               /* Set end of vertex range arrays */
   procvrttab[procnum] = procvrtval;
@@ -165,7 +169,7 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
   if (srcpermgsttax == NULL) {
     permgsttax -= srcgrafptr->baseval;
 
-    if (MPI_Scan (vadjloctab, vadjglbtab, procglbnbr, GNUM_MPI, MPI_SUM, srcgrafptr->proccomm) != MPI_SUCCESS) { /* Compute permutation start indices */
+    if (MPI_Scan (vadjloctab, vadjglbtab, procglbnbr, CNUM_MPI, MPI_SUM, srcgrafptr->proccomm) != MPI_SUCCESS) { /* Compute permutation start indices */
       errorPrint ("dgraphRedist: communication error (3)");
       return (1);
     }
@@ -173,7 +177,7 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
       vadjglbtab[procnum] -= vadjloctab[procnum] - procvrttab[procnum];
 
     for (vertlocnum = srcgrafptr->baseval; vertlocnum < srcgrafptr->vertlocnnd; vertlocnum ++) /* Renumber local vertices */
-      permgsttax[vertlocnum] = vadjglbtab[srcpartloctax[vertlocnum]] ++;
+      permgsttax[vertlocnum] = (Gnum) vadjglbtab[srcpartloctax[vertlocnum]] ++;
 
     if (dgraphHaloSync (srcgrafptr, permgsttax + srcgrafptr->baseval, GNUM_MPI) != 0) {
       errorPrint ("dgraphRedist: cannot compute halo");
@@ -199,28 +203,28 @@ dgraphRedist2 (
 Dgraph * restrict const     srcgrafptr,           /* Source distributed graph           */
 const Gnum * restrict const srcpartloctax,        /* Array of process destinations      */
 const Gnum * restrict const srcpermgsttax,        /* Redistribution permutation array   */
-const Gnum * const          dstprocdsptab,        /* New distribution of graph vertices */
-const Gnum * const          dstprocvrttab,        /* New distribution of graph vertices */
+const Cnum * const          dstprocdsptab,        /* New distribution of graph vertices */
+const Cnum * const          dstprocvrttab,        /* New distribution of graph vertices */
 const Gnum                  dstvertlocdlt,        /* Extra size of local vertex array   */
 const Gnum                  dstedgelocdlt,        /* Extra size of local edge array     */
 Dgraph * restrict const     dstgrafptr)           /* Destination distributed graph      */
 {
   Gnum                      baseval;
-  int                       flveval;              /* Number of data to send per vertex                   */
-  int                       fledval;              /* Number of data to send per edge                     */
+  Cnum                      flveval;              /* Number of data to send per vertex                   */
+  Cnum                      fledval;              /* Number of data to send per edge                     */
   Gnum *                    drcvdattab;           /* Receive array for vertex and edge data [norestrict] */
   Gnum *                    drcvtmptab;           /* Copy of receive array, if vertices not in order     */
   const Gnum *              drcvdatptr;           /* Array from which received data is read [norestrict] */
   int                       drcvsrtval;           /* Flag set if vertices received in destination order  */
   Gnum *                    dsnddattab;           /* Send array for vertex and edge data [norestrict]    */
-  int * restrict            drcvcnttab;           /* Count array for received data                       */
-  int * restrict            dsndcnttab;           /* Count array for sent data                           */
-  int * restrict            drcvdsptab;           /* Displacement array for received data                */
-  int * restrict            dsnddsptab;           /* Displacement array for sent data                    */
-  int                       drcvdatnbr;           /* Amount of data to allocate                          */
-  int                       dsnddatnbr;
-  int                       drcvdatidx;
-  int                       dsnddatidx;
+  Cnum *                    drcvcnttab;           /* Count array for received data                       */
+  Cnum *                    dsndcnttab;           /* Count array for sent data                           */
+  Cnum *                    drcvdsptab;           /* Displacement array for received data                */
+  Cnum *                    dsnddsptab;           /* Displacement array for sent data                    */
+  Cnum                      drcvdatnbr;           /* Amount of data to allocate                          */
+  Cnum                      dsnddatnbr;
+  Cnum                      drcvdatidx;
+  Cnum                      dsnddatidx;
   Gnum                      srcvertlocnum;
   Gnum                      srcvertlocnnd;
   Gnum                      srcvertlocadj;
@@ -241,7 +245,7 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
   Gnum                      dstedlolocsiz;
   Gnum                      dstvertloctmp;        /* Vertex and edge numbers                             */
   Gnum                      dstedgeloctmp;
-  Gnum                      procdspval;
+  Cnum                      procdspval;
   int                       procglbnbr;
   int                       cheklocval;
   int                       chekglbval;
@@ -259,12 +263,12 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
   cheklocval = 0;
   procglbnbr = srcgrafptr->procglbnbr;
   if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph private data */
-                     &dstgrafptr->procdsptab, (size_t) ((procglbnbr + 1) * sizeof (Gnum)),
-                     &dstgrafptr->procvrttab, (size_t) ((procglbnbr + 1) * sizeof (Gnum)),
-                     &dstgrafptr->proccnttab, (size_t) (procglbnbr       * sizeof (Gnum)),
-                     &dstgrafptr->procngbtab, (size_t) (procglbnbr       * sizeof (int)),
-                     &dstgrafptr->procrcvtab, (size_t) (procglbnbr       * sizeof (int)),
-                     &dstgrafptr->procsndtab, (size_t) (procglbnbr       * sizeof (int)), NULL) == NULL) {
+                     &dstgrafptr->procdsptab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)),
+                     &dstgrafptr->procvrttab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)),
+                     &dstgrafptr->proccnttab, (size_t) (procglbnbr       * sizeof (Cnum)),
+                     &dstgrafptr->procngbtab, (size_t) (procglbnbr       * MAX (sizeof (int), sizeof (Cnum))), /* TRICK: use proccnttab and procngbtab as paired arrays of Cnum's */
+                     &dstgrafptr->procrcvtab, (size_t) (procglbnbr       * sizeof (Cnum)),
+                     &dstgrafptr->procsndtab, (size_t) (procglbnbr       * sizeof (Cnum)), NULL) == NULL) {
     errorPrint ("dgraphRedist2: out of memory (1)");
     cheklocval = 1;
   }
@@ -281,12 +285,12 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
     return (1);
   }
 
-  dsndcnttab = (int *) dstgrafptr->procdsptab;    /* TRICK: use procdsptab and procvrttab as paired send count arrays */
-  drcvcnttab = (int *) dstgrafptr->proccnttab;    /* TRICK: use proccnttab and procngbtab as paired receive arrays    */
-  dsnddsptab = (int *) dstgrafptr->procrcvtab;
-  drcvdsptab = (int *) dstgrafptr->procsndtab;
+  dsndcnttab = dstgrafptr->procdsptab;            /* TRICK: use procdsptab and procvrttab as paired send count arrays */
+  drcvcnttab = dstgrafptr->proccnttab;            /* TRICK: use proccnttab and procngbtab as paired receive arrays    */
+  dsnddsptab = dstgrafptr->procrcvtab;
+  drcvdsptab = dstgrafptr->procsndtab;
 
-  memSet (dsndcnttab, 0, procglbnbr * 2 * sizeof (int)); /* TRICK: Pairs of vertex and edge counts will be exchanged */
+  memSet (dsndcnttab, 0, procglbnbr * 2 * sizeof (Cnum)); /* TRICK: Pairs of vertex and edge counts will be exchanged */
 
   baseval = srcgrafptr->baseval;
   for (srcvertlocnum = baseval, srcvertlocnnd = srcgrafptr->vertlocnnd;
@@ -302,15 +306,15 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
       break;
     }
     dsndcnttab[2 * procngbnum] ++;                /* One more vertex */
-    dsndcnttab[2 * procngbnum + 1] += (int) degrval; /* More edges   */
+    dsndcnttab[2 * procngbnum + 1] += (Cnum) degrval; /* More edges  */
   }
   if (cheklocval != 0) {                          /* TRICK: negative counts tell all processes to abort */
     errorPrint ("dgraphRedist2: too many vertices or edges to send (1)");
-    memSet (dsndcnttab, ~0, procglbnbr * 2 * sizeof (int));
+    memSet (dsndcnttab, ~0, procglbnbr * 2 * sizeof (Cnum));
   }
 
-  if (MPI_Alltoall (dsndcnttab, 2, MPI_INT,       /* Get amounts of vertex and edge data to receive */
-                    drcvcnttab, 2, MPI_INT, srcgrafptr->proccomm) != MPI_SUCCESS) {
+  if (MPI_Alltoall (dsndcnttab, 2, CNUM_MPI,      /* Get amounts of vertex and edge data to receive */
+                    drcvcnttab, 2, CNUM_MPI, srcgrafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphRedist2: communication error (2)");
     return (1);
   }
@@ -343,9 +347,9 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
     }
 
     dsnddsptab[procnum] = dsnddatidx;
-    dsnddatidx += (int) dsndcntval;
+    dsnddatidx += (Cnum) dsndcntval;
     drcvdsptab[procnum] = drcvdatidx;
-    drcvdatidx += (int) drcvcntval;
+    drcvdatidx += (Cnum) drcvcntval;
   }
 
   dsnddatnbr = dsnddatidx;                        /* Preserve amount of data to allocate for sending and receiving */
@@ -353,8 +357,8 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
 
   if (cheklocval == 0) {                          /* If displacement arrays are complete                                */
     for (procnum = procglbnbr - 1; procnum >= 0; procnum --) { /* Compute count arrays for data send and receive arrays */
-      int                 dsnddspval;
-      int                 drcvdspval;
+      Cnum                dsnddspval;
+      Cnum                drcvdspval;
 
       dsnddspval = dsnddsptab[procnum];
       dsndcnttab[procnum] = dsnddatidx - dsnddspval;
@@ -407,10 +411,10 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
     return (1);
   }
 
-  srcvertlocadj = srcgrafptr->procvrttab[srcgrafptr->proclocnum] - baseval;
+  srcvertlocadj = (Gnum) srcgrafptr->procvrttab[srcgrafptr->proclocnum] - baseval;
   for (srcvertlocnum = baseval; srcvertlocnum < srcvertlocnnd; srcvertlocnum ++) { /* Record data to send */
     Gnum                procngbnum;
-    int                 dsnddatidx;
+    Cnum                dsnddatidx;
     Gnum                srcedgelocnum;
     Gnum                srcedgelocnnd;
     Gnum                srcdegrval;
@@ -447,13 +451,13 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
     dsnddatidx += dsndcnttab[procnum];
   }
 
-  if (MPI_Alltoallv (dsnddattab, dsndcnttab, dsnddsptab, GNUM_MPI, /* Exchange graph data */
+  if (commAlltoallv (dsnddattab, dsndcnttab, dsnddsptab, GNUM_MPI, /* Exchange graph data */
                      drcvdattab, drcvcnttab, drcvdsptab, GNUM_MPI, srcgrafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphRedist2: communication error (4)");
     return (1);
   }
 
-  dstvertlocadj = dstprocvrttab[srcgrafptr->proclocnum] - baseval;
+  dstvertlocadj = (Gnum) dstprocvrttab[srcgrafptr->proclocnum] - baseval;
   for (drcvdatidx = 0, drcvsrtval = 1, dstvertlocnum = baseval - 1; drcvdatidx < drcvdatnbr; ) {
     Gnum                dstveprlocnum;            /* Previous vertex index for testing whether received in order */
     Gnum                dstdegrval;
@@ -464,10 +468,10 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
     if (dstvertlocnum <= dstveprlocnum)           /* If vertices not received in destination order */
       drcvsrtval = 0;
 
-    dstvertloctax[dstvertlocnum] = dstdegrval;    /* Record vertex degree to compute index array */
-    dstvlblloctax[dstvertlocnum] = drcvdatidx;    /* TRICK: record data position in label array  */
+    dstvertloctax[dstvertlocnum] = dstdegrval;    /* Record vertex degree to compute index array    */
+    dstvlblloctax[dstvertlocnum] = (Gnum) drcvdatidx; /* TRICK: record data position in label array */
 
-    drcvdatidx += dstdegrval * fledval + (flveval - 2); /* Increase index by proper value */
+    drcvdatidx += (Cnum) dstdegrval * fledval + (flveval - 2); /* Increase index by proper value */
   }
 
   drcvtmptab = NULL;                              /* Assume received data can be read in place */
@@ -487,10 +491,10 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
   dstvelolocsum = (dstveloloctax != NULL) ? 0 : dstvertlocnbr; /* Set local vertex load sum if no vertex loads present         */
   for (dstvertlocnum = dstedgelocnum = baseval, dstvertlocnnd = dstvertlocnbr + baseval; /* Copy edge information in due place */
        dstvertlocnum < dstvertlocnnd; dstvertlocnum ++) {
-    int                 drcvdatidx;
+    Cnum                drcvdatidx;
     Gnum                dstdegrval;
 
-    drcvdatidx = dstvlblloctax[dstvertlocnum];
+    drcvdatidx = (Cnum) dstvlblloctax[dstvertlocnum]; /* TRICK: restore index from label array */
     dstdegrval = dstvertloctax[dstvertlocnum];
     dstvertloctax[dstvertlocnum] = dstedgelocnum;
     dstvlblloctax[dstvertlocnum] = drcvdatptr[drcvdatidx ++]; /* Set vertex label */
@@ -537,11 +541,11 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
 
   dstgrafptr->procglbnbr = procglbnbr;
   dstgrafptr->proclocnum = srcgrafptr->proclocnum;
-  memCpy (dstgrafptr->procvrttab, dstprocvrttab, (procglbnbr + 1) * sizeof (Gnum)); /* Set vertex range array (possibly with holes) */
-  memCpy (dstgrafptr->procdsptab, dstprocdsptab, (procglbnbr + 1) * sizeof (Gnum)); /* Set vertex displacement array                */
+  memCpy (dstgrafptr->procvrttab, dstprocvrttab, (procglbnbr + 1) * sizeof (Cnum)); /* Set vertex range array (possibly with holes) */
+  memCpy (dstgrafptr->procdsptab, dstprocdsptab, (procglbnbr + 1) * sizeof (Cnum)); /* Set vertex displacement array                */
   for (procnum = procglbnbr - 1, procdspval = dstprocdsptab[procglbnbr]; /* Set vertex count array                                  */
        procnum >= 0; procnum --) {
-    Gnum                procdsptmp;
+    Cnum                procdsptmp;
 
     procdsptmp = dstprocdsptab[procnum];
     dstgrafptr->proccnttab[procnum] = procdspval - procdsptmp;

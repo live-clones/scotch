@@ -1,4 +1,4 @@
-/* Copyright 1997-2000,2005,2007-2012,2015,2019,2021,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1997-2000,2005,2007-2012,2015,2019,2021,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -62,6 +62,8 @@
 /**                                 to   : 19 jun 2021     **/
 /**                # Version 7.0  : from : 03 may 2019     **/
 /**                                 to   : 29 sep 2025     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 02 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -117,6 +119,9 @@ typedef INT                 Gnum;                 /* Vertex or edge number      
 #ifndef GNUM_MPI
 #define GNUM_MPI                    COMM_INT      /* MPI type for Gnum is MPI type for INT */
 #endif /* GNUM_MPI */
+
+#define Cnum                        long long     /* TODO BROL REMOVE Temporary data types for spotting code modifications */
+#define CNUM_MPI                    MPI_LONG_LONG
 
 #ifndef GRAPHPART_MPI
 #define GRAPHPART_MPI               COMM_BYTE     /* Raw byte type for graph parts */
@@ -184,17 +189,17 @@ typedef struct Dgraph_ {
   MPI_Comm                  proccomm;             /*+ Graph communicator                                        +*/
   int                       procglbnbr;           /*+ Number of processes sharing graph data                    +*/
   int                       proclocnum;           /*+ Number of this process                                    +*/
-  Gnum *                    procvrttab;           /*+ Global array of vertex number ranges [+1,based]           +*/
-  Gnum *                    proccnttab;           /*+ Count array for local number of vertices                  +*/
-  Gnum *                    procdsptab;           /*+ Displacement array with respect to proccnttab [+1,based]  +*/
+  Cnum *                    procvrttab;           /*+ Global array of vertex number ranges [+1,based]           +*/
+  Cnum *                    proccnttab;           /*+ Count array for local number of vertices                  +*/
+  Cnum *                    procdsptab;           /*+ Displacement array with respect to proccnttab [+1,based]  +*/
   int                       procngbnbr;           /*+ Number of neighboring processes                           +*/
   int                       procngbmax;           /*+ Maximum number of neighboring processes                   +*/
   int *                     procngbtab;           /*+ Array of neighbor process numbers [sorted]                +*/
-  int *                     procrcvtab;           /*+ Number of vertices to receive in ghost vertex sub-arrays  +*/
-  int                       procsndnbr;           /*+ Overall size of local send array                          +*/
-  int *                     procsndtab;           /*+ Number of vertices to send in ghost vertex sub-arrays     +*/
+  Cnum *                    procrcvtab;           /*+ Number of vertices to receive in ghost vertex sub-arrays  +*/
+  Cnum                      procsndnbr;           /*+ Overall size of local send array                          +*/
+  Cnum *                    procsndtab;           /*+ Number of vertices to send in ghost vertex sub-arrays     +*/
   int *                     procsidtab;           /*+ Array of indices to build communication vectors (send)    +*/
-  int                       procsidnbr;           /*+ Size of the send index array                              +*/
+  Gnum                      procsidnbr;           /*+ Size of the send index array                              +*/
 } Dgraph;
 
 /*

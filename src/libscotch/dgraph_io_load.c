@@ -48,6 +48,8 @@
 /**                                 to   : 18 nov 2012     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
 /**                                 to   : 21 dec 2026     **/
+/**                # Version 7.1  : from : 03 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -59,6 +61,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "graph.h"
 #include "dgraph.h"
 #include "dgraph_allreduce.h"
@@ -419,21 +422,21 @@ const int                   protnum)              /* Root process number        
 
           vertredtax[baseval]    = edgerednum - baseval; /* First slot is number of edges */
           vertredtax[vertrednum] = (veloredtax != NULL) ? veloredsum : (vertrednnd - baseval); /* Add vertex load sum to send vertex array */
-          if (MPI_Isend (vertredtax + baseval, vertrednnd - baseval + 2, /* TRICK: "+2" and not "+1" because of space for velolocsum       */
+          if (commIsend (vertredtax + baseval, vertrednnd - baseval + 2, /* TRICK: "+2" and not "+1" because of space for velolocsum       */
                          GNUM_MPI, procnum, TAGVERTLOCTAB, grafptr->proccomm, &requtab[0]) != MPI_SUCCESS) {
             errorPrint ("dgraphLoadCent: communication error (5)");
             return (1);                           /* Dirty exit as we can do nothing */
           }
           requnbr = 1;
           if (veloredtax != NULL) {
-            if (MPI_Isend (veloredtax + baseval, vertrednnd - baseval, GNUM_MPI,
+            if (commIsend (veloredtax + baseval, vertrednnd - baseval, GNUM_MPI,
                            procnum, TAGVELOLOCTAB, grafptr->proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
               errorPrint ("dgraphLoadCent: communication error (6)");
               return (1);
             }
           }
           if (vlblredtax != NULL) {
-            if (MPI_Isend (vlblredtax + baseval, vertrednnd - baseval, GNUM_MPI,
+            if (commIsend (vlblredtax + baseval, vertrednnd - baseval, GNUM_MPI,
                            procnum, TAGVLBLLOCTAB, grafptr->proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
               errorPrint ("dgraphLoadCent: communication error (7)");
               return (1);
@@ -449,13 +452,13 @@ const int                   protnum)              /* Root process number        
             cheklocval = 1;
           }
           else {
-            if (MPI_Isend (edgeredtax + baseval, edgerednum - baseval, GNUM_MPI,
+            if (commIsend (edgeredtax + baseval, edgerednum - baseval, GNUM_MPI,
                            procnum, TAGEDGELOCTAB, grafptr->proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
               errorPrint ("dgraphLoadCent: communication error (9)");
               return (1);
             }
             if (edloredtax != NULL) {
-              if (MPI_Isend (edloredtax + baseval, edgerednum - baseval, GNUM_MPI,
+              if (commIsend (edloredtax + baseval, edgerednum - baseval, GNUM_MPI,
                              procnum, TAGEDLOLOCTAB, grafptr->proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
                 errorPrint ("dgraphLoadCent: communication error (10)");
                 return (1);
@@ -542,31 +545,31 @@ const int                   protnum)              /* Root process number        
     MPI_Request         requtab[5];
     MPI_Status          stattab[5];
     int                 requnbr;
-    int                 vertrcvnbr;               /* int because of the MPI API */
+    Cnum                vertrcvnbr;
 
-    if (MPI_Irecv (vertloctax + baseval, vertlocnbr + 2, GNUM_MPI, /* TRICK: "+2" and not "+1" because of velolocsum                      */
+    if (commIrecv (vertloctax + baseval, vertlocnbr + 2, GNUM_MPI, /* TRICK: "+2" and not "+1" because of velolocsum                      */
                    protnum, TAGVERTLOCTAB, grafptr->proccomm, &requtab[2]) != MPI_SUCCESS) { /* requtab[2] is first surely available slot */
       errorPrint ("dgraphLoadCent: communication error (10)");
       return (1);                                 /* Dirty exit as we can do nothing */
     }
     requnbr = 0;
     if (veloloctax != NULL) {
-      if (MPI_Irecv (veloloctax + baseval, vertlocnbr, GNUM_MPI,
+      if (commIrecv (veloloctax + baseval, vertlocnbr, GNUM_MPI,
                      protnum, TAGVELOLOCTAB, grafptr->proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
         errorPrint ("dgraphLoadCent: communication error (11)");
         return (1);
       }
     }
     if (vlblloctax != NULL) {
-      if (MPI_Irecv (vlblloctax + baseval, vertlocnbr, GNUM_MPI,
+      if (commIrecv (vlblloctax + baseval, vertlocnbr, GNUM_MPI,
                      protnum, TAGVLBLLOCTAB, grafptr->proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
         errorPrint ("dgraphLoadCent: communication error (12)");
         return (1);
       }
     }
 
-    MPI_Wait (&requtab[2], &stattab[2]);          /* Wait until vertloctab received   */
-    MPI_Get_count (&stattab[2], GNUM_MPI, &vertrcvnbr); /* Get size of received array */
+    MPI_Wait (&requtab[2], &stattab[2]);          /* Wait until vertloctab received  */
+    commGetcount (&stattab[2], GNUM_MPI, &vertrcvnbr); /* Get size of received array */
 #ifdef SCOTCH_DEBUG_DGRAPH2
     if (((Gnum) vertrcvnbr != 0) &&               /* vertrcvnbr == 0 in the case of abortion message */
         ((Gnum) vertrcvnbr != (vertlocnbr + 2))) { /* TRICK: "+2" and not "+1" because of velolocsum */
@@ -596,13 +599,13 @@ const int                   protnum)              /* Root process number        
         cheklocval = 1;
       }
       else {
-        if (MPI_Irecv (edgeloctax, edgelocnbr, GNUM_MPI, protnum, TAGEDGELOCTAB, grafptr->proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
+        if (commIrecv (edgeloctax, edgelocnbr, GNUM_MPI, protnum, TAGEDGELOCTAB, grafptr->proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
           errorPrint ("dgraphLoadCent: communication error (13)");
           return (1);
         }
         if (edlolocnbr != 0) {
           edloloctax = edgeloctax + edgelocnbr;
-          if (MPI_Irecv (edloloctax, edgelocnbr, GNUM_MPI, protnum, TAGEDLOLOCTAB, grafptr->proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
+          if (commIrecv (edloloctax, edgelocnbr, GNUM_MPI, protnum, TAGEDLOLOCTAB, grafptr->proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
             errorPrint ("dgraphLoadCent: communication error (14)");
             return (1);
           }

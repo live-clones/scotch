@@ -45,6 +45,8 @@
 /**                                 to   : 10 sep 2011     **/
 /**                # Version 7.0  : from : 18 jun 2023     **/
 /**                                 to   : 07 oct 2026     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -125,12 +127,12 @@ int * restrict const                            commmaxptr, /* Pointer to maximu
 int * restrict const                            commtypvalptr, /* Process will be sender or receiver                      */
 DgraphFoldCommData * restrict * restrict const  commdattabptr, /* Slots for communication                                 */
 Gnum * restrict * restrict const                commvrttabptr, /* Slots of starting global vertex send indices            */
-Gnum * restrict const                           proccnttab, /* Receive count array, for receivers                         */
+Cnum * restrict const                           proccnttab, /* Receive count array, for receivers                         */
 int * restrict const                            vertadjnbrptr, /* Number of adjustment ranges, for receivers              */
 Gnum * restrict * restrict const                vertadjtabptr, /* Pointer to global index adjustment array, for receivers */
 Gnum * restrict * restrict const                vertdlttabptr) /* Pointer to global delta adjustment array, for receivers */
 {
-  Gnum * restrict               fldproccnttab;    /* Sanitized access to proccnttab of folded graph (used as flag)  */
+  Cnum * restrict               fldproccnttab;    /* Sanitized access to proccnttab of folded graph (used as flag)  */
   DgraphFoldCommData * restrict commdattab;       /* Array of communication slots for current process               */
   Gnum * restrict               commvrttab;       /* Adday of starting global vertex indices of communication slots */
   DgraphFoldCommData * restrict procsrttab;       /* Sort array for sender and receiver processes                   */
@@ -153,8 +155,8 @@ Gnum * restrict * restrict const                vertdlttabptr) /* Pointer to glo
 
   const int                         orgprocglbnbr = grafptr->procglbnbr;
   const int                         orgproclocnum = grafptr->proclocnum;
-  const Gnum * restrict const       orgproccnttab = grafptr->proccnttab;
-  const Gnum * restrict const       orgprocvrttab = grafptr->procvrttab;
+  const Cnum * restrict const       orgproccnttab = grafptr->proccnttab;
+  const Cnum * restrict const       orgprocvrttab = grafptr->procvrttab;
 
 #ifdef SCOTCH_DEBUG_DGRAPH2
   if (orgprocglbnbr < 2) {                        /* Folding is useless when graph is on a single process */
@@ -194,8 +196,8 @@ Gnum * restrict * restrict const                vertdlttabptr) /* Pointer to glo
   }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
-  for (procnum = procsndbas; procnum < procsndnnd; procnum ++) { /* Senders will not be changed in loop  */
-    procsrttab[procnum].vertnbr = orgproccnttab[procnum]; /* All vertices of senders must be disposed of */
+  for (procnum = procsndbas; procnum < procsndnnd; procnum ++) { /* Senders will not be changed in loop         */
+    procsrttab[procnum].vertnbr = (Gnum) orgproccnttab[procnum]; /* All vertices of senders must be disposed of */
     procsrttab[procnum].procnum = (Gnum) procnum;
   }
   intSort2asc1 (procsrttab + procsndbas, procsndnnd - procsndbas); /* Sort sender part once for good */
@@ -215,7 +217,7 @@ Gnum * restrict * restrict const                vertdlttabptr) /* Pointer to glo
                      ? DGRAPHFOLDCOMMRECV : DGRAPHFOLDCOMMSEND;
 
     for (procnum = procrcvbas; procnum < procrcvnnd; procnum ++) { /* Compute difference with respect to average for receivers */
-      procsrttab[procnum].vertnbr = orgproccnttab[procnum] - DATASIZE (grafptr->vertglbnbr, procfldnbr, procnum - procrcvbas);
+      procsrttab[procnum].vertnbr = (Gnum) orgproccnttab[procnum] - DATASIZE (grafptr->vertglbnbr, procfldnbr, procnum - procrcvbas);
       procsrttab[procnum].procnum = (Gnum) procnum;
     }
     intSort2asc1 (procsrttab + procrcvbas, procrcvnnd - procrcvbas); /* (Re)sort receiver part as may have been modified by previous loop */
@@ -258,9 +260,9 @@ Gnum * restrict * restrict const                vertdlttabptr) /* Pointer to glo
         int                 slotrcvnum;           /* First index in slot array for receiver process                  */
 
         slotrcvnum = procrcvnum * commsiz;
-        vertadjtab[slotrcvnum] = orgprocvrttab[procrcvnum]; /* Set global start index of local chunk            */
-        vertdlttab[slotrcvnum] = orgproccnttab[procrcvnum]; /* Set number of vertices to be kept in local chunk */
-        slotsndtax[slotrcvnum] = slotrcvnum;      /* First slot of receiver is active                           */
+        vertadjtab[slotrcvnum] = (Gnum) orgprocvrttab[procrcvnum]; /* Set global start index of local chunk            */
+        vertdlttab[slotrcvnum] = (Gnum) orgproccnttab[procrcvnum]; /* Set number of vertices to be kept in local chunk */
+        slotsndtax[slotrcvnum] = slotrcvnum;      /* First slot of receiver is active                                  */
       }
     }
 
@@ -331,10 +333,10 @@ Gnum * restrict * restrict const                vertdlttabptr) /* Pointer to glo
           vertrcvdlt = vertrcvnbr - vertsndnbr;   /* Compute remaining space among receivers */
       }
 
-      procsndnum = (int) procsrttab[sortsndnum].procnum; /* Get rank of sender process                                             */
-      slotsndnum = procsndnum * commsiz;          /* Get first slot of sender process                                              */
-      commsndnum = 0;                             /* Sender has not communicated yet                                               */
-      vertadjval = orgprocvrttab[procsndnum] + orgproccnttab[procsndnum] - vertsndnbr; /* Get global index of first vertex to send */
+      procsndnum = (int) procsrttab[sortsndnum].procnum; /* Get rank of sender process                                                           */
+      slotsndnum = procsndnum * commsiz;          /* Get first slot of sender process                                                            */
+      commsndnum = 0;                             /* Sender has not communicated yet                                                             */
+      vertadjval = (Gnum) orgprocvrttab[procsndnum] + (Gnum) orgproccnttab[procsndnum] - vertsndnbr; /* Get global index of first vertex to send */
 
       do {                                        /* Loop on communications to exchange chunks of vertices */
         int                 procrcvnum;
@@ -489,7 +491,7 @@ done:                                             /* A valid communication patte
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
   if (fldproccnttab != NULL) {                    /* If we are a receiver process, finalize arrays  */
-    Gnum *              fldproccntptr;            /* Pointer to current cell of proccnttab to fill  */
+    Cnum *              fldproccntptr;            /* Pointer to current cell of proccnttab to fill  */
     Gnum                fldvertlocnbr;            /* Number of vertices in folded receiver process  */
     int                 vertadjnbr;               /* Number of adjustment slots                     */
     Gnum                vertadjsum;               /* Current new starting position of current slot  */
@@ -507,9 +509,9 @@ done:                                             /* A valid communication patte
       Gnum                vertadjtmp;
       int                 slotsndnum;             /* Index of sender slot matching the receiver slot */
 
-      if (commnum == commsiz) {                   /* If reached the slots of a new receiver process */
-        *(fldproccntptr ++) = fldvertlocnbr;      /* Record number of vertices in proccnttab        */
-        fldvertlocnbr = 0;                        /* Reset number of vertices and of communications */
+      if (commnum == commsiz) {                   /* If reached the slots of a new receiver process            */
+        *(fldproccntptr ++) = (Cnum) fldvertlocnbr; /* Not larger than global count, bounded by dgraphBuild2() */
+        fldvertlocnbr = 0;                        /* Reset number of vertices and of communications            */
         commnum = 0;
       }
 
@@ -522,7 +524,7 @@ done:                                             /* A valid communication patte
       vertadjsum += vertadjtmp;
       fldvertlocnbr += vertadjtmp;
     }
-    *fldproccntptr = fldvertlocnbr;               /* Record last cell in proccnttab */
+    *fldproccntptr = (Cnum) fldvertlocnbr;        /* Record last cell in proccnttab */
 
     for (slotglbnum = vertadjnbr = 0, slotglbnbr = (commmax + 1) * orgprocglbnbr; /* Compact vertex adjustment arrays */
          slotglbnum < slotglbnbr; slotglbnum ++) {

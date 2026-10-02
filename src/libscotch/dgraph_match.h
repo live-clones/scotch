@@ -48,6 +48,8 @@
 /**                                 to   : 03 oct 2012     **/
 /**                # Version 7.0  : from : 30 mar 2023     **/
 /**                                 to   : 24 dec 2026     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 02 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -64,7 +66,7 @@ typedef struct DgraphMatchData_ {
   Gnum *                    queuloctab;           /*+ Queue of unmated local vertex                               +*/
   Gnum                      queulocnbr;           /*+ Number of enqueued unmated vertices                         +*/
   Gnum *                    procvgbtab;           /*+ Global vertex number bounds for neighboring processors [+1] +*/
-  int *                     vsnddsptab;           /*+ Work arrays for collective matching                         +*/
+  Cnum *                    vsnddsptab;           /*+ Work arrays for collective matching                         +*/
   float                     probval;              /*+ Vertex mating probability (1.0 is certain)                  +*/
 } DgraphMatchData;
 

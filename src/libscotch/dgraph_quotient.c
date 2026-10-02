@@ -56,6 +56,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "dgraph.h"
 #include "dgraph_quotient.h"
 
@@ -180,24 +181,24 @@ Context * restrict const      contptr)
   Gnum                          coarhashsiz;      /* Hash table size                                     */
   Gnum                          coarhashmax;      /* Hash table maximum number of edges                  */
   DGraphQuotientHash * restrict coarhashtab;      /* End vertex hash table                               */
-  int * restrict                dsndcnttab;       /* Count array for sent data                           */
-  int * restrict                dsnddsptab;       /* Displacement array for sent data                    */
-  int * restrict                drcvcnttab;       /* Count array for received data                       */
-  int * restrict                drcvdsptab;       /* Displacement array for received data                */
+  Cnum * restrict               dsndcnttab;       /* Count array for sent data                           */
+  Cnum * restrict               dsnddsptab;       /* Displacement array for sent data                    */
+  Cnum * restrict               drcvcnttab;       /* Count array for received data                       */
+  Cnum * restrict               drcvdsptab;       /* Displacement array for received data                */
   int                           flveval;          /* Number of data to send per vertex                   */
   int                           fledval;          /* Number of data to send per edge                     */
   Gnum *                        drcvdattab;       /* Receive array for vertex and edge data [norestrict] */
   Gnum *                        dsnddattab;       /* Send array for vertex and edge data [norestrict]    */
-  int                           drcvdatnbr;       /* Amount of data to allocate                          */
-  int                           dsnddatnbr;
-  int                           drcvdatidx;
-  int                           dsnddatidx;
+  Cnum                          drcvdatnbr;       /* Amount of data to allocate                          */
+  Cnum                          dsnddatnbr;
+  Cnum                          drcvdatidx;
+  Cnum                          dsnddatidx;
   Gnum                          dstvertlocadj;
   Gnum                          dstvertlocnbr;
   Gnum                          dstvertlocnum;
   Gnum                          dstedgelocnbr;
-  int                           dstvertloctmp;    /* Vertex and edge numbers, as (int)s                 */
-  int                           dstedgeloctmp;
+  Cnum                          dstvertloctmp;    /* Vertex and edge numbers, as (Cnum)s                 */
+  Cnum                          dstedgeloctmp;
   Gnum * restrict               dstdatidxloctab;  /* Index of data of each received fine vertex          */
   Gnum * restrict               frstloctax;       /* First received fine vertex per coarse vertex        */
   Gnum * restrict               nextloctab;       /* Next received fine vertex in coarse vertex list     */
@@ -241,12 +242,12 @@ Context * restrict const      contptr)
   coargrafptr->veloloctax -= baseval;
 
   if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph private data */
-                     &coargrafptr->procdsptab, (size_t) ((procglbnbr + 1) * sizeof (Gnum)),
-                     &coargrafptr->procvrttab, (size_t) ((procglbnbr + 1) * sizeof (Gnum)),
-                     &coargrafptr->proccnttab, (size_t) (procglbnbr       * sizeof (Gnum)),
+                     &coargrafptr->procdsptab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)),
+                     &coargrafptr->procvrttab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)),
+                     &coargrafptr->proccnttab, (size_t) (procglbnbr       * sizeof (Cnum)),
                      &coargrafptr->procngbtab, (size_t) (procglbnbr       * sizeof (int)),
-                     &coargrafptr->procrcvtab, (size_t) (procglbnbr       * sizeof (int)),
-                     &coargrafptr->procsndtab, (size_t) (procglbnbr       * sizeof (int)), NULL) == NULL) {
+                     &coargrafptr->procrcvtab, (size_t) (procglbnbr       * sizeof (Cnum)),
+                     &coargrafptr->procsndtab, (size_t) (procglbnbr       * sizeof (Cnum)), NULL) == NULL) {
     errorPrint ("dgraphQuotient: out of memory (2)");
     goto fail1;
   }
@@ -258,13 +259,13 @@ Context * restrict const      contptr)
   }
 
   if ((memAllocGroup ((void **) (void *)
-                      &dsndcnttab, (size_t) ((procglbnbr * 2) * sizeof (int)),
-                      &drcvcnttab, (size_t) ((procglbnbr * 2) * sizeof (int)), NULL) == NULL) ||
+                      &dsndcnttab, (size_t) ((procglbnbr * 2) * sizeof (Cnum)),
+                      &drcvcnttab, (size_t) ((procglbnbr * 2) * sizeof (Cnum)), NULL) == NULL) ||
       ((fineprocloctax = memAlloc (finegrafptr->vertlocnbr * sizeof (int))) == NULL)) {
     errorPrint ("dgraphQuotient: out of memory (3)");
     goto fail1;
   }
-  memSet (dsndcnttab, 0, procglbnbr * 2 * sizeof (int)); /* Some process might not send data to some other processes */
+  memSet (dsndcnttab, 0, procglbnbr * 2 * sizeof (Cnum)); /* Some process might not send data to some other processes */
   fineprocloctax -= baseval;
 
   for (finevertlocnum = baseval; finevertlocnum < finegrafptr->vertlocnnd; finevertlocnum ++) { /* Count data to send to each process */
@@ -308,8 +309,8 @@ fail1:
   if (chekglbval != 0)
     goto fail2;
 
-  if (MPI_Alltoall (dsndcnttab, 2, MPI_INT,       /* Get amounts of vertex and edge data to receive */
-                    drcvcnttab, 2, MPI_INT, finegrafptr->proccomm) != MPI_SUCCESS) {
+  if (MPI_Alltoall (dsndcnttab, 2, CNUM_MPI,      /* Get amounts of vertex and edge data to receive */
+                    drcvcnttab, 2, CNUM_MPI, finegrafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphQuotient: communication error (2)");
     goto fail2;
   }
@@ -321,8 +322,8 @@ fail1:
   drcvdsptab = coargrafptr->procsndtab;
   for (procnum = 0, drcvdatidx = dsnddatidx = 0, dstvertloctmp = dstedgeloctmp = 0;
        procnum < procglbnbr; procnum ++) {        /* Compute start indices for data send and receive arrays */
-    int                 dsndcntval;
-    int                 drcvcntval;
+    Cnum                dsndcntval;
+    Cnum                drcvcntval;
 
     dsndcntval = dsndcnttab[2 * procnum] * flveval + dsndcnttab[2 * procnum + 1] * fledval;
     drcvcntval = drcvcnttab[2 * procnum] * flveval + drcvcnttab[2 * procnum + 1] * fledval;
@@ -339,8 +340,8 @@ fail1:
   drcvdatnbr = drcvdatidx;
 
   for (procnum = procglbnbr - 1; procnum >= 0; procnum --) { /* Compute count arrays for data send and receive arrays */
-    int                 dsnddspval;
-    int                 drcvdspval;
+    Cnum                dsnddspval;
+    Cnum                drcvdspval;
 
     dsnddspval = dsnddsptab[procnum];
     dsndcnttab[procnum] = dsnddatidx - dsnddspval;
@@ -374,7 +375,7 @@ fail1:
 
   for (finevertlocnum = baseval; finevertlocnum < finegrafptr->vertlocnnd; finevertlocnum ++) { /* Record data to send */
     Gnum                fineedgelocnnd;
-    int                 dsnddegidx;               /* Index of degree slot */
+    Cnum                dsnddegidx;               /* Index of degree slot */
     Gnum                coardegrval;
     int                 procngbnum;
 
@@ -411,7 +412,7 @@ fail1:
     dsnddatidx += dsndcnttab[procnum];
   }
 
-  if (MPI_Alltoallv (dsnddattab, dsndcnttab, dsnddsptab, GNUM_MPI, /* Exchange graph data */
+  if (commAlltoallv (dsnddattab, dsndcnttab, dsnddsptab, GNUM_MPI, /* Exchange graph data */
                      drcvdattab, drcvcnttab, drcvdsptab, GNUM_MPI, finegrafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphQuotient: communication error (4)");
     goto fail2;
@@ -481,7 +482,7 @@ fail1:
 
     for (dstvertlocnum = frstloctax[coarvertlocnum]; /* For all received fine vertices */
          dstvertlocnum != ~0; dstvertlocnum = nextloctab[dstvertlocnum]) {
-      int                 drcvdatnnd;
+      Cnum                drcvdatnnd;
 
       drcvdatidx  = dstdatidxloctab[dstvertlocnum];
       drcvdatnnd  = drcvdatidx + 1 + drcvdattab[drcvdatidx] * fledval + (flveval - 2); /* End of fine vertex record */

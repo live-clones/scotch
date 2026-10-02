@@ -1,4 +1,4 @@
-/* Copyright 2005,2007-2009,2012,2014,2018,2020,2021,2023,2024 Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2005,2007-2009,2012,2014,2018,2020,2021,2023,2024,2026 Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -49,6 +49,8 @@
 /**                                 to   : 17 jun 2021     **/
 /**                # Version 7.0  : from : 14 jan 2020     **/
 /**                                 to   : 31 jul 2024     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 02 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -86,7 +88,9 @@ typedef struct DgraphCoarsenVert_ {
 
 /* This structure defines the inter-process vertex and
    edge count structure. At matching time, it records
-   the amount of data to be sent to each neighbor process. */
+   the amount of data to be sent to each neighbor process.
+   It is a set of three Gnum's, with no Cnum's, so as to
+   facilitate data exchange across processes.              */
 
 typedef struct DgraphCoarsenCount_ {
   Gnum                      vertsndnbr;           /*+ Number of vertices to send to this neighbor +*/
@@ -131,12 +135,12 @@ typedef struct DgraphCoarsenData_ {
   int *                     coarprvptr;           /*+ Pointer to coarse private data to free in case of error      +*/
   DgraphCoarsenVert *       vrcvdattab;           /*+ Area reserved for receiving vertex messages                  +*/
   DgraphCoarsenVert *       vsnddattab;           /*+ Area reserved for sending vertex messages                    +*/
-  int *                     vrcvcnttab;           /*+ Count data for vertex receive sub-arrays                     +*/
-  int *                     vsndcnttab;           /*+ Count data for vertex send sub-arrays                        +*/
-  int *                     vrcvdsptab;           /*+ Displacement for vertex receive sub-arrays [+1]              +*/
-  int *                     vsnddsptab;           /*+ Displacement data for vertex send sub-arrays [+1]            +*/
-  int *                     nrcvidxtab;           /*+ Count array for neighbor receive sub-arrays                  +*/
-  int *                     nsndidxtab;           /*+ Count array for neighbor send sub-arrays                     +*/
+  Cnum *                    vrcvcnttab;           /*+ Count data for vertex receive sub-arrays                     +*/
+  Cnum *                    vsndcnttab;           /*+ Count data for vertex send sub-arrays                        +*/
+  Cnum *                    vrcvdsptab;           /*+ Displacement for vertex receive sub-arrays [+1]              +*/
+  Cnum *                    vsnddsptab;           /*+ Displacement data for vertex send sub-arrays [+1]            +*/
+  Cnum *                    nrcvidxtab;           /*+ Count array for neighbor receive sub-arrays                  +*/
+  Cnum *                    nsndidxtab;           /*+ Count array for neighbor send sub-arrays                     +*/
   MPI_Request *             nrcvreqtab;           /*+ Request array for receive requests                           +*/
   MPI_Request *             nsndreqtab;           /*+ TRICK: nsndreqtab = (nrcvreqtab + procngbnbr)                +*/
   int *                     procgsttax;           /*+ Array giving the neighbor process index of each ghost vertex +*/
@@ -156,9 +160,9 @@ typedef struct DgraphCoarsenData_ {
   Gnum                      vertsndnbr;           /*+ Number of fine vertices to be sent                           +*/
   Gnum                      edgesndnbr;           /*+ Number of fine edges to be sent                              +*/
   Gnum *                    ercvdattab;           /*+ Pointer to adjacency exchange receive array                  +*/
-  int *                     ercvdsptab;           /*+ Displacement data for adjacency exchange receive array       +*/
+  Cnum *                    ercvdsptab;           /*+ Displacement data for adjacency exchange receive array       +*/
 #if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
-  int *                     ercvcnttab;           /*+ Count data for adjacency exchange receive array              +*/
+  Cnum *                    ercvcnttab;           /*+ Count data for adjacency exchange receive array              +*/
 #endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
   Gnum                      degrlocmax;           /*+ Local maximum degree of coarse graph                         +*/
   Gnum                      coarhashmsk;          /*+ Mask value of adjacency hash table (TRICK: size - 1)         +*/

@@ -55,11 +55,14 @@
 /**                                 to   : 03 jun 2018     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
 /**                                 to   : 21 dec 2026     **/
+/**                # Version 7.1  : from : 03 oct 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "dgraph.h"
 #include "dgraph_allreduce.h"
 #include "dgraph_build.h"
@@ -162,7 +165,8 @@ Gnum * const                edloloctax,           /* Local edge load array (if a
 const Gnum                  degrlocmax)
 {
   Gnum                  procnum;
-  int                   reduloctab[2];
+  Gnum                  procvrtval;               /* Upper bound of vertex range, computed as a Gnum */
+  Cnum                  reduloctab[2];
 
 #ifdef SCOTCH_DEBUG_DGRAPH2
   if ((vertlocmax < vertlocnbr) ||                /* TRICK: both can be "-1" error codes */
@@ -177,20 +181,20 @@ const Gnum                  degrlocmax)
 
     procglbnbr = grafptr->procglbnbr;
     if (memAllocGroup ((void **) (void *)         /* Allocate distributed graph private data */
-                       &grafptr->procdsptab, (size_t) ((procglbnbr + 1) * sizeof (Gnum)),
-                       &grafptr->procvrttab, (size_t) ((procglbnbr + 1) * sizeof (Gnum)),
-                       &grafptr->proccnttab, (size_t) (procglbnbr       * sizeof (Gnum)),
+                       &grafptr->procdsptab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)),
+                       &grafptr->procvrttab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)),
+                       &grafptr->proccnttab, (size_t) (procglbnbr       * sizeof (Cnum)),
                        &grafptr->procngbtab, (size_t) (procglbnbr       * sizeof (int)),
-                       &grafptr->procrcvtab, (size_t) (procglbnbr       * sizeof (int)),
-                       &grafptr->procsndtab, (size_t) (procglbnbr       * sizeof (int)), NULL) == NULL) {
-      int *               dummtab;
+                       &grafptr->procrcvtab, (size_t) (procglbnbr       * sizeof (Cnum)), /* TRICK: procrcvtab and procsndtab joined */
+                       &grafptr->procsndtab, (size_t) (procglbnbr       * sizeof (Cnum)), NULL) == NULL) {
+      Cnum *              dummtab;
 
       errorPrint ("dgraphBuild2: out of memory");
-      if ((dummtab = memAlloc ((procglbnbr * 2) * sizeof (int))) != NULL) {
+      if ((dummtab = memAlloc ((procglbnbr * 2) * sizeof (Cnum))) != NULL) {
         reduloctab[0] =
         reduloctab[1] = -1;
-        if (MPI_Allgather (reduloctab, 2, MPI_INT, /* Use dummy receive array (if can be allocated too) */
-                           dummtab,    2, MPI_INT, grafptr->proccomm) != MPI_SUCCESS)
+        if (MPI_Allgather (reduloctab, 2, CNUM_MPI, /* Use dummy receive array (if can be allocated too) */
+                           dummtab,    2, CNUM_MPI, grafptr->proccomm) != MPI_SUCCESS)
           errorPrint ("dgraphBuild2: communication error (1)");
 
         memFree (dummtab);
@@ -199,25 +203,37 @@ const Gnum                  degrlocmax)
     }
   }
 
-  reduloctab[0] = (int) vertlocnbr;               /* TRICK: possibly propagate external error code */
-  reduloctab[1] = (int) vertlocmax;
-  if (MPI_Allgather (reduloctab,          2, MPI_INT, /* Use procngbtab and procrcvtab as a joint allreduce receive array */
-                     grafptr->procngbtab, 2, MPI_INT, grafptr->proccomm) != MPI_SUCCESS) {
+  reduloctab[0] = (Cnum) vertlocnbr;              /* TRICK: possibly propagate external error code */
+  reduloctab[1] = (Cnum) vertlocmax;
+  if (vertlocmax > CNUMMAX) {                     /* If local vertex range cannot be an MPI count */
+    errorPrint ("dgraphBuild2: too many local vertices");
+    reduloctab[0] = -1;                           /* Propagate error to all processes */
+  }
+  if (MPI_Allgather (reduloctab,          2, CNUM_MPI, /* TRICK: use procrcvtab and procsndtab as a joint allreduce  receive array */
+                     grafptr->procrcvtab, 2, CNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphBuild2: communication error (2)");
     return (1);
   }
 
   grafptr->procdsptab[0] =                        /* Build vertex-to-process array */
-  grafptr->procvrttab[0] = baseval;
-  for (procnum = 0; procnum < grafptr->procglbnbr; procnum ++) {
-    if (grafptr->procngbtab[2 * procnum] < 0) {   /* If error notified by another process during memory allocation */
+  grafptr->procvrttab[0] = (Cnum) baseval;
+  for (procnum = 0, procvrtval = baseval; procnum < grafptr->procglbnbr; procnum ++) {
+    if (grafptr->procrcvtab[2 * procnum] < 0) {   /* If error notified by another process during memory allocation */
+fail:
       memFree (grafptr->procdsptab);
       grafptr->procdsptab = NULL;                 /* Free memory that has just been allocated */
       return (1);
     }
 
-    grafptr->procdsptab[procnum + 1] = grafptr->procdsptab[procnum] + (Gnum) grafptr->procngbtab[2 * procnum];
-    grafptr->procvrttab[procnum + 1] = grafptr->procvrttab[procnum] + (Gnum) grafptr->procngbtab[2 * procnum + 1];
+    if ((Gnum) grafptr->procrcvtab[2 * procnum + 1] > (CNUMMAX - procvrtval)) { /* If procvrttab, hence procdsptab, would not fit */
+      if (grafptr->proclocnum == 0)               /* All processes fail at the same time; test cannot overflow                    */
+        errorPrint ("dgraphBuild2: too many vertices in graph");
+      goto fail;
+    }
+    procvrtval += (Gnum) grafptr->procrcvtab[2 * procnum + 1];
+
+    grafptr->procdsptab[procnum + 1] = grafptr->procdsptab[procnum] + grafptr->procrcvtab[2 * procnum]; /* TRICK: read pairs of process data from procrcvtab */
+    grafptr->procvrttab[procnum + 1] = grafptr->procvrttab[procnum] + grafptr->procrcvtab[2 * procnum + 1];
     grafptr->proccnttab[procnum]     = grafptr->procdsptab[procnum + 1] - grafptr->procdsptab[procnum];
   }
   grafptr->flagval |= DGRAPHFREEPRIV;
@@ -274,7 +290,7 @@ const Gnum                  degrlocmax)
   DgraphLablSortVert *  vesongbptr;               /* Pointer to current sort cell                     */
   DgraphLablSortVert *  vesongbtnd;               /* Pointer to end of current sort array             */
   DgraphLablSortVert *  vesongbtab[2];            /* Neighbor vertex sorting array [norestrict:async] */
-  int                   vesongbnbr[2];            /* Sizes of both vertex sort arrays                 */
+  Cnum                  vesongbnbr[2];            /* Sizes of both vertex sort arrays                 */
   DgraphLablSortEdge *  edsoloctab;               /* Local edge sorting array                         */
   DgraphLablSortEdge *  edsoloctnd;               /* Pointer to end of edge sort array                */
   DgraphLablSortEdge *  edsolocptr;               /* Pointer to current sort edge                     */
@@ -351,7 +367,7 @@ const Gnum                  degrlocmax)
   grafptr->edgeloctax = edgeloctax;
   grafptr->edloloctax = edloloctax;
 #ifdef SCOTCH_DEBUG_DGRAPH2
-  if ((grafptr->procdsptab[grafptr->procglbnbr] - baseval) < grafptr->vertglbnbr) {
+  if ((Gnum) (grafptr->procdsptab[grafptr->procglbnbr] - baseval) < grafptr->vertglbnbr) {
     errorPrint ("dgraphBuild3: invalid process vertex array");
     return (1);
   }
@@ -378,7 +394,7 @@ const Gnum                  degrlocmax)
       vesongbptr->vertlocnum =  vertlocnum;       /* Local index is not based */
     }
     intSort2asc1 (vesongbtab[0], vertlocnbr);
-    vesongbnbr[0] = vertlocnbr;                   /* Set array size */
+    vesongbnbr[0] = (Cnum) vertlocnbr;            /* Set array size */
 
     cheklocval = 0;
 
@@ -420,8 +436,8 @@ const Gnum                  degrlocmax)
       vertngbmin = grafptr->procvrttab[procngbnum]; /* Get neighbor vertex number range     */
 
       if (procngbnbr < (procglbnbr - 1)) {        /* If not last iteration */
-        MPI_Irecv (vesongbtab[1 - procngbsel], 2 * grafptr->vertglbmax, GNUM_MPI, procrcvnum, TAGVLBLLOCTAB, grafptr->proccomm, &requloctab[0]);
-        MPI_Isend (vesongbtab[procngbsel], 2 * vesongbnbr[procngbsel], GNUM_MPI, procsndnum, TAGVLBLLOCTAB, grafptr->proccomm, &requloctab[1]);
+        commIrecv (vesongbtab[1 - procngbsel], 2 * grafptr->vertglbmax, GNUM_MPI, procrcvnum, TAGVLBLLOCTAB, grafptr->proccomm, &requloctab[0]);
+        commIsend (vesongbtab[procngbsel], 2 * vesongbnbr[procngbsel], GNUM_MPI, procsndnum, TAGVLBLLOCTAB, grafptr->proccomm, &requloctab[1]);
       }
 
       if (vesongbnbr[procngbsel] > 0) {           /* If neighbor vertex sort array not empty */
@@ -453,7 +469,7 @@ const Gnum                  degrlocmax)
 
       if (procngbnbr < (procglbnbr - 1)) {        /* If not last iteration             */
         MPI_Waitall (2, requloctab, statloctab);  /* Wait for communication completion */
-        MPI_Get_count (&statloctab[0], GNUM_MPI, &vesongbnbr[1 - procngbsel]);
+        commGetcount (&statloctab[0], GNUM_MPI, &vesongbnbr[1 - procngbsel]);
         vesongbnbr[1 - procngbsel] /= 2;          /* Count items, not fields */
       }
     }
@@ -526,7 +542,7 @@ Dgraph * restrict const     grafptr)              /* Distributed graph */
   grafptr->edgeglbnbr = reduglbtab[6];
 
 #ifdef SCOTCH_DEBUG_DGRAPH2
-  if ((grafptr->procdsptab[grafptr->procglbnbr] - grafptr->baseval) < grafptr->vertglbnbr) {
+  if (((Gnum) grafptr->procdsptab[grafptr->procglbnbr] - grafptr->baseval) < grafptr->vertglbnbr) {
     errorPrint ("dgraphBuild4: invalid process vertex array");
     return (1);
   }

@@ -1,4 +1,4 @@
-/* Copyright 1997,1998,2006-2009,2011,2014,2020,2021,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1997,1998,2006-2009,2011,2014,2020,2021,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -57,6 +57,8 @@
 /**                                 to   : 18 dec 2021     **/
 /**                # Version 7.0  : from : 03 sep 2020     **/
 /**                                 to   : 29 aug 2025     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -66,6 +68,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "dgraph.h"
 #include "dgraph_halo.h"
 
@@ -114,8 +117,8 @@ const Dgraph * restrict const grafptr,
 const void * restrict const   attrgsttab,         /* Attribute array to diffuse     */
 int                           attrglbsiz,         /* Type extent of attribute       */
 byte * restrict const         attrsndtab,         /* Array for packing data to send */
-int * const                   senddsptab,         /* Temporary displacement array   */
-const int * restrict const    sendcnttab)         /* Count array                    */
+Cnum * const                  senddsptab,         /* Temporary displacement array   */
+const Cnum * restrict const   sendcnttab)         /* Count array                    */
 {
   int                 procnum;
   byte **             attrdsptab;
@@ -148,16 +151,16 @@ int
 dgraphHaloCheck (
 const Dgraph * restrict const grafptr)
 {
-  int *               proctab;                    /* Array to collect data */
+  Cnum *              proctab;                    /* Array to collect data */
   int                 procnum;
   int                 o;
 
-  if ((proctab = memAlloc (grafptr->procglbnbr * sizeof (int))) == NULL) {
+  if ((proctab = memAlloc (grafptr->procglbnbr * sizeof (Cnum))) == NULL) {
     errorPrint ("dgraphHaloCheck: out of memory");
     return (1);
   }
 
-  if (MPI_Alltoall (grafptr->procsndtab, 1, MPI_INT, proctab, 1, MPI_INT, grafptr->proccomm) != MPI_SUCCESS) {
+  if (MPI_Alltoall (grafptr->procsndtab, 1, CNUM_MPI, proctab, 1, CNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphHaloCheck: communication error");
     memFree    (proctab);                         /* Free group leader */
     return (1);
@@ -193,8 +196,8 @@ Dgraph * restrict const       grafptr,
 void * restrict const         attrgsttab,         /* Attribute array to share                          */
 const MPI_Datatype            attrglbtype,        /* Attribute datatype                                */
 byte ** const                 attrsndptr,         /* Pointer to array for packing data to send         */
-int ** const                  senddspptr,         /* Pointers to communication displacement arrays     */
-int ** const                  recvdspptr,
+Cnum ** const                 senddspptr,         /* Pointers to communication displacement arrays     */
+Cnum ** const                 recvdspptr,
 MPI_Request ** const          requptr)            /* Pointer to local request array for point-to-point */
 {
 #if ((defined MPI_VERSION) && (MPI_VERSION >= 3))
@@ -203,8 +206,8 @@ MPI_Request ** const          requptr)            /* Pointer to local request ar
   MPI_Aint              attrglbsiz;               /* Extent of attribute datatype                            */
   int                   procngbsiz;               /* Size of request array for point-to-point communications */
   int                   procngbnum;
-  int * restrict        recvdsptab;
-  const int * restrict  procrcvtab;
+  Cnum * restrict       recvdsptab;
+  const Cnum * restrict procrcvtab;
 
   if (dgraphGhst (grafptr) != 0) {                /* Compute ghost edge array if not already present */
     errorPrint ("dgraphHaloSync2: cannot compute ghost edge array");
@@ -220,8 +223,8 @@ MPI_Request ** const          requptr)            /* Pointer to local request ar
 #endif /* ((defined MPI_VERSION) && (MPI_VERSION >= 3)) */
   if (memAllocGroup ((void **) (void *)
                      attrsndptr, (size_t) (grafptr->procsndnbr * attrglbsiz),
-                     senddspptr, (size_t) (grafptr->procglbnbr * MAX (sizeof (int), sizeof (byte *))), /* TRICK: use senddsptab (int *) as attrdsptab (byte **) */
-                     recvdspptr, (size_t) (grafptr->procglbnbr * sizeof (int)),
+                     senddspptr, (size_t) (grafptr->procglbnbr * MAX (sizeof (Cnum), sizeof (byte *))), /* TRICK: use senddsptab (Cnum *) as attrdsptab (byte **) */
+                     recvdspptr, (size_t) (grafptr->procglbnbr * sizeof (Cnum)),
                      requptr,    (size_t) (procngbsiz * 2      * sizeof (MPI_Request)), NULL) == NULL) {
     errorPrint ("dgraphHaloSync2: out of memory");
     return (1);
@@ -231,7 +234,7 @@ MPI_Request ** const          requptr)            /* Pointer to local request ar
 
   recvdsptab = *recvdspptr;
   procrcvtab = grafptr->procrcvtab;
-  recvdsptab[0] = grafptr->vertlocnbr;
+  recvdsptab[0] = (Cnum) grafptr->vertlocnbr;
   for (procngbnum = 1; procngbnum < grafptr->procglbnbr; procngbnum ++)
     recvdsptab[procngbnum] = recvdsptab[procngbnum - 1] + procrcvtab[procngbnum - 1];
 
@@ -252,8 +255,8 @@ void * restrict const         attrgsttab,         /* Attribute array to share */
 const MPI_Datatype            attrglbtype)        /* Attribute datatype       */
 {
   byte *              attrsndtab;                 /* Array for packing data to send */
-  int *               senddsptab;
-  int *               recvdsptab;
+  Cnum *              senddsptab;
+  Cnum *              recvdsptab;
   MPI_Request *       requtab;
   int                 o;
 
@@ -307,7 +310,7 @@ const MPI_Datatype            attrglbtype)        /* Attribute datatype       */
     }
   }
   else {                                          /* Collective communication */
-    if (MPI_Alltoallv (attrsndtab, grafptr->procsndtab, senddsptab, attrglbtype, /* Perform diffusion */
+    if (commAlltoallv (attrsndtab, grafptr->procsndtab, senddsptab, attrglbtype, /* Perform diffusion */
                        attrgsttab, grafptr->procrcvtab, recvdsptab, attrglbtype,
                        grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dgraphHaloSync: communication error (4)");
@@ -337,8 +340,8 @@ const MPI_Datatype            attrglbtype,        /* Attribute datatype       */
 DgraphHaloRequest * restrict  requptr)
 {
 #ifdef SCOTCH_MPI_ASYNC_COLL
-  int *               senddsptab;
-  int *               recvdsptab;
+  Cnum *              senddsptab;
+  Cnum *              recvdsptab;
   MPI_Request *       requtab;                    /* Not used as only a single asynchronous communication takes place */
 
   requptr->flagval    = 1;                        /* Assume error */
@@ -349,7 +352,7 @@ DgraphHaloRequest * restrict  requptr)
     return;
   }
 
-  if (MPI_Ialltoallv (requptr->attrsndtab, grafptr->procsndtab, senddsptab, attrglbtype, /* Perform asynchronous collective communication */
+  if (commIalltoallv (requptr->attrsndtab, grafptr->procsndtab, senddsptab, attrglbtype, /* Perform asynchronous collective communication */
                       attrgsttab, grafptr->procrcvtab, recvdsptab, attrglbtype,
                       grafptr->proccomm, &requptr->requval) != MPI_SUCCESS) {
     errorPrint ("dgraphHaloAsync: communication error"); /* Group leader will be freed on wait routine */

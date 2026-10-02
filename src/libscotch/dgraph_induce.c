@@ -47,6 +47,8 @@
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
 /**                                 to   : 29 oct 2026     **/
+/**                # Version 7.1  : from : 03 oct 2026     **/
+/**                                 to   : 05 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -122,20 +124,20 @@ Dgraph * restrict const     indgrafptr)
     indedgelocmax *= 2;                           /* Account for edge weights  */
 
   if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph private data */
-                     &indgrafptr->procdsptab, (size_t) ((orggrafptr->procglbnbr + 1) * sizeof (Gnum)),
-                     &indgrafptr->proccnttab, (size_t) (orggrafptr->procglbnbr       * sizeof (Gnum)),
+                     &indgrafptr->procdsptab, (size_t) ((orggrafptr->procglbnbr + 1) * sizeof (Cnum)),
+                     &indgrafptr->proccnttab, (size_t) (orggrafptr->procglbnbr       * sizeof (Cnum)),
                      &indgrafptr->procngbtab, (size_t) (orggrafptr->procglbnbr       * sizeof (int)),
-                     &indgrafptr->procrcvtab, (size_t) (orggrafptr->procglbnbr       * sizeof (int)),
-                     &indgrafptr->procsndtab, (size_t) (orggrafptr->procglbnbr       * sizeof (int)), NULL) == NULL) {
-    Gnum                dummval;
+                     &indgrafptr->procrcvtab, (size_t) (orggrafptr->procglbnbr       * sizeof (Cnum)),
+                     &indgrafptr->procsndtab, (size_t) (orggrafptr->procglbnbr       * sizeof (Cnum)), NULL) == NULL) {
+    Cnum                dummval;
 
     errorPrint ("dgraphInduce2: out of memory (1)");
-    if ((indgrafptr->procdsptab = memAlloc (orggrafptr->procglbnbr * sizeof (Gnum))) == NULL) /* TRICK: will be freed by dgraphExit() */
+    if ((indgrafptr->procdsptab = memAlloc (orggrafptr->procglbnbr * sizeof (Cnum))) == NULL) /* TRICK: will be freed by dgraphExit() */
       return (1);                                 /* Cannot do a clean exit */
 fail1:
     dummval = -1;
-    if (MPI_Allgather (&dummval, 1, GNUM_MPI,     /* TRICK: use (possibly fake) procdsptab for synchronization */
-                       indgrafptr->procdsptab, 1, GNUM_MPI, indgrafptr->proccomm) != MPI_SUCCESS)
+    if (MPI_Allgather (&dummval, 1, CNUM_MPI,     /* TRICK: use (possibly fake) procdsptab for synchronization */
+                       indgrafptr->procdsptab, 1, CNUM_MPI, indgrafptr->proccomm) != MPI_SUCCESS)
       errorPrint ("dgraphInduce2: communication error (1)");
     dgraphExit (indgrafptr);
     return (1);
@@ -164,8 +166,8 @@ fail1:
   indgrafptr->edgeloctax -= baseval;
 
   indgrafptr->procdsptab[0] = indvertlocnbr;
-  if (MPI_Allgather (&indgrafptr->procdsptab[0], 1, GNUM_MPI,
-                     &indgrafptr->proccnttab[0], 1, GNUM_MPI, indgrafptr->proccomm) != MPI_SUCCESS) {
+  if (MPI_Allgather (&indgrafptr->procdsptab[0], 1, CNUM_MPI,
+                     &indgrafptr->proccnttab[0], 1, CNUM_MPI, indgrafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphInduce2: communication error (2)");
 fail2:
     dgraphExit (indgrafptr);

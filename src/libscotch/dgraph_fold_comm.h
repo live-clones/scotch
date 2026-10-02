@@ -1,4 +1,4 @@
-/* Copyright 2006,2010,2011,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2006,2010,2011,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,6 +45,8 @@
 /**                                 to   : 03 jan 2011     **/
 /**                # Version 7.0  : from : 29 jul 2023     **/
 /**                                 to   : 29 jul 2023     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 02 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -92,4 +94,4 @@ typedef struct DgraphFoldCommData_ {
 ** The function prototypes.
 */
 
-int                         dgraphFoldComm      (const Dgraph * restrict const, const int, int * restrict const, int * restrict const, DgraphFoldCommData * restrict * restrict const, Gnum * restrict * restrict const, Gnum * restrict const, int * restrict const, Gnum * restrict * restrict const, Gnum * restrict * restrict const);
+int                         dgraphFoldComm      (const Dgraph * restrict const, const int, int * restrict const, int * restrict const, DgraphFoldCommData * restrict * restrict const, Gnum * restrict * restrict const, Cnum * restrict const, int * restrict const, Gnum * restrict * restrict const, Gnum * restrict * restrict const);

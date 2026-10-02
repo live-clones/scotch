@@ -44,6 +44,8 @@
 /**                                 to   : 22 may 2018     **/
 /**                # Version 7.0  : from : 08 oct 2021     **/
 /**                                 to   : 19 dec 2026     **/
+/**                # Version 7.1  : from : 03 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code derives from the code of    **/
 /**                  vdgraph_separate_bd.c in version      **/
@@ -57,6 +59,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "context.h"
 #include "dgraph.h"
 
@@ -137,7 +140,7 @@ Context *                           contptr)      /*+ Execution context         
   Gnum                    bandedlolocnbr;         /* Size of local band edge load array                        */
   Gnum * restrict         bandfronloctab;
   GraphPart * restrict    bandpartgsttax;
-  Gnum                    bandvnumgstsiz;
+  size_t                  bandvnumgstsiz;
   Gnum * restrict         bandvnumgsttax;         /* Indices of selected band vertices in band graph           */
   Gnum                    banddegrlocmax;
   Gnum                    degrval;
@@ -154,8 +157,8 @@ Context *                           contptr)      /*+ Execution context         
   }
 
   cheklocval = 0;
-  bandvnumgstsiz = MAX (grafptr->vertgstnbr, grafptr->procglbnbr) * sizeof (Gnum); /* TRICK: re-use array for further error collective communications */
-  if ((bandvnumgsttax = memAlloc (bandvnumgstsiz)) == NULL) {
+  bandvnumgstsiz = MAX ((grafptr->vertgstnbr * sizeof (Gnum)), (grafptr->procglbnbr * sizeof (Cnum))); /* TRICK: re-use array for further error collective communications */
+  if ((bandvnumgsttax = memAlloc (bandvnumgstsiz)) == NULL) { /* Error will be propagated by dgraphBand2*()                                                               */
     errorPrint ("dgraphBand: out of memory (1)");
     cheklocval = 1;
   }
@@ -199,11 +202,11 @@ Context *                           contptr)      /*+ Execution context         
   bandfronloctab = NULL;                          /* In case of error */
   bandpartgsttax = NULL;
   if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph private data */
-                     &bandgrafptr->procdsptab, (size_t) ((grafptr->procglbnbr + 1) * sizeof (Gnum)),
-                     &bandgrafptr->proccnttab, (size_t) (grafptr->procglbnbr       * sizeof (Gnum)),
+                     &bandgrafptr->procdsptab, (size_t) ((grafptr->procglbnbr + 1) * sizeof (Cnum)),
+                     &bandgrafptr->proccnttab, (size_t) (grafptr->procglbnbr       * sizeof (Cnum)),
                      &bandgrafptr->procngbtab, (size_t) (grafptr->procglbnbr       * sizeof (int)),
-                     &bandgrafptr->procrcvtab, (size_t) (grafptr->procglbnbr       * sizeof (int)),
-                     &bandgrafptr->procsndtab, (size_t) (grafptr->procglbnbr       * sizeof (int)), NULL) == NULL) {
+                     &bandgrafptr->procrcvtab, (size_t) (grafptr->procglbnbr       * sizeof (Cnum)),
+                     &bandgrafptr->procsndtab, (size_t) (grafptr->procglbnbr       * sizeof (Cnum)), NULL) == NULL) {
     errorPrint ("dgraphBand: out of memory (2)");
     cheklocval = 1;
   }
@@ -240,11 +243,11 @@ Context *                           contptr)      /*+ Execution context         
   }
 
   if (cheklocval != 0) {                          /* In case of memory error */
-    Gnum                dummval;
+    Cnum                dummval;
 
     dummval = -1;
-    if (MPI_Allgather (&dummval, 1, GNUM_MPI,     /* Send received data to dummy array */
-                       bandvnumgsttax + bandgrafptr->baseval, 1, GNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
+    if (MPI_Allgather (&dummval, 1, CNUM_MPI,     /* Send received data to dummy array */
+                       bandvnumgsttax + bandgrafptr->baseval, 1, CNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dgraphBand: communication error (2)");
       cheklocval = 1;                             /* Carry on with the cleanup below */
     }
@@ -259,13 +262,13 @@ fail:
   }
   else {
     bandgrafptr->procdsptab[0] = bandvertlocnbr;
-    if (MPI_Allgather (&bandgrafptr->procdsptab[0], 1, GNUM_MPI,
-                       &bandgrafptr->procdsptab[1], 1, GNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
+    if (MPI_Allgather (&bandgrafptr->procdsptab[0], 1, CNUM_MPI,
+                       &bandgrafptr->procdsptab[1], 1, CNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dgraphBand: communication error (3)");
       goto fail;
     }
   }
-  bandgrafptr->procdsptab[0] = bandgrafptr->baseval; /* Build vertex-to-process array */
+  bandgrafptr->procdsptab[0] = (Cnum) bandgrafptr->baseval; /* Build vertex-to-process array */
 #ifdef SCOTCH_DEBUG_DGRAPH2
   memSet (bandgrafptr->vnumloctax + bandgrafptr->baseval, ~0, (bandvertlocnbr * sizeof (Gnum)));
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
@@ -284,7 +287,7 @@ fail:
     bandgrafptr->proccnttab[procngbnum - 1] = bandgrafptr->procdsptab[procngbnum] - bandgrafptr->procdsptab[procngbnum - 1];
   }
 
-  for (fronlocnum = 0, bandvertlocnum = bandgrafptr->baseval, bandvertlocadj = bandgrafptr->procdsptab[grafptr->proclocnum] - bandgrafptr->baseval;
+  for (fronlocnum = 0, bandvertlocnum = bandgrafptr->baseval, bandvertlocadj = (Gnum) bandgrafptr->procdsptab[grafptr->proclocnum] - bandgrafptr->baseval;
        fronlocnum < fronlocnbr; fronlocnum ++, bandvertlocnum ++) { /* Turn all graph frontier vertices into band frontier vertices */
     Gnum              vertlocnum;
 
@@ -411,14 +414,14 @@ fail:
   bandpartgsttax[bandvertlocnnd + 1] = 1;
   bandvertloctax[bandvertlocnum] = bandedgelocnum; /* Process anchor vertex in part 0                          */
   for (procngbnum = 0; procngbnum < grafptr->proclocnum; procngbnum ++) /* Build clique with anchors of part 0 */
-    bandedgeloctax[bandedgelocnum ++] = bandgrafptr->procdsptab[procngbnum + 1] - 2;
+    bandedgeloctax[bandedgelocnum ++] = (Gnum) bandgrafptr->procdsptab[procngbnum + 1] - 2;
   for (procngbnum ++; procngbnum < grafptr->procglbnbr; procngbnum ++) /* Build clique with anchors of part 0 */
-    bandedgeloctax[bandedgelocnum ++] = bandgrafptr->procdsptab[procngbnum + 1] - 2;
+    bandedgeloctax[bandedgelocnum ++] = (Gnum) bandgrafptr->procdsptab[procngbnum + 1] - 2;
   bandedgeloctmp = bandedgelocnum + (bandvertlocnnd - bandvertlvlnum);
   for (procngbnum = 0; procngbnum < grafptr->proclocnum; procngbnum ++) /* Build clique with anchors of part 1 */
-    bandedgeloctax[bandedgeloctmp ++] = bandgrafptr->procdsptab[procngbnum + 1] - 1;
+    bandedgeloctax[bandedgeloctmp ++] = (Gnum) bandgrafptr->procdsptab[procngbnum + 1] - 1;
   for (procngbnum ++; procngbnum < grafptr->procglbnbr; procngbnum ++) /* Build clique with anchors of part 1 */
-    bandedgeloctax[bandedgeloctmp ++] = bandgrafptr->procdsptab[procngbnum + 1] - 1;
+    bandedgeloctax[bandedgeloctmp ++] = (Gnum) bandgrafptr->procdsptab[procngbnum + 1] - 1;
   bandvertloctax[bandvertlocnnd + 2] = bandedgeloctmp;
   bandedgelocnbr = bandedgeloctmp - bandgrafptr->baseval; /* Set real number of edges */
   for (bandvertlocnum = bandvertlvlnum, bandedgeloctmp = bandedgelocnum + (bandvertlocnnd - bandvertlvlnum); /* Link vertices of last level to anchors */

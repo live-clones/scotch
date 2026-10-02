@@ -1,4 +1,4 @@
-/* Copyright 1997-1999,2006,2007,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1997-1999,2006,2007,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -52,6 +52,8 @@
 /**                                 to   : 10 sep 2007     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
 /**                                 to   : 17 jan 2023     **/
+/**                # Version 7.1  : from : 03 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # The definitions of MPI_Scatter and    **/
 /**                  MPI_Scatterv indicate that elements   **/
@@ -79,6 +81,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "graph.h"
 #include "dgraph.h"
 
@@ -146,8 +149,8 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
   Gnum                edlolocnbr;
   Gnum * restrict     edgeloctax;                 /* Array of local edges                                 */
   Gnum * restrict     edloloctax;                 /* Array of local edge weights                          */
-  int * restrict      attrdsptab;                 /* Displacement array for scatter operations            */
-  int * restrict      attrcnttab;                 /* Count array for scatter operations                   */
+  Cnum * restrict     attrdsptab;                 /* Displacement array for scatter operations            */
+  Cnum * restrict     attrcnttab;                 /* Count array for scatter operations                   */
   Gnum * restrict     attrdattab;                 /* Temporary array to avoid multiple scatter reads      */
   Gnum                reduloctab[9];              /* Arrays for reductions                                */
   Gnum                reduglbtab[9];
@@ -230,8 +233,8 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
 
     if (memAllocGroup ((void **) (void *)
                        &attrdattab, (size_t) (grafptr->procglbnbr * sizeof (Gnum)),
-                       &attrdsptab, (size_t) (grafptr->procglbnbr * sizeof (int)),
-                       &attrcnttab, (size_t) (grafptr->procglbnbr * sizeof (int)), NULL) == NULL) {
+                       &attrdsptab, (size_t) (grafptr->procglbnbr * sizeof (Cnum)),
+                       &attrcnttab, (size_t) (grafptr->procglbnbr * sizeof (Cnum)), NULL) == NULL) {
       errorPrint ("dgraphScatter: out of memory (3)");
       memFree (vertloctax + baseval);
       if (cgrfptr->verttax != verttax)
@@ -240,15 +243,15 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
     }
 
     attrdsptab[0] = 0;                            /* Build arrays for MPI_Scatterv */
-    attrcnttab[0] = DATASIZE (reduglbtab[3], grafptr->procglbnbr, 0);
+    attrcnttab[0] = (Cnum) DATASIZE (reduglbtab[3], grafptr->procglbnbr, 0);
     attrdattab[0] = verttax[attrdsptab[0] + attrcnttab[0] + baseval];
     for (procnum = 1; procnum < grafptr->procglbnbr; procnum ++) {
       attrdsptab[procnum] = attrdsptab[procnum - 1] + attrcnttab[procnum - 1];
-      attrcnttab[procnum] = DATASIZE (reduglbtab[3], grafptr->procglbnbr, procnum);
+      attrcnttab[procnum] = (Cnum) DATASIZE (reduglbtab[3], grafptr->procglbnbr, procnum);
       attrdattab[procnum] = verttax[attrdsptab[procnum] + attrcnttab[procnum] + baseval];
     }
 
-    if (MPI_Scatterv (verttax + baseval, attrcnttab, attrdsptab, GNUM_MPI, /* Perform two scatters since cannot avoid multiple reads with only one scatter */
+    if (commScatterv (verttax + baseval, attrcnttab, attrdsptab, GNUM_MPI, /* Perform two scatters since cannot avoid multiple reads with only one scatter */
                       vertloctax + baseval, vertlocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dgraphScatter: communication error (2)");
       return (1);
@@ -259,14 +262,14 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
       return (1);
     }
     if (reduglbtab[6] != 0) {                     /* Scatter vertex loads */
-      if (MPI_Scatterv (cgrfptr->velotax + baseval, attrcnttab, attrdsptab, GNUM_MPI,
+      if (commScatterv (cgrfptr->velotax + baseval, attrcnttab, attrdsptab, GNUM_MPI,
                         veloloctax + baseval, vertlocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
         errorPrint ("dgraphScatter: communication error (4)");
         return (1);
       }
     }
     if (reduglbtab[7] != 0) {                     /* Scatter labels */
-      if (MPI_Scatterv (cgrfptr->vlbltax + baseval, attrcnttab, attrdsptab, GNUM_MPI,
+      if (commScatterv (cgrfptr->vlbltax + baseval, attrcnttab, attrdsptab, GNUM_MPI,
                         vlblloctax + baseval, vertlocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
         errorPrint ("dgraphScatter: communication error (5)");
         return (1);
@@ -330,13 +333,13 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
       attrdsptab[procnum] = verttax[attrdsptab[procnum] + baseval] - baseval;
     }
 
-    if (MPI_Scatterv (edgetax + baseval, attrcnttab, attrdsptab, GNUM_MPI,
+    if (commScatterv (edgetax + baseval, attrcnttab, attrdsptab, GNUM_MPI,
                       edgeloctax + baseval, edgelocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dgraphScatter: communication error (10)");
       return (1);
     }
     if (reduglbtab[8] != 0) {
-      if (MPI_Scatterv (edlotax + baseval, attrcnttab, attrdsptab, GNUM_MPI,
+      if (commScatterv (edlotax + baseval, attrcnttab, attrdsptab, GNUM_MPI,
                         edloloctax + baseval, edgelocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
         errorPrint ("dgraphScatter: communication error (11)");
         return (1);

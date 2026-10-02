@@ -47,6 +47,8 @@
 /**                                 to   : 21 may 2018     **/
 /**                # Version 7.0  : from : 01 oct 2021     **/
 /**                                 to   : 19 dec 2026     **/
+/**                # Version 7.1  : from : 03 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code derives from the code of    **/
 /**                  vdgraph_separate_bd.c in version      **/
@@ -97,13 +99,13 @@ Context *                         contptr)        /*+ Execution context         
   Gnum * restrict         procvgbtab;             /* Array of neighbor bounds [+1]         */
   int                     procngbnbr;
   int                     procngbnum;
-  int * restrict          vrcvcnttab;
-  int * restrict          vsndcnttab;
-  int * restrict          vrcvdsptab;
-  int * restrict          vsnddsptab;
-  int * restrict          nsndidxtab;
-  int                     vrcvdspnum;
-  int                     vsnddspnum;
+  Cnum * restrict         vrcvcnttab;
+  Cnum * restrict         vsndcnttab;
+  Cnum * restrict         vrcvdsptab;
+  Cnum * restrict         vsnddsptab;
+  Cnum * restrict         nsndidxtab;
+  Cnum                    vrcvdspnum;
+  Cnum                    vsnddspnum;
   Gnum                    queuheadidx;            /* Index of head of queue                */
   Gnum                    queutailidx;            /* Index of tail of queue                */
   Gnum                    bandvertlvlnum;
@@ -132,11 +134,11 @@ Context *                         contptr)        /*+ Execution context         
   if ((vnumgsttax == NULL) ||
       (memAllocGroup ((void **) (void *)
                       &procvgbtab, (size_t) ((procngbnbr + 1)    * sizeof (Gnum)),
-                      &nsndidxtab, (size_t) (procngbnbr          * sizeof (int)),
-                      &vrcvcnttab, (size_t) (grafptr->procglbnbr * sizeof (int)),
-                      &vsndcnttab, (size_t) (grafptr->procglbnbr * sizeof (int)), /* TRICK: vsndcnttab, vrcvdsptab, vrcvdattab, vrcvdattab joined */
-                      &vrcvdsptab, (size_t) (grafptr->procglbnbr * sizeof (int)),
-                      &vsnddsptab, (size_t) (grafptr->procglbnbr * sizeof (int)),
+                      &nsndidxtab, (size_t) (procngbnbr          * sizeof (Cnum)),
+                      &vrcvcnttab, (size_t) (grafptr->procglbnbr * sizeof (Cnum)),
+                      &vsndcnttab, (size_t) (grafptr->procglbnbr * sizeof (Cnum)), /* TRICK: vsndcnttab, vrcvdsptab, vrcvdattab, vrcvdattab joined */
+                      &vrcvdsptab, (size_t) (grafptr->procglbnbr * sizeof (Cnum)),
+                      &vsnddsptab, (size_t) (grafptr->procglbnbr * sizeof (Cnum)),
                       &vrcvdattab, (size_t) (vrcvdatsiz          * sizeof (Gnum)),
                       &vsnddattab, (size_t) (vsnddatsiz          * sizeof (Gnum)), NULL) == NULL)) {
     errorPrint (DGRAPHBANDGROWNSTR "Coll: out of memory (1)");
@@ -168,13 +170,13 @@ Context *                         contptr)        /*+ Execution context         
     int                 procglbnum;
 
     procglbnum = grafptr->procngbtab[procngbnum];
-    procvgbtab[procngbnum] = grafptr->procvrttab[procglbnum];
+    procvgbtab[procngbnum] = (Gnum) grafptr->procvrttab[procglbnum];
     vrcvdsptab[procglbnum] = vrcvdspnum;
     vsnddsptab[procglbnum] = vsnddspnum;
     vrcvdspnum += DGRAPHBANDGROWSMUL (grafptr->procsndtab[procglbnum]); /* Senders and receivers are reversed */
     vsnddspnum += DGRAPHBANDGROWSMUL (grafptr->procrcvtab[procglbnum]);
   }
-  procvgbtab[procngbnum] = grafptr->procvrttab[grafptr->procglbnbr];
+  procvgbtab[procngbnum] = (Gnum) grafptr->procvrttab[grafptr->procglbnbr];
 
   bandvertlvlnum =                                /* Start index of last level is start index */
   bandvertlocnnd = grafptr->baseval;              /* Reset number of band vertices, plus base */
@@ -217,7 +219,7 @@ Context *                         contptr)        /*+ Execution context         
           Gnum              vertglbend;
           int               procngbnum;
           int               procngbmax;
-          int               nsndidxnum;
+          Cnum              nsndidxnum;
 
           vnumgsttax[vertlocend] = 0;             /* Label ghost vertex as enqueued  */
           vertglbend = edgeloctax[edgelocnum];    /* Get global number of end vertex */
@@ -256,11 +258,11 @@ Context *                         contptr)        /*+ Execution context         
       vsndcnttab[procglbnum] = nsndidxtab[procngbnum] - vsnddsptab[procglbnum];
     }
 
-    if (MPI_Alltoall (vsndcnttab, 1, MPI_INT, vrcvcnttab, 1, MPI_INT, grafptr->proccomm) != MPI_SUCCESS) {
+    if (MPI_Alltoall (vsndcnttab, 1, CNUM_MPI, vrcvcnttab, 1, CNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint (DGRAPHBANDGROWNSTR "Coll: communication error (2)");
       return (1);
     }
-    if (MPI_Alltoallv (vsnddattab, vsndcnttab, vsnddsptab, GNUM_MPI,
+    if (commAlltoallv (vsnddattab, vsndcnttab, vsnddsptab, GNUM_MPI,
                        vrcvdattab, vrcvcnttab, vrcvdsptab, GNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint (DGRAPHBANDGROWNSTR "Coll: communication error (3)");
       return (1);
@@ -268,9 +270,9 @@ Context *                         contptr)        /*+ Execution context         
 
     for (procngbnum = 0; procngbnum < procngbnbr; procngbnum ++) { /* For all receive buffers */
       Gnum * restrict   vrcvdatptr;
-      int               vertrcvnum;
+      Cnum              vertrcvnum;
       int               procglbnum;
-      int               statsiz;
+      Cnum              statsiz;
 
       procglbnum = grafptr->procngbtab[procngbnum];
       vrcvdatptr = vrcvdattab + vrcvdsptab[procglbnum];
@@ -334,11 +336,11 @@ Context *                         contptr)        /*+ Execution context         
   int                     procngbnbr;
   int                     procngbnum;
   int                     procngbnxt;
-  Gnum * restrict         nrcvdsptab;
-  Gnum * restrict         nsnddsptab;
-  Gnum                    nrcvdspnum;
-  Gnum                    nsnddspnum;
-  Gnum * restrict         nsndidxtab;
+  Cnum * restrict         nrcvdsptab;
+  Cnum * restrict         nsnddsptab;
+  Cnum                    nrcvdspnum;
+  Cnum                    nsnddspnum;
+  Cnum * restrict         nsndidxtab;
   Gnum                    queuheadidx;            /* Index of head of queue                */
   Gnum                    queutailidx;            /* Index of tail of queue                */
   MPI_Request *           nrcvreqtab;             /* Array of receive requests             */
@@ -370,9 +372,9 @@ Context *                         contptr)        /*+ Execution context         
   if ((vnumgsttax == NULL) ||
       (memAllocGroup ((void **) (void *)
                       &procvgbtab, (size_t) ((procngbnbr + 1) * sizeof (Gnum)),
-                      &nrcvdsptab, (size_t) ((procngbnbr + 1) * sizeof (Gnum)), /* +1 to check against end of array */
-                      &nsnddsptab, (size_t) ((procngbnbr + 1) * sizeof (Gnum)), /* +1 to check against end of array */
-                      &nsndidxtab, (size_t) (procngbnbr       * sizeof (Gnum)), /* Here Gnum's since point-to-point */
+                      &nrcvdsptab, (size_t) ((procngbnbr + 1) * sizeof (Cnum)), /* +1 to check against end of array */
+                      &nsnddsptab, (size_t) ((procngbnbr + 1) * sizeof (Cnum)), /* +1 to check against end of array */
+                      &nsndidxtab, (size_t) (procngbnbr       * sizeof (Cnum)), /* Here Gnum's since point-to-point */
                       &nrcvreqtab, (size_t) (procngbnbr       * sizeof (MPI_Request)),
                       &nsndreqtab, (size_t) (procngbnbr       * sizeof (MPI_Request)),
                       &vrcvdattab, (size_t) (vrcvdatsiz       * sizeof (Gnum)),
@@ -408,13 +410,13 @@ Context *                         contptr)        /*+ Execution context         
     procglbnum = grafptr->procngbtab[procngbnum];
     if ((procngbnxt == 0) && (procglbnum > grafptr->proclocnum)) /* Find index of first neighbor of higher rank */
       procngbnxt = procngbnum;
-    procvgbtab[procngbnum] = grafptr->procvrttab[procglbnum];
+    procvgbtab[procngbnum] = (Gnum) grafptr->procvrttab[procglbnum];
     nrcvdsptab[procngbnum] = nrcvdspnum;          /* Arrays are indexed per neighbor since we are doing point-to-point communication */
     nsnddsptab[procngbnum] = nsnddspnum;
     nrcvdspnum += DGRAPHBANDGROWSMUL (grafptr->procsndtab[procglbnum]); /* Senders and receivers are reversed */
     nsnddspnum += DGRAPHBANDGROWSMUL (grafptr->procrcvtab[procglbnum]);
   }
-  procvgbtab[procngbnum] = grafptr->procvrttab[grafptr->procglbnbr];
+  procvgbtab[procngbnum] = (Gnum) grafptr->procvrttab[grafptr->procglbnbr];
   nrcvdsptab[procngbnum] = nrcvdspnum;            /* Mark end of communication index arrays */
   nsnddsptab[procngbnum] = nsnddspnum;
 
@@ -422,9 +424,9 @@ Context *                         contptr)        /*+ Execution context         
   if (procngbnbr != 0) {
     do {
       procngbnum = (procngbnum + (procngbnbr - 1)) % procngbnbr; /* Pre-decrement neighbor rank */
-      if (MPI_Recv_init (vrcvdattab + nrcvdsptab[procngbnum], (int) (nrcvdsptab[procngbnum + 1] - nrcvdsptab[procngbnum]), GNUM_MPI,
-                         grafptr->procngbtab[procngbnum], TAGBAND,
-                         grafptr->proccomm, nrcvreqtab + procngbnum) != MPI_SUCCESS) {
+      if (commRecvinit (vrcvdattab + nrcvdsptab[procngbnum], nrcvdsptab[procngbnum + 1] - nrcvdsptab[procngbnum], GNUM_MPI,
+                        grafptr->procngbtab[procngbnum], TAGBAND,
+                        grafptr->proccomm, nrcvreqtab + procngbnum) != MPI_SUCCESS) {
         errorPrint (DGRAPHBANDGROWNSTR "Ptop: communication error (2)");
         return (1);
       }
@@ -453,7 +455,7 @@ Context *                         contptr)        /*+ Execution context         
     bandvertlvlnum = bandvertlocnnd;              /* Save start index of current level, based */
     *bandvertlvlptr = bandvertlvlnum;
 
-    memCpy (nsndidxtab, nsnddsptab, procngbnbr * sizeof (Gnum)); /* Reset send buffer indices */
+    memCpy (nsndidxtab, nsnddsptab, procngbnbr * sizeof (Cnum)); /* Reset send buffer indices */
 
     for (queunextidx = queutailidx; queuheadidx < queutailidx; ) { /* For all vertices in queue */
       Gnum              vertlocnum;
@@ -511,7 +513,7 @@ Context *                         contptr)        /*+ Execution context         
     procngbnum = procngbnxt;                      /* Send all buffers to neighbors */
     if (procngbnbr != 0) {
       do {
-        if (MPI_Isend (vsnddattab + nsnddsptab[procngbnum], nsndidxtab[procngbnum] - nsnddsptab[procngbnum],
+        if (commIsend (vsnddattab + nsnddsptab[procngbnum], nsndidxtab[procngbnum] - nsnddsptab[procngbnum],
                        GNUM_MPI, grafptr->procngbtab[procngbnum], TAGBAND, grafptr->proccomm,
                        nsndreqtab + procngbnum) != MPI_SUCCESS) {
           errorPrint (DGRAPHBANDGROWNSTR "Ptop: communication error (4)");
@@ -523,9 +525,9 @@ Context *                         contptr)        /*+ Execution context         
 
     for (vrcvreqnbr = procngbnbr; vrcvreqnbr > 0; vrcvreqnbr --) { /* For all pending receive requests */
       Gnum * restrict   vrcvdatptr;
-      int               vertrcvnum;
+      Cnum              vertrcvnum;
       MPI_Status        statdat;
-      int               statsiz;
+      Cnum              statsiz;
       int               o;
 
       if (deteval) {
@@ -536,7 +538,7 @@ Context *                         contptr)        /*+ Execution context         
         o = MPI_Waitany (procngbnbr, nrcvreqtab, &procngbnum, &statdat);
 
       if ((o != MPI_SUCCESS) ||
-          (MPI_Get_count (&statdat, GNUM_MPI, &statsiz) != MPI_SUCCESS)) {
+          (commGetcount (&statdat, GNUM_MPI, &statsiz) != MPI_SUCCESS)) {
         errorPrint (DGRAPHBANDGROWNSTR "Ptop: communication error (5)");
         return (1);
       }

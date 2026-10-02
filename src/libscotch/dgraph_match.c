@@ -46,6 +46,8 @@
 /**                                 to   : 10 oct 2013     **/
 /**                # Version 7.0  : from : 12 sep 2019     **/
 /**                                 to   : 24 dec 2026     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 02 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -91,7 +93,7 @@ const float                         probval)
 
   Dgraph * restrict const     grafptr    = mateptr->c.finegrafptr;
   const int * restrict const  procngbtab = grafptr->procngbtab;
-  const Gnum * restrict const procvrttab = grafptr->procvrttab;
+  const Cnum * restrict const procvrttab = grafptr->procvrttab;
 
   vertlocnbr = grafptr->vertlocnbr;
   vertgstnbr = grafptr->vertgstnbr;
@@ -99,7 +101,7 @@ const float                         probval)
   if (memAllocGroup ((void **) (void *)
                      &mateptr->procvgbtab, (size_t) ((grafptr->procngbnbr + 1) * sizeof (Gnum)),
                      &mateptr->queuloctab, (size_t) (vertlocnbr * sizeof (Gnum)),
-                     &mateptr->vsnddsptab, (size_t) (4 * grafptr->procglbnbr * sizeof (int)), NULL) == NULL) { /* Allocated before the error collective of the caller */
+                     &mateptr->vsnddsptab, (size_t) (4 * grafptr->procglbnbr * sizeof (Cnum)), NULL) == NULL) { /* Allocated before the error collective of the caller */
     errorPrint ("dgraphMatchInit: out of memory");
     return (1);
   }
