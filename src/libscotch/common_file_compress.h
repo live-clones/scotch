@@ -1,4 +1,4 @@
-/* Copyright 2008,2018,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2008,2018,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,7 +43,7 @@
 /**                # Version 6.0  : from : 08 jul 2018     **/
 /**                                 to   : 14 jul 2018     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 06 aug 2024     **/
+/**                                 to   : 02 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -117,8 +117,8 @@ static void                 fileDecompressLzma  (FileCompress * const  dataptr);
 #endif /* SCOTCH_COMMON_FILE_DECOMPRESS */
 #endif /* COMMON_FILE_COMPRESS_LZMA */
 
-int                         fileCompress        (File * const, const int);
+int                         fileCompress        (File * const, const FileCompressType);
 void                        fileCompressExit    (File * const);
 int                         fileCompressType    (const char * const);
-int                         fileDecompress      (File * const, const int);
+int                         fileDecompress      (File * const, const FileCompressType);
 int                         fileDecompressType  (const char * const);
