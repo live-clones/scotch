@@ -45,6 +45,8 @@
 /**                                 to   : 31 aug 2019     **/
 /**              : # Version 7.0  : from : 27 aug 2019     **/
 /**                                 to   : 21 dec 2026     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 02 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -250,7 +252,7 @@ const DgraphCoarsenMulti * restrict const coarmulttax) /*+ Multinode array +*/
 #endif /* SCOTCH_DEBUG_BDGRAPH2 */
 
   const int                   fineprocglbnbr = finegrafptr->s.procglbnbr;
-  const Gnum * restrict const fineprocvrttab = finegrafptr->s.procvrttab;
+  const Cnum * restrict const fineprocvrttab = finegrafptr->s.procvrttab;
   const Gnum * restrict const fineedgegsttax = finegrafptr->s.edgegsttax;
   const Gnum * restrict const finevertloctax = finegrafptr->s.vertloctax;
   const Gnum * restrict const finevendloctax = finegrafptr->s.vendloctax;

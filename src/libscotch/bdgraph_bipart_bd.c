@@ -49,6 +49,8 @@
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
 /**                                 to   : 26 dec 2026     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 02 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # Since only edges from local vertices  **/
 /**                  to local anchors are created in       **/
@@ -134,8 +136,8 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
   Gnum                    orgvertlocnum;
   Gnum                    orgedlolocval;
   const int * restrict    orgprocsidtab;
-  int                     orgprocsidnbr;
-  int                     orgprocsidnum;
+  Gnum                    orgprocsidnbr;
+  Gnum                    orgprocsidnum;
   int                     orgprocsidval;
   Gnum                    orgbaseval;
   Gnum                    complocsizeadj0;
