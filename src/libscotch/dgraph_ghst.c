@@ -90,23 +90,23 @@ dgraphGhst2 (
 Dgraph * restrict const     grafptr,              /* Graph structure  */
 const int                   flagval)              /* Replacement flag */
 {
-  int                       procngbnbr;           /* Number of neighboring processes               */
+  int                       procngbnbr;           /* Number of neighboring processes             */
   int * restrict            procsndtab;
   Gnum                      procsndnbr;
-  int * restrict            procsidtab;           /* Send index array                              */
-  int                       procsidnbr;           /* Number of entries in send index array         */
-  Gnum                      vertsidnum;           /* Last vertex index in send index array         */
-  Gnum                      vertlocmin;           /* Smallest index of local vertices              */
-  Gnum                      vertlocmax;           /* Largest index of local vertices, + 1          */
-  Gnum                      vertlocbas;           /* Base index for ghost edge array               */
-  Gnum                      vertlocnum;           /* Current vertex number (based)                 */
-  Gnum * restrict           vertsidtab;           /* Flag array for building procs(i|n)dtab        */
-  Gnum                      vertgstnum;           /* Number of current ghost vertex                */
-  DgraphGhstSort * restrict sortloctab;           /* Array for sorting ghost vertices              */
-  Gnum                      sortlocnbr;           /* Number of ghost edges in sort array           */
+  int * restrict            procsidtab;           /* Send index array                            */
+  int                       procsidnbr;           /* Number of entries in send index array       */
+  Gnum                      vertsidnum;           /* Last vertex index in send index array       */
+  Gnum                      vertlocmin;           /* Smallest index of local vertices            */
+  Gnum                      vertlocmax;           /* Largest index of local vertices, + 1        */
+  Gnum                      vertlocbas;           /* Base index for ghost edge array             */
+  Gnum                      vertlocnum;           /* Current vertex number (based)               */
+  Gnum * restrict           vertsidtab;           /* Flag array for building procs(i|n)dtab      */
+  Gnum                      vertgstnum;           /* Number of current ghost vertex              */
+  DgraphGhstSort * restrict sortloctab;           /* Array for sorting ghost vertices            */
+  Gnum                      sortlocnbr;           /* Number of ghost edges in sort array         */
   Gnum                      sortlocnum;
-  Gnum *                    edgegsttax;           /* Pointer to ghost edge array, maybe the same   */
-  Gnum                      reduloctab[3];        /* Gnum to perform a maxsum operator             */
+  Gnum *                    edgegsttax;           /* Pointer to ghost edge array, maybe the same */
+  Gnum                      reduloctab[3];        /* Gnum to perform a maxsum operator           */
   Gnum                      reduglbtab[3];
   int                       cheklocval;
 
