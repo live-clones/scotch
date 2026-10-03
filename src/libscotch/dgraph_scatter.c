@@ -164,7 +164,7 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
                          &edgetax, (size_t) (cgrfptr->edgenbr       * sizeof (Gnum)),
                          &edlotax, (size_t) (edlonbr                * sizeof (Gnum)), NULL) == NULL) {
         errorPrint ("dgraphScatter: out of memory (1)");
-        return     (1);
+        return (1);
       }
       verttax -= cgrfptr->baseval;
       edgetax -= cgrfptr->baseval;
@@ -200,11 +200,11 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
 
   if (MPI_Allreduce (reduloctab, reduglbtab, 9, GNUM_MPI, MPI_SUM, grafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphScatter: communication error (1)");
-    return     (1);
+    return (1);
   }
   if (reduglbtab[0] != 1) {
     errorPrint ("dgraphScatter: should have only one root");
-    return     (1);
+    return (1);
   }
 
   baseval    = reduglbtab[2];
@@ -251,25 +251,25 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
     if (MPI_Scatterv (verttax + baseval, attrcnttab, attrdsptab, GNUM_MPI, /* Perform two scatters since cannot avoid multiple reads with only one scatter */
                       vertloctax + baseval, vertlocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dgraphScatter: communication error (2)");
-      return     (1);
+      return (1);
     }
-    if (MPI_Scatter  (attrdattab, 1, GNUM_MPI,
-                      vertloctax + baseval + vertlocnbr, 1, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
+    if (MPI_Scatter (attrdattab, 1, GNUM_MPI,
+                     vertloctax + baseval + vertlocnbr, 1, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dgraphScatter: communication error (3)");
-      return     (1);
+      return (1);
     }
     if (reduglbtab[6] != 0) {                     /* Scatter vertex loads */
       if (MPI_Scatterv (cgrfptr->velotax + baseval, attrcnttab, attrdsptab, GNUM_MPI,
                         veloloctax + baseval, vertlocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
         errorPrint ("dgraphScatter: communication error (4)");
-        return     (1);
+        return (1);
       }
     }
     if (reduglbtab[7] != 0) {                     /* Scatter labels */
       if (MPI_Scatterv (cgrfptr->vlbltax + baseval, attrcnttab, attrdsptab, GNUM_MPI,
                         vlblloctax + baseval, vertlocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
         errorPrint ("dgraphScatter: communication error (5)");
-        return     (1);
+        return (1);
       }
     }
   }
@@ -277,24 +277,24 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
     if (MPI_Scatterv (NULL, NULL, NULL, GNUM_MPI,
                       vertloctax + baseval, vertlocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dgraphScatter: communication error (6)");
-      return     (1);
+      return (1);
     }
     if (MPI_Scatter  (NULL, 1, GNUM_MPI, vertloctax + baseval + vertlocnbr, 1, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dgraphScatter: communication error (7)");
-      return     (1);
+      return (1);
     }
     if (reduglbtab[6] != 0) {                     /* Scatter vertex loads */
       if (MPI_Scatterv (NULL, NULL, NULL, GNUM_MPI,
                         veloloctax + baseval, vertlocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
         errorPrint ("dgraphScatter: communication error (8)");
-        return     (1);
+        return (1);
       }
     }
     if (reduglbtab[7] != 0) {                     /* Scatter labels */
       if (MPI_Scatterv (NULL, NULL, NULL, GNUM_MPI,
                         vlblloctax + baseval, vertlocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
         errorPrint ("dgraphScatter: communication error (9)");
-        return     (1);
+        return (1);
       }
     }
   }
@@ -333,13 +333,13 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
     if (MPI_Scatterv (edgetax + baseval, attrcnttab, attrdsptab, GNUM_MPI,
                       edgeloctax + baseval, edgelocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dgraphScatter: communication error (10)");
-      return     (1);
+      return (1);
     }
     if (reduglbtab[8] != 0) {
       if (MPI_Scatterv (edlotax + baseval, attrcnttab, attrdsptab, GNUM_MPI,
                         edloloctax + baseval, edgelocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
         errorPrint ("dgraphScatter: communication error (11)");
-        return     (1);
+        return (1);
       }
     }
      memFree (attrdattab);                        /* Free group leader */
@@ -350,13 +350,13 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
     if (MPI_Scatterv (NULL, NULL, NULL, GNUM_MPI,
                       edgeloctax + baseval , edgelocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dgraphScatter: communication error (12)");
-      return     (1);
+      return (1);
     }
     if (reduglbtab[8] != 0) {
       if (MPI_Scatterv (NULL, NULL, NULL, GNUM_MPI,
                         edloloctax + baseval , edgelocnbr, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
         errorPrint ("dgraphScatter: communication error (13)");
-        return     (1);
+        return (1);
       }
     }
   }
