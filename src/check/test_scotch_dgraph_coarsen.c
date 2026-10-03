@@ -44,7 +44,7 @@
 /**                # Version 6.1  : from : 16 jun 2021     **/
 /**                                 to   : 28 dec 2021     **/
 /**                # Version 7.0  : from : 03 jul 2023     **/
-/**                                 to   : 08 sep 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -189,7 +189,7 @@ char *              argv[])
         SCOTCH_errorPrint ("main: cannot initialize graph (2)");
         exit (EXIT_FAILURE);
       }
-      if (SCOTCH_dgraphRedist (&finegraftab[0], partloctab, NULL, -1, -1, &finegraftab[1]) != 0) {
+      if (SCOTCH_dgraphRedist (&finegraftab[0], partloctab, NULL, 0, 0, &finegraftab[1]) != 0) {
         SCOTCH_errorPrint ("main: cannot compute imbalanced redistributed graph");
         exit (EXIT_FAILURE);
       }

@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 21 feb 2012     **/
 /**                                 to   : 22 may 2018     **/
 /**                # Version 7.0  : from : 03 jul 2023     **/
-/**                                 to   : 11 apr 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -168,7 +168,7 @@ char *              argv[])
   for (vertlocnum = 0; vertlocnum < vertlocnbr; vertlocnum ++) /* Create packs of 3 vertices each */
     partloctab[vertlocnum] = (vertlocnum / 3) % procglbnbr;
 
-  if (SCOTCH_dgraphRedist (&srcgrafdat, partloctab, NULL, -1, -1, &dstgrafdat) != 0) {
+  if (SCOTCH_dgraphRedist (&srcgrafdat, partloctab, NULL, 0, 0, &dstgrafdat) != 0) {
     SCOTCH_errorPrint ("main: cannot compute redistributed graph");
     exit (EXIT_FAILURE);
   }
