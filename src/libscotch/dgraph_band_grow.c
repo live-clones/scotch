@@ -1,4 +1,4 @@
-/* Copyright 2007-2012,2018,2021 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007-2012,2018,2021,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 03 apr 2012     **/
 /**                                 to   : 21 may 2018     **/
 /**                # Version 7.0  : from : 01 oct 2021     **/
-/**                                 to   : 08 oct 2021     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code derives from the code of    **/
 /**                  vdgraph_separate_bd.c in version      **/
@@ -161,7 +161,7 @@ Context *                         contptr)        /*+ Execution context         
     return (1);
   }
 
-  memSet (vsndcnttab, 0, (((int *) vrcvdattab) - vsndcnttab) * sizeof (int)); /* TRICK: vsndcnttab, vrcvdsptab, vrcvdattab, vrcvdattab joined */
+  memSet (vsndcnttab, 0, ((byte *) vrcvdattab - (byte *) vsndcnttab)); /* TRICK: vsndcnttab, vrcvdsptab, vrcvdattab, vrcvdattab joined */
 
   for (procngbnum = 0, vrcvdspnum = vsnddspnum = 0; /* Build communication index arrays */
        procngbnum < procngbnbr; procngbnum ++) {
