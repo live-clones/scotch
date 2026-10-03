@@ -148,7 +148,7 @@ Context *                         contptr)        /*+ Execution context         
   reduloctab[2] = - distmax;
   if (MPI_Allreduce (reduloctab, reduglbtab, 3, GNUM_MPI, MPI_MAX, grafptr->proccomm) != MPI_SUCCESS) {
     errorPrint (DGRAPHBANDGROWNSTR "Coll: communication error (1)");
-    return     (1);
+    return (1);
   }
   if (reduglbtab[1] != - reduglbtab[2]) {
     errorPrint (DGRAPHBANDGROWNSTR "Coll: invalid parameters");
@@ -238,7 +238,7 @@ Context *                         contptr)        /*+ Execution context         
               (grafptr->procvrttab[grafptr->procngbtab[procngbnum] + 1] <= vertglbend) ||
               (nsndidxtab[procngbnum] >= (vsnddsptab[grafptr->procngbtab[procngbnum]] + grafptr->procrcvtab[grafptr->procngbtab[procngbnum]]))) {
             errorPrint (DGRAPHBANDGROWNSTR "Coll: internal error (1)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
           nsndidxnum = nsndidxtab[procngbnum];
@@ -258,12 +258,12 @@ Context *                         contptr)        /*+ Execution context         
 
     if (MPI_Alltoall (vsndcnttab, 1, MPI_INT, vrcvcnttab, 1, MPI_INT, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint (DGRAPHBANDGROWNSTR "Coll: communication error (2)");
-      return     (1);
+      return (1);
     }
     if (MPI_Alltoallv (vsnddattab, vsndcnttab, vsnddsptab, GNUM_MPI,
                        vrcvdattab, vrcvcnttab, vrcvdsptab, GNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint (DGRAPHBANDGROWNSTR "Coll: communication error (3)");
-      return     (1);
+      return (1);
     }
 
     for (procngbnum = 0; procngbnum < procngbnbr; procngbnum ++) { /* For all receive buffers */
@@ -282,7 +282,7 @@ Context *                         contptr)        /*+ Execution context         
 #ifdef SCOTCH_DEBUG_DGRAPH2
         if ((vertlocend < grafptr->baseval) || (vertlocend >= vertlocnnd)) {
           errorPrint (DGRAPHBANDGROWNSTR "Coll: internal error (2)");
-          return     (1);
+          return (1);
         }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
         if (vnumgsttax[vertlocend] != ~0)         /* If end vertex has already been processed */
@@ -384,7 +384,7 @@ Context *                         contptr)        /*+ Execution context         
   reduloctab[2] = - distmax;
   if (MPI_Allreduce (reduloctab, reduglbtab, 3, GNUM_MPI, MPI_MAX, grafptr->proccomm) != MPI_SUCCESS) {
     errorPrint (DGRAPHBANDGROWNSTR "Ptop: communication error (1)");
-    return     (1);
+    return (1);
   }
   if (reduglbtab[1] != - reduglbtab[2]) {
     errorPrint (DGRAPHBANDGROWNSTR "Ptop: invalid parameters");
@@ -427,7 +427,7 @@ Context *                         contptr)        /*+ Execution context         
                          grafptr->procngbtab[procngbnum], TAGBAND,
                          grafptr->proccomm, nrcvreqtab + procngbnum) != MPI_SUCCESS) {
         errorPrint (DGRAPHBANDGROWNSTR "Ptop: communication error (2)");
-        return     (1);
+        return (1);
       }
     } while (procngbnum != procngbnxt);
   }
@@ -448,7 +448,7 @@ Context *                         contptr)        /*+ Execution context         
 
     if (MPI_Startall (procngbnbr, nrcvreqtab) != MPI_SUCCESS) { /* Start all receive operations from neighbors */
       errorPrint (DGRAPHBANDGROWNSTR "Ptop: communication error (3)");
-      return     (1);
+      return (1);
     }
 
     bandvertlvlnum = bandvertlocnnd;              /* Save start index of current level, based */
@@ -498,7 +498,7 @@ Context *                         contptr)        /*+ Execution context         
               (grafptr->procvrttab[grafptr->procngbtab[procngbnum] + 1] <= vertglbend) ||
               (nsndidxtab[procngbnum] >= nsnddsptab[procngbnum + 1])) {
             errorPrint (DGRAPHBANDGROWNSTR "Ptop: internal error (1)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
           nsndidxnum = nsndidxtab[procngbnum];
@@ -516,7 +516,7 @@ Context *                         contptr)        /*+ Execution context         
                        GNUM_MPI, grafptr->procngbtab[procngbnum], TAGBAND, grafptr->proccomm,
                        nsndreqtab + procngbnum) != MPI_SUCCESS) {
           errorPrint (DGRAPHBANDGROWNSTR "Ptop: communication error (4)");
-          return     (1);
+          return (1);
         }
         procngbnum = (procngbnum + 1) % procngbnbr; /* Post-increment neighbor rank */
       } while (procngbnum != procngbnxt);
@@ -539,12 +539,12 @@ Context *                         contptr)        /*+ Execution context         
       if ((o != MPI_SUCCESS) ||
           (MPI_Get_count (&statdat, GNUM_MPI, &statsiz) != MPI_SUCCESS)) {
         errorPrint (DGRAPHBANDGROWNSTR "Ptop: communication error (5)");
-        return     (1);
+        return (1);
       }
 #ifdef SCOTCH_DEBUG_DGRAPH2
       if (statdat.MPI_SOURCE != grafptr->procngbtab[procngbnum]) {
         errorPrint (DGRAPHBANDGROWNSTR "Ptop: internal error (2)");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
@@ -556,7 +556,7 @@ Context *                         contptr)        /*+ Execution context         
 #ifdef SCOTCH_DEBUG_DGRAPH2
         if ((vertlocend < grafptr->baseval) || (vertlocend >= vertlocnnd)) {
           errorPrint (DGRAPHBANDGROWNSTR "dgraphBandPtop: internal error (3)");
-          return     (1);
+          return (1);
         }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
         if (vnumgsttax[vertlocend] != ~0)         /* If end vertex has already been processed */
@@ -572,13 +572,13 @@ Context *                         contptr)        /*+ Execution context         
 
     if (MPI_Waitall (procngbnbr, nsndreqtab, MPI_STATUSES_IGNORE) != MPI_SUCCESS) { /* Wait until all send operations completed */
       errorPrint (DGRAPHBANDGROWNSTR "Ptop: communication error (6)");
-      return     (1);
+      return (1);
     }
   }
   for (procngbnum = 0; procngbnum < procngbnbr; procngbnum ++) { /* Free persistent receive requests */
     if (MPI_Request_free (nrcvreqtab + procngbnum) != MPI_SUCCESS) {
       errorPrint (DGRAPHBANDGROWNSTR "Ptop: communication error (7)");
-      return     (1);
+      return (1);
     }
   }
 
