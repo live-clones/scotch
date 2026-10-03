@@ -1,4 +1,4 @@
-/* Copyright 2012,2018,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2012,2018,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 28 mar 2012     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 20 sep 2019     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -83,15 +83,19 @@ SCOTCH_Dgraph * const       libredgrafptr)
 {
   SCOTCH_Num          baseval;
 
-  Dgraph * const            orggrafptr = (Dgraph *) CONTEXTOBJECT (liborggrafptr);
-  Dgraph * const            redgrafptr = (Dgraph *) CONTEXTOBJECT (libredgrafptr);
+  Dgraph * const      orggrafptr = (Dgraph *) CONTEXTOBJECT (liborggrafptr);
+  Dgraph * const      redgrafptr = (Dgraph *) CONTEXTOBJECT (libredgrafptr);
 #ifdef SCOTCH_DEBUG_LIBRARY1
   int                 o;
 
   MPI_Comm_compare (orggrafptr->proccomm, redgrafptr->proccomm, &o);
   if ((o != MPI_IDENT) && (o != MPI_CONGRUENT)) {
     errorPrint (STRINGIFY (SCOTCH_dgraphRedist) ": communicators are not congruent");
-    return     (1);
+    return (1);
+  }
+  if ((vertlocdlt < 0) || (edgelocdlt < 0)) {
+    errorPrint (STRINGIFY (SCOTCH_dgraphRedist) ": invalid parameters");
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_LIBRARY1 */
 
