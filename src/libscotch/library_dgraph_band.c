@@ -1,4 +1,4 @@
-/* Copyright 2011,2012,2018,2019,2021,2026 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2011,2012,2018,2019,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,6 +43,8 @@
 /**                                 to   : 21 may 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
 /**                                 to   : 18 nov 2026     **/
+/**                # Version 7.1  : from : 03 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -97,7 +99,7 @@ SCOTCH_Dgraph * const       bndgrafptr)
   Gnum                  bandedgelocsiz;           /* Number of local edges in band graph                 */
   Gnum * restrict       bandedloloctax;
   Gnum                  bandedlolocsiz;           /* Size of local band edge load array                  */
-  Gnum                  bandvnumgstsiz;
+  size_t                bandvnumgstsiz;
   Gnum * restrict       bandvnumgsttax;           /* Indices of selected band vertices in band graph     */
   Gnum * restrict       bandvlblloctax;
   Gnum                  banddegrlocmax;
@@ -139,7 +141,7 @@ SCOTCH_Dgraph * const       bndgrafptr)
   }
 
   cheklocval = 0;
-  bandvnumgstsiz = MAX (grafptr->vertgstnbr, grafptr->procglbnbr) * sizeof (Gnum); /* TRICK: re-use array for further error collective communications */
+  bandvnumgstsiz = MAX ((grafptr->vertgstnbr * sizeof (Gnum)), (grafptr->procglbnbr * sizeof (Cnum))); /* TRICK: re-use array for further error collective communications */
   if ((bandvnumgsttax = memAlloc (bandvnumgstsiz)) == NULL)
     errorPrint (STRINGIFY (SCOTCH_dgraphBand) ": out of memory (1)"); /* Error will be propagated by dgraphBand2*() */
   else {
@@ -166,11 +168,11 @@ SCOTCH_Dgraph * const       bndgrafptr)
 
   cheklocval = 0;
   if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph private data */
-                     &bandgrafptr->procdsptab, (size_t) ((grafptr->procglbnbr + 1) * sizeof (Gnum)),
-                     &bandgrafptr->proccnttab, (size_t) (grafptr->procglbnbr       * sizeof (Gnum)),
+                     &bandgrafptr->procdsptab, (size_t) ((grafptr->procglbnbr + 1) * sizeof (Cnum)),
+                     &bandgrafptr->proccnttab, (size_t) (grafptr->procglbnbr       * sizeof (Cnum)),
                      &bandgrafptr->procngbtab, (size_t) (grafptr->procglbnbr       * sizeof (int)),
-                     &bandgrafptr->procrcvtab, (size_t) (grafptr->procglbnbr       * sizeof (int)),
-                     &bandgrafptr->procsndtab, (size_t) (grafptr->procglbnbr       * sizeof (int)), NULL) == NULL) {
+                     &bandgrafptr->procrcvtab, (size_t) (grafptr->procglbnbr       * sizeof (Cnum)),
+                     &bandgrafptr->procsndtab, (size_t) (grafptr->procglbnbr       * sizeof (Cnum)), NULL) == NULL) {
     errorPrint (STRINGIFY (SCOTCH_dgraphBand) ": out of memory (2)");
     cheklocval = 1;
   }
@@ -196,24 +198,24 @@ SCOTCH_Dgraph * const       bndgrafptr)
   }
 
   if (cheklocval != 0) {                          /* In case of memory error */
-    Gnum                dummval;
+    Cnum                dummval;
 
     dummval = -1;
-    if (MPI_Allgather (&dummval, 1, GNUM_MPI,     /* Send received data to dummy array */
-                       bandvnumgsttax + bandgrafptr->baseval, 1, GNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
+    if (MPI_Allgather (&dummval, 1, CNUM_MPI,     /* Send received data to dummy array */
+                       bandvnumgsttax + bandgrafptr->baseval, 1, CNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint (STRINGIFY (SCOTCH_dgraphBand) ": communication error (2)");
     }
     goto fail;
   }
   else {
-    bandgrafptr->procdsptab[0] = bandvertlocnbr;
-    if (MPI_Allgather (&bandgrafptr->procdsptab[0], 1, GNUM_MPI,
-                       &bandgrafptr->procdsptab[1], 1, GNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
+    bandgrafptr->procdsptab[0] = (Cnum) bandvertlocnbr;
+    if (MPI_Allgather (&bandgrafptr->procdsptab[0], 1, CNUM_MPI,
+                       &bandgrafptr->procdsptab[1], 1, CNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint (STRINGIFY (SCOTCH_dgraphBand) ": communication error (3)");
       goto fail;
     }
   }
-  bandgrafptr->procdsptab[0] = bandgrafptr->baseval; /* Build vertex-to-process array */
+  bandgrafptr->procdsptab[0] = (Cnum) bandgrafptr->baseval; /* Build vertex-to-process array */
 #ifdef SCOTCH_DEBUG_DGRAPH2
   memSet (bandvlblloctax + bandgrafptr->baseval, ~0, (bandvertlocnbr * sizeof (Gnum)));
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
@@ -230,7 +232,7 @@ SCOTCH_Dgraph * const       bndgrafptr)
   for (vertlocadj = grafptr->procvrttab[grafptr->proclocnum] - grafptr->baseval,
        bandvertlocnum = bandgrafptr->baseval,
        bandvertlocnnd = bandvertlocnbr + bandgrafptr->baseval,
-       bandvertlocadj = bandgrafptr->procdsptab[grafptr->proclocnum] - bandgrafptr->baseval;
+       bandvertlocadj = (Gnum) bandgrafptr->procdsptab[grafptr->proclocnum] - bandgrafptr->baseval;
        bandvertlocnum < bandvertlocnnd; bandvertlocnum ++) { /* Turn all kept graph vertices into band graph vertices */
     Gnum              vertlocnum;
 

@@ -2391,6 +2391,7 @@ library_dgraph_grow$(OBJ)	:	library_dgraph_grow.c			\
 					dgraph_band_grow.c			\
 					module.h				\
 					common.h				\
+					comm.h					\
 					context.h				\
 					dgraph.h				\
 					ptscotch.h

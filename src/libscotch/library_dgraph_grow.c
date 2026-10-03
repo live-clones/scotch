@@ -43,6 +43,8 @@
 /**                                 to   : 21 may 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
 /**                                 to   : 13 nov 2026     **/
+/**                # Version 7.1  : from : 03 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -52,6 +54,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "context.h"
 #include "dgraph.h"
 #include "dgraph_halo.h"
