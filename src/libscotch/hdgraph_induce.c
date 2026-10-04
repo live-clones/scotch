@@ -1,4 +1,4 @@
-/* Copyright 2007,2008,2010,2019,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2008,2010,2019,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,7 +43,7 @@
 /**                # Version 5.1  : from : 27 jun 2008     **/
 /**                                 to   : 22 oct 2010     **/
 /**                # Version 7.0  : from : 28 aug 2019     **/
-/**                                 to   : 29 sep 2025     **/
+/**                                 to   : 04 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -106,8 +106,7 @@ Hdgraph * restrict const    indgrafptr)
   Gnum                  indedgelocnum;
   Gnum                  inddegrlocmax;            /* Local maximum degree over non-halo vertices    */
   const Gnum * restrict indlisttax;               /* Based access to list of kept vertices          */
-  int                   cheklocval;
-  int                   chekglbval;
+  int                   procnum;
 
   if (dgraphGhst (&orggrafptr->s) != 0) {         /* Compute ghost edge array if not already present */
     errorPrint ("hdgraphInduceList: cannot compute ghost edge array");
@@ -116,10 +115,32 @@ Hdgraph * restrict const    indgrafptr)
 
   memSet (indgrafptr, 0, sizeof (Hdgraph));       /* Pre-initialize graph fields */
 
-  indgrafptr->s.proccomm   = orggrafptr->s.proccomm;
+  indgrafptr->s.flagval    = (DGRAPHFREEALL ^ DGRAPHFREECOMM) | DGRAPHVERTGROUP | DGRAPHEDGEGROUP | DGRAPHHASVENDLOC; /* For premature freeing on error; do not free vhndloctab as it is grouped with vertloctab */
+  indgrafptr->s.baseval    = orggrafptr->s.baseval;
   indgrafptr->s.procglbnbr = orggrafptr->s.procglbnbr;
   indgrafptr->s.proclocnum = orggrafptr->s.proclocnum;
-  indgrafptr->s.flagval    = (DGRAPHFREEALL ^ DGRAPHFREECOMM) | DGRAPHVERTGROUP | DGRAPHEDGEGROUP | DGRAPHHASVENDLOC; /* For premature freeing on error; do not free vhndloctab as it is grouped with vertloctab */
+  indgrafptr->s.proccomm   = orggrafptr->s.proccomm;
+
+  if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph private data */
+                     &indgrafptr->s.procdsptab, (size_t) ((orggrafptr->s.procglbnbr + 1) * sizeof (Gnum)),
+                     &indgrafptr->s.proccnttab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (Gnum)),
+                     &indgrafptr->s.procngbtab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (int)),
+                     &indgrafptr->s.procrcvtab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (int)),
+                     &indgrafptr->s.procsndtab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (int)), NULL) == NULL) {
+    Gnum                dummval;
+
+    errorPrint ("hdgraphInduceList: out of memory (1)");
+    if ((indgrafptr->s.procdsptab = memAlloc (orggrafptr->s.procglbnbr * sizeof (Gnum))) == NULL) /* TRICK: will be freed by hdgraphExit() */
+      return (1);                                 /* Cannot do a clean exit */
+fail1:
+    dummval = -1;
+    if (MPI_Allgather (&dummval, 1, GNUM_MPI,     /* TRICK: use (possibly fake) procdsptab for synchronization */
+                       indgrafptr->s.procdsptab, 1, GNUM_MPI, indgrafptr->s.proccomm) != MPI_SUCCESS)
+      errorPrint ("hdgraphInduceList: communication error (1)");
+    hdgraphExit (indgrafptr);
+    return (1);
+  }
+  indgrafptr->s.procvrttab = indgrafptr->s.procdsptab; /* Graph is compact */
 
   if (orggrafptr->s.veloloctax != NULL) {
     indvelolocnbr = indlistnbr;
@@ -129,81 +150,46 @@ Hdgraph * restrict const    indgrafptr)
     indvelolocnbr = 0;
     indvelolocsum = indlistnbr;
   }
+  if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph public data */
+                     &indgrafptr->s.vertloctax, (size_t) ((indlistnbr + 1) * sizeof (Gnum)), /* Compact vertex arrays                  */
+                     &indgrafptr->s.vendloctax, (size_t) (indlistnbr       * sizeof (Gnum)), /* Vertex end array for non-halo vertices */
+                     &indgrafptr->s.vnumloctax, (size_t) (indlistnbr       * sizeof (Gnum)),
+                     &indgrafptr->s.veloloctax, (size_t) (indvelolocnbr    * sizeof (Gnum)), NULL) == NULL) {
+    errorPrint ("hdgraphInduceList: out of memory (2)");
+    goto fail1;
+  }
+  indgrafptr->s.vertloctax -= orggrafptr->s.baseval;
+  indgrafptr->s.vendloctax -= orggrafptr->s.baseval;
+  indgrafptr->s.vnumloctax -= orggrafptr->s.baseval;
+  indgrafptr->s.veloloctax  = (orggrafptr->s.veloloctax != NULL) ? (indgrafptr->s.veloloctax - orggrafptr->s.baseval) : NULL;
+
   indedgelocmax = orggrafptr->s.edgelocnbr;       /* Choose best upper bound on number of edges (avoid multiply overflow) */
   if ((orggrafptr->s.degrglbmax > 0) && (indlistnbr < (indedgelocmax / orggrafptr->s.degrglbmax)))
     indedgelocmax = indlistnbr * orggrafptr->s.degrglbmax;
   indedgelocmax += orggrafptr->ehallocnbr;
-
-  cheklocval =
-  chekglbval = 0;
-  if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph private data */
-                     &indgrafptr->s.procdsptab, (size_t) ((orggrafptr->s.procglbnbr + 1) * sizeof (Gnum)),
-                     &indgrafptr->s.proccnttab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (Gnum)),
-                     &indgrafptr->s.procngbtab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (int)),
-                     &indgrafptr->s.procrcvtab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (int)),
-                     &indgrafptr->s.procsndtab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (int)), NULL) == NULL) {
-    errorPrint ("hdgraphInduceList: out of memory (1)");
-    cheklocval = 1;
-  }
-  else if (memAllocGroup ((void **) (void *)      /* Allocate distributed graph public data */
-                          &indgrafptr->s.vertloctax, (size_t) ((indlistnbr + 1) * sizeof (Gnum)), /* Compact vertex arrays                  */
-                          &indgrafptr->s.vendloctax, (size_t) (indlistnbr       * sizeof (Gnum)), /* Vertex end array for non-halo vertices */
-                          &indgrafptr->s.vnumloctax, (size_t) (indlistnbr       * sizeof (Gnum)),
-                          &indgrafptr->s.veloloctax, (size_t) (indvelolocnbr    * sizeof (Gnum)), NULL) == NULL) {
-    errorPrint ("hdgraphInduceList: out of memory (2)");
-    cheklocval = 1;
-  }
-  else if (indgrafptr->s.vertloctax -= orggrafptr->s.baseval,
-           indgrafptr->s.vendloctax -= orggrafptr->s.baseval,
-           indgrafptr->s.vnumloctax -= orggrafptr->s.baseval,
-           indgrafptr->s.veloloctax  = ((orggrafptr->s.veloloctax != NULL) ? indgrafptr->s.veloloctax - orggrafptr->s.baseval : NULL),
-           memAllocGroup ((void **) (void *)
-                          &indgrafptr->s.edgeloctax, (size_t) (indedgelocmax            * sizeof (Gnum)), /* Pre-allocate space for edgeloctab              */
-                          &orgindxgsttax,            (size_t) (orggrafptr->s.vertgstnbr * sizeof (Gnum)), /* orgindxgsttab and orgindxhaltab are at the end */
-                          &orgindxhaltax,            (size_t) (orggrafptr->vhallocnbr   * sizeof (Gnum)), NULL) == NULL) {
+  if (memAllocGroup ((void **) (void *)
+                     &indgrafptr->s.edgeloctax, (size_t) (indedgelocmax            * sizeof (Gnum)), /* Pre-allocate space for edgeloctab              */
+                     &orgindxgsttax,            (size_t) (orggrafptr->s.vertgstnbr * sizeof (Gnum)), /* orgindxgsttab and orgindxhaltab are at the end */
+                     &orgindxhaltax,            (size_t) (orggrafptr->vhallocnbr   * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("hdgraphInduceList: out of memory (3)");
-    cheklocval = 1;
+    goto fail1;
   }
-  else
-    indgrafptr->s.edgeloctax -= orggrafptr->s.baseval;
+  indgrafptr->s.edgeloctax -= orggrafptr->s.baseval;
 
-  if (cheklocval != 0) {                          /* In case of memory error */
-    Gnum                procngbnum;
-    Gnum                dummyval;
-
-    dummyval   = -1;
-    chekglbval = 1;
-    if (MPI_Allgather (&dummyval, 1, GNUM_MPI,    /* Use proccnttab of orggraf as dummy receive array (will be regenerated) */
-                       orggrafptr->s.proccnttab, 1, GNUM_MPI, indgrafptr->s.proccomm) != MPI_SUCCESS)
-      errorPrint ("hdgraphInduceList: communication error (1)");
-
-    for (procngbnum = 1; procngbnum <= orggrafptr->s.procglbnbr; procngbnum ++) /* Rebuild proccnttab of orggraf */
-      orggrafptr->s.proccnttab[procngbnum - 1] = orggrafptr->s.procdsptab[procngbnum] - orggrafptr->s.procdsptab[procngbnum - 1];
-  }
-  else {
-    indgrafptr->s.procvrttab = indgrafptr->s.procdsptab; /* Graph does not have holes */
-    indgrafptr->s.procdsptab[0] = indlistnbr;
-    if (MPI_Allgather (&indgrafptr->s.procdsptab[0], 1, GNUM_MPI,
-                       &indgrafptr->s.proccnttab[0], 1, GNUM_MPI, indgrafptr->s.proccomm) != MPI_SUCCESS) {
-      errorPrint ("hdgraphInduceList: communication error (2)");
-      chekglbval = 1;
-    }
-    else {
-      Gnum                procngbnum;
-
-      indgrafptr->s.procdsptab[0] = orggrafptr->s.baseval; /* Build vertex-to-process array                                              */
-      for (procngbnum = 0; procngbnum < indgrafptr->s.procglbnbr; procngbnum ++) { /* Process potential error flags from other processes */
-        if (indgrafptr->s.proccnttab[procngbnum] < 0) { /* If error notified by another process                                          */
-          chekglbval = 1;
-          break;
-        }
-        indgrafptr->s.procdsptab[procngbnum + 1] = indgrafptr->s.procdsptab[procngbnum] + indgrafptr->s.proccnttab[procngbnum];
-      }
-    }
-  }
-  if (chekglbval != 0) {                          /* If something went wrong in all of the above */
+  indgrafptr->s.procdsptab[0] = indlistnbr;
+  if (MPI_Allgather (&indgrafptr->s.procdsptab[0], 1, GNUM_MPI,
+                     &indgrafptr->s.proccnttab[0], 1, GNUM_MPI, indgrafptr->s.proccomm) != MPI_SUCCESS) {
+    errorPrint ("hdgraphInduceList: communication error (2)");
+fail2:
     hdgraphExit (indgrafptr);
     return (1);
+  }
+
+  indgrafptr->s.procdsptab[0] = orggrafptr->s.baseval; /* Build vertex-to-process array */
+  for (procnum = 0; procnum < indgrafptr->s.procglbnbr; procnum ++) {
+    if (indgrafptr->s.proccnttab[procnum] < 0)    /* If error notified by another process */
+      goto fail2;
+    indgrafptr->s.procdsptab[procnum + 1] = indgrafptr->s.procdsptab[procnum] + indgrafptr->s.proccnttab[procnum];
   }
 
   memSet (orgindxgsttax, ~0, orggrafptr->s.vertgstnbr * sizeof (Gnum)); /* Preset index arrays */
@@ -218,9 +204,8 @@ Hdgraph * restrict const    indgrafptr)
     orgindxgsttax[indlisttax[indvertlocnum]] = indvertglbnum; /* Mark selected vertices */
 
   if (dgraphHaloSync (&orggrafptr->s, (byte *) (orgindxgsttax + orggrafptr->s.baseval), GNUM_MPI) != 0) { /* Share global indexing of subgraph vertices */
-    errorPrint  ("hdgraphInduceList: cannot perform halo exchange");
-    hdgraphExit (indgrafptr);
-    return (1);
+    errorPrint ("hdgraphInduceList: cannot perform halo exchange");
+    goto fail2;
   }
 
   orgvertloctax = orggrafptr->s.vertloctax;
@@ -252,8 +237,8 @@ Hdgraph * restrict const    indgrafptr)
     indedgelocnnd = indedgelocnum + orgdegrlocval;
 #ifdef SCOTCH_DEBUG_HDGRAPH2
     if (indedgelocnnd > (indedgelocmax + orggrafptr->s.baseval)) {
-      errorPrint  ("hdgraphInduceList: internal error (1)");
-      return (1);
+      errorPrint ("hdgraphInduceList: internal error (1)");
+      goto fail2;
     }
 #endif /* SCOTCH_DEBUG_HDGRAPH2 */
     for (orgedgelocnum = orgvertloctax[orgvertlocnum]; /* Process local and ghost non-halo vertices */
@@ -264,8 +249,8 @@ Hdgraph * restrict const    indgrafptr)
       orgvertlocend = orgedgegsttax[orgedgelocnum];
 #ifdef SCOTCH_DEBUG_HDGRAPH2
       if ((orgvertlocend < orggrafptr->s.baseval) || (orgvertlocend > orggrafptr->s.vertgstnnd)) {
-        errorPrint  ("hdgraphInduceList: internal error (2)");
-        return (1);
+        errorPrint ("hdgraphInduceList: internal error (2)");
+        goto fail2;
       }
 #endif /* SCOTCH_DEBUG_HDGRAPH2 */
       indvertgstend = orgindxgsttax[orgvertlocend];
@@ -279,8 +264,8 @@ Hdgraph * restrict const    indgrafptr)
     }
 #ifdef SCOTCH_DEBUG_HDGRAPH2
     if (indedgelocnnd != indedgelocnum) {
-      errorPrint  ("hdgraphInduceList: internal error (3)");
-      return (1);
+      errorPrint ("hdgraphInduceList: internal error (3)");
+      goto fail2;
     }
 #endif /* SCOTCH_DEBUG_HDGRAPH2 */
     indvendloctax[indvertlocnum] = indedgelocnum;
@@ -297,13 +282,12 @@ Hdgraph * restrict const    indgrafptr)
       orgvhallocend = orgedgeloctax[orgedgelocnum]; /* Halo vertices only exist in the edgeloctab array */
 #ifdef SCOTCH_DEBUG_HDGRAPH2
       if ((orgvhallocend < orggrafptr->s.baseval) || (orgvhallocend >= (orggrafptr->vhallocnbr + orggrafptr->s.baseval))) {
-        errorPrint  ("hdgraphInduceList: inconsistent halo vertex numbers");
-        hdgraphExit (indgrafptr);
-        return (1);
+        errorPrint ("hdgraphInduceList: inconsistent halo vertex numbers");
+        goto fail2;
       }
       if (indedgelocnum >= (indedgelocmax + orggrafptr->s.baseval)) {
-        errorPrint  ("hdgraphInduceList: internal error (4)");
-        return (1);
+        errorPrint ("hdgraphInduceList: internal error (4)");
+        goto fail2;
       }
 #endif /* SCOTCH_DEBUG_HDGRAPH2 */
       indvhallocend = orgindxhaltax[orgvhallocend];
@@ -336,7 +320,6 @@ Hdgraph * restrict const    indgrafptr)
   indgrafptr->levlnum    = orggrafptr->levlnum + 1; /* Induced subgraph is one level below          */
   indgrafptr->contptr    = orggrafptr->contptr;
 
-  indgrafptr->s.baseval    = orggrafptr->s.baseval;
   indgrafptr->s.vertlocnbr = indlistnbr;
   indgrafptr->s.vertlocnnd = indlistnbr + orggrafptr->s.baseval;
   indgrafptr->s.velolocsum = indvelolocsum;
@@ -345,13 +328,12 @@ Hdgraph * restrict const    indgrafptr)
   indgrafptr->s.degrglbmax = orggrafptr->s.degrglbmax;
   if (dgraphBuild4 (&indgrafptr->s) != 0) {
     errorPrint ("hdgraphInduceList: cannot build induced graph");
-    return (1);
+    goto fail2;
   }
 #ifdef SCOTCH_DEBUG_HDGRAPH2
   if (hdgraphCheck (indgrafptr) != 0) {           /* Check graph consistency */
-    errorPrint  ("hdgraphInduceList: internal error (5)");
-    hdgraphExit (indgrafptr);
-    return (1);
+    errorPrint ("hdgraphInduceList: internal error (5)");
+    goto fail2;
   }
 #endif /* SCOTCH_DEBUG_HDGRAPH2 */
 
