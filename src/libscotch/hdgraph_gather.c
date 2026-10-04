@@ -49,7 +49,7 @@
 /**                # Version 7.0  : from : 04 aug 2018     **/
 /**                                 to   : 20 dec 2026     **/
 /**                # Version 7.1  : from : 18 aug 2023     **/
-/**                                 to   : 18 aug 2023     **/
+/**                                 to   : 04 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -92,14 +92,16 @@ Hgraph * restrict const     cgrfptr)              /*+ Centralized halo graph +*/
   Gnum                vertlocnum;
   Gnum                vertlocadj;                 /* Local vertex array adjust                  */
   Gnum                vhallocnnd;
+  Cnum                vhallocnbr;                 /* Local copy for sending as a CNUM_MPI       */
   Gnum * restrict     verthaltax;
   Gnum * restrict     edgehaltax;
   Gnum                edgehalnum;
+  Cnum                ehallocnbr;                 /* Local copy for sending as a CNUM_MPI       */
   int                 rootnum;                    /* Index of root process                      */
   Gnum                reduloctab[4];              /* Arrays for reductions                      */
   Gnum                reduglbtab[4];
-  Gnum * restrict     recvcnttab;                 /* Arrays for parametrizing gather operations */
-  Gnum * restrict     recvdsptab;
+  Cnum * restrict     recvcnttab;                 /* Arrays for parametrizing gather operations */
+  Cnum * restrict     recvdsptab;
   int                 cheklocval;
   int                 chekglbval;
   Gnum                degrmax;
@@ -168,8 +170,8 @@ Hgraph * restrict const     cgrfptr)              /*+ Centralized halo graph +*/
     cgrfptr->s.edgetax -= dgrfptr->s.baseval;
 
     if (memAllocGroup ((void **) (void *)
-                       &recvcnttab, (size_t) (dgrfptr->s.procglbnbr * sizeof (Gnum)),
-                       &recvdsptab, (size_t) (dgrfptr->s.procglbnbr * sizeof (Gnum)), NULL) == NULL) {
+                       &recvcnttab, (size_t) (dgrfptr->s.procglbnbr * sizeof (Cnum)),
+                       &recvdsptab, (size_t) (dgrfptr->s.procglbnbr * sizeof (Cnum)), NULL) == NULL) {
       errorPrint ("hdgraphGather: out of memory (3)");
       goto fail;
     }
@@ -226,25 +228,25 @@ fail:
 
       cgrfptr->s.verttax[dgrfptr->s.baseval] = dgrfptr->s.baseval;
       if (commGatherv (dgrfptr->s.vertloctax + 1 + dgrfptr->s.baseval, /* Do not send first index, it is always equal to baseval */
-                       dgrfptr->s.vertlocnbr, GNUM_MPI,
+                       (Cnum) dgrfptr->s.vertlocnbr, GNUM_MPI,
                        cgrfptr->s.verttax + 1,    /* First index will always be equal to baseval too, and procdsptab holds based values */
                        dgrfptr->s.proccnttab, dgrfptr->s.procdsptab, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
         errorPrint ("hdgraphGather: communication error (3)");
         return (1);
       }
       if (commGatherv (dgrfptr->s.vendloctax + dgrfptr->s.baseval,
-                       dgrfptr->s.vertlocnbr, GNUM_MPI, cgrfptr->vnhdtax, /* procdsptab holds based values */
+                       (Cnum) dgrfptr->s.vertlocnbr, GNUM_MPI, cgrfptr->vnhdtax, /* procdsptab holds based values */
                        dgrfptr->s.proccnttab, dgrfptr->s.procdsptab, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
         errorPrint ("hdgraphGather: communication error (4)");
         return (1);
       }
 
-      for (procnum = 1, vertnum = dgrfptr->s.procdsptab[1] + 1; /* Adjust index sub-arrays for all processors except the first one */
+      for (procnum = 1, vertnum = (Gnum) dgrfptr->s.procdsptab[1] + 1; /* Adjust index sub-arrays for all processors except the first one */
            procnum < dgrfptr->s.procglbnbr; procnum ++) {
         Gnum                vertnnd;
         Gnum                edgeadj;
 
-        for (vertnnd = dgrfptr->s.procdsptab[procnum + 1] + 1,
+        for (vertnnd = (Gnum) dgrfptr->s.procdsptab[procnum + 1] + 1,
              edgeadj = cgrfptr->s.verttax[vertnum - 1] - dgrfptr->s.baseval;
              vertnum < vertnnd; vertnum ++) {
           cgrfptr->s.verttax[vertnum]   += edgeadj;
@@ -252,15 +254,15 @@ fail:
         }
       }
 
-      for (procnum = 0, recvdspidx = dgrfptr->s.baseval; /* Build arrays for MPI_Gatherv on edge arrays */
+      for (procnum = 0, recvdspidx = (Cnum) dgrfptr->s.baseval; /* Build arrays for commGatherv on edge arrays */
            procnum < dgrfptr->s.procglbnbr; procnum ++) {
-        recvcnttab[procnum] = cgrfptr->s.verttax[dgrfptr->s.procdsptab[procnum + 1]] -
-                              cgrfptr->s.verttax[dgrfptr->s.procdsptab[procnum]]; /* verttax used twice since centralized graph is compact */
+        recvcnttab[procnum] = (Cnum) (cgrfptr->s.verttax[dgrfptr->s.procdsptab[procnum + 1]] -
+                                      cgrfptr->s.verttax[dgrfptr->s.procdsptab[procnum]]); /* verttax used twice since centralized graph is compact */
         recvdsptab[procnum] = recvdspidx;
         recvdspidx += recvcnttab[procnum];
       }
       if (commGatherv (dgrfptr->s.edgeloctax + dgrfptr->s.baseval, /* Gather edge arrays with global vertex indices */
-                       dgrfptr->s.edgelocnbr + dgrfptr->ehallocnbr, GNUM_MPI, cgrfptr->s.edgetax,
+                       (Cnum) (dgrfptr->s.edgelocnbr + dgrfptr->ehallocnbr), GNUM_MPI, cgrfptr->s.edgetax,
                        recvcnttab, recvdsptab, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
         errorPrint ("hdgraphGather: communication error (5)");
         return (1);
@@ -268,17 +270,17 @@ fail:
     }
     else {
       if (commGatherv (dgrfptr->s.vertloctax + 1 + dgrfptr->s.baseval, /* Do not send first index, it is always equal to baseval */
-                       dgrfptr->s.vertlocnbr, GNUM_MPI, NULL, NULL, NULL, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
+                       (Cnum) dgrfptr->s.vertlocnbr, GNUM_MPI, NULL, NULL, NULL, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
         errorPrint ("hdgraphGather: communication error (6)");
         return (1);
       }
       if (commGatherv (dgrfptr->s.vendloctax + dgrfptr->s.baseval,
-                       dgrfptr->s.vertlocnbr, GNUM_MPI, NULL, NULL, NULL, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
+                       (Cnum) dgrfptr->s.vertlocnbr, GNUM_MPI, NULL, NULL, NULL, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
         errorPrint ("hdgraphGather: communication error (7)");
         return (1);
       }
       if (commGatherv (dgrfptr->s.edgeloctax + dgrfptr->s.baseval, /* Gather edge arrays with global vertex indices */
-                       dgrfptr->s.edgelocnbr + dgrfptr->ehallocnbr, GNUM_MPI,
+                       (Cnum) (dgrfptr->s.edgelocnbr + dgrfptr->ehallocnbr), GNUM_MPI,
                        NULL, NULL, NULL, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
         errorPrint ("hdgraphGather: communication error (8)");
         return (1);
@@ -297,14 +299,15 @@ fail:
     for (edgelocnum = dgrfptr->s.vendloctax[vertlocnum]; edgelocnum < dgrfptr->vhndloctax[vertlocnum]; edgelocnum ++)
       verthaltax[dgrfptr->s.edgeloctax[edgelocnum]] ++; /* One more edge to this halo vertex */
   }
-  if (MPI_Gather (&dgrfptr->vhallocnbr, 1, GNUM_MPI, recvcnttab, 1, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
+  vhallocnbr = (Cnum) dgrfptr->vhallocnbr;
+  if (MPI_Gather (&vhallocnbr, 1, CNUM_MPI, recvcnttab, 1, CNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("hdgraphGather: communication error (9)");
     return (1);
   }
   if (cgrfptr != NULL) {                          /* Build gather parameter array to receive halo edge counts */
     int                 procnum;
     Gnum                vertnum;
-    Gnum                recvdspidx;
+    Cnum                recvdspidx;
 
     for (procnum = 0, recvdspidx = 0; procnum < dgrfptr->s.procglbnbr; procnum ++) { /* Displacements start from zero because adjusted later */
       recvdsptab[procnum] = recvdspidx;
@@ -321,7 +324,7 @@ fail:
       Gnum                vertnnd;
       Gnum                vertadj;
 
-      for (vertnnd = dgrfptr->s.procdsptab[procnum + 1], vertadj = cgrfptr->vnohnbr + recvdsptab[procnum];
+      for (vertnnd = (Gnum) dgrfptr->s.procdsptab[procnum + 1], vertadj = cgrfptr->vnohnbr + (Gnum) recvdsptab[procnum];
            vertnum < vertnnd; vertnum ++) {
         Gnum                edgenum;
 
@@ -347,26 +350,27 @@ fail:
     verthaltax[vertlocnum] = edgehalnum;
     edgehalnum += degrlocval;
   }
-  vertlocadj = dgrfptr->s.procdsptab[dgrfptr->s.proclocnum] - dgrfptr->s.baseval;
+  vertlocadj = (Gnum) dgrfptr->s.procdsptab[dgrfptr->s.proclocnum] - dgrfptr->s.baseval;
   for (vertlocnum = dgrfptr->s.baseval; vertlocnum < dgrfptr->s.vertlocnnd; vertlocnum ++) { /* Collect halo edge ends */
     Gnum                edgelocnum;
 
     for (edgelocnum = dgrfptr->s.vendloctax[vertlocnum]; edgelocnum < dgrfptr->vhndloctax[vertlocnum]; edgelocnum ++)
       edgehaltax[verthaltax[dgrfptr->s.edgeloctax[edgelocnum]] ++] = vertlocnum + vertlocadj;
   }
-  if (MPI_Gather (&dgrfptr->ehallocnbr, 1, GNUM_MPI, recvcnttab, 1, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) { /* Gather halo edge counts */
+  ehallocnbr = (Cnum) dgrfptr->ehallocnbr;
+  if (MPI_Gather (&ehallocnbr, 1, CNUM_MPI, recvcnttab, 1, CNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) { /* Gather halo edge counts */
     errorPrint ("hdgraphGather: communication error (12)");
     return (1);
   }
   if (cgrfptr != NULL) {                          /* Compute receive arrays for edge sub-arrays of halo vertices */
     int                 procnum;
-    Gnum                recvdspidx;
+    Cnum                recvdspidx;
 
     for (procnum = 0, recvdspidx = 0; procnum < dgrfptr->s.procglbnbr; procnum ++) {
       recvdsptab[procnum] = recvdspidx;
       recvdspidx += recvcnttab[procnum];
     }
-    if (commGatherv (edgehaltax + dgrfptr->s.baseval, dgrfptr->ehallocnbr, GNUM_MPI, /* Gather edge arrays of halo vertices */
+    if (commGatherv (edgehaltax + dgrfptr->s.baseval, (Cnum) dgrfptr->ehallocnbr, GNUM_MPI, /* Gather edge arrays of halo vertices */
                      cgrfptr->s.edgetax + cgrfptr->enohnbr + reduglbtab[3] + dgrfptr->s.baseval, recvcnttab, recvdsptab, GNUM_MPI,
                      rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
       errorPrint ("hdgraphGather: communication error (13)");
@@ -374,7 +378,7 @@ fail:
     }
   }
   else {
-    if (commGatherv (edgehaltax + dgrfptr->s.baseval, dgrfptr->ehallocnbr, GNUM_MPI, /* Gather edge arrays of halo vertices */
+    if (commGatherv (edgehaltax + dgrfptr->s.baseval, (Cnum) dgrfptr->ehallocnbr, GNUM_MPI, /* Gather edge arrays of halo vertices */
                      NULL, NULL, NULL, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
       errorPrint ("hdgraphGather: communication error (14)");
       return (1);
@@ -388,7 +392,7 @@ fail:
     Gnum                edgeadj;
 
     if (dgrfptr->s.veloloctax != NULL) {          /* Get vertex loads if any */
-      if (commGatherv (dgrfptr->s.veloloctax + dgrfptr->s.baseval, dgrfptr->s.vertlocnbr, GNUM_MPI,
+      if (commGatherv (dgrfptr->s.veloloctax + dgrfptr->s.baseval, (Cnum) dgrfptr->s.vertlocnbr, GNUM_MPI,
                        cgrfptr->s.velotax, dgrfptr->s.proccnttab, dgrfptr->s.procdsptab, GNUM_MPI,
                        rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
         errorPrint ("hdgraphGather: communication error (15)");
@@ -399,7 +403,7 @@ fail:
         cgrfptr->s.velotax[vertnum] = 1;
     }
     if (dgrfptr->s.vnumloctax != NULL) {          /* Get vertex numbers if any */
-      if (commGatherv (dgrfptr->s.vnumloctax + dgrfptr->s.baseval, dgrfptr->s.vertlocnbr, GNUM_MPI,
+      if (commGatherv (dgrfptr->s.vnumloctax + dgrfptr->s.baseval, (Cnum) dgrfptr->s.vertlocnbr, GNUM_MPI,
                        cgrfptr->s.vnumtax, dgrfptr->s.proccnttab, dgrfptr->s.procdsptab, GNUM_MPI,
                        rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
         errorPrint ("hdgraphGather: communication error (16)");
@@ -423,14 +427,14 @@ fail:
   }
   else {
     if (dgrfptr->s.veloloctax != NULL) {          /* Get vertex loads if any */
-      if (commGatherv (dgrfptr->s.veloloctax + dgrfptr->s.baseval, dgrfptr->s.vertlocnbr, GNUM_MPI,
+      if (commGatherv (dgrfptr->s.veloloctax + dgrfptr->s.baseval, (Cnum) dgrfptr->s.vertlocnbr, GNUM_MPI,
                        NULL, NULL, NULL, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
         errorPrint ("hdgraphGather: communication error (17)");
         return (1);
       }
     }
     if (dgrfptr->s.vnumloctax != NULL) {          /* Get vertex numbers if any */
-      if (commGatherv (dgrfptr->s.vnumloctax + dgrfptr->s.baseval, dgrfptr->s.vertlocnbr, GNUM_MPI,
+      if (commGatherv (dgrfptr->s.vnumloctax + dgrfptr->s.baseval, (Cnum) dgrfptr->s.vertlocnbr, GNUM_MPI,
                        NULL, NULL, NULL, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
         errorPrint ("hdgraphGather: communication error (18)");
         return (1);

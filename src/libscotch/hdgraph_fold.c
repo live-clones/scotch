@@ -46,6 +46,8 @@
 /**                                 to   : 19 jun 2021     **/
 /**                # Version 7.0  : from : 28 aug 2019     **/
 /**                                 to   : 21 dec 2026     **/
+/**                # Version 7.1  : from : 05 oct 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code derives from tht of         **/
 /**                  dgraphFold().                         **/
@@ -58,6 +60,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "dgraph.h"
 #include "dgraph_fold_comm.h"
 #include "hdgraph.h"
@@ -187,11 +190,11 @@ MPI_Comm                        fldproccomm)      /*+ Pre-computed communicator 
     fldgrafptr->s.flagval    = DGRAPHFREEALL | DGRAPHVERTGROUP | DGRAPHEDGEGROUP | DGRAPHHASVENDLOC; /* For premature freeing on error; do not free vhndloctab as it is grouped with vertloctab */
 
     if (memAllocGroup ((void **) (void *)         /* Allocate distributed graph private data */
-                       &fldgrafptr->s.procdsptab, (size_t) ((fldprocglbnbr + 1) * sizeof (Gnum)),
-                       &fldgrafptr->s.proccnttab, (size_t) (fldprocglbnbr       * sizeof (Gnum)),
+                       &fldgrafptr->s.procdsptab, (size_t) ((fldprocglbnbr + 1) * sizeof (Cnum)),
+                       &fldgrafptr->s.proccnttab, (size_t) (fldprocglbnbr       * sizeof (Cnum)),
                        &fldgrafptr->s.procngbtab, (size_t) (fldprocglbnbr       * sizeof (int)),
-                       &fldgrafptr->s.procrcvtab, (size_t) (fldprocglbnbr       * sizeof (int)),
-                       &fldgrafptr->s.procsndtab, (size_t) (fldprocglbnbr       * sizeof (int)), NULL) == NULL) {
+                       &fldgrafptr->s.procrcvtab, (size_t) (fldprocglbnbr       * sizeof (Cnum)),
+                       &fldgrafptr->s.procsndtab, (size_t) (fldprocglbnbr       * sizeof (Cnum)), NULL) == NULL) {
       errorPrint ("hdgraphFold2: out of memory (1)");
       goto fail1;
     }
@@ -272,6 +275,24 @@ MPI_Comm                        fldproccomm)      /*+ Pre-computed communicator 
   for (requnum = 0, requnbr = commmax * HDGRAPHFOLDTAGNBR; requnum < requnbr; requnum ++) /* In case of error */
     requtab[requnum] = MPI_REQUEST_NULL;
 
+  if ((fldcommtypval & DGRAPHFOLDCOMMSEND) != 0) { /* If process is (also) a sender, check message sizes before any communication */
+    Gnum                vertsndbas;
+    Gnum                vertsndnbr;
+    int                 commnum;
+
+    vertsndnbr = ((fldcommtypval & DGRAPHFOLDCOMMRECV) != 0) ? (fldcommvrttab[0] - orgprocvrtbas) : 0; /* Same traversal as in send loop */
+    for (commnum = 0, vertsndbas = orggrafptr->s.baseval;
+         (commnum < commmax) && (fldcommdattab[commnum].procnum != -1); commnum ++) {
+      vertsndbas += vertsndnbr;
+      vertsndnbr  = fldcommdattab[commnum].vertnbr;
+      if ((vertsndnbr > CNUMMAX) ||               /* Data message sizes are MPI counts */
+          ((orggrafptr->s.vertloctax[vertsndbas + vertsndnbr] - orggrafptr->s.vertloctax[vertsndbas]) > CNUMMAX)) {
+        errorPrint ("hdgraphFold2: too many vertices or edges to send");
+        goto fail1;
+      }
+    }
+  }
+
   cheklocval = 0;                                 /* Everything went well */
 fail1:
 #ifdef SCOTCH_DEBUG_HDGRAPH1                      /* Communication cannot be merged with a useful one */
@@ -329,29 +350,29 @@ fail2:                                            /* Receivers must fail collect
 
     for (commnum = 0; commnum < commnbr; commnum ++) { /* Send vertex index data */
       Gnum                vertsndbas;
-      int                 vertsndnbr;
+      Gnum                vertsndnbr;
       int                 procsndnum;             /* Rank of process to send to */
 
-      vertsndbas = fldvertidxtab[commnum];
-      vertsndnbr = (int) fldcommdattab[commnum].vertnbr;
-      procsndnum = (int) fldcommdattab[commnum].procnum;
+      vertsndbas =        fldvertidxtab[commnum];
+      vertsndnbr =        fldcommdattab[commnum].vertnbr;
+      procsndnum = (int)  fldcommdattab[commnum].procnum;
 
-      if (MPI_Isend (orggrafptr->s.vertloctax + vertsndbas,
-                     vertsndnbr, GNUM_MPI, procsndnum,
+      if (commIsend (orggrafptr->s.vertloctax + vertsndbas,
+                     (Cnum) vertsndnbr, GNUM_MPI, procsndnum,
                      TAGFOLD + TAGVERTLOCTAB, orggrafptr->s.proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
         errorPrint ("hdgraphFold2: communication error (3)");
         goto fail2;
       }
-      if (MPI_Isend (orggrafptr->s.vendloctax + vertsndbas,
-                     vertsndnbr, GNUM_MPI, procsndnum,
+      if (commIsend (orggrafptr->s.vendloctax + vertsndbas,
+                     (Cnum) vertsndnbr, GNUM_MPI, procsndnum,
                      TAGFOLD + TAGVENDLOCTAB, orggrafptr->s.proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
         errorPrint ("hdgraphFold2: communication error (4)");
         goto fail2;
       }
     }
     for (commnum = 0; commnum < commnbr; commnum ++) { /* Send edge data */
-      if (MPI_Isend (orggrafptr->s.edgeloctax + fldedgeidxtab[commnum],
-                     fldedgecnttab[commnum], GNUM_MPI, fldcommdattab[commnum].procnum,
+      if (commIsend (orggrafptr->s.edgeloctax + fldedgeidxtab[commnum],
+                     (Cnum) fldedgecnttab[commnum], GNUM_MPI, fldcommdattab[commnum].procnum,
                      TAGFOLD + TAGEDGELOCTAB, orggrafptr->s.proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
         errorPrint ("hdgraphFold2: communication error (5)");
         goto fail2;
@@ -359,8 +380,8 @@ fail2:                                            /* Receivers must fail collect
     }
     if (orggrafptr->s.veloloctax != NULL) {       /* If vertex load array present */
       for (commnum = 0; commnum < commnbr; commnum ++) { /* Send vertex load data */
-        if (MPI_Isend (orggrafptr->s.veloloctax + fldvertidxtab[commnum],
-                       fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
+        if (commIsend (orggrafptr->s.veloloctax + fldvertidxtab[commnum],
+                       (Cnum) fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
                        TAGFOLD + TAGVELOLOCTAB, orggrafptr->s.proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
           errorPrint ("hdgraphFold2: communication error (6)");
           goto fail2;
@@ -369,8 +390,8 @@ fail2:                                            /* Receivers must fail collect
     }
     if (orggrafptr->s.vnumloctax != NULL) {       /* Send data we don't need to wait for */
       for (commnum = 0; commnum < commnbr; commnum ++) {
-        if (MPI_Isend (orggrafptr->s.vnumloctax + fldvertidxtab[commnum],
-                       fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
+        if (commIsend (orggrafptr->s.vnumloctax + fldvertidxtab[commnum],
+                       (Cnum) fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
                        TAGFOLD + TAGVNUMLOCTAB, orggrafptr->s.proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
           errorPrint ("hdgraphFold2: communication error (7)");
           goto fail2;
@@ -425,14 +446,14 @@ fail2:                                            /* Receivers must fail collect
       }
 
       for (commnum = 0; commnum < commnbr; commnum ++) { /* Let these communications progress while we process the edge size messages */
-        if (MPI_Irecv (fldgrafptr->s.vertloctax + fldvertidxtab[commnum],
-                       fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
+        if (commIrecv (fldgrafptr->s.vertloctax + fldvertidxtab[commnum],
+                       (Cnum) fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
                        TAGFOLD + TAGVERTLOCTAB, orggrafptr->s.proccomm, &requtab[HDGRAPHFOLDTAGVERT * commmax + commnum]) != MPI_SUCCESS) {
           errorPrint ("hdgraphFold2: communication error (9)");
           goto fail3;
         }
-        if (MPI_Irecv (fldgrafptr->s.vendloctax + fldvertidxtab[commnum],
-                       fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
+        if (commIrecv (fldgrafptr->s.vendloctax + fldvertidxtab[commnum],
+                       (Cnum) fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
                        TAGFOLD + TAGVENDLOCTAB, orggrafptr->s.proccomm, &requtab[HDGRAPHFOLDTAGVEND * commmax + commnum]) != MPI_SUCCESS) {
           errorPrint ("hdgraphFold2: communication error (10)");
           goto fail3;
@@ -456,8 +477,8 @@ fail2:                                            /* Receivers must fail collect
       fldgrafptr->s.edgeloctax -= orggrafptr->s.baseval;
 
       for (commnum = 0; commnum < commnbr; commnum ++) { /* Receive edge adjacency data */
-        if (MPI_Irecv (fldgrafptr->s.edgeloctax + fldedgeidxtab[commnum],
-                       fldedgecnttab[commnum], GNUM_MPI, fldcommdattab[commnum].procnum,
+        if (commIrecv (fldgrafptr->s.edgeloctax + fldedgeidxtab[commnum],
+                       (Cnum) fldedgecnttab[commnum], GNUM_MPI, fldcommdattab[commnum].procnum,
                        TAGFOLD + TAGEDGELOCTAB, orggrafptr->s.proccomm, &requtab[HDGRAPHFOLDTAGEDGE * commmax + commnum]) != MPI_SUCCESS) {
           errorPrint ("hdgraphFold2: communication error (11)");
           goto fail3;
@@ -466,8 +487,8 @@ fail2:                                            /* Receivers must fail collect
 
       if (orggrafptr->s.veloloctax != NULL) {     /* Post as group as will be waited for in case of checking */
         for (commnum = 0; commnum < commnbr; commnum ++) {
-          if (MPI_Irecv (fldgrafptr->s.veloloctax + fldvertidxtab[commnum],
-                         fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
+          if (commIrecv (fldgrafptr->s.veloloctax + fldvertidxtab[commnum],
+                         (Cnum) fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
                          TAGFOLD + TAGVELOLOCTAB, orggrafptr->s.proccomm, &requtab[HDGRAPHFOLDTAGVELO * commmax + commnum]) != MPI_SUCCESS) {
             errorPrint ("hdgraphFold2: communication error (12)");
             goto fail3;
@@ -476,8 +497,8 @@ fail2:                                            /* Receivers must fail collect
       }
       if (orggrafptr->s.vnumloctax != NULL) {     /* Receive data we do not need to wait for */
         for (commnum = 0; commnum < commnbr; commnum ++) {
-          if (MPI_Irecv (fldgrafptr->s.vnumloctax + fldvertidxtab[commnum],
-                         fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
+          if (commIrecv (fldgrafptr->s.vnumloctax + fldvertidxtab[commnum],
+                         (Cnum) fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
                          TAGFOLD + TAGVNUMLOCTAB, orggrafptr->s.proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
             errorPrint ("hdgraphFold2: communication error (13)");
             goto fail3;
@@ -762,10 +783,10 @@ fail2:                                            /* Receivers must fail collect
       Gnum * restrict const fldedgeloctax = fldgrafptr->s.edgeloctax;
 
 #ifdef SCOTCH_DEBUG_HDGRAPH2
-      int                 fldedgercvnbr;
+      Cnum                fldedgercvnbr;
 
-      MPI_Get_count (&statdat, GNUM_MPI, &fldedgercvnbr);
-      if (fldedgercvnbr != fldedgecnttab[commidx]) {
+      commGetcount (&statdat, GNUM_MPI, &fldedgercvnbr);
+      if ((Gnum) fldedgercvnbr != fldedgecnttab[commidx]) {
         errorPrint ("hdgraphFold2: internal error (6)");
         goto fail3;
       }

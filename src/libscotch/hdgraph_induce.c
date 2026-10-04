@@ -44,6 +44,8 @@
 /**                                 to   : 22 oct 2010     **/
 /**                # Version 7.0  : from : 28 aug 2019     **/
 /**                                 to   : 04 oct 2026     **/
+/**                # Version 7.1  : from : 04 oct 2026     **/
+/**                                 to   : 04 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -122,20 +124,20 @@ Hdgraph * restrict const    indgrafptr)
   indgrafptr->s.proccomm   = orggrafptr->s.proccomm;
 
   if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph private data */
-                     &indgrafptr->s.procdsptab, (size_t) ((orggrafptr->s.procglbnbr + 1) * sizeof (Gnum)),
-                     &indgrafptr->s.proccnttab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (Gnum)),
+                     &indgrafptr->s.procdsptab, (size_t) ((orggrafptr->s.procglbnbr + 1) * sizeof (Cnum)),
+                     &indgrafptr->s.proccnttab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (Cnum)),
                      &indgrafptr->s.procngbtab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (int)),
-                     &indgrafptr->s.procrcvtab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (int)),
-                     &indgrafptr->s.procsndtab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (int)), NULL) == NULL) {
-    Gnum                dummval;
+                     &indgrafptr->s.procrcvtab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (Cnum)),
+                     &indgrafptr->s.procsndtab, (size_t) (orggrafptr->s.procglbnbr       * sizeof (Cnum)), NULL) == NULL) {
+    Cnum                dummval;
 
     errorPrint ("hdgraphInduceList: out of memory (1)");
-    if ((indgrafptr->s.procdsptab = memAlloc (orggrafptr->s.procglbnbr * sizeof (Gnum))) == NULL) /* TRICK: will be freed by hdgraphExit() */
+    if ((indgrafptr->s.procdsptab = memAlloc (orggrafptr->s.procglbnbr * sizeof (Cnum))) == NULL) /* TRICK: will be freed by hdgraphExit() */
       return (1);                                 /* Cannot do a clean exit */
 fail1:
     dummval = -1;
-    if (MPI_Allgather (&dummval, 1, GNUM_MPI,     /* TRICK: use (possibly fake) procdsptab for synchronization */
-                       indgrafptr->s.procdsptab, 1, GNUM_MPI, indgrafptr->s.proccomm) != MPI_SUCCESS)
+    if (MPI_Allgather (&dummval, 1, CNUM_MPI,     /* TRICK: use (possibly fake) procdsptab for synchronization */
+                       indgrafptr->s.procdsptab, 1, CNUM_MPI, indgrafptr->s.proccomm) != MPI_SUCCESS)
       errorPrint ("hdgraphInduceList: communication error (1)");
     hdgraphExit (indgrafptr);
     return (1);
@@ -176,16 +178,16 @@ fail1:
   }
   indgrafptr->s.edgeloctax -= orggrafptr->s.baseval;
 
-  indgrafptr->s.procdsptab[0] = indlistnbr;
-  if (MPI_Allgather (&indgrafptr->s.procdsptab[0], 1, GNUM_MPI,
-                     &indgrafptr->s.proccnttab[0], 1, GNUM_MPI, indgrafptr->s.proccomm) != MPI_SUCCESS) {
+  indgrafptr->s.procdsptab[0] = (Cnum) indlistnbr;
+  if (MPI_Allgather (&indgrafptr->s.procdsptab[0], 1, CNUM_MPI,
+                     &indgrafptr->s.proccnttab[0], 1, CNUM_MPI, indgrafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("hdgraphInduceList: communication error (2)");
 fail2:
     hdgraphExit (indgrafptr);
     return (1);
   }
 
-  indgrafptr->s.procdsptab[0] = orggrafptr->s.baseval; /* Build vertex-to-process array */
+  indgrafptr->s.procdsptab[0] = (Cnum) orggrafptr->s.baseval; /* Build vertex-to-process array */
   for (procnum = 0; procnum < indgrafptr->s.procglbnbr; procnum ++) {
     if (indgrafptr->s.proccnttab[procnum] < 0)    /* If error notified by another process */
       goto fail2;
@@ -199,7 +201,7 @@ fail2:
 
   indlisttax    = indlisttab - orggrafptr->s.baseval;
   indvertlocnnd = indlistnbr + orggrafptr->s.baseval;
-  for (indvertlocnum = orggrafptr->s.baseval, indvertglbnum = indgrafptr->s.procdsptab[indgrafptr->s.proclocnum]; /* Set adjustment for global ordering */
+  for (indvertlocnum = orggrafptr->s.baseval, indvertglbnum = (Gnum) indgrafptr->s.procdsptab[indgrafptr->s.proclocnum]; /* Set adjustment for global ordering */
        indvertlocnum < indvertlocnnd; indvertlocnum ++, indvertglbnum ++)
     orgindxgsttax[indlisttax[indvertlocnum]] = indvertglbnum; /* Mark selected vertices */
 
@@ -310,7 +312,7 @@ fail2:
   else {
     Gnum                orgvertglbadj;
 
-    orgvertglbadj = orggrafptr->s.procvrttab[orggrafptr->s.proclocnum] - orggrafptr->s.baseval; /* Set adjustement for global ordering */
+    orgvertglbadj = (Gnum) orggrafptr->s.procvrttab[orggrafptr->s.proclocnum] - orggrafptr->s.baseval; /* Set adjustement for global ordering */
     for (indvertlocnum = orggrafptr->s.baseval; indvertlocnum < indvertlocnnd; indvertlocnum ++)
       indgrafptr->s.vnumloctax[indvertlocnum] = indlisttax[indvertlocnum] + orgvertglbadj;
   }
