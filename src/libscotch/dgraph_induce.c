@@ -1,4 +1,4 @@
-/* Copyright 2007-2010,2012,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007-2010,2012,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 29 aug 2012     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 17 jan 2023     **/
+/**                                 to   : 05 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -66,12 +66,12 @@
 
 int
 dgraphInduce2 (
-Dgraph * restrict const       orggrafptr,
-Gnum                       (* orgfuncptr) (Dgraph * restrict const, Dgraph * restrict const, const void * restrict const, Gnum * restrict const),
-const void * const            orgdataptr,         /* Pointer to routine-specific data                 */
-const Gnum                    indvertlocnbr,      /* Number of vertices in induced subgraph           */
-Gnum *                        indvnumloctmp,      /* Pointer to temporary index array; TRICK: [alias] */
-Dgraph * restrict const       indgrafptr)
+Dgraph * restrict const     orggrafptr,
+Gnum                     (* orgfuncptr) (Dgraph * restrict const, Dgraph * restrict const, const void * restrict const, Gnum * restrict const),
+const void * const          orgdataptr,           /* Pointer to routine-specific data                 */
+const Gnum                  indvertlocnbr,        /* Number of vertices in induced subgraph           */
+Gnum *                      indvnumloctmp,        /* Pointer to temporary index array; TRICK: [alias] */
+Dgraph * restrict const     indgrafptr)
 {
   Gnum * restrict     orgindxgsttax;              /* Based access to vertex translation array       */
   Gnum                indvertlocnnd;              /* Based index of end of local vertex array       */
@@ -86,8 +86,7 @@ Dgraph * restrict const       indgrafptr)
   Gnum * restrict     indedloloctax;
   Gnum                inddegrlocmax;              /* Local maximum degree                           */
   Gnum                baseval;
-  int                 cheklocval;
-  int                 chekglbval;
+  int                 procnum;
 
   const Gnum * restrict const orgvertloctax = orggrafptr->vertloctax;
   const Gnum * restrict const orgvendloctax = orggrafptr->vendloctax;
@@ -122,75 +121,62 @@ Dgraph * restrict const       indgrafptr)
   if (orggrafptr->edloloctax != NULL)             /* If graph has edge weights */
     indedgelocmax *= 2;                           /* Account for edge weights  */
 
-  cheklocval =
-  chekglbval = 0;
   if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph private data */
                      &indgrafptr->procdsptab, (size_t) ((orggrafptr->procglbnbr + 1) * sizeof (Gnum)),
                      &indgrafptr->proccnttab, (size_t) (orggrafptr->procglbnbr       * sizeof (Gnum)),
                      &indgrafptr->procngbtab, (size_t) (orggrafptr->procglbnbr       * sizeof (int)),
                      &indgrafptr->procrcvtab, (size_t) (orggrafptr->procglbnbr       * sizeof (int)),
                      &indgrafptr->procsndtab, (size_t) (orggrafptr->procglbnbr       * sizeof (int)), NULL) == NULL) {
+    Gnum                dummval;
+
     errorPrint ("dgraphInduce2: out of memory (1)");
-    cheklocval = 1;
-  }
-  else if (memAllocGroup ((void **) (void *)      /* Allocate distributed graph public data */
-                          &indgrafptr->vertloctax, (size_t) ((indvertlocnbr + 1) * sizeof (Gnum)), /* Compact vertex array */
-                          &indgrafptr->vnumloctax, (size_t) (indvertlocnbr       * sizeof (Gnum)),
-                          &indgrafptr->veloloctax, (size_t) (indvelolocnbr       * sizeof (Gnum)),
-                          &indgrafptr->vlblloctax, (size_t) (indvlbllocnbr       * sizeof (Gnum)), NULL) == NULL) {
-    errorPrint ("dgraphInduce2: out of memory (2)");
-    cheklocval = 1;
-  }
-  else if (indgrafptr->vertloctax -= baseval,
-           indgrafptr->vnumloctax -= baseval,
-           indgrafptr->veloloctax  = (orgveloloctax != NULL) ? indgrafptr->veloloctax - baseval : NULL,
-           indgrafptr->vlblloctax  = indgrafptr->vlblloctax - baseval, /* If no vertex labels, vlblloctax will point to vnumloctax afterward */
-           memAllocGroup ((void **) (void *)
-                          &indgrafptr->edgeloctax, (size_t) (indedgelocmax          * sizeof (Gnum)), /* Pre-allocate space for edgetab (and edlotab) */
-                          &orgindxgsttax,          (size_t) (orggrafptr->vertgstnbr * sizeof (Gnum)), NULL) == NULL) { /* orgindxgsttab is at the end */
-    errorPrint ("dgraphInduce2: out of memory (3)");
-    cheklocval = 1;
-  }
-  else
-    indgrafptr->edgeloctax -= baseval;
-
-  if (cheklocval != 0) {                          /* In case of memory error */
-    Gnum                procngbnum;
-    Gnum                dummyval;
-
-    dummyval   = -1;
-    chekglbval = 1;
-    if (MPI_Allgather (&dummyval, 1, GNUM_MPI,    /* Use proccnttab of orggraf as dummy receive array (will be regenerated) */
-                       orggrafptr->proccnttab, 1, GNUM_MPI, indgrafptr->proccomm) != MPI_SUCCESS)
+    if ((indgrafptr->procdsptab = memAlloc (orggrafptr->procglbnbr * sizeof (Gnum))) == NULL) /* TRICK: will be freed by dgraphExit() */
+      return (1);                                 /* Cannot do a clean exit */
+fail1:
+    dummval = -1;
+    if (MPI_Allgather (&dummval, 1, GNUM_MPI,     /* TRICK: use (possibly fake) procdsptab for synchronization */
+                       indgrafptr->procdsptab, 1, GNUM_MPI, indgrafptr->proccomm) != MPI_SUCCESS)
       errorPrint ("dgraphInduce2: communication error (1)");
-
-    for (procngbnum = 1; procngbnum <= orggrafptr->procglbnbr; procngbnum ++) /* Rebuild proccnttab of orggraf */
-      orggrafptr->proccnttab[procngbnum - 1] = orggrafptr->procdsptab[procngbnum] - orggrafptr->procdsptab[procngbnum - 1];
-  }
-  else {
-    indgrafptr->procdsptab[0] = indvertlocnbr;
-    if (MPI_Allgather (&indgrafptr->procdsptab[0], 1, GNUM_MPI,
-                       &indgrafptr->proccnttab[0], 1, GNUM_MPI, indgrafptr->proccomm) != MPI_SUCCESS) {
-      errorPrint ("dgraphInduce2: communication error (2)");
-      chekglbval = 1;
-    }
-    else {
-      Gnum                procngbnum;
-
-      indgrafptr->procdsptab[0] = baseval;        /* Build vertex-to-process array                                                     */
-      for (procngbnum = 0; procngbnum < indgrafptr->procglbnbr; procngbnum ++) { /* Process potential error flags from other processes */
-        if (indgrafptr->procdsptab[procngbnum] < 0) { /* If error notified by another process                                          */
-          chekglbval = 1;
-          break;
-        }
-        indgrafptr->procdsptab[procngbnum + 1] = indgrafptr->procdsptab[procngbnum] + indgrafptr->proccnttab[procngbnum];
-      }
-    }
-    indgrafptr->procvrttab = indgrafptr->procdsptab; /* Graph does not have holes */
-  }
-  if (chekglbval != 0) {                          /* If something went wrong in all of the above */
-    dgraphFree (indgrafptr);
+    dgraphExit (indgrafptr);
     return (1);
+  }
+  indgrafptr->procvrttab = indgrafptr->procdsptab; /* Graph is compact */
+
+  if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph public data */
+                     &indgrafptr->vertloctax, (size_t) ((indvertlocnbr + 1) * sizeof (Gnum)), /* Compact vertex array */
+                     &indgrafptr->vnumloctax, (size_t) (indvertlocnbr       * sizeof (Gnum)),
+                     &indgrafptr->veloloctax, (size_t) (indvelolocnbr       * sizeof (Gnum)),
+                     &indgrafptr->vlblloctax, (size_t) (indvlbllocnbr       * sizeof (Gnum)), NULL) == NULL) {
+    errorPrint ("dgraphInduce2: out of memory (2)");
+    goto fail1;
+  }
+  indgrafptr->vertloctax -= baseval;
+  indgrafptr->vnumloctax -= baseval;
+  indgrafptr->veloloctax  = (orgveloloctax != NULL) ? indgrafptr->veloloctax - baseval : NULL;
+  indgrafptr->vlblloctax  = indgrafptr->vlblloctax - baseval; /* If no vertex labels, vlblloctax will point to vnumloctax afterward */
+
+  if (memAllocGroup ((void **) (void *)
+                     &indgrafptr->edgeloctax, (size_t) (indedgelocmax          * sizeof (Gnum)), /* Pre-allocate space for edgetab (and edlotab) */
+                     &orgindxgsttax,          (size_t) (orggrafptr->vertgstnbr * sizeof (Gnum)), NULL) == NULL) { /* orgindxgsttab is at the end */
+    errorPrint ("dgraphInduce2: out of memory (3)");
+    goto fail1;
+  }
+  indgrafptr->edgeloctax -= baseval;
+
+  indgrafptr->procdsptab[0] = indvertlocnbr;
+  if (MPI_Allgather (&indgrafptr->procdsptab[0], 1, GNUM_MPI,
+                     &indgrafptr->proccnttab[0], 1, GNUM_MPI, indgrafptr->proccomm) != MPI_SUCCESS) {
+    errorPrint ("dgraphInduce2: communication error (2)");
+fail2:
+    dgraphExit (indgrafptr);
+    return (1);
+  }
+
+  indgrafptr->procdsptab[0] = baseval;            /* Build vertex-to-process array */
+  for (procnum = 0; procnum < indgrafptr->procglbnbr; procnum ++) {
+    if (indgrafptr->procdsptab[procnum] < 0)      /* If error notified by another process */
+      goto fail2;
+    indgrafptr->procdsptab[procnum + 1] = indgrafptr->procdsptab[procnum] + indgrafptr->proccnttab[procnum];
   }
 
   memSet (orgindxgsttax, ~0, orggrafptr->vertlocnbr * sizeof (Gnum)); /* Preset index array */
@@ -200,8 +186,7 @@ Dgraph * restrict const       indgrafptr)
 
   if (dgraphHaloSync (orggrafptr, (byte *) (orgindxgsttax + baseval), GNUM_MPI) != 0) { /* Share global indexing of subgraph vertices */
     errorPrint ("dgraphInduce2: cannot perform halo exchange");
-    dgraphFree (indgrafptr);
-    return (1);
+    goto fail2;
   }
 
   if (indvnumloctmp == NULL)                      /* indgrafptr->vnumloctax did not exist when function was called */
@@ -278,13 +263,12 @@ Dgraph * restrict const       indgrafptr)
   indgrafptr->degrglbmax = inddegrlocmax;         /* Local maximum degree will be turned into global maximum degree */
   if (dgraphBuild4 (indgrafptr) != 0) {
     errorPrint ("dgraphInduce2: cannot build induced graph");
-    return (1);
+    goto fail2;
   }
 #ifdef SCOTCH_DEBUG_DGRAPH2
   if (dgraphCheck (indgrafptr) != 0) {            /* Check graph consistency */
     errorPrint ("dgraphInduce2: inconsistent graph data");
-    dgraphFree (indgrafptr);
-    return (1);
+    goto fail2;
   }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
@@ -336,10 +320,10 @@ Gnum * restrict const       orgindxgsttax)
 
 int
 dgraphInduceList (
-Dgraph * restrict const       orggrafptr,
-const Gnum                    orglistnbr,
-const Gnum * const            orglisttab,         /* Local list of kept vertices */
-Dgraph * restrict const       indgrafptr)
+Dgraph * restrict const     orggrafptr,
+const Gnum                  orglistnbr,
+const Gnum * const          orglisttab,           /* Local list of kept vertices */
+Dgraph * restrict const     indgrafptr)
 {
   return (dgraphInduce2 (orggrafptr, dgraphInduceList2, (const void * const) orglisttab, orglistnbr, (Gnum * const) (orglisttab - orggrafptr->baseval), indgrafptr));
 }
