@@ -1,4 +1,4 @@
-/* Copyright 2010,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2010,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -41,7 +41,7 @@
 /**    DATES     : # Version 5.1  : from : 30 jul 2010     **/
 /**                                 to   : 30 jul 2010     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 02 aug 2024     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -131,6 +131,7 @@ MPI_Datatype                recvtypval,
 const int                   rootnum,
 MPI_Comm                    comm)
 {
+  int                 isndcntnbr;
   int * restrict      ircvcnttab;
   int * restrict      ircvdsptab;
   int                 proclocnum;
@@ -144,6 +145,7 @@ MPI_Comm                    comm)
   MPI_Comm_rank (comm, &proclocnum);
 
   ircvcnttab = NULL;
+  o = MPI_ERR_ARG;                                /* Assume a parameter overflow error */
 
   if (rootnum == proclocnum) {
     int                 procglbnbr;
@@ -162,16 +164,22 @@ MPI_Comm                    comm)
       ircvdsptab[procnum] = (int) recvdsptab[procnum];
       if (((Gnum) ircvcnttab[procnum] != recvcnttab[procnum]) ||
           ((Gnum) ircvdsptab[procnum] != recvdsptab[procnum])) {
-        errorPrint ("commGatherv: communication indices out of range");
-        memFree    (ircvcnttab);
-        return     (MPI_ERR_ARG);
+        errorPrint ("commGatherv: communication indices out of range (1)");
+        goto fail;
       }
     }
   }
 
-  o = MPI_Gatherv (senddattab, sendcntnbr, sendtypval,
+  isndcntnbr = (int) sendcntnbr;
+  if ((Gnum) isndcntnbr != sendcntnbr) {
+    errorPrint ("commGatherv: communication indices out of range (2)");
+    goto fail;
+  }
+
+  o = MPI_Gatherv (senddattab, isndcntnbr, sendtypval,
                    recvdattab, ircvcnttab, ircvdsptab, recvtypval, rootnum, comm);
 
+fail:
   if (ircvcnttab != NULL)
     memFree (ircvcnttab);
 
