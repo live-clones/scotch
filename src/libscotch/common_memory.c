@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010,2012,2015,2018,2021,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2010,2012,2015,2018,2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -51,7 +51,7 @@
 /**                # Version 6.1  : from : 24 jun 2021     **/
 /**                                 to   : 24 jun 2021     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 08 sep 2024     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -412,7 +412,7 @@ void *                      oldptr)
 */
 
 IDX
-memCur ()
+memCur (void)
 {
   intptr_t            memotmp;
 
@@ -437,7 +437,7 @@ memCur ()
 */
 
 IDX
-memMax ()
+memMax (void)
 {
   intptr_t            memotmp;
 
@@ -461,13 +461,13 @@ memMax ()
 */
 
 IDX
-memCur ()
+memCur (void)
 {
   return ((IDX) -1);
 }
 
 IDX
-memMax ()
+memMax (void)
 {
   return ((IDX) -1);
 }

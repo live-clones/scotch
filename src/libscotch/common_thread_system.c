@@ -1,4 +1,4 @@
-/* Copyright 2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -40,7 +40,7 @@
 /**                threads.                                **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 24 aug 2019     **/
-/**                                 to   : 19 jan 2023     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code mainly derives from that    **/
 /**                  of the Pastix solver.                 **/
@@ -87,7 +87,7 @@ static const int            threadsystemcorenbr = 1;
 */
 
 int
-threadSystemCoreNbr ()
+threadSystemCoreNbr (void)
 {
   int                 corenbr;
 
