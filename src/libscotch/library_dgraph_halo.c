@@ -1,4 +1,4 @@
-/* Copyright 2007,2009,2010,2012,2019,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2009,2010,2012,2019,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 29 nov 2012     **/
 /**                                 to   : 29 nov 2012     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 22 jul 2024     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -170,7 +170,7 @@ SCOTCH_DgraphHaloReq * const  requptr)
 */
 
 SCOTCH_DgraphHaloReq *
-SCOTCH_dgraphHaloReqAlloc ()
+SCOTCH_dgraphHaloReqAlloc (void)
 {
   return ((SCOTCH_DgraphHaloReq *) memAlloc (sizeof (SCOTCH_DgraphHaloReq)));
 }
@@ -182,7 +182,7 @@ SCOTCH_dgraphHaloReqAlloc ()
 */
 
 int
-SCOTCH_dgraphHaloReqSizeof ()
+SCOTCH_dgraphHaloReqSizeof (void)
 {
   return (sizeof (SCOTCH_DgraphHaloReq));
 }

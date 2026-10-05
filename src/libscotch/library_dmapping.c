@@ -1,4 +1,4 @@
-/* Copyright 2010,2012,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2010,2012,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -74,7 +74,7 @@
 */
 
 SCOTCH_Dmapping *
-SCOTCH_dmapAlloc ()
+SCOTCH_dmapAlloc (void)
 {
   return ((SCOTCH_Dmapping *) memAlloc (sizeof (SCOTCH_Dmapping)));
 }
@@ -86,7 +86,7 @@ SCOTCH_dmapAlloc ()
 */
 
 int
-SCOTCH_dmapSizeof ()
+SCOTCH_dmapSizeof (void)
 {
   return (sizeof (SCOTCH_Dmapping));
 }
