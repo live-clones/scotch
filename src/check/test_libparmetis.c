@@ -40,7 +40,7 @@
 /**                the libscotchmetis routines.            **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 17 aug 2026     **/
-/**                                 to   : 25 sep 2026     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -112,6 +112,8 @@ MPI_Comm                    proccomm)
     permcnttab = permdsptab + procglbnbr;
     memset (peritab, ~0, vertglbnbr * sizeof (SCOTCH_Num));
   }
+  else
+    permcnttab = NULL;
 
   permcntnbr = (int) vertlocnbr;                  /* Potential SCOTCH_Num truncation */
   if (((SCOTCH_Num) permcntnbr) != vertlocnbr) {
