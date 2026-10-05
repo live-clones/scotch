@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2014 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2014,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,6 +43,8 @@
 /**                                 to   : 21 jan 2004     **/
 /**                # Version 6.0  : from : 12 nov 2014     **/
 /**                                 to   : 12 nov 2014     **/
+/**                # Version 7.0  : from : 06 oct 2026     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -60,14 +62,3 @@
 
 #define C_filepntrmshinp            fileBlockFile (C_fileTab, 0) /* External graph input file  */
 #define C_filepntrgrfout            fileBlockFile (C_fileTab, 1) /* Source graph output file   */
-
-/*
-**  The type and structure definitions.
-*/
-
-/*+ This structure defines the method array element. +*/
-
-typedef struct C_Format_ {
-  char                      code;                /* Format type code */
-  int                    (* func) ();            /* Function to call */
-} C_Format;
