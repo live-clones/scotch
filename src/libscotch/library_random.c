@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2012,2014,2016,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2012,2014,2016,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,7 +43,7 @@
 /**                # Version 6.0  : from : 08 oct 2012     **/
 /**                                 to   : 19 mar 2016     **/
 /**                # Version 7.0  : from : 13 sep 2019     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -111,7 +111,7 @@ int                         procnum)
 */
 
 void
-SCOTCH_randomReset ()
+SCOTCH_randomReset (void)
 {
   intRandInit  (&intranddat);                     /* In case it was not initialized through a context */
   intRandReset (&intranddat);

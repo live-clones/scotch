@@ -57,7 +57,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 11 jul 2026     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -96,7 +96,7 @@
 */
 
 SCOTCH_ArchDom *
-SCOTCH_archDomAlloc ()
+SCOTCH_archDomAlloc (void)
 {
   return ((SCOTCH_ArchDom *) memAlloc (sizeof (SCOTCH_ArchDom)));
 }
@@ -108,7 +108,7 @@ SCOTCH_archDomAlloc ()
 */
 
 int
-SCOTCH_archDomSizeof ()
+SCOTCH_archDomSizeof (void)
 {
   return (sizeof (SCOTCH_ArchDom));
 }
@@ -122,7 +122,7 @@ SCOTCH_archDomSizeof ()
 */
 
 SCOTCH_Arch *
-SCOTCH_archAlloc ()
+SCOTCH_archAlloc (void)
 {
   return ((SCOTCH_Arch *) memAlloc (sizeof (SCOTCH_Arch)));
 }
@@ -134,7 +134,7 @@ SCOTCH_archAlloc ()
 */
 
 int
-SCOTCH_archSizeof ()
+SCOTCH_archSizeof (void)
 {
   return (sizeof (SCOTCH_Arch));
 }

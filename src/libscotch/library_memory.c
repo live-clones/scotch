@@ -1,4 +1,4 @@
-/* Copyright 2014,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2014,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 21 sep 2014     **/
 /**                                 to   : 23 sep 2014     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -80,7 +80,7 @@ void * const                dataptr)
 */
 
 int
-SCOTCH_numSizeof ()
+SCOTCH_numSizeof (void)
 {
   return (sizeof (SCOTCH_Num));
 }

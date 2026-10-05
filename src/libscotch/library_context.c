@@ -1,4 +1,4 @@
-/* Copyright 2019,2021,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2019,2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -40,7 +40,7 @@
 /**                library.                                **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 07 may 2019     **/
-/**                                 to   : 03 jun 2024     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -72,7 +72,7 @@
 */
 
 SCOTCH_Context *
-SCOTCH_contextAlloc ()
+SCOTCH_contextAlloc (void)
 {
   return ((SCOTCH_Context *) memAlloc (sizeof (SCOTCH_Context)));
 }
@@ -84,7 +84,7 @@ SCOTCH_contextAlloc ()
 */
 
 int
-SCOTCH_contextSizeof ()
+SCOTCH_contextSizeof (void)
 {
   return (sizeof (SCOTCH_Context));
 }

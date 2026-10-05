@@ -48,7 +48,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 01 apr 2026     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -78,7 +78,7 @@
 */
 
 SCOTCH_Mesh *
-SCOTCH_meshAlloc ()
+SCOTCH_meshAlloc (void)
 {
   return ((SCOTCH_Mesh *) memAlloc (sizeof (SCOTCH_Mesh)));
 }
@@ -90,7 +90,7 @@ SCOTCH_meshAlloc ()
 */
 
 int
-SCOTCH_meshSizeof ()
+SCOTCH_meshSizeof (void)
 {
   return (sizeof (SCOTCH_Mesh));
 }

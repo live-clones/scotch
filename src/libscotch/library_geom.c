@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2010,2018,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2010,2018,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -50,7 +50,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -80,7 +80,7 @@
 */
 
 SCOTCH_Geom *
-SCOTCH_geomAlloc ()
+SCOTCH_geomAlloc (void)
 {
   return ((SCOTCH_Geom *) memAlloc (sizeof (SCOTCH_Geom)));
 }
@@ -92,7 +92,7 @@ SCOTCH_geomAlloc ()
 */
 
 int
-SCOTCH_geomSizeof ()
+SCOTCH_geomSizeof (void)
 {
   return (sizeof (SCOTCH_Geom));
 }

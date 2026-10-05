@@ -1,4 +1,4 @@
-/* Copyright 2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -40,7 +40,7 @@
 /**                common files of the libSCOTCH library.  **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 20 nov 2024     **/
-/**                                 to   : 20 nov 2024     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -67,7 +67,7 @@
 */
 
 SCOTCH_Idx
-SCOTCH_memCur ()
+SCOTCH_memCur (void)
 {
   return ((SCOTCH_Idx) memCur ());
 }
@@ -80,7 +80,7 @@ SCOTCH_memCur ()
 */
 
 SCOTCH_Idx
-SCOTCH_memMax ()
+SCOTCH_memMax (void)
 {
   return ((SCOTCH_Idx) memMax ());
 }

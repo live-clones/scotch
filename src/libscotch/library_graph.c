@@ -54,7 +54,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 31 may 2021     **/
 /**                # Version 7.0  : from : 07 may 2019     **/
-/**                                 to   : 22 aug 2026     **/
+/**                                 to   : 06 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -85,7 +85,7 @@
 */
 
 SCOTCH_Graph *
-SCOTCH_graphAlloc ()
+SCOTCH_graphAlloc (void)
 {
   return ((SCOTCH_Graph *) memAlloc (sizeof (SCOTCH_Graph)));
 }
@@ -97,7 +97,7 @@ SCOTCH_graphAlloc ()
 */
 
 int
-SCOTCH_graphSizeof ()
+SCOTCH_graphSizeof (void)
 {
   return (sizeof (SCOTCH_Graph));
 }
