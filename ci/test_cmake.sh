@@ -7,5 +7,5 @@ fatal() {
 
 source ci/env_cmake.sh
 cd build
-ctest -T test -O ctest.log --output-junit ../report.xml --timeout 20 || fatal
+ctest -T test --output-on-failure -O ctest.log --output-junit ../report.xml --timeout 20 || fatal
 cd ..
