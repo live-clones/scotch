@@ -1,4 +1,4 @@
-/* Copyright 2007,2009-2011,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2009-2011,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**                # Version 5.1  : from : 18 jan 2009     **/
 /**                                 to   : 10 sep 2011     **/
 /**                # Version 7.0  : from : 18 jun 2023     **/
-/**                                 to   : 12 aug 2023     **/
+/**                                 to   : 07 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -183,16 +183,10 @@ Gnum * restrict * restrict const                vertdlttabptr) /* Pointer to glo
     procfldnbr = orgprocglbnbr - procfldnbr;      /* Number of processes in folded graph is in fact the smaller half */
   }
 
-  if ((orgproclocnum >= procrcvbas) && (orgproclocnum < procrcvnnd)) { /* If calling process is a receiver          */
-    fldproccnttab  = proccnttab;                  /* Point to vertex count array of receiver process                */
-    *commtypvalptr = DGRAPHFOLDCOMMRECV;          /* Set local process type as receiver (pure receiver, by default) */
-  }
-  else {
-    fldproccnttab  = NULL;                        /* Flag process as a sender */
-    *commtypvalptr = DGRAPHFOLDCOMMSEND;
-  }
+  fldproccnttab = ((orgproclocnum >= procrcvbas) && (orgproclocnum < procrcvnnd)) /* If calling process is a receiver */
+                  ? proccnttab : NULL;            /* Point to vertex count array of receiver process                  */
 #ifdef SCOTCH_DEBUG_DGRAPH2
-  if ((*commtypvalptr == DGRAPHFOLDCOMMRECV) &&   /* Check that a receiver has the proper receiver array locations */
+  if ((fldproccnttab != NULL) &&                  /* Check that a receiver has the proper receiver array locations */
       ((proccnttab == NULL) || (vertadjtabptr == NULL) || (vertdlttabptr == NULL))) {
     errorPrint ("dgraphFoldComm: invalid parameters (2)");
     memFree    (procsrttab);                      /* Free group leader */
@@ -216,6 +210,9 @@ Gnum * restrict * restrict const                vertdlttabptr) /* Pointer to glo
     int                 commrcvnum;               /* Number of communications already performed by current receiver        */
     int                 commsiz;                  /* Size of receiver communication arrays for local process (commmax + 1) */
     int                 commnum;
+
+    *commtypvalptr = (fldproccnttab != NULL)      /* (Re)set process type: (pure) receiver or sender */
+                     ? DGRAPHFOLDCOMMRECV : DGRAPHFOLDCOMMSEND;
 
     for (procnum = procrcvbas; procnum < procrcvnnd; procnum ++) { /* Compute difference with respect to average for receivers */
       procsrttab[procnum].vertnbr = orgproccnttab[procnum] - DATASIZE (grafptr->vertglbnbr, procfldnbr, procnum - procrcvbas);
