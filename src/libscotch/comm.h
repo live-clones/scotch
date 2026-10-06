@@ -45,7 +45,7 @@
 /**                # Version 7.0  : from : 19 jan 2023     **/
 /**                                 to   : 02 aug 2023     **/
 /**                # Version 7.1  : from : 02 oct 2026     **/
-/**                                 to   : 03 oct 2026     **/
+/**                                 to   : 30 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -53,14 +53,16 @@
 **  The type and structure definitions.
 */
 
+#ifndef CNUM_MPI
+typedef COMM_MPI_CNT        Cnum;                 /* Communication integer index */
+#define CNUM_MPI                    COMM_CNUM
+#endif /* CNUM_MPI */
+
 #ifndef GNUMMAX                                   /* If dgraph.h not included    */
-typedef INT                   Gnum;               /* Vertex and edge numbers     */
-typedef UINT                  Gunum;              /* Unsigned type of same width */
+typedef INT                 Gnum;                 /* Vertex and edge numbers     */
+typedef UINT                Gunum;                /* Unsigned type of same width */
 #define GNUMMAX                     (INTVALMAX)   /* Maximum signed Gnum value   */
 #define GNUMSTRING                  INTSTRING     /* String to printf a Gnum     */
-
-#define Cnum                        long long     /* TODO: Temporary data types for spotting code modifications */
-#define CNUM_MPI                    MPI_LONG_LONG
 #endif /* GNUMMAX */
 
 /*

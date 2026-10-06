@@ -60,7 +60,7 @@
 /**                # Version 7.0  : from : 03 jun 2018     **/
 /**                                 to   : 29 dec 2026     **/
 /**                # Version 7.1  : from : 14 jul 2026     **/
-/**                                 to   : 18 nov 2026     **/
+/**                                 to   : 30 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -293,6 +293,16 @@
 #define COMM_BYTE                   MPI_BYTE
 #endif /* COMM_BYTE */
 #define COMM_PART                   COMM_BYTE
+
+#if ((! defined COMMON_MPI_COMM_INT) && (INTVALMAX > INT_MAX) && (MPI_VERSION >= 4))
+#define COMM_MPI_CNT                MPI_Count     /* Communication index type */
+#define COMM_MPI_DSP                MPI_Aint
+#define COMM_CNUM                   MPI_COUNT
+#else /* ((! defined COMMON_MPI_COMM_INT) && (INTVALMAX > INT_MAX) && (MPI_VERSION >= 4)) */
+#define COMM_MPI_CNT                int           /* Communication index type */
+#define COMM_MPI_DSP                int
+#define COMM_CNUM                   MPI_INT
+#endif /* ((! defined COMMON_MPI_COMM_INT) && (INTVALMAX > INT_MAX) && (MPI_VERSION >= 4)) */
 
 /*
 **  Handling of pseudo-random numbers.

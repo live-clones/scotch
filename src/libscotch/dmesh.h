@@ -1,4 +1,4 @@
-/* Copyright 2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -41,6 +41,8 @@
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 09 aug 2025     **/
 /**                                 to   : 11 aug 2025     **/
+/**                # Version 7.1  : from : 30 nov 2026     **/
+/**                                 to   : 30 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -66,6 +68,11 @@
 */
 
 /* The mesh basic types, which must be signed. */
+
+#ifndef CNUM_MPI
+typedef COMM_MPI_CNT        Cnum;                 /* Communication integer index */
+#define CNUM_MPI                    COMM_CNUM
+#endif /* CNUM_MPI */
 
 #ifndef GNUMMAX                                   /* If mesh.h not included     */
 typedef INT                 Gnum;                 /* Vertex or edge number      */

@@ -63,7 +63,7 @@
 /**                # Version 7.0  : from : 03 may 2019     **/
 /**                                 to   : 29 sep 2025     **/
 /**                # Version 7.1  : from : 02 oct 2026     **/
-/**                                 to   : 02 oct 2026     **/
+/**                                 to   : 30 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -109,6 +109,11 @@
 
 /* The graph basic types, which must be signed. */
 
+#ifndef CNUM_MPI
+typedef COMM_MPI_CNT        Cnum;                 /* Communication integer index */
+#define CNUM_MPI                    COMM_CNUM
+#endif /* CNUM_MPI */
+
 #ifndef GNUMMAX                                   /* If graph.h not included    */
 typedef INT                 Gnum;                 /* Vertex or edge number      */
 #define GNUMMAX                     (INTVALMAX)   /* Maximum Gnum value         */
@@ -119,9 +124,6 @@ typedef INT                 Gnum;                 /* Vertex or edge number      
 #ifndef GNUM_MPI
 #define GNUM_MPI                    COMM_INT      /* MPI type for Gnum is MPI type for INT */
 #endif /* GNUM_MPI */
-
-#define Cnum                        long long     /* TODO BROL REMOVE Temporary data types for spotting code modifications */
-#define CNUM_MPI                    MPI_LONG_LONG
 
 #ifndef GRAPHPART_MPI
 #define GRAPHPART_MPI               COMM_BYTE     /* Raw byte type for graph parts */
