@@ -293,7 +293,7 @@ const Gnum * const          vlbltax)
   Gnum * restrict     indxtab;                    /* Vertex label/number index table */
 
   if ((indxtab = (Gnum *) memAlloc ((vlblmax + 1) * sizeof (Gnum))) == NULL) {
-    errorPrint  ("graphLoad2: out of memory");
+    errorPrint ("graphLoad2: out of memory");
     return (1);
   }
 
