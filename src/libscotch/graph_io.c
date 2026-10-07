@@ -300,8 +300,8 @@ const Gnum * const          vlbltax)
   memSet (indxtab, ~0, (vlblmax + 1) * sizeof (Gnum)); /* Assume labels not used */
   for (vertnum = baseval; vertnum < vertnnd; vertnum ++) {
     if (indxtab[vlbltax[vertnum]] != ~0) {        /* If vertex label already used */
-      errorPrint  ("graphLoad2: duplicate vertex label");
-      memFree     (indxtab);
+      errorPrint ("graphLoad2: duplicate vertex label");
+      memFree    (indxtab);
       return (1);
     }
     indxtab[vlbltax[vertnum]] = vertnum;          /* Set vertex number index */
