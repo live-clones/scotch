@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 04 aug 2014     **/
 /**                                 to   : 27 jan 2020     **/
 /**                # Version 7.0  : from : 05 may 2019     **/
-/**                                 to   : 15 apr 2026     **/
+/**                                 to   : 07 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # Pre-hashing proves itself extremely   **/
 /**                  efficient, since for graphs that      **/
@@ -116,7 +116,7 @@ const HgraphOrderCpParam * const  paraptr)
   HgraphOrderCpMate * restrict  finematetab;      /* Array of fine vertices that may be compressed with current vertex     */
   HgraphOrderCpHash * restrict  finehashtab;      /* Neighbor hash table                                                   */
   Gnum                          finehashmsk;      /* Mask for access to hash table                                         */
-  int * restrict                finehasptab;      /* Pre-hashing table                                                     */
+  unsigned int * restrict       finehasptab;      /* Pre-hashing table                                                     */
   Gnum                          finehaspmsk;      /* Mask for access to pre-hashing table                                  */
   Gnum * restrict               finehsumtax;      /* Array of hash values for each original vertex                         */
   Gnum                          finevertnum;      /* Number of current original vertex                                     */
@@ -157,15 +157,15 @@ const HgraphOrderCpParam * const  paraptr)
   }
   finehsumtax -= finegrafptr->s.baseval;          /* TRICK: do not base finecoartax yet (see later) */
 
-  finehasptab = (int *) finecoartax;              /* Use finecoartab as temporary pre-hash table */
+  finehasptab = (unsigned int *) finecoartax;     /* Use finecoartab as temporary pre-hash table */
   for (finehaspmsk = 1;                           /* Get pre-hash mask that fits in finecoartab  */
        finehaspmsk < finegrafptr->s.vertnbr;      /* Smallest (2^i)-1 value >= vertnbr           */
        finehaspmsk = finehaspmsk * 2 + 1) ;
   finehaspmsk >>= 1;                              /* Ensure masked data will always fit into finecoartab array */
-  finehaspmsk = (finehaspmsk * (sizeof (Gnum) / sizeof (int))) + ((sizeof (Gnum) / sizeof (int)) - 1);
-  if (finehaspmsk >= (Gnum) ((sizeof (int) << (3 + 1)) - 1)) /* Only use 1/8 of array for pre-hashing, for increased cache locality */
+  finehaspmsk = (finehaspmsk * (sizeof (Gnum) / sizeof (unsigned int))) + ((sizeof (Gnum) / sizeof (unsigned int)) - 1);
+  if (finehaspmsk >= (Gnum) ((sizeof (unsigned int) << (3 + 1)) - 1)) /* Only use 1/8 of array for pre-hashing, for increased cache locality */
     finehaspmsk >>= 3;
-  memSet (finehasptab, 0, (finehaspmsk + 1) * sizeof (int)); /* Initialize pre-hash table */
+  memSet (finehasptab, 0, (finehaspmsk + 1) * sizeof (unsigned int)); /* Initialize pre-hash table */
 
   for (finevertnum = finegrafptr->s.baseval, coarvertnbr = finegrafptr->vnohnbr; /* For all non-halo vertices */
        finevertnum < finegrafptr->vnohnnd; finevertnum ++) {
@@ -179,11 +179,11 @@ const HgraphOrderCpParam * const  paraptr)
 
     finehsumtax[finevertnum] = finehsumval;
 
-    finehsumbit = finehsumval & ((sizeof (int) << 3) - 1); /* Get bit mask and byte position (division should be optimized into a shift) */
-    finehsumval /= (sizeof (int) << 3);
+    finehsumbit = finehsumval & ((sizeof (unsigned int) << 3) - 1); /* Get bit mask and byte position (division should be optimized into a shift) */
+    finehsumval /= (sizeof (unsigned int) << 3);
     finehsumval &= finehaspmsk;                   /* Make hash sum value fit into finehasptab                                                   */
     coarvertnbr -= (finehasptab[finehsumval] >> finehsumbit) & 1;  /* If hash value already in pre-hash table, maybe one more vertex compressed */
-    finehasptab[finehsumval] |= (1 << finehsumbit); /* Put value into pre-hash table anyway                                                     */
+    finehasptab[finehsumval] |= (1U << finehsumbit); /* Put value into pre-hash table anyway                                                    */
   }
 
   if ((double) coarvertnbr > ((double) finegrafptr->vnohnbr * paraptr->comprat)) { /* If graph needs not be compressed */

@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2018,2020,2021,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2018,2020,2021,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 06 jun 2018     **/
 /**                                 to   : 09 feb 2020     **/
 /**                # Version 7.0  : from : 28 aug 2020     **/
-/**                                 to   : 17 jan 2025     **/
+/**                                 to   : 07 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -99,7 +99,7 @@ const HmeshOrderCpParam * restrict const  paraptr)
   Gnum * restrict               finecoartax;      /* Original to compressed vertex number array                            */
   HmeshOrderCpHash * restrict   finehashtab;      /* Neighbor hash table                                                   */
   Gnum                          finehashmsk;      /* Mask for access to hash table                                         */
-  int * restrict                finehasptab;      /* Pre-hashing table                                                     */
+  unsigned int * restrict       finehasptab;      /* Pre-hashing table                                                     */
   Gnum                          finehaspmsk;      /* Mask for access to pre-hashing table                                  */
   Gnum * restrict               finehsumtax;      /* Array of hash values for each original vertex                         */
   Gnum                          finevsizsum;      /* Sum of compressed vertex sizes to build fine inverse permutation      */
@@ -151,15 +151,15 @@ const HmeshOrderCpParam * restrict const  paraptr)
 /* TODO : resize after success */
 
   finehsumtax -= finemeshptr->m.vnodbas;          /* TRICK: do not base finecoartax yet (see later) */
-  finehasptab  = (int *) finecoartax;             /* Use finecoartab as temporary pre-hash table    */
+  finehasptab  = (unsigned int *) finecoartax;    /* Use finecoartab as temporary pre-hash table    */
   for (finehaspmsk = 1;                           /* Get pre-hash mask that fits in finecoartab     */
        finehaspmsk <= finemeshptr->m.vnodnbr;     /* Smallest (2^i)-1 value > vertnbr               */
        finehaspmsk = finehaspmsk * 2 + 1) ;
   finehaspmsk >>= 1;                              /* Ensure masked data will always fit into finecoartab array */
-  finehaspmsk = (finehaspmsk * (sizeof (Gnum) / sizeof (int))) + ((sizeof (Gnum) / sizeof (int)) - 1);
-  if (finehaspmsk >= (Gnum) ((sizeof (int) << (3 + 1)) - 1)) /* Only use 1/8 of array for pre-hashing, for increased cache locality */
+  finehaspmsk = (finehaspmsk * (sizeof (Gnum) / sizeof (unsigned int))) + ((sizeof (Gnum) / sizeof (unsigned int)) - 1);
+  if (finehaspmsk >= (Gnum) ((sizeof (unsigned int) << (3 + 1)) - 1)) /* Only use 1/8 of array for pre-hashing, for increased cache locality */
     finehaspmsk >>= 3;
-  memSet (finehasptab, 0, (finehaspmsk + 1) * sizeof (int)); /* Initialize pre-hash table */
+  memSet (finehasptab, 0, (finehaspmsk + 1) * sizeof (unsigned int)); /* Initialize pre-hash table */
 
   for (finevnodnum = finemeshptr->m.vnodbas, coarvnodnbr = finemeshptr->m.vnodnbr; /* For all non-halo node vertices */
        finevnodnum < finemeshptr->vnohnnd; finevnodnum ++) {
@@ -173,11 +173,11 @@ const HmeshOrderCpParam * restrict const  paraptr)
 
     finehsumtax[finevnodnum] = finehsumval;
 
-    finehsumbit = finehsumval & ((sizeof (int) << 3) - 1); /* Get bit mask and byte position (division should be optimized into a shift) */
-    finehsumval /= (sizeof (int) << 3);
+    finehsumbit = finehsumval & ((sizeof (unsigned int) << 3) - 1); /* Get bit mask and byte position (division should be optimized into a shift) */
+    finehsumval /= (sizeof (unsigned int) << 3);
     finehsumval &= finehaspmsk;                   /* Make hash sum value fit into finehasptab                                                   */
     coarvnodnbr -= (finehasptab[finehsumval] >> finehsumbit) & 1;  /* If hash value already in pre-hash table, maybe one more vertex compressed */
-    finehasptab[finehsumval] |= (1 << finehsumbit); /* Put value into pre-hash table anyway                                                     */
+    finehasptab[finehsumval] |= (1U << finehsumbit); /* Put value into pre-hash table anyway                                                    */
   }
 
   if (coarvnodnbr > coarvnodmax) {                /* If mesh needs not be compressed */

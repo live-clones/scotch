@@ -1,4 +1,4 @@
-/* Copyright 2008-2010,2012,2018,2019,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2008-2010,2012,2018,2019,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -41,7 +41,7 @@
 /**                library.                                **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 10 sep 2024     **/
-/**                                 to   : 19 sep 2024     **/
+/**                                 to   : 07 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code is directly derived from    **/
 /**                  the code formerly present in routine  **/
@@ -186,7 +186,7 @@ SCOTCH_Num * const            cmexsumptr)         /* Communication expansion (su
     return (1);
   }
 
-  nmskidxnbr    = (tgtnbr + 1 + ((sizeof (int) << 3) - 1)) / (sizeof (int) << 3); /* Size of neighbor subdomain bitfield; TRICK: "+1" to have a "-1" cell for unmapped vertices */
+  nmskidxnbr    = (tgtnbr + 1 + ((sizeof (unsigned int) << 3) - 1)) / (sizeof (unsigned int) << 3); /* Size of neighbor subdomain bitfield; TRICK: "+1" to have a "-1" cell for unmapped vertices */
   chekloctab[0] = 0;
   if (memAllocGroup ((void **) (void *)
                      &nmskloctab, (size_t) (nmskidxnbr          * sizeof (unsigned int)),
@@ -429,7 +429,7 @@ SCOTCH_Num * const            cmexsumptr)         /* Communication expansion (su
           termend = termgsttax[edgegsttax[edgelocnum]];
           if (termend != tgtnum) {                /* If edge is not internal             */
             termend ++;                           /* TRICK: turn unmapped to 0 and so on */
-            nmskloctab[termend / (sizeof (int) << 3)] |= 1 << (termend & ((sizeof (int) << 3) - 1)); /* Flag neighbor in bit array */
+            nmskloctab[termend / (sizeof (unsigned int) << 3)] |= 1U << (termend & ((sizeof (unsigned int) << 3) - 1)); /* Flag neighbor in bit array */
           }
         }
       }
