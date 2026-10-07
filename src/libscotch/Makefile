@@ -298,6 +298,8 @@ LIBPTSCOTCHDEPS =	arch_mpi$(OBJ)				\
 			library_dgraph_order_perm_f$(OBJ)	\
 			library_dgraph_order_tree_dist$(OBJ)	\
 			library_dgraph_order_tree_dist_f$(OBJ)	\
+			library_dgraph_quotient$(OBJ)		\
+			library_dgraph_quotient_f$(OBJ)		\
 			library_dgraph_redist$(OBJ)		\
 			library_dgraph_redist_f$(OBJ)		\
 			library_dgraph_scatter$(OBJ)		\

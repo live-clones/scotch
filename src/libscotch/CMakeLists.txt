@@ -810,6 +810,8 @@ set(PTSCOTCH_C_SOURCES
   library_dgraph_order_perm_f.c
   library_dgraph_order_tree_dist.c
   library_dgraph_order_tree_dist_f.c
+  library_dgraph_quotient.c
+  library_dgraph_quotient_f.c
   library_dgraph_redist.c
   library_dgraph_redist_f.c
   library_dgraph_scatter.c
