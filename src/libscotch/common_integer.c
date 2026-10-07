@@ -1,4 +1,4 @@
-/* Copyright 2004,2007-2012,2014-2016,2018,2019,2021,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007-2012,2014-2016,2018,2019,2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 03 jun 2018     **/
 /**                # Version 7.0  : from : 03 jun 2018     **/
-/**                                 to   : 09 aug 2024     **/
+/**                                 to   : 07 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -106,12 +106,25 @@ INT * const                 valptr)               /*+ Area where to put value +*
     return (0);                                   /* Then it is an error          */
   val = car - '0';                                /* Get first digit              */
   for ( ; ; ) {
+#ifdef COMMON_DEBUG
+    INT                 tmp;                      /* Saved value */
+#endif /* COMMON_DEBUG */
+
     car = getc (stream);
     if ((car < '0') || (car > '9')) {
       ungetc (car, stream);
       break;
     }
+#ifdef COMMON_DEBUG
+    tmp = val;
+#endif /* COMMON_DEBUG */
     val = val * 10 + (car - '0');                 /* Accumulate digits */
+#ifdef COMMON_DEBUG
+    if (val < tmp) {                              /* In case of overflow */
+      errorPrint ("intLoad: overflow");
+      return (0);
+    }
+#endif /* COMMON_DEBUG */
   }
   *valptr = (sign != 0) ? (- val) : val;          /* Set result */
 
