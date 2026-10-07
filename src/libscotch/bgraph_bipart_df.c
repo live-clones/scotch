@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2011-2014,2018,2019,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2011-2014,2018,2019,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -53,7 +53,7 @@
 /**                # Version 6.0  : from : 07 nov 2011     **/
 /**                                 to   : 08 aug 2013     **/
 /**                # Version 7.0  : from : 08 jun 2018     **/
-/**                                 to   : 17 jan 2023     **/
+/**                                 to   : 07 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -376,8 +376,8 @@ skip:
       if (vertnum >= vertnnd)                     /* If all vertices processed in range array, exit intermediate infinite loop */
         break;
 
-      vancnnt ++;                                 /* Prepare to go only for one more run, to be done twice                    */
-      vancval = loopptr->vanctab[vertnum - vancnnd] + loopptr->vanctab[vertnum - vancnnd]; /* Load variable with anchor value */
+      vancnnt ++;                                 /* Prepare to go only for one more run, to be done twice */
+      vancval = loopptr->vanctab[vertnum - vancnnd] + loopptr->thrdtab[thrdnum].vanctab[vertnum - vancnnd]; /* Load variable with anchor value */
     }
 
     difttax = (float *) difntax;                  /* Swap old and new diffusion arrays          */
