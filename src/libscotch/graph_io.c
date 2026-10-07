@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2010,2016,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2010,2016,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -59,7 +59,7 @@
 /**                # Version 6.0  : from : 03 aug 2016     **/
 /**                                 to   : 03 aug 2016     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 11 aug 2025     **/
+/**                                 to   : 07 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -232,7 +232,8 @@ const GraphLoadFlag         flagval)              /* Graph loading flags        
       if (proptab[1] != 0) {                      /* If must read edge load        */
         Gnum                edloval;              /* Value where to read edge load */
 
-        if (intLoad (stream, &edloval) != 1) {    /* Read edge load data */
+        if ((intLoad (stream, &edloval) != 1) ||  /* Read edge load data */
+            (edloval < 1)) {
           errorPrint ("graphLoad: bad input (6)");
           graphFree  (grafptr);
           return (1);
@@ -241,7 +242,8 @@ const GraphLoadFlag         flagval)              /* Graph loading flags        
           edlosum                  +=
           grafptr->edlotax[edgenum] = (Gnum) edloval;
       }
-      if (intLoad (stream, &edgeval) != 1) {      /* Read edge data */
+      if ((intLoad (stream, &edgeval) != 1) ||    /* Read edge data                                    */
+          (edgeval < 0)) {                        /* Neither vertex indices nor labels can be negative */
         errorPrint ("graphLoad: bad input (7)");
         graphFree  (grafptr);
         return (1);
