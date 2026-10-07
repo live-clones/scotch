@@ -1,5 +1,5 @@
 #line 1 "parser_ll.c"
-/* Copyright 2004,2007,2018-2021,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2018-2021,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -51,7 +51,7 @@
 /**                # Version 5.1  : from : 09 jun 2009     **/
 /**                                 to   : 24 jul 2011     **/
 /**                # Version 7.0  : from : 02 mar 2018     **/
-/**                                 to   : 07 jun 2025     **/
+/**                                 to   : 07 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # In order for flex to read its input   **/
 /**                  with getc() instead of fread, we set  **/
@@ -65,7 +65,7 @@
 
 #define YY_DECL                     int yylex (YYSTYPE * yylval_param, YYLTYPE * yylloc, yyscan_t yyscanner)
 
-#include "common.h"
+#include "common.h"                               /* Early inclusion to handle the inclusion of <stdint.h> */
 
 #if (defined COMMON_OS_WINDOWS || defined HAVE_NOT_UNISTD_H)
 #define YY_NO_UNISTD_H
@@ -758,8 +758,9 @@ static const flex_int16_t yy_chk[75] =
 #define YY_USER_ACTION              parserLocationUpdate (yylloc, yytext);
 #line 759 "parser_ll.c"
 #define YY_NO_INPUT 1
+#define YY_NO_UNISTD_H 1
 
-#line 762 "parser_ll.c"
+#line 763 "parser_ll.c"
 
 #define INITIAL 0
 #define lparam 1
@@ -1037,9 +1038,9 @@ YY_DECL
 		}
 
 	{
-#line 111 "parser_ll.l"
+#line 113 "parser_ll.l"
 
-#line 1042 "parser_ll.c"
+#line 1043 "parser_ll.c"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -1098,7 +1099,7 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 112 "parser_ll.l"
+#line 114 "parser_ll.l"
 {
                               strncpy (PARSERYYLVAL (STRING), yytext, PARSERSTRINGLEN);
                               PARSERYYLVAL (STRING[PARSERSTRINGLEN - 1]) = '\0';
@@ -1107,7 +1108,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 118 "parser_ll.l"
+#line 120 "parser_ll.l"
 {
                               strncpy (PARSERYYLVAL (STRING), yytext, PARSERSTRINGLEN);
                               PARSERYYLVAL (STRING[PARSERSTRINGLEN - 1]) = '\0';
@@ -1116,7 +1117,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 124 "parser_ll.l"
+#line 126 "parser_ll.l"
 {
                               PARSERYYLVAL (CASEVAL) = yytext[0];
                               return (VALCASE);
@@ -1124,7 +1125,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 129 "parser_ll.l"
+#line 131 "parser_ll.l"
 {
                               PARSERYYLVAL (DOUBLE) = atof (yytext);
                               return (VALDOUBLE);
@@ -1132,7 +1133,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 134 "parser_ll.l"
+#line 136 "parser_ll.l"
 {
                               PARSERYYLVAL (INTEGER) = (INT) atol (yytext);
                               return (VALINT);
@@ -1140,7 +1141,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 138 "parser_ll.l"
+#line 140 "parser_ll.l"
 {
                               PARSERYYLVAL (INTEGER) = (INT) atof (yytext); /* FLOAT is put after so that INTEGER can be matched */
                               return (VALINT);
@@ -1149,7 +1150,7 @@ YY_RULE_SETUP
 case 7:
 /* rule 7 can match eol */
 YY_RULE_SETUP
-#line 143 "parser_ll.l"
+#line 145 "parser_ll.l"
 {
                               yytext[yyleng - 1] = '\0'; /* Remove the heading and trailing \" */
                               strncpy (PARSERYYLVAL (STRING), yytext + 1, PARSERSTRINGLEN);
@@ -1159,7 +1160,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 150 "parser_ll.l"
+#line 152 "parser_ll.l"
 {
                               PARSERYYLVAL (INTEGER) = (INT) atol (yytext);
                               return (VALINT);
@@ -1167,7 +1168,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 154 "parser_ll.l"
+#line 156 "parser_ll.l"
 {
                               PARSERYYLVAL (DOUBLE) = atof (yytext);
                               return (VALDOUBLE);
@@ -1175,7 +1176,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 158 "parser_ll.l"
+#line 160 "parser_ll.l"
 {
                               strncpy (PARSERYYLVAL (STRING), yytext, PARSERSTRINGLEN);
                               PARSERYYLVAL (STRING[PARSERSTRINGLEN - 1]) = '\0';
@@ -1185,10 +1186,8 @@ YY_RULE_SETUP
 case 11:
 /* rule 11 can match eol */
 YY_RULE_SETUP
-#line 164 "parser_ll.l"
-{
-                              parserLocationUpdate (yylloc, yytext); /* Update position without returning */
-                            }
+#line 166 "parser_ll.l"
+;
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
@@ -1200,7 +1199,7 @@ YY_RULE_SETUP
 #line 169 "parser_ll.l"
 ECHO;
 	YY_BREAK
-#line 1203 "parser_ll.c"
+#line 1202 "parser_ll.c"
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(lparam):
 case YY_STATE_EOF(lparamcase):
@@ -2363,7 +2362,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 /* This routine selects the sub-parser
 ** to parse the input.
 ** It returns:
-** - VOID  : in all cases.
+** - void  : in all cases.
 */
 
 void
