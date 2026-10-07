@@ -51,7 +51,7 @@
 /**                # Version 5.1  : from : 09 jun 2009     **/
 /**                                 to   : 24 jul 2011     **/
 /**                # Version 7.0  : from : 02 mar 2018     **/
-/**                                 to   : 25 sep 2026     **/
+/**                                 to   : 07 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # In order for flex to read its input   **/
 /**                  with getc() instead of fread, we set  **/
@@ -163,9 +163,7 @@ STRING                      \"[^\"]*\"
                               return (PARAMNAME);
                             }
 
-[ \t\n]*                    {
-                              parserLocationUpdate (yylloc, yytext); /* Update position without returning */
-                            }
+[ \t\n]*                    ;
 .                           return (yytext[0]);
 
 %%
