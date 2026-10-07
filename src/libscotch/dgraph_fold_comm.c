@@ -322,6 +322,8 @@ Gnum * restrict * restrict const                vertdlttabptr) /* Pointer to glo
           vertglbtmp  = (vertsndnbr - vertrcvnbr + commnbr) / (commnbr + 1); /* Compute overload including sender process */
           vertglbdlt += vertglbtmp;               /* Add extra overload to current overload                               */
           vertsndnbr -= vertglbtmp;               /* Extra overload vertices will not be sent by sender receiver process  */
+          if (vertsndnbr <= 0)                    /* If no extra vertices to send for sender receiver                     */
+            continue;                             /* Receiver remains a mere receiver and is idle; skip to next process   */
         }
       }
       else {                                      /* There is room for adding messages       */
