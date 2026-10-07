@@ -64,7 +64,7 @@
 /**                # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 18 jun 2026     **/
+/**                                 to   : 07 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # The vertices of the (dX,dY) mesh are  **/
 /**                  numbered as terminals so that         **/
@@ -909,12 +909,12 @@ const ArchMeshXDom * const  dom1ptr)
   Anum                disttmp;
 
   for (dimnnum = 0, distval = 0; dimnnum < archptr->dimnnbr; dimnnum ++) {
-    disttmp = abs (dom0ptr->c[dimnnum][0] + dom0ptr->c[dimnnum][1] -
-                   dom1ptr->c[dimnnum][0] - dom1ptr->c[dimnnum][1]);
-    distval += (disttmp > archptr->c[dimnnum]) ? (2 * archptr->c[dimnnum] - disttmp) : disttmp;
+    disttmp = ((abs (dom0ptr->c[dimnnum][0] + dom0ptr->c[dimnnum][1] -
+                     dom1ptr->c[dimnnum][0] - dom1ptr->c[dimnnum][1]) + 1) / 2);
+    distval += disttmp;
   }
 
-  return (distval >> 1);
+  return (distval);
 }
 
 /* This function sets the biggest
