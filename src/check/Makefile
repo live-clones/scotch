@@ -190,6 +190,7 @@ realclean			:	clean
 					test_scotch_dgraph_grow			\
 					test_scotch_dgraph_induce		\
 					test_scotch_dgraph_map_build		\
+					test_scotch_dgraph_quotient		\
 					test_scotch_dgraph_redist		\
 					test_scotch_mesh_build_f		\
 					test_scotch_mesh_build_f.f90		\
@@ -268,6 +269,7 @@ CHECKPTSCOTCH = 	check_strat_par				\
 			check_scotch_dgraph_grow		\
 			check_scotch_dgraph_induce     		\
 			check_scotch_dgraph_map_build		\
+			check_scotch_dgraph_quotient		\
 			check_scotch_dgraph_redist		\
 			check_libparmetis_v3			\
 			check_libparmetis_dual          	\
@@ -684,6 +686,22 @@ check_scotch_dgraph_map_build	:	test_scotch_dgraph_map_build
 					$(EXECP3) ./test_scotch_dgraph_map_build data/bump_b100000.grf
 
 test_scotch_dgraph_map_build	:	test_scotch_dgraph_map_build.c
+
+##
+
+check_scotch_dgraph_quotient	:	test_scotch_dgraph_quotient
+					$(EXECP3) ./test_scotch_dgraph_quotient data/bump.grf 5 ${TMPDIR}/quotient_5_bump.grf ${TMPDIR}/quotient_5_bump2.grf
+					$(PROGDIFF) "$(TMPDIR)/quotient_5_bump.grf" "$(TMPDIR)/quotient_5_bump2.grf"
+					$(EXECP3) ./test_scotch_dgraph_quotient data/bump.grf 5000 ${TMPDIR}/quotient_5000_bump.grf ${TMPDIR}/quotient_5000_bump2.grf
+					$(PROGDIFF) "$(TMPDIR)/quotient_5000_bump.grf" "$(TMPDIR)/quotient_5000_bump2.grf"
+					$(EXECP3) ./test_scotch_dgraph_quotient data/bump_b100000.grf 5 ${TMPDIR}/quotient_5_bump_b100000.grf ${TMPDIR}/quotient_5_bump_b100000_2.grf
+					$(PROGDIFF) "$(TMPDIR)/quotient_5_bump_b100000.grf" "$(TMPDIR)/quotient_5_bump_b100000_2.grf"
+					$(EXECP3) ./test_scotch_dgraph_quotient data/m4x4_b1.grf 2 ${TMPDIR}/quotient_2_m4x4_b1.grf ${TMPDIR}/quotient_2_m4x4_b1_2.grf
+					$(PROGDIFF) "$(TMPDIR)/quotient_2_m4x4_b1.grf" "$(TMPDIR)/quotient_2_m4x4_b1_2.grf"
+					$(EXECP3) ./test_scotch_dgraph_quotient data/m4x4_b1_elv.grf 3 ${TMPDIR}/quotient_3_m4x4_b1_elv.grf ${TMPDIR}/quotient_3_m4x4_b1_elv_2.grf
+					$(PROGDIFF) "$(TMPDIR)/quotient_3_m4x4_b1_elv.grf" "$(TMPDIR)/quotient_3_m4x4_b1_elv_2.grf"
+
+test_scotch_dgraph_quotient	:	test_scotch_dgraph_quotient.c
 
 ##
 

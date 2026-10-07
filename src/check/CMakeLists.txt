@@ -44,6 +44,8 @@
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
 ##                                 to     28 dec 2026     ##
+##                # Version 7.1  : from : 15 may 2026     ##
+##                                 to     29 sep 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -552,6 +554,30 @@ if(BUILD_PTSCOTCH)
   add_test_ptscotch(test_scotch_dgraph_map_build ${dat}/bump.grf)
 
   add_test_ptscotch(test_scotch_dgraph_map_build ${dat}/bump_b100000.grf)
+
+  # test_scotch_dgraph_quotient
+
+  add_exec_ptscotch(test_scotch_dgraph_quotient)
+
+  add_test(NAME test_scotch_dgraph_quotient_5 COMMAND ${BASH} -c
+    "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:test_scotch_dgraph_quotient> '${dat}/bump.grf' 5 'quotient_5_bump.grf' 'quotient_5_bump2.grf' && \
+     '${CMAKE_COMMAND}' -E compare_files 'quotient_5_bump.grf' quotient_5_bump2.grf")
+
+  add_test(NAME test_scotch_dgraph_quotient_5000 COMMAND ${BASH} -c
+    "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:test_scotch_dgraph_quotient> '${dat}/bump.grf' 5000 'quotient_5000_bump.grf' 'quotient_5000_bump2.grf' && \
+     '${CMAKE_COMMAND}' -E compare_files 'quotient_5000_bump.grf' quotient_5000_bump2.grf")
+
+  add_test(NAME test_scotch_dgraph_quotient_b100000_5 COMMAND ${BASH} -c
+    "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:test_scotch_dgraph_quotient> '${dat}/bump_b100000.grf' 5 'quotient_5_bump_b100000.grf' 'quotient_5_bump_b100000_2.grf' && \
+     '${CMAKE_COMMAND}' -E compare_files 'quotient_5_bump_b100000.grf' quotient_5_bump_b100000_2.grf")
+
+  add_test(NAME test_scotch_dgraph_quotient_m4x4_b1_2 COMMAND ${BASH} -c
+    "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:test_scotch_dgraph_quotient> '${dat}/m4x4_b1.grf' 2 'quotient_2_m4x4_b1.grf' 'quotient_2_m4x4_b1_2.grf' && \
+     '${CMAKE_COMMAND}' -E compare_files 'quotient_2_m4x4_b1.grf' quotient_2_m4x4_b1_2.grf")
+
+  add_test(NAME test_scotch_dgraph_quotient_m4x4_b1_elv_3 COMMAND ${BASH} -c
+    "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:test_scotch_dgraph_quotient> '${dat}/m4x4_b1_elv.grf' 3 'quotient_3_m4x4_b1_elv.grf' 'quotient_3_m4x4_b1_elv_2.grf' && \
+     '${CMAKE_COMMAND}' -E compare_files 'quotient_3_m4x4_b1_elv.grf' quotient_3_m4x4_b1_elv_2.grf")
 
   # test_scotch_dgraph_redist
 
