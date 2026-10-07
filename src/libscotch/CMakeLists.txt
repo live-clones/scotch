@@ -40,9 +40,11 @@
 ##   FUNCTION   : Secondary configuration file for CMake  ##
 ##                                                        ##
 ##   DATES      : # Version 6.0  : from : 01 sep 2014     ##
-##                                 to     01 sep 2021     ##
+##                                 to   : 01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
 ##                                 to     28 dec 2026     ##
+##                # Version 7.1  : from : 09 mar 2026     ##
+##                                 to   : 30 jul 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -709,6 +711,8 @@ set(PTSCOTCH_C_SOURCES
   dgraph_match_check.c
   dgraph_match_sync_coll.c
   dgraph_match_sync_ptop.c
+  dgraph_quotient.c
+  dgraph_quotient.h
   dgraph_redist.c
   dgraph_redist.h
   dgraph_scatter.c

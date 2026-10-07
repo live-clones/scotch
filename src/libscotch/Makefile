@@ -219,6 +219,7 @@ LIBPTSCOTCHDEPS =	arch_mpi$(OBJ)				\
 			dgraph_match_sync_coll$(OBJ)		\
 			dgraph_match_sync_ptop$(OBJ)		\
 			dgraph_match_check$(OBJ)		\
+			dgraph_quotient$(OBJ)			\
 			dgraph_redist$(OBJ)			\
 			dgraph_scatter$(OBJ)			\
 			dgraph_view$(OBJ)			\
@@ -1250,6 +1251,11 @@ dgraph_match_sync_ptop$(OBJ)	:	dgraph_match_sync_ptop.c		\
 					dgraph.h				\
 					dgraph_coarsen.h			\
 					dgraph_match.h
+
+dgraph_quotient$(OBJ)		:	dgraph_quotient.c			\
+					module.h				\
+					common.h				\
+					dgraph.h
 
 dgraph_redist$(OBJ)		:	dgraph_redist.c				\
 					module.h				\
@@ -2564,6 +2570,18 @@ library_dgraph_order_tree_dist$(OBJ):	library_dgraph_order_tree_dist.c	\
 					ptscotch.h
 
 library_dgraph_order_tree_dist_f$(OBJ):	library_dgraph_order_tree_dist_f.c	\
+					module.h				\
+					common.h				\
+					ptscotch.h
+
+library_dgraph_quotient$(OBJ)	:	library_dgraph_quotient.c		\
+					module.h				\
+					common.h				\
+					context.h				\
+					dgraph.h				\
+					ptscotch.h
+
+library_dgraph_quotient_f$(OBJ)	:	library_dgraph_quotient_f.c		\
 					module.h				\
 					common.h				\
 					ptscotch.h
