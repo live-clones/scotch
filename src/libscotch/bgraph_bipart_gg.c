@@ -58,7 +58,7 @@
 /**                # Version 6.0  : from : 23 feb 2011     **/
 /**                                 to   : 01 may 2016     **/
 /**                # Version 7.0  : from : 12 sep 2019     **/
-/**                                 to   : 16 sep 2026     **/
+/**                                 to   : 07 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -133,7 +133,7 @@ BgraphBipartGgData * restrict const passptr)
   Gnum * restrict         permtab;                /* Permutation array for finding new roots         */
   Gnum                    permnum;                /* Current permutation index                       */
   INT                     passnum;
-  
+
 #ifndef BGRAPHBIPARTGGNOTHREAD
   const int                     thrdnum = threadNum (descptr);
 #else /* BGRAPHBIPARTGGNOTHREAD */
@@ -266,10 +266,10 @@ fail:
       }
     } while (vexxptr != NULL);
 
-    if ((passnum == 0) ||                         /* If first try                  */
-        ( (grafptr->commload >  cmloval) ||       /* Or if better solution reached */
-         ((grafptr->commload == cmloval) &&
-          (abs (grafptr->compload0dlt) > abs (cpl0dlt))))) {
+    if ((passnum == 0) ||                         /* If first try                        */
+        ( (thrdptr->cmloval >  cmloval) ||        /* Or if better local solution reached */
+         ((thrdptr->cmloval == cmloval) &&
+          (abs (thrdptr->cpl0dlt) > abs (cpl0dlt))))) {
       Gnum                vertnum;
 
       thrdptr->cmloval = cmloval;                 /* Record current solution */
