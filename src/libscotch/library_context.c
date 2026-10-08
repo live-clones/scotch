@@ -40,7 +40,7 @@
 /**                library.                                **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 07 may 2019     **/
-/**                                 to   : 06 oct 2026     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -303,7 +303,7 @@ const SCOTCH_Num            optival)
   optitmp = optival;                              /* Set working value */
   o = 0;                                          /* Assume no error   */
 
-  switch (optival) {
+  switch (optinum) {
     case CONTEXTOPTIONNUMRANDOMFIXEDSEED :
       if (optitmp != 0)
         optitmp = 1;                              /* Only two values available */
@@ -344,7 +344,9 @@ SCOTCH_Context * const      libcontptr,
 const char *                parastr)
 {
   const char *        paraptr;
+  int                 o;
 
+  o = 0;                                          /* Assume everything will be all right */
   for (paraptr = parastr; *paraptr != '\0'; ) {
     char                        paraval;
     ContextOptionArg * restrict argsptr;
@@ -365,7 +367,7 @@ const char *                parastr)
       return (1);
     }
 
-    SCOTCH_contextOptionSetNum (libcontptr, argsptr->vtypidx, argsptr->vtypval); /* Set options value */
+    o |= SCOTCH_contextOptionSetNum (libcontptr, argsptr->vtypidx, argsptr->vtypval); /* Set options value */
 
     paraptr ++;                                   /* Skip parameter name      */
     while (isspace (paraval = *paraptr))          /* Advance to next selector */
@@ -376,5 +378,5 @@ const char *                parastr)
       paraptr ++;
   }
 
-  return (0);
+  return (o);
 }
