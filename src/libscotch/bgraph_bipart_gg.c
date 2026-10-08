@@ -58,7 +58,7 @@
 /**                # Version 6.0  : from : 23 feb 2011     **/
 /**                                 to   : 01 may 2016     **/
 /**                # Version 7.0  : from : 12 sep 2019     **/
-/**                                 to   : 07 oct 2026     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -434,6 +434,7 @@ found:
   grafptr->commgainextn = cmgxval;
   grafptr->bbalval      = (double) ((grafptr->compload0dlt < 0) ? (- grafptr->compload0dlt) : grafptr->compload0dlt) / (double) grafptr->compload0avg;
 
+  o = 0;                                          /* Everyhting went well */
 #ifdef SCOTCH_DEBUG_BGRAPH2
   if (bgraphCheck (grafptr) != 0) {
     errorPrint ("bgraphBipartGg: inconsistent graph data");
@@ -441,7 +442,6 @@ found:
   }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
 
-  o = 0;                                          /* Everyhting went well */
 fail:
   memFree (passdat.thrdtab);                      /* Free group leader */
 
