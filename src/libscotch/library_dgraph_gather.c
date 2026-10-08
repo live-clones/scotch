@@ -1,4 +1,4 @@
-/* Copyright 2007,2012,2018,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2012,2018,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**                # Version 6.0  : from : 29 nov 2012     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -80,6 +80,7 @@ SCOTCH_Graph * const        cgrfptr)
 {
   Gnum                reduloctab[3];
   Gnum                reduglbtab[3];
+  Graph *             srccgrfptr;
 
   Dgraph * restrict const srcdgrfptr = (Dgraph *) CONTEXTOBJECT (dgrfptr);
 
@@ -88,10 +89,12 @@ SCOTCH_Graph * const        cgrfptr)
       (((void *) cgrfptr) != ((void *) srcdgrfptr))) {
     reduloctab[0] = 1;                            /* Process is a potential root */
     reduloctab[1] = (Gnum) srcdgrfptr->proclocnum;
+    srccgrfptr    = (Graph *) CONTEXTOBJECT (cgrfptr); /* Get reference to graph object */
   }
   else {                                          /* Process is not a root */
     reduloctab[0] = 0;
     reduloctab[1] = 0;
+    srccgrfptr    = NULL;                         /* No centralized graph provided */
   }
 
   if (srcdgrfptr->edloloctax == NULL)             /* Compute sum of edge loads for access to low-level routines */
@@ -118,9 +121,9 @@ SCOTCH_Graph * const        cgrfptr)
     return (1);
   }
   if (reduglbtab[0] == 1)                         /* If only one single root */
-    return (dgraphGatherAll2 (srcdgrfptr, (Graph *) cgrfptr, reduglbtab[2], (int) reduglbtab[1]));
+    return (dgraphGatherAll2 (srcdgrfptr, srccgrfptr, reduglbtab[2], (int) reduglbtab[1]));
   else if (reduglbtab[0] == srcdgrfptr->procglbnbr) /* If all processes are roots */
-    return (dgraphGatherAll2 (srcdgrfptr, (Graph *) cgrfptr, reduglbtab[2], -1));
+    return (dgraphGatherAll2 (srcdgrfptr, srccgrfptr, reduglbtab[2], -1));
 
   errorPrint (STRINGIFY (SCOTCH_dgraphGather) ": invalid number of roots");
   return (1);
