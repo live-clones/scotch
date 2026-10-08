@@ -45,7 +45,7 @@
 /**                # Version 6.1  : from : 02 apr 2021     **/
 /**                                 to   : 19 jun 2021     **/
 /**                # Version 7.0  : from : 28 aug 2019     **/
-/**                                 to   : 07 aug 2026     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code derives from tht of         **/
 /**                  dgraphFold().                         **/
@@ -359,7 +359,8 @@ fail2:                                            /* Receivers must fail collect
     }
     if (orggrafptr->s.veloloctax != NULL) {       /* If vertex load array present */
       for (commnum = 0; commnum < commnbr; commnum ++) { /* Send vertex load data */
-        if (MPI_Isend (orggrafptr->s.veloloctax + vertsndbas, vertsndnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
+        if (MPI_Isend (orggrafptr->s.veloloctax + fldvertidxtab[commnum],
+                       fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
                        TAGFOLD + TAGVELOLOCTAB, orggrafptr->s.proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
           errorPrint ("hdgraphFold2: communication error (6)");
           goto fail2;
@@ -367,7 +368,7 @@ fail2:                                            /* Receivers must fail collect
       }
     }
     if (orggrafptr->s.vnumloctax != NULL) {       /* Send data we don't need to wait for */
-      for (commnum = 0; commnum < commnbr; commnum ++) { 
+      for (commnum = 0; commnum < commnbr; commnum ++) {
         if (MPI_Isend (orggrafptr->s.vnumloctax + fldvertidxtab[commnum],
                        fldcommdattab[commnum].vertnbr, GNUM_MPI, fldcommdattab[commnum].procnum,
                        TAGFOLD + TAGVNUMLOCTAB, orggrafptr->s.proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
