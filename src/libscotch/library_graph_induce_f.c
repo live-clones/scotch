@@ -1,4 +1,4 @@
-/* Copyright 2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 14 jan 2018     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -68,13 +68,13 @@
 SCOTCH_FORTRAN (                              \
 GRAPHINDUCELIST, graphinducelist, (           \
 SCOTCH_Graph * restrict const     orggrafptr, \
-const SCOTCH_Num                  vnumnbr,    \
+const SCOTCH_Num *                vnumnbr,    \
 const SCOTCH_Num * restrict const vnumtab,    \
 SCOTCH_Graph * restrict const     indgrafptr, \
 int * const                       revaptr),   \
 (orggrafptr, vnumnbr, vnumtab, indgrafptr, revaptr))
 {
-  *revaptr = SCOTCH_graphInduceList (orggrafptr, vnumnbr, vnumtab, indgrafptr);
+  *revaptr = SCOTCH_graphInduceList (orggrafptr, *vnumnbr, vnumtab, indgrafptr);
 }
 
 /*
@@ -84,12 +84,12 @@ int * const                       revaptr),   \
 SCOTCH_FORTRAN (                                      \
 GRAPHINDUCEPART, graphinducepart, (                   \
 SCOTCH_Graph * restrict const             orggrafptr, \
-const SCOTCH_Num                          vnumnbr,    \
+const SCOTCH_Num *                        vnumnbr,    \
 const SCOTCH_GraphPart2 * restrict const  parttab,    \
-const SCOTCH_GraphPart2                   partval,    \
+const SCOTCH_GraphPart2 *                 partval,    \
 SCOTCH_Graph * restrict const             indgrafptr, \
 int * const                               revaptr),   \
 (orggrafptr, vnumnbr, parttab, partval, indgrafptr, revaptr))
 {
-  *revaptr = SCOTCH_graphInducePart (orggrafptr, vnumnbr, parttab, partval, indgrafptr);
+  *revaptr = SCOTCH_graphInducePart (orggrafptr, *vnumnbr, parttab, *partval, indgrafptr);
 }

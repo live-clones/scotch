@@ -1,4 +1,4 @@
-/* Copyright 2011,2012,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2011,2012,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 03 nov 2011     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -69,12 +69,12 @@
 SCOTCH_FORTRAN (                        \
 DGRAPHBAND, dgraphband, (               \
 SCOTCH_Dgraph * const       srcgrafptr, \
-const SCOTCH_Num            fronlocnbr, \
+const SCOTCH_Num *          fronlocnbr, \
 SCOTCH_Num * const          fronloctab, \
-const SCOTCH_Num            distval,    \
+const SCOTCH_Num *          distval,    \
 SCOTCH_Dgraph * const       bndgrafptr, \
 int * const                 revaptr),   \
 (srcgrafptr, fronlocnbr, fronloctab, distval, bndgrafptr, revaptr))
 {
-  *revaptr = SCOTCH_dgraphBand (srcgrafptr, fronlocnbr, fronloctab, distval, bndgrafptr);
+  *revaptr = SCOTCH_dgraphBand (srcgrafptr, *fronlocnbr, fronloctab, *distval, bndgrafptr);
 }
