@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2021,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2021,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**                # Version 6.1  : from : 28 feb 2021     **/
 /**                                 to   : 28 feb 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 30 aug 2025     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -54,6 +54,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "context.h"
 #include "graph.h"
 #include "mesh.h"
 #include "scotch.h"
@@ -79,7 +80,7 @@ SCOTCH_meshGraph (
 const SCOTCH_Mesh * restrict const  meshptr,
 SCOTCH_Graph * restrict const       grafptr)
 {
-  return (meshGraphNodal ((Mesh *) meshptr, (Graph *) grafptr));
+  return (meshGraphNodal ((Mesh *) CONTEXTOBJECT (meshptr), (Graph *) grafptr));
 }
 
 /* This routine builds an opaque dual graph structure
@@ -96,5 +97,5 @@ const SCOTCH_Mesh * restrict const  meshptr,
 SCOTCH_Graph * restrict const       grafptr,
 const SCOTCH_Num                    noconbr)
 {
-  return (meshGraphDual ((Mesh *) meshptr, (Graph *) grafptr, noconbr));
+  return (meshGraphDual ((Mesh *) CONTEXTOBJECT (meshptr), (Graph *) grafptr, noconbr));
 }

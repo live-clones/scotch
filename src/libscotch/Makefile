@@ -2898,6 +2898,7 @@ library_memory_f$(OBJ)		:	library_memory_f.c			\
 library_mesh$(OBJ)		:	library_mesh.c				\
 					module.h				\
 					common.h				\
+					context.h				\
 					graph.h					\
 					mesh.h					\
 					scotch.h
@@ -2910,6 +2911,7 @@ library_mesh_f$(OBJ)		:	library_mesh_f.c			\
 library_mesh_graph$(OBJ)	:	library_mesh_graph.c			\
 					module.h				\
 					common.h				\
+					context.h				\
 					graph.h					\
 					mesh.h					\
 					scotch.h

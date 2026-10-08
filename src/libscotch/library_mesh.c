@@ -48,7 +48,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 06 oct 2026     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -58,6 +58,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "context.h"
 #include "graph.h"
 #include "mesh.h"
 #include "scotch.h"
@@ -154,7 +155,7 @@ const SCOTCH_Num            baseval)
     return (1);
   }
 
-  return (meshLoad ((Mesh * const) meshptr, stream, (Gnum) baseval));
+  return (meshLoad ((Mesh * const) CONTEXTOBJECT (meshptr), stream, (Gnum) baseval));
 }
 
 /* This routine saves the contents of the given
@@ -169,7 +170,7 @@ SCOTCH_meshSave (
 const SCOTCH_Mesh * const   meshptr,
 FILE * const                stream)
 {
-  return (meshSave ((const Mesh * const) meshptr, stream));
+  return (meshSave ((const Mesh * const) CONTEXTOBJECT (meshptr), stream));
 }
 
 /* This routine fills the contents of the given
@@ -276,8 +277,7 @@ const SCOTCH_Num * const    edgetab)              /*+ Edge array [edgenbr]      
     return (1);
   }
 
-  srcmeshptr = (Mesh *) meshptr;                  /* Use structure as source mesh */
-
+  srcmeshptr = (Mesh *) CONTEXTOBJECT (meshptr);  /* Use structure as source mesh */
   srcmeshptr->flagval = MESHNONE;
   srcmeshptr->baseval = MIN (velmbas, vnodbas);
   srcmeshptr->velmnbr = velmnbr;
@@ -335,8 +335,8 @@ const SCOTCH_Num * const    edgetab)              /*+ Array of element adjacenci
   Gnum                edelnbr;                    /* Number of element-to-node edges       */
 #endif /* SCOTCH_DEBUG_LIBRARY1 */
 
-  Mesh * const                      srcmeshptr = (Mesh *) meshptr; /* Use structure as source mesh             */
-  const Gnum                        baseval = MIN (velmbas, vnodbas); /* Take smallest input base as mesh base */
+  Mesh * const                      srcmeshptr = (Mesh *) CONTEXTOBJECT (meshptr); /* Use structure as source mesh */
+  const Gnum                        baseval = MIN (velmbas, vnodbas); /* Take smallest input base as mesh base     */
   const Gnum                        velmnnd = velmnbr + velmbas;
   const Gnum                        vnodnnd = vnodnbr + vnodbas;
   const Gnum * const                verttax = verttab - velmbas; /* Base from input base */
@@ -509,7 +509,7 @@ int
 SCOTCH_meshCheck (
 const SCOTCH_Mesh * const   meshptr)
 {
-  return (meshCheck ((const Mesh * const) meshptr));
+  return (meshCheck ((const Mesh * const) CONTEXTOBJECT (meshptr)));
 }
 
 /* This routine accesses mesh size data.
@@ -528,7 +528,7 @@ SCOTCH_Num * const          edgenbr)
 {
   const Mesh *        srcmeshptr;
 
-  srcmeshptr = (Mesh *) meshptr;
+  srcmeshptr = (Mesh *) CONTEXTOBJECT (meshptr);
 
   if (velmnbr != NULL)
     *velmnbr = (SCOTCH_Num) srcmeshptr->velmnbr;
@@ -564,7 +564,7 @@ SCOTCH_Num * const          degrmax)              /*+ Maximum degree            
 {
   const Mesh *       srcmeshptr;                  /* Pointer to source mesh structure */
 
-  srcmeshptr = (const Mesh *) meshptr;
+  srcmeshptr = (const Mesh *) CONTEXTOBJECT (meshptr);
 
   if (velmnbr != NULL)
     *velmnbr = srcmeshptr->velmnbr;
@@ -625,7 +625,7 @@ double * const              ndegdltptr)
   double                degravg;
   double                degrdlt;
 
-  srcmeshptr = (Mesh *) meshptr;
+  srcmeshptr = (Mesh *) CONTEXTOBJECT (meshptr);
 
   vnlodlt = 0.0L;
   if (srcmeshptr->vnodnbr > 0) {
