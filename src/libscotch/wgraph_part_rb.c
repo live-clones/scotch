@@ -1,4 +1,4 @@
-/* Copyright 2010,2014,2018,2019,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2010,2014,2018,2019,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 6.1  : from : 01 nov 2021     **/
 /**                                 to   : 25 nov 2021     **/
 /**                # Version 7.0  : from : 23 aug 2019     **/
-/**                                 to   : 17 jan 2023     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code originally derived from     **/
 /**                  the code of kgraph_map_rb_part.c,     **/
@@ -290,7 +290,7 @@ const WgraphPartRbSplit * const spltptr)
   const Gnum                        orgfronnbr = spltptr->fronnbr; /* Number of frontier vertices                          */
   const GraphPart * restrict const  orgparttax = spltptr->parttax; /* Part array of original graph to consider             */
   const GraphPart                   indpartval = (GraphPart) spltnum; /* Part of graph to consider                         */
-  const int                         indvertnbr = spltptr->splttab[spltnum].vertnbr; /* Number of vertices in part or graph */
+  const Gnum                        indvertnbr = spltptr->splttab[spltnum].vertnbr; /* Number of vertices in part or graph */
   const Anum                        inddomnnum = spltptr->splttab[spltnum].domnnum; /* Initial domain number to map        */
   const Anum                        inddomnsiz = spltptr->splttab[spltnum].domnsiz; /* Number of domains to map            */
 
