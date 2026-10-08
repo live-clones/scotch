@@ -1,4 +1,4 @@
-/* Copyright 2012,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2012,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 10 may 2010     **/
 /**                                 to   : 13 sep 2012     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 17 jan 2023     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -452,7 +452,7 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
 
     if (dstedloloctax != NULL) {
 #ifdef SCOTCH_DEBUG_DGRAPH2
-      if (abs ((dstedloloctax + dstedgelocnum) - (drcvdattab + drcvdatidx)) < dstdegrval) { /* Memory areas should never overlap */
+      if (ABS ((dstedloloctax + dstedgelocnum) - (drcvdattab + drcvdatidx)) < dstdegrval) { /* Memory areas should never overlap */
         errorPrint ("dgraphRedist2: internal error (1)");
         return (1);
       }
@@ -461,7 +461,7 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
       drcvdatidx += dstdegrval;
     }
 #ifdef SCOTCH_DEBUG_DGRAPH2
-    if (abs ((dstedgeloctax + dstedgelocnum) - (drcvdattab + drcvdatidx)) < dstdegrval) { /* TRICK: memory areas should never overlap because of degrmax */
+    if (ABS ((dstedgeloctax + dstedgelocnum) - (drcvdattab + drcvdatidx)) < dstdegrval) { /* TRICK: memory areas should never overlap because of degrmax */
       errorPrint ("dgraphRedist2: internal error (2)");
       return (1);
     }

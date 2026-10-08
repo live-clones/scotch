@@ -1,4 +1,4 @@
-/* Copyright 2004,2010-2012,2014,2016,2018,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2010-2012,2014,2016,2018,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 06 jun 2018     **/
 /**                # Version 7.0  : from : 03 aug 2018     **/
-/**                                 to   : 20 jan 2023     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -126,10 +126,10 @@ Gnum * restrict                     flagval)
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
     domnnumold = vexxtab[vexxidx].domnnum;
     domnnumnew = edxxptr->domnnum;
-    deltvalold = abs (comploaddlt[domnnumold] - veloval);
-    deltvalnew = abs (comploaddlt[domnnumnew] + veloval);
-    if (((deltvalold > comploadmax[domnnumold]) && (deltvalold >= abs (comploaddlt[domnnumold]))) || /* If vertex does not enforce or improve balance, skip it */
-        ((deltvalnew > comploadmax[domnnumnew]) && (deltvalnew >= abs (comploaddlt[domnnumnew])))) {
+    deltvalold = ABS (comploaddlt[domnnumold] - veloval);
+    deltvalnew = ABS (comploaddlt[domnnumnew] + veloval);
+    if (((deltvalold > comploadmax[domnnumold]) && (deltvalold >= ABS (comploaddlt[domnnumold]))) || /* If vertex does not enforce or improve balance, skip it */
+        ((deltvalnew > comploadmax[domnnumnew]) && (deltvalnew >= ABS (comploaddlt[domnnumnew])))) {
       if (edxxptr->cmigmask == ~0) {
         edxxptr->cmigmask = 0;
         kgraphMapFmTablDel (&gaintab, edxxptr);
@@ -138,8 +138,8 @@ Gnum * restrict                     flagval)
       continue;
     }
 
-    deltnew = deltvalold - abs (comploaddlt[domnnumold]) + /* Compute difference in imbalance load sum */
-              deltvalnew - abs (comploaddlt[domnnumnew]);
+    deltnew = deltvalold - ABS (comploaddlt[domnnumold]) + /* Compute difference in imbalance load sum */
+              deltvalnew - ABS (comploaddlt[domnnumnew]);
     commgain = edxxptr->commgain + edxxptr->cmiggain;
     if ((commgain < gainbest) ||                  /* And if it gives better gain */
         ((commgain == gainbest) &&                /* Or if it gives better load  */
@@ -148,8 +148,8 @@ Gnum * restrict                     flagval)
       gainbest = commgain;
       edxxbest = edxxptr;
       deltbest = deltnew;
-      if ((abs (comploaddlt[domnnumold]) > comploadmax[domnnumold]) ||
-          (abs (comploaddlt[domnnumnew]) > comploadmax[domnnumnew]))
+      if ((ABS (comploaddlt[domnnumold]) > comploadmax[domnnumold]) ||
+          (ABS (comploaddlt[domnnumnew]) > comploadmax[domnnumnew]))
         *flagval = 1;
       else
         *flagval = 0;
@@ -232,14 +232,14 @@ Gnum * restrict                     flagval)
 
     domnnumold = vexxtab[vexxidx].domnnum;
     domnnumnew = edxxptr->domnnum;
-    deltvalold = abs (comploaddlt[domnnumold] - veloval);
-    deltvalnew = abs (comploaddlt[domnnumnew] + veloval);
-    if (((deltvalold <= comploadmax[domnnumold]) || (deltvalold < abs (comploaddlt[domnnumold]))) && /* If vertex does enforce or improve balance, keep it */
-        ((deltvalnew <= comploadmax[domnnumnew]) || (deltvalnew < abs (comploaddlt[domnnumnew])))) {
-      deltnew = deltvalold - abs (comploaddlt[domnnumold]) + /* Compute difference in imbalance load sum */
-                deltvalnew - abs (comploaddlt[domnnumnew]);
-      if ((abs (comploaddlt[domnnumold]) > comploadmax[domnnumold]) ||
-          (abs (comploaddlt[domnnumnew]) > comploadmax[domnnumnew]))
+    deltvalold = ABS (comploaddlt[domnnumold] - veloval);
+    deltvalnew = ABS (comploaddlt[domnnumnew] + veloval);
+    if (((deltvalold <= comploadmax[domnnumold]) || (deltvalold < ABS (comploaddlt[domnnumold]))) && /* If vertex does enforce or improve balance, keep it */
+        ((deltvalnew <= comploadmax[domnnumnew]) || (deltvalnew < ABS (comploaddlt[domnnumnew])))) {
+      deltnew = deltvalold - ABS (comploaddlt[domnnumold]) + /* Compute difference in imbalance load sum */
+                deltvalnew - ABS (comploaddlt[domnnumnew]);
+      if ((ABS (comploaddlt[domnnumold]) > comploadmax[domnnumold]) ||
+          (ABS (comploaddlt[domnnumnew]) > comploadmax[domnnumnew]))
         *flagval = 1;
       break;
     }
@@ -1026,7 +1026,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
     Anum               domnnum;
 
     for (domnnum = 0; domnnum < domnnbr; domnnum ++) {
-      if (abs (grafptr->comploaddlt[domnnum]) > comploadmax[domnnum])
+      if (ABS (grafptr->comploaddlt[domnnum]) > comploadmax[domnnum])
         break;
     }
     if (domnnum == domnnbr) {                     /* If balance is correct */

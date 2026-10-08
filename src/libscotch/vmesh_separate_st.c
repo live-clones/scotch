@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2018,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2018,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 06 jun 2018     **/
 /**                                 to   : 06 jun 2018     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 07 nov 2024     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -270,7 +270,7 @@ const Strat * restrict const  straptr)            /*+ Separation strategy +*/
 
       if ( (savetab[0].fronnbr <  meshptr->fronnbr) || /* If first strategy is better */
           ((savetab[0].fronnbr == meshptr->fronnbr) &&
-           (abs (savetab[0].ncmploaddlt) < abs (meshptr->ncmploaddlt))))
+           (ABS (savetab[0].ncmploaddlt) < ABS (meshptr->ncmploaddlt))))
         vmeshStoreUpdt (meshptr, &savetab[0]);    /* Restore its result */
 
       vmeshStoreExit (&savetab[0]);               /* Free both save areas */

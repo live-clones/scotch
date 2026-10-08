@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2019,2020,2021,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2019,2020,2021,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -50,7 +50,7 @@
 /**                # Version 6.1  : from : 05 dec 2021     **/
 /**                                 to   : 05 dec 2021     **/
 /**                # Version 7.0  : from : 13 sep 2019     **/
-/**                                 to   : 09 jul 2025     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -213,7 +213,7 @@ const VmeshSeparateGgParam * restrict const paraptr) /*+ Method parameters    +*
 
         velmnum = (Gnum) (velxptr - velxtax);     /* Get based number of selected element */
 
-        if (ncmploaddlt < abs (ncmploaddlt + velxtax[velmnum].ncmpgaindlt)) { /* If swapping would cause imbalance */
+        if (ncmploaddlt < ABS (ncmploaddlt + velxtax[velmnum].ncmpgaindlt)) { /* If swapping would cause imbalance */
           permptr = permtab + meshptr->m.velmnbr; /* Terminate swapping process                                    */
           velxptr = NULL;
           break;
@@ -394,7 +394,7 @@ skip:                                             /* Select next root element sy
     if ((passnum == 0) ||                         /* If it is the first try        */
         ( (meshptr->ncmpload[2] >  ncmpload2) ||  /* Or if better solution reached */
          ((meshptr->ncmpload[2] == ncmpload2) &&
-          (abs (meshptr->ncmploaddlt) > abs (ncmploaddlt))))) {
+          (ABS (meshptr->ncmploaddlt) > ABS (ncmploaddlt))))) {
       Gnum                vertnum;
 
       meshptr->ecmpsize[0] = ecmpsize0;           /* Set graph parameters */

@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2021,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -49,7 +49,7 @@
 /**                # Version 6.1  : from : 05 dec 2021     **/
 /**                                 to   : 05 dec 2021     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 30 aug 2025     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -264,7 +264,7 @@ const Gnum                  deltmax)              /*+ Maximum imbalance +*/
   for (velmptr = (VmeshSeparateFmElement *) gainTablFrst (tablptr); /* Select candidate vertices */
        (velmptr != NULL) && (velmptr->gainlink.tabl < tablbest);
        velmptr = (VmeshSeparateFmElement *) gainTablNext (tablptr, &velmptr->gainlink)) {
-    deltnew = abs (deltcur + velmptr->ncmpgaindlt);
+    deltnew = ABS (deltcur + velmptr->ncmpgaindlt);
     if (deltnew <= deltmax) {                     /* If vertex enforces balance  */
       if ((velmptr->ncmpgain2 < gainbest) ||      /* And if it gives better gain */
           ((velmptr->ncmpgain2 == gainbest) &&    /* Or if it gives better load  */
@@ -347,7 +347,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 /* printf ("FM Mbal=%ld\n", (long) ncmploaddltmat); */
 
   if ((meshptr->fronnbr == 0) &&                  /* If imbalance in graph with no frontier */
-      (abs (meshptr->ncmploaddlt) > ncmploaddltmat)) {
+      (ABS (meshptr->ncmploaddlt) > ncmploaddltmat)) {
     VmeshSeparateGgParam  paramdat;
 
     paramdat.passnbr = 3;
@@ -557,7 +557,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
     velmptr->ncmpgain2   = ncmpgain2;
     velmptr->ncmpgaindlt = ncmpgaindlt;
   }
-  ncmploaddltmax = MAX (ncmploaddltmat, abs (ncmploaddlt)); /* Set current maximum imbalance after cleaning */
+  ncmploaddltmax = MAX (ncmploaddltmat, ABS (ncmploaddlt)); /* Set current maximum imbalance after cleaning */
 
 #ifdef SCOTCH_DEBUG_VMESH3
   if (vmeshSeparateFmCheck (meshptr, helmtab, hnodtab, hashmsk, ncmpload2, ncmploaddlt) != 0) {
@@ -903,14 +903,14 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
         mswpnum ++;
       }
       else if (ncmpload2 == ncmpload2bst) {
-        if (abs (ncmploaddlt) < abs (ncmploaddltbst)) {
+        if (ABS (ncmploaddlt) < ABS (ncmploaddltbst)) {
           ncmploaddltbst = ncmploaddlt;           /* This move was effective */
           movenbr  =
           savenbr  = 0;
           moveflag = 1;
           mswpnum ++;
         }
-        else if (abs (ncmploaddlt) == abs (ncmploaddltbst)) {
+        else if (ABS (ncmploaddlt) == ABS (ncmploaddltbst)) {
           ncmploaddltbst = ncmploaddlt;           /* Might be the opposite, so record */
           savenbr = 0;                            /* Forget backtracking              */
           mswpnum ++;
@@ -921,7 +921,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 
         ncmploaddlttmp = ncmploaddltmax;          /* Save old working ncmpdltmax value */
         ncmploaddltmax = MAX (ncmploaddltmat,     /* Restrict at most to maximum       */
-                              abs (ncmploaddlt));
+                              ABS (ncmploaddlt));
         if (ncmploaddltmax < ncmploaddlttmp) {    /* If we have done something useful */
           ncmpload2bst   = ncmpload2;             /* Then record best move done       */
           ncmploaddltbst = ncmploaddlt;

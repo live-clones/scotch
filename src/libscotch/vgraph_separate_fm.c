@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010,2014,2021,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2010,2014,2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -56,7 +56,7 @@
 /**                # Version 6.1  : from : 27 nov 2021     **/
 /**                                 to   : 01 dec 2021     **/
 /**                # Version 7.0  : from : 16 jan 2023     **/
-/**                                 to   : 09 aug 2024     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -129,7 +129,7 @@ const int                   partval)              /* Current preferred */
     if (gaincur == vexxptr->veloval)              /* If vertex is isolated separator vertex */
       return ((GainLink *) linkptr);              /* Select it immediatly                   */
 
-    if (abs (deltcur + (1 - 2 * vertpart) * (gaincur * dwgttab[vertpart] - vexxptr->veloval * (dwgttab[0] + dwgttab[1]))) <= deltmax)  { /* If vertex enforces balance; TRICK: -veloval */
+    if (ABS (deltcur + (1 - 2 * vertpart) * (gaincur * dwgttab[vertpart] - vexxptr->veloval * (dwgttab[0] + dwgttab[1]))) <= deltmax)  { /* If vertex enforces balance; TRICK: -veloval */
       if ((gaincur < gainbest) ||                 /* And if it gives better gain */
           ((gaincur == gainbest) &&               /* Or is in preferred part     */
            (partval == vertpart))) {
@@ -193,7 +193,7 @@ const VgraphSeparateFmParam * const paraptr)      /*+ Method parameters +*/
                    : 0;
 
   if (grafptr->fronnbr == 0) {                    /* If no frontier defined     */
-    if (abs (grafptr->comploaddlt) <= comploaddltmat) /* If balance is achieved */
+    if (ABS (grafptr->comploaddlt) <= comploaddltmat) /* If balance is achieved */
       return (0);                                 /* This algorithm is useless  */
     else {                                        /* Imbalance must be fought   */
       VgraphSeparateGgParam paradat;
@@ -292,7 +292,7 @@ const VgraphSeparateFmParam * const paraptr)      /*+ Method parameters +*/
     gainTablAdd (tablptr, &hashtab[hashnum].gainlink1, hashtab[hashnum].compgain[1]);
   }
 
-  comploaddltmax = MAX (comploaddltmat, abs (grafptr->comploaddlt)); /* Set current maximum distance */
+  comploaddltmax = MAX (comploaddltmat, ABS (grafptr->comploaddlt)); /* Set current maximum distance */
   comploaddltbst = grafptr->comploaddlt;
   compload2bst   = grafptr->compload[2];
 
@@ -333,7 +333,7 @@ const VgraphSeparateFmParam * const paraptr)      /*+ Method parameters +*/
     }
     compload2   = compload2bst;                   /* Restore best separator parameters */
     comploaddlt = comploaddltbst;
-    comploadabsdltbst = abs (comploaddltbst);
+    comploadabsdltbst = ABS (comploaddltbst);
     if (comploadabsdltbst > comploaddltmax)       /* If the former state had a higher maximum imbalance ratio */
       comploaddltmax = comploadabsdltbst;         /* Restore this maximum imbalance ratio                     */
 
@@ -591,8 +591,8 @@ const VgraphSeparateFmParam * const paraptr)      /*+ Method parameters +*/
         }
       }
 
-      comploadabsdltbst = abs (comploaddltbst);
-      comploadabsdlt    = abs (comploaddlt);
+      comploadabsdltbst = ABS (comploaddltbst);
+      comploadabsdlt    = ABS (comploaddlt);
       if ((comploadabsdlt    < comploaddltmat) || /* Record move only if it is within bounds */
           (comploadabsdltbst > comploaddltmat)) { /* Or if we have always been out of bounds */
         if (compload2 < compload2bst) {           /* If move improves the cost               */

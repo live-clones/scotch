@@ -218,7 +218,7 @@ fail:
         vertnum = (Gnum) (vexxptr - vexxtax);     /* Get number of selected vertex */
         veloval = (velotax == NULL) ? 1 : velotax[vertnum];
 
-        if ((abs (cpl0dlt - veloval) >= abs (cpl0dlt)) && /* If swapping would cause imbalance */
+        if ((ABS (cpl0dlt - veloval) >= ABS (cpl0dlt)) && /* If swapping would cause imbalance */
             (veloval > 0)) {                      /* And not a zero weight vertex                        */
 #ifndef SCOTCH_TABLE_GAIN
           bgraphBipartGgNext (vexxptr) = BGRAPHBIPARTGGSTATELINK; /* Vertex belongs to frontier of part 0 */
@@ -269,7 +269,7 @@ fail:
     if ((passnum == 0) ||                         /* If first try                        */
         ( (thrdptr->cmloval >  cmloval) ||        /* Or if better local solution reached */
          ((thrdptr->cmloval == cmloval) &&
-          (abs (thrdptr->cpl0dlt) > abs (cpl0dlt))))) {
+          (ABS (thrdptr->cpl0dlt) > ABS (cpl0dlt))))) {
       Gnum                vertnum;
 
       thrdptr->cmloval = cmloval;                 /* Record current solution */

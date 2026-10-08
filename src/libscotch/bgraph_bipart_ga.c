@@ -1,4 +1,4 @@
-/* Copyright 2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -48,7 +48,7 @@
 /**                  anchor of part 1.                     **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 15 feb 2023     **/
-/**                                 to   : 18 apr 2023     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -201,7 +201,7 @@ BgraphBipartGaData * restrict const loopptr)
       cpl0val = grafptr->s.velosum - cpl1val;
       cmloval = cmlival * grafptr->domndist + cmleval;
       sorttab[sortnum].cmloval = ((cpl0val >= compload0min) && (cpl0val <= compload0max)) ? cmloval : (cmloval + cmloadj);
-      sorttab[sortnum].cplodlt = abs (cpl0val - cpl0avg);
+      sorttab[sortnum].cplodlt = ABS (cpl0val - cpl0avg);
       sorttab[sortnum].parttab = parttab;
     }
 
@@ -256,7 +256,7 @@ BgraphBipartGaData * restrict const loopptr)
   if (thrdnum == 0) {
     if ((loopptr->sorttab[0].cmloval < grafptr->commload) || /* If most fit offspring has lower cost than current solution */
         ((loopptr->sorttab[0].cmloval == grafptr->commload) &&
-         (loopptr->sorttab[0].cplodlt < abs (grafptr->compload0dlt)))) {
+         (loopptr->sorttab[0].cplodlt < ABS (grafptr->compload0dlt)))) {
       memCpy     (grafptr->parttax + baseval, sorttab[0].parttab, vertnbr * sizeof (GraphPart));
       bgraphCost (grafptr);
     }

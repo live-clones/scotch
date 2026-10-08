@@ -64,7 +64,7 @@
 /**                # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 07 oct 2026     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # The vertices of the (dX,dY) mesh are  **/
 /**                  numbered as terminals so that         **/
@@ -217,9 +217,9 @@ const ArchMesh2 * const    archptr,
 const ArchMesh2Dom * const dom0ptr,
 const ArchMesh2Dom * const dom1ptr)
 {
-  return (((abs (dom0ptr->c[0][0] + dom0ptr->c[0][1] -
+  return (((ABS (dom0ptr->c[0][0] + dom0ptr->c[0][1] -
                  dom1ptr->c[0][0] - dom1ptr->c[0][1]) + 1) / 2) +
-          ((abs (dom0ptr->c[1][0] + dom0ptr->c[1][1] -
+          ((ABS (dom0ptr->c[1][0] + dom0ptr->c[1][1] -
                  dom1ptr->c[1][0] - dom1ptr->c[1][1]) + 1) / 2));
 }
 
@@ -492,11 +492,11 @@ const ArchMesh3 * const     archptr,
 const ArchMesh3Dom * const  dom0ptr,
 const ArchMesh3Dom * const  dom1ptr)
 {
-  return (((abs (dom0ptr->c[0][0] + dom0ptr->c[0][1] -
+  return (((ABS (dom0ptr->c[0][0] + dom0ptr->c[0][1] -
                  dom1ptr->c[0][0] - dom1ptr->c[0][1]) + 1) / 2) +
-          ((abs (dom0ptr->c[1][0] + dom0ptr->c[1][1] -
+          ((ABS (dom0ptr->c[1][0] + dom0ptr->c[1][1] -
                  dom1ptr->c[1][0] - dom1ptr->c[1][1]) + 1) / 2) +
-          ((abs (dom0ptr->c[2][0] + dom0ptr->c[2][1] -
+          ((ABS (dom0ptr->c[2][0] + dom0ptr->c[2][1] -
                  dom1ptr->c[2][0] - dom1ptr->c[2][1]) + 1) / 2));
 }
 
@@ -909,7 +909,7 @@ const ArchMeshXDom * const  dom1ptr)
   Anum                disttmp;
 
   for (dimnnum = 0, distval = 0; dimnnum < archptr->dimnnbr; dimnnum ++) {
-    disttmp = ((abs (dom0ptr->c[dimnnum][0] + dom0ptr->c[dimnnum][1] -
+    disttmp = ((ABS (dom0ptr->c[dimnnum][0] + dom0ptr->c[dimnnum][1] -
                      dom1ptr->c[dimnnum][0] - dom1ptr->c[dimnnum][1]) + 1) / 2);
     distval += disttmp;
   }

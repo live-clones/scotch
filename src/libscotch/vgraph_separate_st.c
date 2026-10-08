@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 09 mar 2011     **/
 /**                                 to   : 01 may 2014     **/
 /**                # Version 7.0  : from : 16 jan 2023     **/
-/**                                 to   : 12 feb 2026     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -320,7 +320,7 @@ const Strat * restrict const  straptr)            /*+ Separation strategy +*/
       compload2 = grafptr->s.velosum - savetab[0].compload[0] - savetab[0].compload[1]; /* Compute saved separator load */
       if ( (compload2 >  grafptr->compload[2]) || /* If second strategy is better */
           ((compload2 == grafptr->compload[2]) &&
-           (abs (savetab[0].comploaddlt) >= abs (grafptr->comploaddlt))))
+           (ABS (savetab[0].comploaddlt) >= ABS (grafptr->comploaddlt))))
         goto take1;
 
 take0:

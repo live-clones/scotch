@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 01 may 2014     **/
 /**                                 to   : 30 sep 2014     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 21 feb 2026     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -317,7 +317,7 @@ const Strat * restrict const  straptr)            /*+ Separation strategy       
       cpl2glbval = grafptr->s.veloglbsum - savetab[0].compglbload[0] - savetab[0].compglbload[1]; /* Compute saved separator load */
       if ( (cpl2glbval >  grafptr->compglbload[2]) || /* If second strategy is better */
           ((cpl2glbval == grafptr->compglbload[2]) &&
-           (abs (savetab[0].compglbloaddlt) >= abs (grafptr->compglbloaddlt))))
+           (ABS (savetab[0].compglbloaddlt) >= ABS (grafptr->compglbloaddlt))))
         goto take1;
 
 take0:

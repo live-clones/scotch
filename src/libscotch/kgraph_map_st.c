@@ -55,7 +55,7 @@
 /**                # Version 6.1  : from : 18 jul 2021     **/
 /**                                 to   : 18 jul 2021     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 09 feb 2026     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -344,7 +344,7 @@ const Strat * restrict const  straptr)            /*+ Mapping strategy +*/
       for (partnum = 0; partnum < savetab[0].domnnbr; partnum ++) {
         Gnum                comploadadlt;
 
-        comploadadlt = abs (savetab[0].comploaddlt[partnum]);
+        comploadadlt = ABS (savetab[0].comploaddlt[partnum]);
         if (comploadadlt > ((Gnum) ((double) savetab[0].comploadavg[partnum] * savetab[0].kbalval)))
           o0 = 1;
         comploaddltasu[0] += comploadadlt;
@@ -354,7 +354,7 @@ const Strat * restrict const  straptr)            /*+ Mapping strategy +*/
       for (partnum = 0; partnum < grafptr->m.domnnbr; partnum ++) {
         Gnum                comploadadlt;
 
-        comploadadlt = abs (grafptr->comploaddlt[partnum]);
+        comploadadlt = ABS (grafptr->comploaddlt[partnum]);
         if (comploadadlt > ((Gnum) ((double) grafptr->comploadavg[partnum] * grafptr->kbalval)))
           o1 = 1;
         comploaddltasu[1] += comploadadlt;

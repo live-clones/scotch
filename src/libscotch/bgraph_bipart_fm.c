@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2011,2014,2016,2019,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2011,2014,2016,2019,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -67,7 +67,7 @@
 /**                # Version 6.0  : from : 23 feb 2011     **/
 /**                                 to   : 20 aug 2019     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 25 jan 2025     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -133,7 +133,7 @@ const Gnum                           deltmax)     /*+ Maximum imbalance +*/
     deltnew = deltcur + vexxptr->compgain;
     if ((deltnew >= deltmin) &&                   /* If vertex enforces balance */
         (deltnew <= deltmax)) {
-      deltnew = abs (deltnew);
+      deltnew = ABS (deltnew);
       if ((vexxptr->commgain < gainbest) ||       /* And if it gives better gain */
           ((vexxptr->commgain == gainbest) &&     /* Or if it gives better load  */
            (deltnew < deltbest))) {
@@ -207,7 +207,7 @@ const Gnum                           deltmax)     /*+ Maximum imbalance +*/
     deltnew = deltcur + vexxptr->compgain;
     if ((deltnew >= deltmin) &&                   /* If vertex enforces balance */
         (deltnew <= deltmax)) {
-      deltnew = abs (deltnew);
+      deltnew = ABS (deltnew);
       if (deltnew <= deltbest) {                  /* If vertex enforces balance  */
         vertbest = vexxptr;
         gainbest = gainval;
@@ -665,7 +665,7 @@ const BgraphBipartFmParam * const paraptr)        /*+ Method parameters +*/
         mswpnum ++;
       }
       else if (commload == commloadbst) {
-        if (abs (compload0dlt) < abs (compload0dltbst)) {
+        if (ABS (compload0dlt) < ABS (compload0dltbst)) {
           compload0dltbst = compload0dlt;         /* This move was effective */
           commgainextnbst = commgainextn;
           swapvalbst      = swapval;
@@ -674,7 +674,7 @@ const BgraphBipartFmParam * const paraptr)        /*+ Method parameters +*/
           savenbr         = 0;
           mswpnum ++;
         }
-        else if (abs (compload0dlt) == abs (compload0dltbst)) {
+        else if (ABS (compload0dlt) == ABS (compload0dltbst)) {
           compload0dltbst = compload0dlt;         /* Forget backtracking */
           commgainextnbst = commgainextn;
           swapvalbst      = swapval;
@@ -720,7 +720,7 @@ const BgraphBipartFmParam * const paraptr)        /*+ Method parameters +*/
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
 
         compload0dlttmp = grafptr->s.velosum - compload0dlt - 2 * grafptr->compload0avg;
-        if (abs (compload0dlttmp) <= compload0dltmax) { /* If still within bounds, perform actual swapping */
+        if (ABS (compload0dlttmp) <= compload0dltmax) { /* If still within bounds, perform actual swapping */
           Gnum                    hashnum;
 
           commload    +=   commgainextn;          /* Perform global swap */
@@ -759,7 +759,7 @@ const BgraphBipartFmParam * const paraptr)        /*+ Method parameters +*/
 
           if ((commload < commloadbst) ||         /* If move improves cost */
               ((commload == commloadbst) &&
-               (abs (compload0dlt) < abs (compload0dltbst)))) {
+               (ABS (compload0dlt) < ABS (compload0dltbst)))) {
             compload0dltbst = compload0dlt;       /* Then record best move done */
             commloadbst     = commload;
             commgainextnbst = commgainextn;

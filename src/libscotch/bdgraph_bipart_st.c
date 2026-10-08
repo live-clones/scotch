@@ -1,4 +1,4 @@
-/* Copyright 2007-2011,2014,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007-2011,2014,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 11 sep 2011     **/
 /**                                 to   : 28 sep 2014     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 04 sep 2025     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -352,14 +352,14 @@ const Strat * restrict const  straptr)            /*+ Bipartitioning strategy   
       if (o0 == 0) {                              /* If both are balanced          */
         if ( (savetab[0].commglbload >  grafptr->commglbload) || /* Compare on cut */
             ((savetab[0].commglbload == grafptr->commglbload) &&
-             (abs (savetab[0].compglbload0dlt) > abs (grafptr->compglbload0dlt))))
+             (ABS (savetab[0].compglbload0dlt) > ABS (grafptr->compglbload0dlt))))
           goto take1;
         else
           goto take0;
       }
       else {                                      /* If both are imbalanced */
-        if ( (abs (savetab[0].compglbload0dlt) >  abs (grafptr->compglbload0dlt)) || /* Compare on imbalance */
-            ((abs (savetab[0].compglbload0dlt) == abs (grafptr->compglbload0dlt)) &&
+        if ( (ABS (savetab[0].compglbload0dlt) >  ABS (grafptr->compglbload0dlt)) || /* Compare on imbalance */
+            ((ABS (savetab[0].compglbload0dlt) == ABS (grafptr->compglbload0dlt)) &&
              (savetab[0].commglbload > grafptr->commglbload)))
           goto take1;
       }

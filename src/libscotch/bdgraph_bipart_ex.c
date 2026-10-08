@@ -1,4 +1,4 @@
-/* Copyright 2010,2011,2014,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2010,2011,2014,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 11 sep 2011     **/
 /**                                 to   : 31 aug 2014     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 17 jan 2023     **/
+/**                                 to   : 08 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -127,7 +127,7 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
   if (compglbloaddltmax > compglbloaddltmat)
     compglbloaddltmax = compglbloaddltmat;
 
-  if ((abs (grafptr->compglbload0dlt) < compglbloaddltmax) || /* If nothing to do */
+  if ((ABS (grafptr->compglbload0dlt) < compglbloaddltmax) || /* If nothing to do */
       (grafptr->fronglbnbr == 0))                 /* Or if no current frontier    */
     return (0);                                   /* This algorithm is useless    */
 
@@ -242,7 +242,7 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
   }
 
   complocloaddlt = 0;                             /* No moved vertices yet                              */
-  compglbloaddlt = abs (grafptr->compglbload0dlt); /* We want to reduce the absolute value of imbalance */
+  compglbloaddlt = ABS (grafptr->compglbload0dlt); /* We want to reduce the absolute value of imbalance */
   for (gainidx = 0; gainidx < gainsiz; gainidx ++) {
     Gnum                compglbloadtmp;
     Gnum                gainglbval;
