@@ -58,7 +58,7 @@
 /**                # Version 6.1  : from : 02 apr 2021     **/
 /**                                 to   : 24 jun 2021     **/
 /**                # Version 7.0  : from : 03 jun 2018     **/
-/**                                 to   : 06 oct 2026     **/
+/**                                 to   : 11 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -444,9 +444,9 @@ int                         intRandLoad         (IntRandContext * const, FILE * 
 void                        intRandProc         (IntRandContext * const, const int);
 void                        intRandReset        (IntRandContext * const);
 int                         intRandSave         (IntRandContext * const, FILE * const);
-void                        intRandSeed         (IntRandContext * const, INT);
+void                        intRandSeed         (IntRandContext * const, UINT64);
 UINT                        intRandVal          (IntRandContext * const, UINT);
-UINT                        intRandVal2         (IntRandContext * const);
+UINT64                      intRandVal2         (IntRandContext * const);
 void                        intRandSpawn        (IntRandContext * const, const int, IntRandContext * const);
 void                        intSort1asc1        (void * const, const INT);
 void                        intSort2asc1        (void * const, const INT);

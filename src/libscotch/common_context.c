@@ -1,4 +1,4 @@
-/* Copyright 2019,2021-2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2019,2021-2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -39,7 +39,7 @@
 /**                context management routines.            **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 07 may 2019     **/
-/**                                 to   : 12 mar 2023     **/
+/**                                 to   : 11 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -295,8 +295,8 @@ void * const                paraptr)              /* Function parameters */
   threadContextImport1 (&thrdtab[0], (thrdnbr + 1) / 2); /* Prepare sub-contexts to host threads */
   threadContextImport1 (&thrdtab[1],  thrdnbr      / 2);
 
-  intRandProc (&randdat, intRandVal2 (contptr->randptr)); /* Initialize new generator from existing one */
-  intRandSeed (&randdat, intRandVal2 (contptr->randptr));
+  intRandProc (&randdat, (int) intRandVal2 (contptr->randptr)); /* Initialize new generator from existing one */
+  intRandSeed (&randdat,       intRandVal2 (contptr->randptr));
 
   threadLaunch (contptr->thrdptr, (ThreadFunc) contextThreadLaunchSplit2, (void *) &spltdat); /* Launch all threads of initial context */
 

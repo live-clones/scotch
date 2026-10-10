@@ -43,7 +43,7 @@
 /**                # Version 6.0  : from : 08 oct 2012     **/
 /**                                 to   : 19 mar 2016     **/
 /**                # Version 7.0  : from : 13 sep 2019     **/
-/**                                 to   : 06 oct 2026     **/
+/**                                 to   : 11 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -127,7 +127,7 @@ void
 SCOTCH_randomSeed (
 SCOTCH_Num                  seedval)
 {
-  intRandSeed (&intranddat, seedval);
+  intRandSeed (&intranddat, (UINT64) seedval);
 }
 
 /* This routine returns a pseudo-random integer

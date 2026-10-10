@@ -40,7 +40,7 @@
 /**                library.                                **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 07 may 2019     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 11 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -178,7 +178,7 @@ SCOTCH_contextRandomSeed (
 SCOTCH_Context * const      libcontptr,
 const SCOTCH_Num            seedval)
 {
-  intRandSeed (((Context *) libcontptr)->randptr, seedval);
+  intRandSeed (((Context *) libcontptr)->randptr, (UINT64) seedval);
 }
 
 /************************************/

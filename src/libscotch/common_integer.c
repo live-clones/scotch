@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 03 jun 2018     **/
 /**                # Version 7.0  : from : 03 jun 2018     **/
-/**                                 to   : 07 oct 2026     **/
+/**                                 to   : 10 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -236,15 +236,15 @@ static
 void
 intRandSeed2 (
 IntRandState * restrict     statptr,
-UINT                        randval)
+UINT64                      randval)
 {
   UINT64              seedval;
 
   UINT64 * restrict const randtab = statptr->randtab; /* Fast access */
 
-  seedval = (UINT64) (randval | 1);               /* Never have a zero state */
+  seedval = (UINT64) (randval | 1U);              /* Never have a zero state */
 
-  randtab[0] = seedval ^ (seedval << 15);         /* In case of 32-bit INTs */
+  randtab[0] = seedval ^ (seedval << 15);
   randtab[1] = seedval ^ (seedval << 24);
 }
 
@@ -252,18 +252,18 @@ void
 intRandReset (
 IntRandContext * const      randptr)
 {
-  INT                 randval;
+  UINT64              randval;
 
   randptr->flagval = 1;                           /* Generator has been initialized */
 
-  randval = (INT) ((((UINT64) randptr->seedval) | 1) * (((UINT64) randptr->procval) + 1)); /* Account for process index */
-  intRandSeed2 (&randptr->statdat, randval);      /* Initialize state vector from random seed                           */
+  randval = (((UINT64) randptr->seedval) | 1U) * (((UINT64) randptr->procval) + 1U); /* Account for process index */
+  intRandSeed2 (&randptr->statdat, randval);      /* Initialize state vector from random seed                     */
 }
 
 void
 intRandSeed (
 IntRandContext * const      randptr,
-INT                         seedval)
+UINT64                      seedval)
 {
   randptr->seedval = seedval;                     /* Save new seed */
 
@@ -430,7 +430,7 @@ FILE * restrict const           stream)           /*+ Stream to read from  +*/
 ** - x  : pseudo-random value.
 */
 
-UINT
+UINT64
 intRandVal3 (
 IntRandState * restrict const statptr)
 {
@@ -445,7 +445,7 @@ IntRandState * restrict const statptr)
   x  = x ^ y ^ (x >> 17) ^ (y >> 26);
   randtab[1] = x;
 
-  return ((UINT) (x + y));
+  return (x + y);
 }
 
 /* This routine returns a pseudo-random integer
@@ -468,14 +468,14 @@ UINT                        randmax)
   }
 #endif /* COMMON_DEBUG */
 
-  return (((UINT) intRandVal3 (&contptr->statdat)) % randmax);
+  return ((UINT) (intRandVal3 (&contptr->statdat) % ((UINT64) randmax)));
 }
 
-UINT
+UINT64
 intRandVal2 (
 IntRandContext * const      contptr)              /*+ Random context to load +*/
 {
-  return (intRandVal3 (&contptr->statdat));
+  return ((UINT) intRandVal3 (&contptr->statdat));
 }
 
 /*********************/
