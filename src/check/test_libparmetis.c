@@ -40,7 +40,7 @@
 /**                the libscotchmetis routines.            **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 17 aug 2026     **/
-/**                                 to   : 06 oct 2026     **/
+/**                                 to   : 11 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -265,6 +265,7 @@ char *              argv[])
   MPI_Comm_size (proccomm, &procglbnbr);          /* Get communicator data */
   MPI_Comm_rank (proccomm, &proclocnum);
 
+  SCOTCH_randomProc (proclocnum);                 /* Record process number to initialize pseudo-random seed */
   SCOTCH_randomReset ();
 
   if (MPI_Barrier (proccomm) != MPI_SUCCESS) {    /* Synchronize for debug */

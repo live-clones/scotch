@@ -43,7 +43,7 @@
 /**   DATES      : # Version 6.0  : from : 16 apr 2019     **/
 /**                                 to   : 22 apr 2019     **/
 /**                # Version 7.0  : from : 14 jan 2020     **/
-/**                                 to   : 11 apr 2026     **/
+/**                                 to   : 11 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -111,6 +111,8 @@ char *              argv[])
   proccomm = MPI_COMM_WORLD;
   MPI_Comm_size (proccomm, &procglbnbr);          /* Get communicator data */
   MPI_Comm_rank (proccomm, &proclocnum);
+
+  SCOTCH_randomProc (proclocnum);                 /* Record process number to initialize pseudo-random seed */
 
 #ifdef SCOTCH_CHECK_NOAUTO
   fprintf (stderr, "Proc %2d of %2d, pid %d\n", proclocnum, procglbnbr, getpid ());
