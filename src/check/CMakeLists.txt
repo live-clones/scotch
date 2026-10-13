@@ -578,7 +578,9 @@ set_tests_properties(mord_ship001 PROPERTIES FIXTURES_REQUIRED GMK_GRAPHS)
 
 # check_prog_gmap
 
-add_test(NAME gmap_bump COMMAND $<TARGET_FILE:gmap> ${dat}/bump.grf ${tgt}/h3.tgt bump_h3.map -vmt)
+add_test(NAME gmap_bump_h3 COMMAND $<TARGET_FILE:gmap> ${dat}/bump.grf ${tgt}/h3.tgt bump_h3.map -vmt)
+
+add_test(NAME gmap_bump_sdm2d COMMAND $<TARGET_FILE:gmap> ${dat}/bump.grf ${dat}/sub_dist_mesh2d.tgt bump_sdm2d.map -vmt)
 
 add_test(NAME gmap_small COMMAND $<TARGET_FILE:gmap> ${dat}/small1.grf ${tgt}/m11x13.tgt small1_m11x13.map -vmt)
 

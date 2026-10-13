@@ -715,7 +715,8 @@ check_prog_mord                 :	check_prog_gmk_msh
 					$(EXECS) $(SCOTCHBINDIR)/mord data/ship001.msh | $(SCOTCHBINDIR)/gotst $(TMPDIR)/ship001.grf
 
 check_prog_gmap			:
-					$(EXECS) $(SCOTCHBINDIR)/gmap data/bump.grf $(SCOTCHTGTDIR)/h3.tgt $(TMPDIR)/bump_h3.map -vmt
+					$(EXECS) $(SCOTCHBINDIR)/gmap data/bump.grf $(SCOTCHTGTDIR)/h3.tgt $(TMPDIR)/bump_sdm2d.map -vmt
+					$(EXECS) $(SCOTCHBINDIR)/gmap data/bump.grf data/sub_dist_mesh2d.tgt $(TMPDIR)/bump_h3.map -vmt
 					$(EXECS) $(SCOTCHBINDIR)/gmap data/small1.grf $(SCOTCHTGTDIR)/m11x13.tgt $(TMPDIR)/small1_m11x13.map -vmt
 
 check_prog_gord			:	check_prog_gmk_msh
