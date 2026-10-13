@@ -1,4 +1,4 @@
-/* Copyright 2011,2014,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2011,2014,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,7 +43,7 @@
 /**   DATES      : # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 30 jun 2014     **/
 /**                # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 17 jan 2023     **/
+/**                                 to   : 13 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # This pseudo-architecture is used by   **/
 /**                  graph repartitioning routines to      **/
@@ -84,6 +84,8 @@ archDistArchLoad (
 ArchDist * restrict const   archptr,
 FILE * restrict const       stream)
 {
+  Arch *              dstarchptr;
+
 #ifdef SCOTCH_DEBUG_ARCH1
   if (sizeof (ArchDist) > sizeof (ArchDummy)) {
     errorPrint ("archDistArchLoad: invalid type specification");
@@ -92,11 +94,23 @@ FILE * restrict const       stream)
 #endif /* SCOTCH_DEBUG_ARCH1 */
 
   if (intLoad (stream, &archptr->crloval) != 1) {
-    errorPrint ("archDistArchLoad: bad input");
+    errorPrint ("archDistArchLoad: bad input (1)");
     return (1);
   }
 
-  return (archLoad (archptr->archptr, stream));   /* Load sub-architecture */
+  if ((dstarchptr = memAlloc (sizeof (Arch))) == NULL) {
+    errorPrint ("archDistArchLoad: out of memory");
+    return (1);
+  }
+
+  if (archLoad (dstarchptr, stream) != 0) {       /* Load sub-architecture */
+    errorPrint ("archDistArchLoad: bad input (2)");
+    memFree    (dstarchptr);
+    return (1);
+  }
+  archptr->archptr = dstarchptr;
+
+  return (0);
 }
 
 /* This routine saves the
@@ -127,6 +141,31 @@ FILE * restrict const       stream)
   return (archSave (archptr->archptr, stream));   /* Save sub-architecture */
 }
 
+/* This routine frees the sub-architecture structures.
+** It returns:
+** - 0   : if the architecture has been successfully freed.
+** - !0  : on error.
+*/
+
+int
+archDistArchFree (
+ArchDist * const            archptr)
+{
+#ifdef SCOTCH_DEBUG_ARCH1
+  if (sizeof (ArchDist) > sizeof (ArchDummy)) {
+    errorPrint ("archDistArchFree: invalid type specification");
+    return (1);
+  }
+#endif /* SCOTCH_DEBUG_ARCH1 */
+
+  if ((archArch (archptr)->flagval & ARCHFREE) != 0) { /* If sub-architecture needs to be freed too */
+    archFree (archptr->archptr);
+    memFree  (archptr->archptr);
+  }
+
+  return (0);
+}
+
 /* This routine builds the distance graph
 ** architecture of an original architecture.
 ** It returns:
@@ -150,6 +189,72 @@ const Anum                  crloval)
   archdataptr->crloval = crloval;
 
   return (0);
+}
+
+/* This routine initializes the matching
+** data structure of the sub-architecture.
+** It returns:
+** - 0   : if the data structure has been
+**         successfully initialized.
+** - !0  : on error.
+*/
+
+int
+archDistMatchInit (
+ArchDistMatch * restrict const  matcptr,
+const ArchDist * restrict const archptr)
+{
+  if ((archptr->archptr->clasptr->flagval & ARCHVAR) != 0) {
+    errorPrint ("archDistMatchInit: variable-sized architectures not supported");
+    return (1);
+  }
+  if (archptr->archptr->clasptr->matchInit == NULL) {
+    errorPrint ("archDistMatchInit: sub-architecture not supported");
+    return (1);
+  }
+
+  if ((matcptr->matcptr = memAlloc (sizeof (ArchMatchDummy))) == NULL) {
+    errorPrint ("archDistMatchInit: out of memory");
+    return (1);
+  }
+  matcptr->archptr = archptr->archptr;
+
+  if (archptr->archptr->clasptr->matchInit (matcptr->matcptr, &archptr->archptr->data) != 0) { /* Initialize matching structure of sub-architecture */
+    errorPrint ("archDistMatchInit: cannot initialize matching structure");
+    memFree    (matcptr->matcptr);
+    return (1);
+  }
+
+  return (0);
+}
+
+/* This routine frees the matching data
+** structure.
+** It returns:
+** - void  : in all cases.
+*/
+
+void
+archDistMatchExit (
+ArchDistMatch * restrict const  matcptr)
+{
+  matcptr->archptr->clasptr->matchExit (matcptr->matcptr);
+  memFree (matcptr->matcptr);
+}
+
+/* This routine computes a matching from
+** the current state of the matching structure.
+** It returns:
+** - >=0  : size of matching.
+** - <0   : on error.
+*/
+
+Anum
+archDistMatchMate (
+ArchDistMatch * restrict const      matcptr,
+ArchCoarsenMulti ** restrict const  multptr)
+{
+  return (matcptr->archptr->clasptr->matchMate (matcptr->matcptr, multptr));
 }
 
 /* This function returns the smallest number

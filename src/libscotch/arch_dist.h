@@ -1,4 +1,4 @@
-/* Copyright 2011,2012,2014,2018 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2011,2012,2014,2018,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**   DATES      : # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 28 may 2018     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 19 feb 2018     **/
+/**                                 to   : 13 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -66,6 +66,11 @@ typedef struct ArchDist_ {
 
 #define ArchDistDom                 ArchDom       /*+ Domain is the regular domain +*/
 
+typedef struct ArchDistMatch_ {
+  struct Arch_ *            archptr;              /*+ Pointer to sub-architecture                    +*/
+  union ArchMatchDummy_ *   matcptr;              /*+ Pointer to sub-architecture matching structure +*/
+} ArchDistMatch;
+
 #endif /* ARCH_DIST_H_STRUCT */
 
 /*
@@ -78,11 +83,11 @@ typedef struct ArchDist_ {
 
 int                         archDistArchLoad    (ArchDist * restrict const, FILE * restrict const);
 int                         archDistArchSave    (const ArchDist * const, FILE * restrict const);
-#define archDistArchFree            NULL
+int                         archDistArchFree    (ArchDist * const);
 
-#define archDistMatchInit           NULL
-#define archDistMatchExit           NULL
-#define archDistMatchMate           NULL
+int                         archDistMatchInit   (ArchDistMatch * restrict const, const ArchDist * restrict const);
+void                        archDistMatchExit   (ArchDistMatch * restrict const);
+Anum                        archDistMatchMate   (ArchDistMatch * restrict const, ArchCoarsenMulti ** restrict const);
 
 int                         archDistArchBuild   (struct Arch_ * const, struct Arch_ * const, const Anum);
 ArchDomNum                  archDistDomNum      (const ArchDist * const, const ArchDom * const);

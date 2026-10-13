@@ -55,7 +55,7 @@
 /**                # Version 6.1  : from : 24 aug 2020     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 13 jul 2026     **/
+/**                                 to   : 13 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -505,9 +505,13 @@
 #define archDeco2DomBipart          SCOTCH_NAME_INTERN (archDeco2DomBipart)
 #define archDeco2DomMpiType         SCOTCH_NAME_INTERN (archDeco2DomMpiType)
 #define archDeco2MatchInit          SCOTCH_NAME_INTERN (archDeco2MatchInit)
+#define archDistArchFree            SCOTCH_NAME_INTERN (archDistArchFree)
 #define archDistArchLoad            SCOTCH_NAME_INTERN (archDistArchLoad)
 #define archDistArchSave            SCOTCH_NAME_INTERN (archDistArchSave)
 #define archDistArchBuild           SCOTCH_NAME_INTERN (archDistArchBuild)
+#define archDistMatchInit           SCOTCH_NAME_INTERN (archDistMatchInit)
+#define archDistMatchExit           SCOTCH_NAME_INTERN (archDistMatchExit)
+#define archDistMatchMate           SCOTCH_NAME_INTERN (archDistMatchMate)
 #define archDistDomNum              SCOTCH_NAME_INTERN (archDistDomNum)
 #define archDistDomTerm             SCOTCH_NAME_INTERN (archDistDomTerm)
 #define archDistDomSize             SCOTCH_NAME_INTERN (archDistDomSize)

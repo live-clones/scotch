@@ -67,7 +67,7 @@
 /**                # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 28 may 2018     **/
 /**                # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 14 jul 2026     **/
+/**                                 to   : 13 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -224,7 +224,7 @@ typedef union ArchMatchDummy_ {                   /*+ Architecture data         
 /*  ArchMatchCmpltw         cmpltw;                *+ Weighted complete graph architecture        +*/
 /*  ArchMatchCmpltws        cmpltws;               *+ Simple weighted complete graph architecture +*/
   ArchDecoMatch             deco;                 /*+ Type-1 decomposition-described architecture +*/
-/*  ArchMatchDist           dist;                  *+ Distance multiplicator pseudo-architecture  +*/
+  ArchDistMatch             dist;                 /*+ Distance multiplicator pseudo-architecture  +*/
   ArchHcubMatch             hcub;                 /*+ Hypercube architecture                      +*/
   ArchMeshXMatch            meshx;                /*+ xD-mesh architecture                        +*/
   ArchSubMatch              sub;                  /*+ Sub-architecture meta-architecture          +*/
