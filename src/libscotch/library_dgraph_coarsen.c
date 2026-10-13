@@ -1,4 +1,4 @@
-/* Copyright 2011,2012,2014,2018-2020,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2011,2012,2014,2018-2020,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**                # Version 6.0  : from : 11 sep 2012     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 12 aug 2023     **/
+/**                                 to   : 13 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -160,8 +160,10 @@ SCOTCH_Num * const          multloctab)           /* Pointer to multinode array 
         o = 2;
       }                                           /* Go on copying anyway as the user may have reserved more */
 #endif /* SCOTCH_DEBUG_LIBRARY2 */
-      memCpy  (multloctab, multlocptr, coargrafptr->vertlocnbr * sizeof (DgraphCoarsenMulti)); /* Update array with folded multinode data */
-      memFree (multlocptr);                       /* Free allocated folded multinode array */
+      if (multlocptr != NULL) {
+        memCpy  (multloctab, multlocptr, coargrafptr->vertlocnbr * sizeof (DgraphCoarsenMulti)); /* Update array with folded multinode data */
+        memFree (multlocptr);                     /* Free allocated folded multinode array */
+      }
     }
   }
 
