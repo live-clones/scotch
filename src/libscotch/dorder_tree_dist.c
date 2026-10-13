@@ -41,7 +41,7 @@
 /**   DATES      : # Version 5.1  : from : 28 nov 2007     **/
 /**                                 to   : 09 may 2008     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 25 aug 2026     **/
+/**                                 to   : 13 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -117,7 +117,7 @@ const Dorder * restrict const ordeptr)
   Gnum                dblkglbnbr;
 
   if (dorderCblkDist2 (ordeptr, &dblklocnbr, &dblkglbnbr) != 0)
-    return (1);
+    return (-1);
 
   return (dblkglbnbr);
 }
