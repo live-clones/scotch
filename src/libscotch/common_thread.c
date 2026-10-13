@@ -1,4 +1,4 @@
-/* Copyright 2012-2015,2018,2019,2021,2022,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2012-2015,2018,2019,2021,2022,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 04 jul 2012     **/
 /**                                 to   : 27 apr 2015     **/
 /**                # Version 7.0  : from : 03 jun 2018     **/
-/**                                 to   : 28 sep 2025     **/
+/**                                 to   : 13 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -111,7 +111,7 @@ const int * const           coretab)
 
   threadProcessStateSave (contptr);               /* Save state of main thread        */
   corenbr = threadProcessCoreNbr (contptr);       /* Get number of assigned cores     */
-  if (thrdnbr < 0)                                /* If unspecified number of threads */
+  if (thrdnbr <= 0)                               /* If unspecified number of threads */
     thrdnbr = corenbr;                            /* Take as many as available        */
 
   contptr->barrnbr = 0;
