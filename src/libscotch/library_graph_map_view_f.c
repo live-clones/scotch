@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2010,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2010,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -34,6 +34,7 @@
 /**   NAME       : library_graph_map_view_f.c              **/
 /**                                                        **/
 /**   AUTHOR     : Francois PELLEGRINI                     **/
+/**                Clement BARTHELEMY                      **/
 /**                                                        **/
 /**   FUNCTION   : This module is the Fortran API for the  **/
 /**                mapping routines of the libSCOTCH       **/
@@ -46,7 +47,7 @@
 /**                # Version 6.0  : from : 20 apr 2018     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 14 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -99,4 +100,38 @@ int * const                   revaptr), \
   fclose (stream);                                /* This closes filenum too */
 
   *revaptr = o;
+}
+
+/*
+**
+*/
+
+SCOTCH_FORTRAN (                      \
+GRAPHPARTOVLVIEW, graphpartovlview, ( \
+SCOTCH_Graph * const        grafptr,  \
+const SCOTCH_Num * const    partptr,  \
+SCOTCH_Num * const          parttab,  \
+const int * const           fileptr,  \
+int * const                 revaptr), \
+(grafptr, partptr, parttab, fileptr, revaptr))
+{
+  FILE *              stream;                     /* Stream to build from handle */
+  int                 filenum;                    /* Duplicated handle           */
+
+  if ((filenum = dup (*fileptr)) < 0) {           /* If cannot duplicate file descriptor */
+    errorPrint (STRINGIFY (SCOTCH_NAME_PUBLICFU (GRAPHPARTOVLVIEW)) ": cannot duplicate handle");
+
+    *revaptr = 1;                                 /* Indicate error */
+    return;
+  }
+  if ((stream = fdopen (filenum, "w")) == NULL) { /* Build stream from handle */
+    errorPrint (STRINGIFY (SCOTCH_NAME_PUBLICFU (GRAPHPARTOVLVIEW)) ": cannot open output stream");
+    close      (filenum);
+    *revaptr = 1;
+    return;
+  }
+
+  *revaptr = SCOTCH_graphPartOvlView (grafptr, *partptr, parttab, stream);
+
+  fclose (stream);                                /* This closes filenum too */
 }
