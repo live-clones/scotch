@@ -42,7 +42,7 @@
 ##   DATES      : # Version 6.0  : from : 01 sep 2014     ##
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
-##                                 to     05 jun 2026     ##
+##                                 to     14 oct 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -64,7 +64,7 @@ if(MSVC)
 endif(MSVC)
 
 # Detect FreeBSD
-if(${CMAKE_HOST_SYSTEM_NAME}} MATCHES "^.*FreeBSD.*$")
+if(${CMAKE_HOST_SYSTEM_NAME} MATCHES "^.*FreeBSD.*$")
   set(OS_IS_FREEBSD ON)
   message(STATUS "OS is FreeBSD")
 endif()
@@ -128,7 +128,7 @@ if(NOT IDXSIZE STREQUAL "")
     message(STATUS "Index size is 64 bits")
     add_definitions(-DIDXSIZE64)
   else()
-    message(FATAL_ERROR "Invalid integer size value")
+    message(FATAL_ERROR "Invalid index size value")
   endif()
 endif()
 
