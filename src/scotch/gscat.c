@@ -44,7 +44,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 24 sep 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 04 aug 2023     **/
+/**                                 to   : 14 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -69,9 +69,9 @@ static File                 C_fileTab[C_FILENBR] = { /* File array              
 
 static const char *         C_usageList[] = {     /* Usage */
   "gscat <nparts> <input source file> <output target file pattern> <options>",
-  "  -h  : Display this help",
-  "  -i  : Create an imbalanced distribution",
-  "  -V  : Print program version and copyright",
+  "  -h      : Display this help",
+  "  -i<nbr> : Create a potentially imbalanced distribution with <nbr> vertices per process, remainder assigned to the last",
+  "  -V      : Print program version and copyright",
   NULL };
 
 /******************************/
