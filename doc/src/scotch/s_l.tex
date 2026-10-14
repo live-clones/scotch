@@ -432,7 +432,7 @@ turned into $i$s. Then, $\mathtt{vertnbr}$ must be decremented, and
 \texttt{SCOTCH\_\lbt graphBuild()} must be called to account for the
 change of topology. If a graph building routine such as
 \texttt{SCOTCH\_\lbt graph\lbt Load()} or
-\texttt{SCOTCH\_\lbt graph\lbt Build()} had 
+\texttt{SCOTCH\_\lbt graph\lbt Build()} had
 already been called on the \texttt{SCOTCH\_\lbt Graph} structure,
 \texttt{SCOTCH\_\lbt graph\lbt Free()} has to be called first in order
 to free the internal structures associated with the older version of
@@ -4069,6 +4069,46 @@ and~\ref{sec-lib-func-stratgraphpartovlbuild}).
 has been successfully computed, and $1$ else. In the latter case, the
 {\tt parttab} array may however have been partially or completely
 filled, but its contents are not significant.
+\end{itemize}
+
+\subsubsection{{\tt SCOTCH\_graphPartOvlView}}
+
+\begin{itemize}
+\progsyn
+
+{\tt\begin{tabular}{l@{}ll}
+int SCOTCH\_graphPartOvlView ( & const SCOTCH\_Graph * & grafptr, \\
+                               & SCOTCH\_Num           & partnbr, \\
+                               & SCOTCH\_Num *         & parttab, \\
+                               & FILE *                & stream
+\end{tabular}}
+
+{\tt\begin{tabular}{l@{}ll}
+scotchfgraphpartovlview ( & doubleprecision (*)   & grafdat, \\
+                          & integer*{\it num}     & partnbr, \\
+                          & integer*{\it num} (*) & parttab, \\
+                          & integer               & fildes,  \\
+                          & integer               & ierr)
+\end{tabular}}
+
+\progdes
+
+The \texttt{SCOTCH\_graphPartOvlView} routine writes to
+\texttt{stream} the previously computed overlapped vertex-separated
+partition of the source graph \texttt{grafptr} into \texttt{partnbr}
+parts, as passed in \texttt{parttab}.
+See also \texttt{SCOTCH\_graphPartOvl},
+Section~\label{sec-lib-func-graphpartovl}.
+
+Fortran users must use the \texttt{PXFFILENO} or \texttt{FNUM}
+functions to obtain the number of the Unix file descriptor
+\texttt{fildes} associated with the logical unit of the output data
+file.
+
+\progret
+
+\texttt{SCOTCH\_graphPartOvlView} returns $0$ if the data has been
+successfully written to \texttt{stream}, and $1$ else.
 \end{itemize}
 
 \subsubsection{{\tt SCOTCH\_graphRemap}}
