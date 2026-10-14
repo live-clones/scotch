@@ -323,17 +323,17 @@ Gnum * const                                chektab)
     domnorg = vexxtab[vexxidx].domnnum;
     if ((domnorg < 0) || (domnorg >= grafptr->m.domnnbr)) {
       errorPrint ("kgraphMapFmCheck: invalid vertex part value");
-      return     (1);
+      return (1);
     }
     if (domnorg != parttax[vertnum]) {
       errorPrint ("kgraphMapFmCheck: invalid extended vertex part value");
-      return     (1);
+      return (1);
     }
     edxxidx = vexxtab[vexxidx].edxxidx;
     if ((edxxidx >= 0) &&
         (edxxtab[edxxidx].vexxidx != vexxidx)) {
       errorPrint ("kgraphMapFmCheck: invalid extended vertex pointer in extended edge");
-      return     (1);
+      return (1);
     }
 
     edlosum =
@@ -371,7 +371,7 @@ Gnum * const                                chektab)
           vertndd = edgetax[edgenum];
           for (vexxndd = 0; (vexxtab[vexxndd].vertnum != vertndd) && (vexxndd <= hashmsk); vexxndd ++) ; /* For all vertex slots */
           errorPrint ("kgraphMapFmCheck: no link for migration of vertex %d to domain %d", vexxtab[vexxidx].vertnum, domnend);
-          return     (1);
+          return (1);
         }
       }
       else {
@@ -381,11 +381,11 @@ Gnum * const                                chektab)
     }
     if (edlosum != vexxtab[vexxidx].edlosum) {
       errorPrint ("kgraphMapFmCheck: invalid edge load sum for vertex %d", vexxtab[vexxidx].vertnum);
-      return     (1);
+      return (1);
     }
     if (edgenbr != vexxtab[vexxidx].edgenbr) {
       errorPrint ("kgraphMapFmCheck: invalid edge number for vertex %d", vexxtab[vexxidx].vertnum);
-      return     (1);
+      return (1);
     }
     commloadtmp += commloadloctmp;
 
@@ -417,7 +417,7 @@ Gnum * const                                chektab)
       }
       if (domnflg == 0) {
         errorPrint ("kgraphMapFmCheck: extra link for migration of vertex %d to domain %d", vexxtab[vexxidx].vertnum, domncur);
-        return     (1);
+        return (1);
       }
     }
     if ((vexxtab[vexxidx].domoptr != NULL) &&
@@ -425,27 +425,27 @@ Gnum * const                                chektab)
                                        : grafptr->r.cmloval * ((vmlotax != NULL) ? vmlotax[vertnum] : 1)
                                        * archDomDist (grafptr->m.archptr, &grafptr->m.domntab[domnorg], vexxtab[vexxidx].domoptr))) {
       errorPrint ("kgraphMapFmCheck: invalid migration communication load for extended vertex");
-      return     (1);
+      return (1);
     }
     for (edxxidx = vexxtab[vexxidx].edxxidx; edxxidx != -1; edxxidx = edxxtab[edxxidx].edxxidx) { /* For vertex links */
       if (edlosumtab[edxxtab[edxxidx].domnnum] != edxxtab[edxxidx].edlosum) {
         errorPrint ("kgraphMapFmCheck: invalid extended edge edlosum value");
-        return     (1);
+        return (1);
       }
       if (edgenbrtab[edxxtab[edxxidx].domnnum] != edxxtab[edxxidx].edgenbr) {
         errorPrint ("kgraphMapFmCheck: invalid extended edge edgenbr value");
-        return     (1);
+        return (1);
       }
       if (commgaintab[edxxtab[edxxidx].domnnum] != edxxtab[edxxidx].commgain) {
         errorPrint ("kgraphMapFmCheck: invalid extended edge commgain value");
-        return     (1);
+        return (1);
       }
       if ((vexxtab[vexxidx].domoptr != NULL) &&
           (edxxtab[edxxidx].cmiggain + vexxtab[vexxidx].cmigload != (archDomIncl (grafptr->m.archptr, &grafptr->m.domntab[edxxtab[edxxidx].domnnum], vexxtab[vexxidx].domoptr) == 1) ? 0
                                                                         : grafptr->r.cmloval * ((vmlotax != NULL) ? vmlotax[vertnum] : 1)
                                                                         * archDomDist (grafptr->m.archptr, &grafptr->m.domntab[edxxtab[edxxidx].domnnum], vexxtab[vexxidx].domoptr))) {
         errorPrint ("kgraphMapFmCheck: invalid migration communication gain for extended edge");
-        return     (1);
+        return (1);
       }
     }
   }
@@ -488,7 +488,7 @@ Gnum * const                                chektab)
 
   if (commload != commloadtmp / 2) {
     errorPrint ("kgraphMapFmCheck: invalid communication load");
-    return     (1);
+    return (1);
   }
 
   return (0);
@@ -526,8 +526,9 @@ KgraphMapFmTabl * restrict const    tablptr)
 
   if ((edxxtmp = memRealloc (edxxtab, edxxsiz * sizeof (KgraphMapFmEdge))) == NULL) {
     errorPrint ("kgraphMapFmEdgeResize: out of memory");
-    return     (1);
+    return (1);
   }
+
   if (edxxtmp != edxxtab) {                     /* If array has been reallocated, re-link all edges */
     Gnum                edxxidx;
 
@@ -648,7 +649,7 @@ KgraphMapFmTabl * restrict const            tablptr)
 #ifdef SCOTCH_DEBUG_KGRAPH2
   if (vexxtab[vexxidx].vertnum != ~0) {
     errorPrint ("kgraphMapFmPartAdd: internal error (1)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
 
@@ -817,7 +818,7 @@ KgraphMapFmVertex ** const        lockptr)        /*+ Pointer to locked list    
 #ifdef SCOTCH_DEBUG_KGRAPH2
   if (sizeof (KgraphMapFmVertex) < sizeof (KgraphMapFmSave)) { /* Should always be true */
     errorPrint ("kgraphMapFmResize: internal error (1)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
 
@@ -852,7 +853,7 @@ KgraphMapFmVertex ** const        lockptr)        /*+ Pointer to locked list    
 #ifdef SCOTCH_DEBUG_KGRAPH2
       if (hashnew >= hashtmp) {
         errorPrint ("kgraphMapFmResize: internal error (2)");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
 
@@ -905,7 +906,7 @@ KgraphMapFmVertex ** const        lockptr)        /*+ Pointer to locked list    
 #ifdef SCOTCH_DEBUG_KGRAPH2
         if (vexxtab[vexxidx].vertnum == ~0) {
           errorPrint ("kgraphMapFmResize: internal error (3)");
-          return     (1);
+          return (1);
         }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
       }
@@ -920,7 +921,7 @@ KgraphMapFmVertex ** const        lockptr)        /*+ Pointer to locked list    
 #ifdef SCOTCH_DEBUG_KGRAPH2
         if (vexxtab[vexxidx].vertnum == ~0) {
           errorPrint ("kgraphMapFmResize: internal error (4)");
-          return     (1);
+          return (1);
         }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
       }
@@ -1003,7 +1004,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH3                       /* Allocation of extra memory needed for the check routine */
   if ((chektab = memAlloc (domnnbr * 3 * sizeof(Gnum))) == NULL) {
     errorPrint ("kgraphMapFm: out of memory (1)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_KGRAPH3 */
   tablptr = &tabldat;
@@ -1015,7 +1016,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
                     &comploadmax, (size_t) (domnnbr * sizeof (Gnum)),
                     &comploaddlt, (size_t) (domnnbr * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("kgraphMapFm: out of memory (2)");
-    return     (1);
+    return (1);
   }
   for (domnnum = 0; domnnum < domnnbr; domnnum ++) {
     comploadmax[domnnum] = (Gnum) ((double) grafptr->comploadavg[domnnum] * paraptr->deltval);
@@ -1048,7 +1049,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
                            &comploadmax, (size_t) (domnnbr * sizeof (Gnum)),
                            &comploaddlt, (size_t) (domnnbr * sizeof (Gnum)), NULL) == NULL) {
         errorPrint ("kgraphMapFm: out of memory (3)");
-        return     (1);
+        return (1);
       }
 
       for (domnnum = 0; domnnum < domnnbr; domnnum ++) { /* Else update compload{max,dlt} according to new partition */
@@ -1116,7 +1117,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
       if (vexxtab[hashnum].edxxidx == -1) {       /* If vertex does not have any neighbor */
         errorPrint ("kgraphMapFm: vertex does not belong to frontier");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
     }
@@ -1124,7 +1125,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
     if (hashnbr >= hashmax) {                     /* Hash table too small (must not occur) */
       errorPrint ("kgraphMapFm: hash table to small");
-      return     (1);
+      return (1);
     }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
 
@@ -1134,7 +1135,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH3
   if (kgraphMapFmCheck (tablptr, grafptr, vexxtab, edxxtab, hashmsk, commloadbst, chektab) != 0) {
     errorPrint ("kgraphMapFm: internal error (2)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_KGRAPH3 */
 
@@ -1200,7 +1201,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
           if (edxunbr < 0) {
             errorPrint ("kgraphMapFm: internal error (3)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
 
@@ -1221,7 +1222,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
           if (*edxiptr == -1) {                   /* Since it has been added to the list, extended edge must be in it */
             errorPrint ("kgraphMapFm: internal error (4)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
           *edxiptr = edxxtab[edxxidx].edxxidx;    /* Remove it from the vertex list */
@@ -1286,7 +1287,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
       if (vexxptr->lockptr == NULL) {
         errorPrint ("kgraphMapFm: internal error (5)");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
       vexxptr->lockptr = NULL;                    /* Set vertex as unlocked */
@@ -1306,7 +1307,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH3
     if (kgraphMapFmCheck (tablptr, grafptr, vexxtab, edxxtab, hashmsk, commload, chektab) != 0) {
       errorPrint ("kgraphMapFm: internal error (6)");
-      return     (1);
+      return (1);
     }
 #endif /* SCOTCH_DEBUG_KGRAPH3 */
 
@@ -1373,11 +1374,11 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
       if (vexxtab[vexxidx].lockptr != NULL) {     /* Vertex is locked */
         errorPrint ("kgraphMapFm: internal error (7)");
-        return     (1);
+        return (1);
       }
       if (vexxtab[vexxidx].edxxidx == -1) {       /* Vertex not in the frontier */
         errorPrint ("kgraphMapFm: internal error (8)");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
       kgraphMapFmLock (lockptr, &vexxtab[vexxidx]); /* Set part as having changed (lock vertex) */
@@ -1466,7 +1467,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
           if ((saveptr = memRealloc (savetab, savesiz * sizeof (KgraphMapFmSave))) == NULL) {
             errorPrint ("kgraphMapFm: out of memory (6)");
             memFree    (savetab);                 /* Free group leader */
-            return     (1);
+            return (1);
           }
           savetab = saveptr;
         }
@@ -1475,7 +1476,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
             errorPrint ("kgraphMapFm: out of memory (7)");
             memFree    (vexxtab);                 /* Free group leader */
             kgraphMapFmTablExit (tablptr);
-            return       (1);
+            return (1);
           }
         }
         for (vexxend = (vertend * KGRAPHMAPFMHASHPRIME) & hashmsk; /* Search for vertex or first free slot */
@@ -1487,15 +1488,15 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
           if (vexxtab[vexxend].edxxidx == -1) {
             errorPrint ("kgraphMapFm: internal error (9)");
-            return     (1);
+            return (1);
           }
           if (edxxtab[vexxtab[vexxend].edxxidx].domnnum != domnend) {
             errorPrint ("kgraphMapFm: internal error (10)");
-            return     (1);
+            return (1);
           }
           if (edxxtab[vexxtab[vexxend].edxxidx].edxxidx != -1) {
             errorPrint ("kgraphMapFm: internal error (11)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
           vexxtab[vexxend].mswpnum            = mswpnum;
@@ -1514,7 +1515,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
           if (savenbr > savesiz) {
             errorPrint ("kgraphMapFm: save array error (1)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
           continue;
@@ -1533,7 +1534,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
           if (savenbr > savesiz) {
             errorPrint ("kgraphMapFm: save array error (2)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
         }
@@ -1558,7 +1559,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
           if (savenbr > savesiz) {
             errorPrint ("kgraphMapFm: save array error (3)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
           }
@@ -1579,7 +1580,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
         if ((edxoidx == -1) && (vexxtab[vexxend].domnnum != domnnum)) {
           errorPrint ("kgraphMapFm: internal error (12)");
-          return     (1);
+          return (1);
         }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
 
@@ -1603,7 +1604,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
           if (savenbr > savesiz) {
             errorPrint ("kgraphMapFm: save array error (4)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
             *edxoptr = edxxtab[edxoidx].edxxidx;  /* Remove it from extended vertex list   */
@@ -1624,15 +1625,15 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
           for (edxxidx = vexxtab[vexxend].edxxidx; (edxxidx != -1) && (edxxtab[edxxidx].domnnum != domnend); edxxidx = edxxtab[edxxidx].edxxidx) ;
           if (edxxidx == -1) {
             errorPrint ("kgraphMapFm: internal error (13)");
-            return     (1);
+            return (1);
           }
           if (edxxidx != edxxnbr - 1) {
             errorPrint ("kgraphMapFm: internal error (14)");
-            return     (1);
+            return (1);
           }
           if (edxxtab[edxxidx].domnnum != domnend) {
             errorPrint ("kgraphMapFm: internal error (15)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
           savetab[savenbr].type = KGRAPHMAPPFMSAVELINKADD; /* Save extended edge creation */
@@ -1642,7 +1643,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
           if (savenbr > savesiz) {
             errorPrint ("kgraphMapFm: save array error (5)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
           divnval = edxxtab[edxxnbr - 1].distval;
@@ -1703,14 +1704,14 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH3
       if (kgraphMapFmCheck (tablptr, grafptr, vexxtab, edxxtab, hashmsk, commload, chektab) != 0) {
         errorPrint ("kgraphMapFm: internal error (16)");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_KGRAPH3 */
     }
 #ifdef SCOTCH_DEBUG_KGRAPH3
     if (kgraphMapFmCheck (tablptr, grafptr, vexxtab, edxxtab, hashmsk, commload, chektab) != 0) {
       errorPrint ("kgraphMapFm: internal error (17)");
-      return     (1);
+      return (1);
     }
 #endif /* SCOTCH_DEBUG_KGRAPH3 */
   } while ((moveflag != 0) &&                     /* As long as vertices are moved                          */
@@ -1719,7 +1720,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH3
   if (kgraphMapFmCheck (tablptr, grafptr, vexxtab, edxxtab, hashmsk, commload, chektab) != 0) {
     errorPrint ("kgraphMapFm: internal error (18)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_KGRAPH3 */
 
@@ -1758,7 +1759,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
       if (vexxtab[vexxidx].domnnum != parttax[vertnum]) {
         errorPrint ("kgraphMapFm: internal error (19)");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
       for (edgenum = verttax[vertnum];
@@ -1843,7 +1844,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
   if (kgraphCheck (grafptr) != 0) {
     errorPrint ("kgraphMapFm: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
 
