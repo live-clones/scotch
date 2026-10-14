@@ -56,7 +56,7 @@
 /**                # Version 6.1  : from : 01 jul 2021     **/
 /**                                 to   : 01 jul 2021     **/
 /**                # Version 7.0  : from : 07 may 2019     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 14 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -680,8 +680,8 @@ FILE * const                  stream)             /*+ Output stream             
 ** of the given overlap partition to the
 ** given stream.
 ** It returns :
-** - void  : in case of success
-** - exit  : on error (because of errorPrint)
+** - 0   : on success.
+** - !0  : on error.
 */
 
 int
@@ -714,6 +714,7 @@ FILE * const                        stream)
                      &compsize, (size_t) (partnbr * sizeof (Gnum)),
                      &listtab,  (size_t) ((partnbr + 1) * sizeof (GraphMapViewList)), NULL) == NULL) {
     errorPrint (STRINGIFY (SCOTCH_graphPartOvlView) ": out of memory");
+    return (1);
   }
   listtab ++;                                     /* TRICK: Trim array so that listtab[-1] is valid */
   memSet (listtab, ~0, partnbr * sizeof (GraphMapViewList)); /* Set vertex indices to ~0            */
