@@ -1,4 +1,4 @@
-/* Copyright 2008,2010,2014,2021,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2008,2010,2014,2021,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 6.1  : from : 05 apr 2021     **/
 /**                                 to   : 05 apr 2021     **/
 /**                # Version 7.0  : from : 18 jan 2023     **/
-/**                                 to   : 09 oct 2025     **/
+/**                                 to   : 14 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -120,7 +120,7 @@ FILE * restrict const           stream)
     errorPrint ("dmapSave: inconsistent parameters");
     return (1);
   }
-  if ((reduglbtab[1] < 0) && (reduglbtab[1] > grafptr->procglbnbr)) {
+  if ((reduglbtab[1] < 0) || (reduglbtab[1] > grafptr->vertglbnbr)) {
     errorPrint ("dmapSave: invalid mapping (1)");
     return (1);
   }
