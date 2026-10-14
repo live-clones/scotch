@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 06 jun 2018     **/
 /**                # Version 7.0  : from : 03 aug 2018     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 14 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -521,13 +521,12 @@ KgraphMapFmTabl * restrict const    tablptr)
   edxxtab = *edxxtabptr;
   edxxsiz = *edxxsizptr;
 
-  edxxsiz *= 2;                                 /* Compute new array size  */
-  *edxxsizptr = edxxsiz;                        /* Propagate back new size */
-
+  edxxsiz *= 2;                                 /* Compute new array size */
   if ((edxxtmp = memRealloc (edxxtab, edxxsiz * sizeof (KgraphMapFmEdge))) == NULL) {
     errorPrint ("kgraphMapFmEdgeResize: out of memory");
     return (1);
   }
+  *edxxsizptr = edxxsiz;                        /* Propagate back new size */
 
   if (edxxtmp != edxxtab) {                     /* If array has been reallocated, re-link all edges */
     Gnum                edxxidx;
@@ -569,8 +568,12 @@ KgraphMapFmTabl * restrict const    tablptr)
   const Arch * restrict const     archptr = grafptr->m.archptr;
   const ArchDom * restrict const  domntab = grafptr->m.domntab;
 
-  if (*edxxnbrptr >= *edxxsizptr)                 /* If new slot would not fit  */
-    kgraphMapFmEdgeResize (vexxtab, -1, edxxtabptr, edxxsizptr, *edxxnbrptr, tablptr); /* No vexxidx because vertex extended edges will be readd later */
+  if (*edxxnbrptr >= *edxxsizptr) {               /* If new slot would not fit  */
+    if (kgraphMapFmEdgeResize (vexxtab, -1, edxxtabptr, edxxsizptr, *edxxnbrptr, tablptr) != 0) { /* No vexxidx because vertex extended edges will be readd later */
+      errorPrint ("kgraphMapFmPartAdd2: cannot resize");
+      return (1);
+    }
+  }
 
   edxxtab = *edxxtabptr;
   edxxidx = (*edxxnbrptr) ++;                     /* Allocate new slot */
@@ -709,8 +712,12 @@ KgraphMapFmTabl * restrict const            tablptr)
     }
 
     if (edxxidx == -1) {                          /* If edge slot not found    */
-      if (*edxxnbrptr >= *edxxsizptr)             /* If new slot would not fit */
-        kgraphMapFmEdgeResize (vexxtab, vexxidx, edxxtabptr, edxxsizptr, *edxxnbrptr, tablptr);
+      if (*edxxnbrptr >= *edxxsizptr) {           /* If new slot would not fit */
+        if (kgraphMapFmEdgeResize (vexxtab, vexxidx, edxxtabptr, edxxsizptr, *edxxnbrptr, tablptr) != 0) {
+          errorPrint ("kgraphMapFmPartAdd: cannot resize");
+          return (1);
+	}
+      }
 
       edxxidx = (*edxxnbrptr) ++;                 /* Allocate new slot */
       edxxtab = *edxxtabptr;                      /* Update edxxtab    */
