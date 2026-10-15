@@ -57,7 +57,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 06 oct 2026     **/
+/**                                 to   : 15 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -345,6 +345,10 @@ const SCOTCH_Num            dimnnbr)              /*+ Number of dimensions +*/
 
   if (sizeof (SCOTCH_Num) != sizeof (Gnum)) {
     errorPrint (STRINGIFY (SCOTCH_archHcub) ": internal error");
+    return (1);
+  }
+  if (dimnnbr > (Anum) ((sizeof (SCOTCH_Num) << 3) - 2)) { /* Should have enough bits in ArchHcubDom bit-set field */
+    errorPrint (STRINGIFY (SCOTCH_archHcub) ": invalid parameter");
     return (1);
   }
 
