@@ -103,7 +103,7 @@ FILE * restrict const       stream)
 
   if ((intLoad (stream, &archptr->dimnnbr) != 1) ||
       (archptr->dimnnbr < 1)                     ||
-      (archptr->dimnnbr > (Anum) ((sizeof (Anum) << 3) - 2))) { /* Should have enough bits in ArchHcubDom bitsset field */
+      (archptr->dimnnbr > (Anum) ((sizeof (Anum) << 3) - 2))) { /* Should have enough bits in ArchHcubDom bit-set field */
     errorPrint ("archHcubArchLoad: bad input");
     return (1);
   }
