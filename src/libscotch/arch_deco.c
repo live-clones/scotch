@@ -66,7 +66,7 @@
 /**                # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 28 apr 2019     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 21 aug 2026     **/
+/**                                 to   : 15 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -129,8 +129,8 @@ const Anum * const              termdisttab)      /*+ Terminal distance map     
 
   for (i = 0; i < termdommax; i ++) {
     archptr->domverttab[i].labl = ARCHDOMNOTTERM; /* Assume domain is not a terminal */
-    archptr->domverttab[i].size = 0;              /* Assume domain is not used (yet)  */
-    archptr->domverttab[i].wght = 0;              /* Assume domain is not used (yet)  */
+    archptr->domverttab[i].size = 0;              /* Assume domain is not used (yet) */
+    archptr->domverttab[i].wght = 0;              /* Assume domain is not used (yet) */
   }
 
   for (i = 0; i < termdomnbr; i ++) {             /* Set terminal data of all declared terminals */
@@ -226,6 +226,7 @@ FILE * restrict const       stream)
   ArchDecoTermVert * restrict termverttab;        /* Table of terminal vertex data                    */
   Anum * restrict             termdisttab;        /* Table of terminal-to-terminal distances          */
   INT                         i, j;
+  int                         o;
 
 #ifdef SCOTCH_DEBUG_ARCH1
   if ((sizeof (ArchDeco)    > sizeof (ArchDummy)) ||
@@ -256,6 +257,8 @@ FILE * restrict const       stream)
   }
 
   if (typeval == 0) {                             /* If raw decomposition */
+    o = 1;                                        /* Assume an error      */
+
     if (memAllocGroup ((void **) (void *)
                        &termverttab, (size_t) (termdomnbr * sizeof (ArchDecoTermVert)),
                        &termdisttab, (size_t) ((((termdommax * (termdommax - 1)) / 2) + 1) * sizeof (Anum)), NULL) == NULL) {
@@ -273,9 +276,8 @@ FILE * restrict const       stream)
           (intLoad (stream, &termvertnum)  != 1) ||
           (termvertnum < 1)                      ||
           (termvertnum > termdommax)) {
-        errorPrint       ("archDecoArchLoad: bad input (3)");
-        memFree          (termverttab);           /* Free group leader */
-        return (1);
+        errorPrint ("archDecoArchLoad: bad input (3)");
+        goto fail1;
       }
       termverttab[i].labl = (ArchDomNum) termvertlabl;
       termverttab[i].wght = (Anum)       termvertwght;
@@ -287,22 +289,22 @@ FILE * restrict const       stream)
 
       if ((intLoad (stream, &termdistval) != 1) ||
           (termdistval < 1)) {
-        errorPrint       ("archDecoArchLoad: bad input (4)");
-        memFree          (termverttab);           /* Free group leader */
-        return (1);
+        errorPrint ("archDecoArchLoad: bad input (4)");
+        goto fail1;
       }
       termdisttab[i] = (Anum) termdistval;
     }
 
-    archDecoArchBuild2 (archptr, termdomnbr, termdommax, termverttab, termdisttab);
+    o = archDecoArchBuild2 (archptr, termdomnbr, termdommax, termverttab, termdisttab);
 
+fail1:
     memFree (termverttab);                        /* Free group leader */
   }
   else {                                          /* If it is a compiled decomposition */
     if (memAllocGroup ((void **) (void *)
                        &archptr->domverttab, (size_t) (termdommax * sizeof (ArchDecoVert)),
                        &archptr->domdisttab, (size_t) ((((termdommax * (termdommax - 1)) / 2) + 1) * sizeof (Anum)), NULL) == NULL) {
-      errorPrint       ("archDecoArchLoad: out of memory (2)");
+      errorPrint ("archDecoArchLoad: out of memory (2)");
       return (1);
     }
     archptr->flagval    = ARCHDECOFREE;
@@ -315,9 +317,10 @@ FILE * restrict const       stream)
       INT                 domvertwght;
 
       if ((intLoad (stream, &domvertlabl) != 1) ||
-	  (intLoad (stream, &domvertsize) != 1) ||
-	  (intLoad (stream, &domvertwght) != 1)) {
-        errorPrint       ("archDecoArchLoad: bad input (5)");
+          (intLoad (stream, &domvertsize) != 1) ||
+          (intLoad (stream, &domvertwght) != 1)) {
+        errorPrint ("archDecoArchLoad: bad input (5)");
+fail2:
         archDecoArchFree (archptr);
         return (1);
       }
@@ -330,15 +333,16 @@ FILE * restrict const       stream)
       INT                 domdistval;
 
       if (intLoad (stream, &domdistval) != 1) {
-        errorPrint       ("archDecoArchLoad: bad input (6)");
-        archDecoArchFree (archptr);
-        return (1);
+        errorPrint ("archDecoArchLoad: bad input (6)");
+        goto fail2;
       }
       archptr->domdisttab[i] = domdistval;
     }
+
+    o = 0;                                        /* Everything went well */
   }
 
-  return (0);
+  return (o);
 }
 
 /* This routine frees the decomposition
