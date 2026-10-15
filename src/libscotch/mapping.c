@@ -1,4 +1,4 @@
-/* Copyright 2004,2007-2009,2011,2012,2014,2018,2021,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007-2009,2011,2012,2014,2018,2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -67,7 +67,7 @@
 /**                # Version 6.0  : from : 04 mar 2011     **/
 /**                                 to   : 26 fev 2018     **/
 /**                # Version 7.0  : from : 15 jul 2021     **/
-/**                                 to   : 19 jul 2024     **/
+/**                                 to   : 15 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -386,8 +386,11 @@ const Anum * restrict const   termtax)            /*+ Terminal array to load +*/
             goto fail;
           domntab = mappptr->domntab;             /* Re-read pointer in case it changed */
         }
-        archDomTerm (archptr, &domntab[domnnbr], termnum); /* Create slot with terminal number domain */
-        domnnum = domnnbr ++;                     /* Get position of new slot; one more slot created  */
+        if (archDomTerm (archptr, &domntab[domnnbr], termnum) != 0) { /* Create slot with terminal number domain */
+          errorPrint ("mapBuild3: invalid part array");
+          goto fail;
+        }
+        domnnum = domnnbr ++;                     /* Get position of new slot; one more slot created */
         break;
       }
     }

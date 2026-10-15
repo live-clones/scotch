@@ -69,7 +69,7 @@
 /**                # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 21 jun 2019     **/
 /**                # Version 7.0  : from : 23 aug 2019     **/
-/**                                 to   : 13 jun 2026     **/
+/**                                 to   : 15 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -463,7 +463,10 @@ const Anum                  vflonbr)              /*+ Number of fixed vertex loa
             return (1);
           }
         }
-        archDomTerm (archptr, &mappptr->domntab[domnnum], pfixval); /* Add new domain to domain array */
+        if (archDomTerm (archptr, &mappptr->domntab[domnnum], pfixval) != 0) { /* Add new domain to domain array */
+          errorPrint ("kgraphMapRbVfloMerge: invalid part array");
+          return (1);
+        }
 
         hashtab[hashnum].termnum = pfixval;       /* Create slot */
         hashtab[hashnum].domnnum = domnnum;
