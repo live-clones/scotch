@@ -54,7 +54,7 @@
 /**                # Version 6.0  : from : 01 jun 2012     **/
 /**                                 to   : 30 dec 2016     **/
 /**                # Version 7.0  : from : 02 mar 2018     **/
-/**                                 to   : 07 oct 2026     **/
+/**                                 to   : 17 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -422,10 +422,22 @@ const void * restrict const       dataptr)        /*+ Pointer to data structure 
       o |= stratTestEvalCast (&testtab[0], &testtab[1]);
       if (o != 0)
         break;
-      if (testtab[0].nodeval == STRATPARAMDOUBLE)
+      if (testtab[0].nodeval == STRATPARAMDOUBLE) {
+        if (testtab[1].data.val.valdbl == 0.0) {
+          errorPrint ("stratTestEval: invalid modulus by zero (1)");
+          o = 1;
+          break;
+        }
         evalptr->data.val.valdbl = fmod (testtab[0].data.val.valdbl, testtab[1].data.val.valdbl);
-      else
+      }
+      else {
+        if (testtab[1].data.val.valint == 0) {
+          errorPrint ("stratTestEval: invalid modulus by zero (2)");
+          o = 1;
+          break;
+        }
         evalptr->data.val.valint = testtab[0].data.val.valint % testtab[1].data.val.valint;
+      }
       evalptr->nodeval = testtab[0].nodeval;
       break;
     case STRATTESTVAL :                           /* Constant value */
