@@ -1,4 +1,4 @@
-/* Copyright 2010,2011,2016,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2010,2011,2016,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,7 +43,7 @@
 /**                # Version 6.0  : from : 22 oct 2011     **/
 /**                                 to   : 07 jun 2018     **/
 /**                # Version 7.0  : from : 18 jan 2023     **/
-/**                                 to   : 18 jan 2023     **/
+/**                                 to   : 17 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # Since this module is to be used as    **/
 /**                  the gain keeping data structure for   **/
@@ -146,24 +146,24 @@ typedef struct FiboHeap_ {
                                       fiboHeapLinkAfter (&((t)->rootdat), (n));       \
                                     } while (0)
 
-#define fiboHeapDecreaseMacro(t,n)  do {                                                  \
-                                      FiboNode *          pareptr;                        \
-                                      pareptr = (n)->pareptr;                             \
-                                      if ((pareptr != NULL) &&                            \
-                                          (treeptr->cmpfptr (nodeptr, pareptr) < 0)) {    \
-                                        FiboNode *          gdpaptr;                      \
-                                        fiboHeapMoveToRoot (treeptr, nodeptr, pareptr);   \
-                                        gdpaptr = pareptr->pareptr;                       \
-                                        while (gdpaptr != NULL) {                         \
-                                          if ((pareptr->deflval & 1) == 0) {              \
-                                            pareptr->deflval |= 1;                        \
-                                            break;                                        \
-                                          }                                               \
-                                          fiboHeapMoveToRoot (treeptr, pareptr, gdpaptr); \
-                                          pareptr = gdpaptr;                              \
-                                          gdpaptr = gdpaptr->pareptr;                     \
-                                        }                                                 \
-                                      }                                                   \
+#define fiboHeapDecreaseMacro(t,n)  do {                                              \
+                                      FiboNode *          pareptr;                    \
+                                      pareptr = (n)->pareptr;                         \
+                                      if ((pareptr != NULL) &&                        \
+                                          ((t)->cmpfptr ((n), pareptr) < 0)) {        \
+                                        FiboNode *          gdpaptr;                  \
+                                        fiboHeapMoveToRoot ((t), (n), pareptr);       \
+                                        gdpaptr = pareptr->pareptr;                   \
+                                        while (gdpaptr != NULL) {                     \
+                                          if ((pareptr->deflval & 1) == 0) {          \
+                                            pareptr->deflval |= 1;                    \
+                                            break;                                    \
+                                          }                                           \
+                                          fiboHeapMoveToRoot ((t), pareptr, gdpaptr); \
+                                          pareptr = gdpaptr;                          \
+                                          gdpaptr = gdpaptr->pareptr;                 \
+                                        }                                             \
+                                      }                                               \
                                     } while (0)
 
 #define fiboHeapCutChildren(t,n)    do {                                                \
