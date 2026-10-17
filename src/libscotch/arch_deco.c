@@ -104,7 +104,8 @@ const Anum                      termdommax,       /*+ Maximum domain number give
 const ArchDecoTermVert * const  termverttab,      /*+ Terminal vertex array                            +*/
 const Anum * const              termdisttab)      /*+ Terminal distance map                            +*/
 {
-  Anum                i, j, k;
+  Anum                domnnum;
+  Anum                distidx;
 
 #ifdef SCOTCH_DEBUG_ARCH1
   if ((sizeof (ArchDeco)    > sizeof (ArchDummy)) ||
@@ -127,34 +128,37 @@ const Anum * const              termdisttab)      /*+ Terminal distance map     
   archptr->domtermnbr = termdomnbr;
   archptr->domvertnbr = termdommax;
 
-  for (i = 0; i < termdommax; i ++) {
-    archptr->domverttab[i].labl = ARCHDOMNOTTERM; /* Assume domain is not a terminal */
-    archptr->domverttab[i].size = 0;              /* Assume domain is not used (yet) */
-    archptr->domverttab[i].wght = 0;              /* Assume domain is not used (yet) */
+  for (domnnum = 0; domnnum < termdommax; domnnum ++) {
+    archptr->domverttab[domnnum].labl = ARCHDOMNOTTERM; /* Assume domain is not a terminal */
+    archptr->domverttab[domnnum].size = 0;        /* Assume domain is not used (yet)       */
+    archptr->domverttab[domnnum].wght = 0;        /* Assume domain is not used (yet)       */
   }
 
-  for (i = 0; i < termdomnbr; i ++) {             /* Set terminal data of all declared terminals */
+  for (domnnum = 0; domnnum < termdomnbr; domnnum ++) { /* Set terminal data of all declared terminals */
 #ifdef SCOTCH_DEBUG_ARCH1
-    if (termverttab[i].num > termdommax) {        /* If incorrect maximum terminal number */
+    if (termverttab[domnnum].num > termdommax) {  /* If incorrect maximum terminal number */
       errorPrint       ("archDecoArchBuild2: bad maximum terminal");
       archDecoArchFree (archptr);
       return (1);
     }
 #endif /* SCOTCH_DEBUG_ARCH1 */
 
-    archptr->domverttab[termverttab[i].num - 1].labl = termverttab[i].labl;
-    archptr->domverttab[termverttab[i].num - 1].size = 1;
-    archptr->domverttab[termverttab[i].num - 1].wght = termverttab[i].wght;
+    archptr->domverttab[termverttab[domnnum].num - 1].labl = termverttab[domnnum].labl;
+    archptr->domverttab[termverttab[domnnum].num - 1].size = 1;
+    archptr->domverttab[termverttab[domnnum].num - 1].wght = termverttab[domnnum].wght;
   }
 
-  for (i = termdommax - 1; i > 0; i --) {         /* Accumulate data from terminals to root */
-    j = ((i - 1) >> 1);
-    if (archptr->domverttab[i].labl != ARCHDOMNOTTERM) {
-      if ((archptr->domverttab[j].labl == ARCHDOMNOTTERM) || /* Get smallest label */
-          (archptr->domverttab[j].labl > archptr->domverttab[i].labl))
-        archptr->domverttab[j].labl = archptr->domverttab[i].labl;
-      archptr->domverttab[j].size += archptr->domverttab[i].size;
-      archptr->domverttab[j].wght += archptr->domverttab[i].wght;
+  for (domnnum = termdommax - 1; domnnum > 0; domnnum --) { /* Accumulate data from terminals to root */
+    Anum                dfatnum;                  /* Index of father of current domain                */
+
+    dfatnum = ((domnnum - 1) >> 1);
+    if (archptr->domverttab[domnnum].labl != ARCHDOMNOTTERM) {
+      if ((archptr->domverttab[dfatnum].labl == ARCHDOMNOTTERM) || /* Get smallest label */
+          (archptr->domverttab[dfatnum].labl > archptr->domverttab[domnnum].labl))
+        archptr->domverttab[dfatnum].labl = archptr->domverttab[domnnum].labl;
+
+      archptr->domverttab[dfatnum].size += archptr->domverttab[domnnum].size; /* Accumulate size and weight */
+      archptr->domverttab[dfatnum].wght += archptr->domverttab[domnnum].wght;
     }
   }
 #ifdef SCOTCH_DEBUG_ARCH1
@@ -164,36 +168,45 @@ const Anum * const              termdisttab)      /*+ Terminal distance map     
   }
 #endif /* SCOTCH_DEBUG_ARCH1 */
 
-  memSet (archptr->domdisttab, 0, termdommax * (termdommax - 1) * sizeof (Anum) / 2);
-                                                  /* Assume distance is not known   */
-  for (i = 1, k = 0; i < termdomnbr; i ++) {      /* Read the terminal distance map */
-    for (j = 0; j < i; j ++, k ++)
-      archDecoArchDist (archptr, termverttab[i].num, termverttab[j].num) = termdisttab[k];
+  memSet (archptr->domdisttab, 0, termdommax * (termdommax - 1) * sizeof (Anum) / 2); /* Assume distance is not known */
+
+  for (domnnum = 1, distidx = 0; domnnum < termdomnbr; domnnum ++) { /* Read terminal distance map */
+    Anum                domnend;
+
+    for (domnend = 0; domnend < domnnum; domnend ++, distidx ++)
+      archDecoArchDist (archptr, termverttab[domnnum].num, termverttab[domnend].num) = termdisttab[distidx];
   }
 
-  for (j = termdommax; j > 0; j --) {             /* Loop on domains              */
-    if (archDecoArchSize (archptr, j) == 0)       /* If domain is unused, skip it */
+  for (domnnum = termdommax; domnnum > 0; domnnum --) { /* Loop on domains from the last one */
+    Anum                domnend;
+
+    if (archDecoArchSize (archptr, domnnum) == 0) /* If domain is unused, skip it */
       continue;
-    for (i = termdommax; i > j; i --) {           /* Double loop on distance array values */
-      if (archDecoArchSize (archptr, i) == 0)     /* If domain is unused, skip it         */
+
+    for (domnend = termdommax; domnend > domnnum; domnend --) {           /* Double loop on distance array values */
+      if (archDecoArchSize (archptr, domnend) == 0)     /* If domain is unused, skip it         */
         continue;
-      if (archDecoArchSize (archptr, i) > 1) {    /* If domain i has subdomains */
-        if (archDecoArchSize (archptr, j) > 1)    /* If domain j has subdomains */
-          archDecoArchDist (archptr, i, j) = (archDecoArchDistE (archptr, 2 * i,     2 * j)     +
-                                              archDecoArchDistE (archptr, 2 * i,     2 * j + 1) +
-                                              archDecoArchDistE (archptr, 2 * i + 1, 2 * j)     +
-                                              archDecoArchDistE (archptr, 2 * i + 1, 2 * j + 1) + 2) / 4;
-        else                                      /* If domain j is a terminal */
-          archDecoArchDist (archptr, i, j) = (archDecoArchDistE (archptr, 2 * i,     j) +
-                                              archDecoArchDistE (archptr, 2 * i + 1, j) + 1) / 2;
+
+      if (archDecoArchSize (archptr, domnend) > 1) {    /* If domain domnend has subdomains */
+        if (archDecoArchSize (archptr, domnnum) > 1)    /* If domain domnnum has subdomains */
+          archDecoArchDist (archptr, domnend, domnnum) =
+            (archDecoArchDistE (archptr, 2 * domnend,     2 * domnnum)     +
+             archDecoArchDistE (archptr, 2 * domnend,     2 * domnnum + 1) +
+             archDecoArchDistE (archptr, 2 * domnend + 1, 2 * domnnum)     +
+             archDecoArchDistE (archptr, 2 * domnend + 1, 2 * domnnum + 1) + 2) / 4;
+        else                                      /* If domain domnnum is a terminal */
+          archDecoArchDist (archptr, domnend, domnnum) =
+            (archDecoArchDistE (archptr, 2 * domnend,     domnnum) +
+             archDecoArchDistE (archptr, 2 * domnend + 1, domnnum) + 1) / 2;
       }
-      else {                                      /* If domain i is a terminal  */
-        if (archDecoArchSize (archptr, j) > 1)    /* If domain j has subdomains */
-          archDecoArchDist (archptr, i, j) = (archDecoArchDistE (archptr, i, 2 * j)     +
-                                              archDecoArchDistE (archptr, i, 2 * j + 1) + 1) / 2;
+      else {                                      /* If domain domnend is a terminal     */
+        if (archDecoArchSize (archptr, domnnum) > 1) /* If domain domnnum has subdomains */
+          archDecoArchDist (archptr, domnend, domnnum) =
+            (archDecoArchDistE (archptr, domnend, 2 * domnnum)     +
+             archDecoArchDistE (archptr, domnend, 2 * domnnum + 1) + 1) / 2;
 #ifdef SCOTCH_DEBUG_ARCH1
-        else {                                    /* If both domain are terminals                  */
-          if (archDecoArchDist (archptr, i, j) == 0) { /* Distance value must be greater than zero */
+        else {                                    /* If both domain are terminals                              */
+          if (archDecoArchDist (archptr, domnend, domnnum) == 0) { /* Distance value must be greater than zero */
             errorPrint       ("archDecoArchBuild2: invalid null distance");
             archDecoArchFree (archptr);
             return (1);
@@ -225,7 +238,9 @@ FILE * restrict const       stream)
   INT                         termdommax;         /* Maximum domain number given to a terminal domain */
   ArchDecoTermVert * restrict termverttab;        /* Table of terminal vertex data                    */
   Anum * restrict             termdisttab;        /* Table of terminal-to-terminal distances          */
-  INT                         i, j;
+  INT                         domnnum;
+  INT                         distidx;
+  INT                         distsiz;
   int                         o;
 
 #ifdef SCOTCH_DEBUG_ARCH1
@@ -266,7 +281,7 @@ FILE * restrict const       stream)
       return (1);
     }
 
-    for (i = 0; i < termdomnbr; i ++) {           /* For all declared terminals  */
+    for (domnnum = 0; domnnum < termdomnbr; domnnum ++) { /* For all declared terminals */
       INT                 termvertlabl;
       INT                 termvertwght;
       INT                 termvertnum;
@@ -274,17 +289,20 @@ FILE * restrict const       stream)
       if ((intLoad (stream, &termvertlabl) != 1) || /* Read terminal data */
           (intLoad (stream, &termvertwght) != 1) ||
           (intLoad (stream, &termvertnum)  != 1) ||
-          (termvertnum < 1)                      ||
-          (termvertnum > termdommax)) {
+          (termvertlabl < 0)                     ||
+          (termvertwght < 0)                     ||
+          (termvertnum  < 1)                     ||
+          (termvertnum  > termdommax)) {
         errorPrint ("archDecoArchLoad: bad input (3)");
         goto fail1;
       }
-      termverttab[i].labl = (ArchDomNum) termvertlabl;
-      termverttab[i].wght = (Anum)       termvertwght;
-      termverttab[i].num  = (Anum)       termvertnum;
+      termverttab[domnnum].labl = (ArchDomNum) termvertlabl;
+      termverttab[domnnum].wght = (Anum)       termvertwght;
+      termverttab[domnnum].num  = (Anum)       termvertnum;
     }
 
-    for (i = 0, j = (termdomnbr * (termdomnbr - 1)) / 2; i < j; i ++) { /* Read terminal distance map */
+    for (distidx = 0, distsiz = (termdomnbr * (termdomnbr - 1)) / 2; /* Read terminal distance map */
+         distidx < distsiz; distidx ++) {
       INT                 termdistval;
 
       if ((intLoad (stream, &termdistval) != 1) ||
@@ -292,7 +310,7 @@ FILE * restrict const       stream)
         errorPrint ("archDecoArchLoad: bad input (4)");
         goto fail1;
       }
-      termdisttab[i] = (Anum) termdistval;
+      termdisttab[distidx] = (Anum) termdistval;
     }
 
     o = archDecoArchBuild2 (archptr, termdomnbr, termdommax, termverttab, termdisttab);
@@ -311,32 +329,37 @@ fail1:
     archptr->domtermnbr = (Anum) termdomnbr;
     archptr->domvertnbr = (Anum) termdommax;
 
-    for (i = 0; i < termdommax; i ++) {           /* Read domain array */
+    for (domnnum = 0; domnnum < termdommax; domnnum ++) { /* Read domain array */
       INT                 domvertlabl;
       INT                 domvertsize;
       INT                 domvertwght;
 
       if ((intLoad (stream, &domvertlabl) != 1) ||
           (intLoad (stream, &domvertsize) != 1) ||
-          (intLoad (stream, &domvertwght) != 1)) {
+          (intLoad (stream, &domvertwght) != 1) ||
+          (domvertlabl < -1)                    || /* -1 for unused domain slots */
+          (domvertsize < -1)                    ||
+          (domvertwght < -1)) {
         errorPrint ("archDecoArchLoad: bad input (5)");
 fail2:
         archDecoArchFree (archptr);
         return (1);
       }
-      archptr->domverttab[i].labl = (ArchDomNum) domvertlabl;
-      archptr->domverttab[i].size = (Anum)       domvertsize;
-      archptr->domverttab[i].wght = (Anum)       domvertwght;
+      archptr->domverttab[domnnum].labl = (ArchDomNum) domvertlabl;
+      archptr->domverttab[domnnum].size = (Anum)       domvertsize;
+      archptr->domverttab[domnnum].wght = (Anum)       domvertwght;
     }
 
-    for (i = 0; i < (termdommax * (termdommax - 1)) / 2; i ++) { /* Read distance array */
+    for (distidx = 0, distsiz = (termdommax * (termdommax - 1)) / 2; /* Read distance array */
+         distidx < distsiz; distidx ++) {
       INT                 domdistval;
 
-      if (intLoad (stream, &domdistval) != 1) {
+      if ((intLoad (stream, &domdistval) != 1) ||
+          (domdistval < 0)) {
         errorPrint ("archDecoArchLoad: bad input (6)");
         goto fail2;
       }
-      archptr->domdisttab[i] = domdistval;
+      archptr->domdisttab[distidx] = domdistval;
     }
 
     o = 0;                                        /* Everything went well */
