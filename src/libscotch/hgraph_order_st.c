@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2012,2018,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2012,2018,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -50,7 +50,7 @@
 /**                # Version 6.0  : from : 17 oct 2012     **/
 /**                                 to   : 05 apr 2018     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 07 nov 2024     **/
+/**                                 to   : 19 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -293,6 +293,8 @@ const Strat * restrict const    straptr)          /*+ Graph ordering strategy   
         else {                                    /* Else if expression is false             */
           if (straptr->data.conddat.stratab[1] != NULL) /* And if there is an else statement */
             o = hgraphOrderSt (grafptr, ordeptr, ordenum, cblkptr, straptr->data.conddat.stratab[1]); /* Apply second strategy */
+          else
+            o = hgraphOrderSi (grafptr, ordeptr, ordenum, cblkptr); /* Apply default ordering strategy */
         }
       }
       break;
