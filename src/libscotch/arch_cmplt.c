@@ -64,7 +64,7 @@
 /**                # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 02 may 2015     **/
 /**                # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 11 jul 2026     **/
+/**                                 to   : 19 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -205,11 +205,11 @@ ArchCoarsenMulti ** restrict const  multptr)
   if (finevertnbr <= 1)
     return (-1);
 
-  coarvertmax = finevertnbr >> 1;                 /* One less slot when finevertnbr is odd */
+  passnum     = matcptr->passnum;
+  coarvertmax = (finevertnbr + passnum) / 2;      /* One less slot when finevertnbr is odd and passnum is 0 */
   coarmulttab = matcptr->multtab;
   coarvertnum =
   finevertnum = 0;
-  passnum     = matcptr->passnum;
 
   if ((finevertnbr & passnum) != 0) {             /* If finevertnbr is odd and old passnum == 1 */
     coarmulttab[coarvertnum].vertnum[0] =         /* First coarse vertex is single multinode    */
@@ -234,7 +234,7 @@ ArchCoarsenMulti ** restrict const  multptr)
 
   matcptr->vertnbr = coarvertnum;                 /* Prepare for next mating               */
   if (finevertnbr & 1)                            /* Invert pass value if dimension is odd */
-    matcptr->passnum = passnum;
+    matcptr->passnum = passnum ^ 1;
 
   *multptr = coarmulttab;                         /* Always provide same mating array */
 
