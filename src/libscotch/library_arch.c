@@ -57,7 +57,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 15 oct 2026     **/
+/**                                 to   : 19 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -374,6 +374,7 @@ const SCOTCH_Num            dimyval)
 {
   Arch *              tgtarchptr;
   ArchMesh2 *         tgtarchdatptr;
+  Anum                archsiz;
 
   if (sizeof (SCOTCH_Num) != sizeof (Gnum)) {
     errorPrint (STRINGIFY (SCOTCH_archMesh2) ": internal error");
@@ -388,6 +389,17 @@ const SCOTCH_Num            dimyval)
   tgtarchdatptr->dimnnbr = 2;
   tgtarchdatptr->c[0]    = (Anum) dimxval;
   tgtarchdatptr->c[1]    = (Anum) dimyval;
+
+  if ((tgtarchdatptr->c[0] < 1) ||
+      (tgtarchdatptr->c[1] < 1)) {
+    errorPrint (STRINGIFY (SCOTCH_archMesh2) ": invalid parameters");
+    return (1);
+  }
+
+  if (archsiz = tgtarchdatptr->c[0], (archsiz * tgtarchdatptr->c[1]) < archsiz) {
+    errorPrint (STRINGIFY (SCOTCH_archMesh2) ": invalid architecture size");
+    return (1);
+  }
 
   return (0);
 }
@@ -405,6 +417,7 @@ const SCOTCH_Num            dimzval)
 {
   Arch *              tgtarchptr;
   ArchMesh3 *         tgtarchdatptr;
+  Anum                archsiz;
 
   if (sizeof (SCOTCH_Num) != sizeof (Gnum)) {
     errorPrint (STRINGIFY (SCOTCH_archMesh3) ": internal error");
@@ -421,6 +434,19 @@ const SCOTCH_Num            dimzval)
   tgtarchdatptr->c[1]    = (Anum) dimyval;
   tgtarchdatptr->c[2]    = (Anum) dimzval;
 
+  if ((tgtarchdatptr->c[0] < 1) ||
+      (tgtarchdatptr->c[1] < 1) ||
+      (tgtarchdatptr->c[2] < 1)) {
+    errorPrint (STRINGIFY (SCOTCH_archMesh3) ": invalid parameters");
+    return (1);
+  }
+
+  if ((archsiz  = tgtarchdatptr->c[0], (archsiz * tgtarchdatptr->c[1]) < archsiz) ||
+      (archsiz *= tgtarchdatptr->c[1], (archsiz * tgtarchdatptr->c[2]) < archsiz)) {
+    errorPrint (STRINGIFY (SCOTCH_archMesh3) ": invalid architecture size");
+    return (1);
+  }
+
   return (0);
 }
 
@@ -436,9 +462,15 @@ const SCOTCH_Num * const    dimntab)              /*+ Array of dimensions       
 {
   Arch *              tgtarchptr;
   ArchMeshX *         tgtarchdatptr;
+  Anum                dimnnum;
+  Anum                archsiz;
 
   if (sizeof (SCOTCH_Num) != sizeof (Gnum)) {
     errorPrint (STRINGIFY (SCOTCH_archMeshX) ": internal error");
+    return (1);
+  }
+  if (dimnnbr < 1) {
+    errorPrint (STRINGIFY (SCOTCH_archMeshX) ": invalid parameters (1)");
     return (1);
   }
   if (dimnnbr > ARCHMESHDIMNMAX) {
@@ -453,6 +485,18 @@ const SCOTCH_Num * const    dimntab)              /*+ Array of dimensions       
   tgtarchptr->flagval    = tgtarchptr->clasptr->flagval; /* Copy architecture flag */
   tgtarchdatptr->dimnnbr = dimnnbr;
   memCpy (tgtarchdatptr->c, dimntab, dimnnbr * sizeof (SCOTCH_Num)); /* Copy dimension array */
+
+  for (dimnnum = 1, archsiz = tgtarchdatptr->c[0]; dimnnum < tgtarchdatptr->dimnnbr; dimnnum ++) {
+    if (tgtarchdatptr->c[dimnnum] < 1) {
+      errorPrint (STRINGIFY (SCOTCH_archMeshX) ": invalid parameters (2)");
+      return (1);
+    }
+    if ((archsiz * tgtarchdatptr->c[dimnnum]) < archsiz) {
+      errorPrint (STRINGIFY (SCOTCH_archMeshX) ": invalid architecture size");
+      return (1);
+    }
+    archsiz *= tgtarchdatptr->c[dimnnum];
+  }
 
   return (0);
 }
@@ -580,6 +624,7 @@ const SCOTCH_Num            dimyval)
 {
   Arch *              tgtarchptr;
   ArchTorusX *        tgtarchdatptr;
+  Anum                archsiz;
 
   if (sizeof (SCOTCH_Num) != sizeof (Gnum)) {
     errorPrint (STRINGIFY (SCOTCH_archTorus2) ": internal error");
@@ -594,6 +639,11 @@ const SCOTCH_Num            dimyval)
   tgtarchdatptr->dimnnbr = 2;
   tgtarchdatptr->c[0]    = (Anum) dimxval;
   tgtarchdatptr->c[1]    = (Anum) dimyval;
+
+  if (archsiz = tgtarchdatptr->c[0], (archsiz * tgtarchdatptr->c[1]) < archsiz) {
+    errorPrint (STRINGIFY (SCOTCH_archTorus2) ": invalid torus size");
+    return (1);
+  }
 
   return (0);
 }
@@ -611,6 +661,7 @@ const SCOTCH_Num            dimzval)
 {
   Arch *              tgtarchptr;
   ArchTorusX *        tgtarchdatptr;
+  Anum                archsiz;
 
   if (sizeof (SCOTCH_Num) != sizeof (Gnum)) {
     errorPrint (STRINGIFY (SCOTCH_archTorus3) ": internal error");
@@ -627,6 +678,12 @@ const SCOTCH_Num            dimzval)
   tgtarchdatptr->c[1]    = (Anum) dimyval;
   tgtarchdatptr->c[2]    = (Anum) dimzval;
 
+  if ((archsiz  = tgtarchdatptr->c[0], (archsiz * tgtarchdatptr->c[1]) < archsiz) ||
+      (archsiz *= tgtarchdatptr->c[1], (archsiz * tgtarchdatptr->c[2]) < archsiz)) {
+    errorPrint (STRINGIFY (SCOTCH_archTorus3) ": invalid torus size");
+    return (1);
+  }
+
   return (0);
 }
 
@@ -642,6 +699,8 @@ const SCOTCH_Num * const    dimntab)              /*+ Array of dimensions       
 {
   Arch *              tgtarchptr;
   ArchTorusX *        tgtarchdatptr;
+  Anum                dimnnum;
+  Anum                archsiz;
 
   if (sizeof (SCOTCH_Num) != sizeof (Gnum)) {
     errorPrint (STRINGIFY (SCOTCH_archTorusX) ": internal error");
@@ -659,6 +718,14 @@ const SCOTCH_Num * const    dimntab)              /*+ Array of dimensions       
   tgtarchptr->flagval    = tgtarchptr->clasptr->flagval; /* Copy architecture flag */
   tgtarchdatptr->dimnnbr = dimnnbr;
   memCpy (tgtarchdatptr->c, dimntab, dimnnbr * sizeof (SCOTCH_Num)); /* Copy dimension array */
+
+  for (dimnnum = 1, archsiz = tgtarchdatptr->c[0]; dimnnum < tgtarchdatptr->dimnnbr; dimnnum ++) {
+    if ((archsiz * tgtarchdatptr->c[dimnnum]) < archsiz) {
+      errorPrint (STRINGIFY (SCOTCH_archTorusX) ": invalid torus size");
+      return (1);
+    }
+    archsiz *= tgtarchdatptr->c[dimnnum];
+  }
 
   return (0);
 }

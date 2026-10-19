@@ -64,7 +64,7 @@
 /**                # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 19 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # The vertices of the (dX,dY) mesh are  **/
 /**                  numbered as terminals so that         **/
@@ -105,6 +105,8 @@ archMesh2ArchLoad (
 ArchMesh2 * restrict const  archptr,
 FILE * restrict const       stream)
 {
+  Anum                archsiz;
+
 #ifdef SCOTCH_DEBUG_ARCH1
   if ((sizeof (ArchMesh2)    > sizeof (ArchDummy)) ||
       (sizeof (ArchMesh2Dom) > sizeof (ArchDomDummy))) {
@@ -115,11 +117,17 @@ FILE * restrict const       stream)
 
   if ((intLoad (stream, &archptr->c[0]) != 1) ||
       (intLoad (stream, &archptr->c[1]) != 1) ||
-      (archptr->c[0] < 1) || (archptr->c[1] < 1)) {
+      (archptr->c[0] < 1) ||
+      (archptr->c[1] < 1)) {
     errorPrint ("archMesh2ArchLoad: bad input");
     return (1);
   }
   archptr->dimnnbr = 2;
+
+  if (archsiz = archptr->c[0], (archsiz * archptr->c[1]) < archsiz) {
+    errorPrint ("archMesh2ArchLoad: invalid architecture size");
+    return (1);
+  }
 
   return (0);
 }
@@ -376,6 +384,8 @@ archMesh3ArchLoad (
 ArchMesh3 * restrict const  archptr,
 FILE * restrict const       stream)
 {
+  Anum                archsiz;
+
 #ifdef SCOTCH_DEBUG_ARCH1
   if ((sizeof (ArchMesh3)    > sizeof (ArchDummy)) ||
       (sizeof (ArchMesh3Dom) > sizeof (ArchDomDummy))) {
@@ -387,11 +397,19 @@ FILE * restrict const       stream)
   if ((intLoad (stream, &archptr->c[0]) != 1) ||
       (intLoad (stream, &archptr->c[1]) != 1) ||
       (intLoad (stream, &archptr->c[2]) != 1) ||
-      (archptr->c[0] < 1) || (archptr->c[1] < 1) || (archptr->c[2] < 1)) {
+      (archptr->c[0] < 1) ||
+      (archptr->c[1] < 1) ||
+      (archptr->c[2] < 1)) {
     errorPrint ("archMesh3ArchLoad: bad input");
     return (1);
   }
   archptr->dimnnbr = 3;
+
+  if ((archsiz  = archptr->c[0], (archsiz * archptr->c[1]) < archsiz) ||
+      (archsiz *= archptr->c[1], (archsiz * archptr->c[2]) < archsiz)) {
+    errorPrint ("archMesh3ArchLoad: invalid architecture size");
+    return (1);
+  }
 
   return (0);
 }
@@ -620,6 +638,7 @@ ArchMeshX * restrict const  archptr,
 FILE * restrict const       stream)
 {
   Anum                dimnnum;
+  Anum                archsiz;
 
 #ifdef SCOTCH_DEBUG_ARCH1
   if ((sizeof (ArchMeshX)    > sizeof (ArchDummy)) ||
@@ -630,6 +649,7 @@ FILE * restrict const       stream)
 #endif /* SCOTCH_DEBUG_ARCH1 */
 
   if ((intLoad (stream, &archptr->dimnnbr) != 1) ||
+      (archptr->dimnnbr < 1)                     ||
       (archptr->dimnnbr > ARCHMESHDIMNMAX)) {
     errorPrint ("archMeshXArchLoad: bad input (1)");
     return (1);
@@ -641,6 +661,14 @@ FILE * restrict const       stream)
       errorPrint ("archMeshXArchLoad: bad input (2)");
       return (1);
     }
+  }
+
+  for (dimnnum = 1, archsiz = archptr->c[0]; dimnnum < archptr->dimnnbr; dimnnum ++) {
+    if ((archsiz * archptr->c[dimnnum]) < archsiz) {
+      errorPrint ("archMeshXArchLoad: invalid architecture size");
+      return (1);
+    }
+    archsiz *= archptr->c[dimnnum];
   }
 
   return (0);
