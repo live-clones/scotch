@@ -69,7 +69,7 @@
 /**                # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 21 jun 2019     **/
 /**                # Version 7.0  : from : 23 aug 2019     **/
-/**                                 to   : 15 oct 2026     **/
+/**                                 to   : 19 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -115,6 +115,7 @@ const KgraphMapRbParam * restrict const paraptr)
   Graph * restrict            indgrafptr;         /* Pointer to top-level graph without fixed vertices */
   KgraphMapRbVflo * restrict  vflotab;            /* Array of fixed vertex load slots                  */
   Anum                        vflonbr;            /* Number of fixed vertex load slots                 */
+  Anum                        dfixmax;            /* Maximum number of potential fixed domains         */
 #ifdef SCOTCH_DEBUG_KGRAPH2
   Anum                        domnnum;
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
@@ -144,9 +145,21 @@ const KgraphMapRbParam * restrict const paraptr)
     indgrafptr = &grafptr->s;                     /* Work on the original graph */
     vflonbr    = 0;                               /* No fixed vertex load slots */
     vflotab    = NULL;
+    dfixmax    = 0;                               /* No fixed domain */
   }
   else {
-    if (kgraphMapRbVfloBuild (grafptr->m.archptr, &grafptr->s, grafptr->vfixnbr, grafptr->pfixtax,
+    dfixmax = grafptr->vfixnbr;                   /* Upper bound on domains (for fariable-sized architectures) */
+    if (archVar (grafptr->m.archptr) == 0) {      /* If fixed size architecture                                */
+      ArchDom             domndat;
+      Anum                archsiz;
+
+      archDomFrst (grafptr->m.archptr, &domndat);
+      archsiz = archDomSize (grafptr->m.archptr, &domndat); /* Get maximum number of distinct terminal domains */
+      if (dfixmax > archsiz)                      /* If we can reduce the number of fixed domains              */
+        dfixmax = archsiz;                        /* No more fixed domains than terminal domains               */
+    }
+
+    if (kgraphMapRbVfloBuild (&grafptr->s, dfixmax, grafptr->vfixnbr, grafptr->pfixtax,
                               &indgrafdat, &vflonbr, &vflotab) != 0) {
       errorPrint ("kgraphMapRb: cannot create induced graph");
       return (1);
@@ -160,7 +173,7 @@ const KgraphMapRbParam * restrict const paraptr)
     memFree (vflotab);                            /* Not used any longer */
 
     graphExit (&indgrafdat);
-    if (kgraphMapRbVfloMerge (&grafptr->m, grafptr->vfixnbr, grafptr->pfixtax, vflonbr) != 0) {
+    if (kgraphMapRbVfloMerge (&grafptr->m, dfixmax, grafptr->vfixnbr, grafptr->pfixtax) != 0) {
       errorPrint ("kgraphMapRb: cannot merge fixed vertex domains");
       return (1);
     }
@@ -210,19 +223,17 @@ const KgraphMapRbParam * restrict const paraptr)
 
 int
 kgraphMapRbVfloBuild (
-const Arch * restrict const                 archptr, /*+ Target architecture                           +*/
 const Graph * restrict const                orggrafptr, /*+ Original graph with fixed vertices         +*/
+const Anum                                  orgdfixmax, /*+ Maximum number of fixed domains            +*/
 const Gnum                                  orgvfixnbr, /*+ Number of fixed vertices in graph          +*/
 const Anum * restrict const                 orgpfixtax, /*+ Array of fixed vertex terminal domains     +*/
 Graph * restrict const                      indgrafptr, /*+ Induced subgraph without fixed vertices    +*/
 Anum * restrict const                       vflonbrptr, /*+ Pointer to number of fixed vertex slots    +*/
 KgraphMapRbVflo * restrict * restrict const vflotabptr) /*+ Pointer to fixed vertex load array pointer +*/
 {
-  ArchDom                     domndat;
   Gnum                        orgvertnum;
   GraphPart * restrict        orgparttax;         /* Part array for induced graph            */
   KgraphMapRbVflo * restrict  hashtab;            /* Hash table for merging fixed vertices   */
-  Gnum                        hashnbr;            /* Prospective number of cells in table    */
   Gnum                        hashsiz;            /* Size of hash table                      */
   Gnum                        hashnum;
   Gnum                        hashmsk;            /* Mask for access to hash table           */
@@ -231,17 +242,9 @@ KgraphMapRbVflo * restrict * restrict const vflotabptr) /*+ Pointer to fixed ver
 
   const Gnum * restrict const orgvelotax = orggrafptr->velotax;
 
-  if (archVar (archptr) == 0) {                   /* If fixed size architecture */
-    archDomFrst (archptr, &domndat);
-    hashnbr = archDomSize (archptr, &domndat);    /* Get maximum size of distinct terminal domains */
-    if (orgvfixnbr < hashnbr)
-      hashnbr = orgvfixnbr;
-  }
-  else
-    hashnbr = orgvfixnbr;
-  for (hashsiz = 0, hashmsk = hashnbr; hashmsk != 0; hashsiz ++, hashmsk >>= 1) ; /* Get upper power of two */
-  hashsiz = 1 << (hashsiz + 2);                   /* Fill hash table at 25% maximum                         */
-  hashmsk = hashsiz - 1;
+  for (hashmsk = 1; hashmsk < orgdfixmax; hashmsk = 2 * hashmsk + 1) ; /* Get upper power of two */
+  hashmsk = hashmsk * 4 + 3;                      /* Fill hash table at 25% maximum capacity     */
+  hashsiz = hashmsk + 1;
 
   if (memAllocGroup ((void **) (void *)
                      &hashtab,    (size_t) (hashsiz             * sizeof (KgraphMapRbVflo)), /* Use fixed vertex load slots as hash slots */
@@ -265,6 +268,11 @@ KgraphMapRbVflo * restrict * restrict const vflotabptr) /*+ Pointer to fixed ver
       veloval  = (orgvelotax == NULL) ? 1 : orgvelotax[orgvertnum]; /* Get fixed vertex load */
       velomsk |= veloval;                         /* See if all fixed vertex loads are zero  */
 
+      orgparttax[orgvertnum] = 1;                 /* Fixed vertex will not be kept in induced subgraph */
+
+      if (veloval <= 0)                           /* If fixed vertex has null weight */
+        continue;                                 /* Do not create a slot for it     */
+
       for (hashnum = (orgpfixval * KGRAPHMAPRBVFLOHASHPRIME) & hashmsk; ; hashnum = (hashnum + 1) & hashmsk) {
         if (hashtab[hashnum].termnum == orgpfixval) { /* If hash slot found   */
           hashtab[hashnum].veloval += veloval;    /* Add contribution to slot */
@@ -276,7 +284,6 @@ KgraphMapRbVflo * restrict * restrict const vflotabptr) /*+ Pointer to fixed ver
           break;
         }
       }
-      orgparttax[orgvertnum] = 1;                 /* Fixed vertex will not be kept in induced subgraph */
     }
     else
       orgparttax[orgvertnum] = 0;                 /* Keep non-fixed vertex in induced subgraph */
@@ -296,14 +303,12 @@ KgraphMapRbVflo * restrict * restrict const vflotabptr) /*+ Pointer to fixed ver
   }
 
   for (hashnum = vflonbr = 0; hashnum < hashsiz; hashnum ++) { /* Recycle hash table into fixed vertex load table */
-    if (hashtab[hashnum].termnum != ~0) {
-      hashtab[vflonbr] = hashtab[hashnum];
-      vflonbr ++;
-    }
+    if (hashtab[hashnum].termnum != ~0)
+      hashtab[vflonbr ++] = hashtab[hashnum];
   }
 
   *vflonbrptr = vflonbr;
-  *vflotabptr = memRealloc (hashtab, vflonbr * sizeof (KgraphMapRbVflo));
+  *vflotabptr = memRealloc (hashtab, vflonbr * sizeof (KgraphMapRbVflo)); /* Will always succeed */
 
   return (0);
 }
@@ -390,26 +395,24 @@ Gnum * restrict const             vflowgttab)     /*+ Fixed vertex load in each 
 int
 kgraphMapRbVfloMerge (
 Mapping * restrict const    mappptr,              /*+ Mapping to prolong                     +*/
+const Anum                  dfixmax,              /*+ Maximum number of fixed domains        +*/
 const Gnum                  vfixnbr,              /*+ Number of fixed vertices in graph      +*/
-const Anum * restrict const pfixtax,              /*+ Array of fixed vertex terminal domains +*/
-const Anum                  vflonbr)              /*+ Number of fixed vertex load slots      +*/
+const Anum * restrict const pfixtax)              /*+ Array of fixed vertex terminal domains +*/
 {
   Anum                            domnnum;
   Gnum                            vertnum;
   Gnum                            vertnnd;
-  KgraphMapRbVfloHash * restrict  hashtab;        /* Hash table for merging fixed vertices   */
-  Gnum                            hashnbr;        /* Prospective number of cells in table    */
-  Gnum                            hashsiz;        /* Size of hash table                      */
+  KgraphMapRbVfloHash * restrict  hashtab;        /* Hash table for merging fixed vertices */
+  Gnum                            hashsiz;        /* Size of hash table                    */
   Gnum                            hashnum;
-  Gnum                            hashmsk;        /* Mask for access to hash table           */
+  Gnum                            hashmsk;        /* Mask for access to hash table         */
 
   const Arch * restrict const archptr = mappptr->archptr;
   Anum * restrict const       parttax = mappptr->parttax;
 
-  hashnbr = mappptr->domnnbr + vflonbr;
-  for (hashsiz = 0, hashmsk = hashnbr; hashmsk != 0; hashsiz ++, hashmsk >>= 1) ; /* Get upper power of two */
-  hashsiz = 1 << (hashsiz + 2);                   /* Fill hash table at 25% maximum                         */
-  hashmsk = hashsiz - 1;
+  for (hashmsk = 1; hashmsk < dfixmax; hashmsk = 2 * hashmsk + 1) ; /* Get upper power of two */
+  hashmsk = hashmsk * 4 + 3;                      /* Fill hash table at 25% maximum capacity  */
+  hashsiz = hashmsk + 1;
 
   if ((hashtab = memAlloc (hashsiz * sizeof (KgraphMapRbVfloHash))) == NULL) { /* Use fixed vertex load slots as hash slots */
     errorPrint ("kgraphMapRbVfloMerge: out of memory (1)");
