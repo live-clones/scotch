@@ -561,7 +561,7 @@ StratTest * const           testptr)
 */
 
 static char                 strattestsaveop[STRATTESTNBR] = "|&!=><+-*%##";
-static char *               strattestsavepa[2][2] = { { "(", ")" }, { "", "" } };
+static char *               strattestsavepa[2][2] = { { "", "" }, { "(", ")" } };
 
 int
 stratTestSave (
