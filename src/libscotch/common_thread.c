@@ -109,7 +109,8 @@ const int * const           coretab)
   int                 corenum;
   int                 thrdnum;
 
-  threadProcessStateSave (contptr);               /* Save state of main thread        */
+  threadProcessStateSave (contptr);               /* Save state of main thread */
+
   corenbr = threadProcessCoreNbr (contptr);       /* Get number of assigned cores     */
   if (thrdnbr <= 0)                               /* If unspecified number of threads */
     thrdnbr = corenbr;                            /* Take as many as available        */
@@ -583,6 +584,8 @@ threadContextImport1 (
 ThreadContext * const       contptr,
 const int                   thrdnbr)
 {
+  threadProcessStateSave (contptr);
+
   contptr->thrdnbr = thrdnbr;
   contptr->paraptr = NULL;
   contptr->funcptr = NULL;
