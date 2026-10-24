@@ -54,7 +54,7 @@
 /**                # Version 6.0  : from : 01 jun 2012     **/
 /**                                 to   : 30 dec 2016     **/
 /**                # Version 7.0  : from : 02 mar 2018     **/
-/**                                 to   : 17 oct 2026     **/
+/**                                 to   : 24 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -595,16 +595,16 @@ FILE * const                stream)
     case STRATTESTSUB :                           /* Subtraction operator    */
     case STRATTESTMUL :                           /* Multiplication operator */
     case STRATTESTMOD :                           /* Modulus operator        */
-      i = (testptr->data.testtab[0]->testval < testptr->testval) ? 1 : 0;
-      fprintf (stream, "%s", strattestsavepa[i][0]);
-      o = stratTestSave (testptr->data.testtab[0], stream);
-      fprintf (stream, "%s", strattestsavepa[i][1]);
+      i  = (testptr->data.testtab[0]->testval < testptr->testval) ? 1 : 0;
+      o  = (fprintf (stream, "%s", strattestsavepa[i][0]) == EOF);
+      o |= stratTestSave (testptr->data.testtab[0], stream);
+      o |= (fprintf (stream, "%s", strattestsavepa[i][1]) == EOF);
       if (o == 0) {
-        fprintf (stream, "%c", strattestsaveop[testptr->testval]);
-        i = (testptr->data.testtab[1]->testval < testptr->testval) ? 1 : 0;
-        fprintf (stream, "%s", strattestsavepa[i][0]);
-        stratTestSave (testptr->data.testtab[1], stream);
-        fprintf (stream, "%s", strattestsavepa[i][1]);
+        o  = (fprintf (stream, "%c", strattestsaveop[testptr->testval]) == EOF);
+        i  = (testptr->data.testtab[1]->testval < testptr->testval) ? 1 : 0;
+        o |= (fprintf (stream, "%s", strattestsavepa[i][0]) == EOF);
+        o |= stratTestSave (testptr->data.testtab[1], stream);
+        o |= (fprintf (stream, "%s", strattestsavepa[i][1]) == EOF);
       }
       break;
     case STRATTESTVAL :                           /* Constant value */
