@@ -40,7 +40,7 @@
 /**                routines.                               **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 05 jun 2018     **/
-/**                                 to   : 06 aug 2024     **/
+/**                                 to   : 24 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -69,7 +69,7 @@ typedef enum ThreadContextStatus_ {
 /*+ Context in which parallel tasks can be launched. The abstract type is defined in "common.h". +*/
 
 struct ThreadContext_ {
-  int                           thrdnbr;          /*+ Number of threads                   +*/
+  volatile int                  thrdnbr;          /*+ Number of threads                   +*/
   volatile ThreadContextStatus  statval;          /*+ Thread group status                 +*/
   volatile void *               paraptr;          /*+ Pointer to function parameter       +*/
 #ifdef COMMON_PTHREAD
@@ -93,9 +93,11 @@ struct ThreadContext_ {
 
 #ifdef SCOTCH_COMMON_THREAD
 #ifdef COMMON_PTHREAD
-static void                 threadWaitBarrier   (ThreadContext * const);
+static void                 threadWaitBarrier1  (ThreadContext * const);
+static void                 threadWaitBarrier2  (ThreadContext * const);
 static void *               threadWait          (ThreadDescriptor * const);
 
+static void                 threadContextExit3  (ThreadContext * const);
 static int                  threadCreate        (ThreadDescriptor * const, const int, const int);
 static int                  threadProcessCoreNbr (ThreadContext * const);
 static int                  threadProcessCoreNum (ThreadContext * const, int);

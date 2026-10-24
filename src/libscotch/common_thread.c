@@ -143,8 +143,9 @@ const int * const           coretab)
     if (threadCreate (&desctab[thrdnum], thrdnum, corenum) != 0) {
       errorPrint ("threadContextInit: cannot create thread (%d)", thrdnum);
       contptr->thrdnbr = thrdnum;                 /* Terminate all threads that have been launched to date */
-      threadContextExit (contptr);
-      return (1);
+      threadContextExit3 (contptr);               /* Wait for already launched threads to terminate        */
+      memFree (desctab);
+      return  (1);
     }
   }
   desctab[0].contptr = contptr;
@@ -157,6 +158,40 @@ const int * const           coretab)
   memFree (desctab);
 
   return (0);
+}
+
+/* This routine frees the given thread context
+** in case of abort of the launch of the thread
+** system.
+** It returns:
+** - void  : in all cases.
+*/
+
+static
+void
+threadContextExit3 (
+ThreadContext * const       contptr)
+{
+  int                 thrdnbr;
+
+  pthread_mutex_lock (&contptr->lockdat);
+  contptr->statval = THREADCONTEXTSTATUSDWN;      /* Request shutdow       */
+  pthread_cond_broadcast (&contptr->conddat);     /* Wake-up slave threads */
+  pthread_mutex_unlock   (&contptr->lockdat);
+
+  thrdnbr = contptr->thrdnbr;
+  if (-- thrdnbr > 0) {                           /* If there exist threads other than ourselves to wait for */
+    int                 barrnbr;
+
+    do {                                          /* Spin-lock until all slave threads have exited critical section */
+      pthread_mutex_lock (&contptr->lockdat);
+      barrnbr = contptr->barrnbr;
+      pthread_mutex_unlock (&contptr->lockdat);
+    } while (barrnbr != thrdnbr);
+  }
+
+  pthread_cond_destroy  (&contptr->conddat);      /* Destroy critical section features */
+  pthread_mutex_destroy (&contptr->lockdat);
 }
 
 /* This routine frees the given thread context
@@ -225,11 +260,13 @@ int
 threadContextBarrier (
 ThreadContext * const       contptr)
 {
+  int                 thrdnbr;
   int                 barrnbr;
   unsigned int        bainnum;
   int                 o;
 
-  if (contptr->thrdnbr == 1)                      /* If thread system not started, return immediately */
+  thrdnbr = contptr->thrdnbr;                     /* Read non-volatile thread number                  */
+  if (thrdnbr == 1)                               /* If thread system not started, return immediately */
     return (PTHREAD_BARRIER_SERIAL_THREAD);
 
   pthread_mutex_lock (&contptr->lockdat);
@@ -239,7 +276,7 @@ ThreadContext * const       contptr)
 
   o = 0;                                          /* Assume thread will not be the last one */
 
-  if (barrnbr == contptr->thrdnbr) {              /* If last thread         */
+  if (barrnbr == thrdnbr) {                       /* If last thread         */
     contptr->barrnbr = 0;                         /* Reset barrier counters */
     contptr->bainnum = bainnum + 1;
     pthread_cond_broadcast (&contptr->conddat);   /* Wake-up all sleeping threads      */
@@ -247,6 +284,7 @@ ThreadContext * const       contptr)
   }
   else {                                          /* Not last thread         */
     contptr->barrnbr = barrnbr;                   /* One more thread blocked */
+
     do
       pthread_cond_wait (&contptr->conddat, &contptr->lockdat);
     while (contptr->bainnum == bainnum);
@@ -255,6 +293,52 @@ ThreadContext * const       contptr)
   pthread_mutex_unlock (&contptr->lockdat);
 
   return (o);
+}
+
+/* This routine performs a specific start-up
+** barrier for the (already) launched threads
+** of the given thread context. It differs
+** from the standard version in that the number
+** of threads to wait for may be reduced anytime
+** because of thread launch abort.
+** It returns:
+** - 0   : thread is not the last thread.
+** - !0  : thread is the last thread.
+*/
+
+static
+void
+threadWaitBarrier1 (
+ThreadContext * const       contptr)
+{
+  int                 barrnbr;
+  unsigned int        bainnum;
+
+  pthread_mutex_lock (&contptr->lockdat);
+
+  barrnbr = contptr->barrnbr + 1;
+  bainnum = contptr->bainnum;
+
+  if (barrnbr == contptr->thrdnbr) {              /* If last thread         */
+    contptr->barrnbr = 0;                         /* Reset barrier counters */
+    contptr->bainnum = bainnum + 1;
+    pthread_cond_broadcast (&contptr->conddat);   /* Wake-up all sleeping threads */
+  }
+  else {                                          /* Not last thread         */
+    contptr->barrnbr = barrnbr;                   /* One more thread blocked */
+
+    do {
+      pthread_cond_wait (&contptr->conddat, &contptr->lockdat);
+
+      if (barrnbr == contptr->thrdnbr) {          /* If happens to be the last thread after all   */
+        contptr->barrnbr = 0;                     /* Reset barrier counters                       */
+        contptr->bainnum = bainnum + 1;           /* Will exit loop after waking-up other threads */
+        pthread_cond_broadcast (&contptr->conddat); /* Wake-up all sleeping threads               */
+      }
+    } while (contptr->bainnum == bainnum);
+  }
+
+  pthread_mutex_unlock (&contptr->lockdat);
 }
 
 /* This routine performs a specific barrier on
@@ -267,7 +351,7 @@ ThreadContext * const       contptr)
 
 static inline
 void
-threadWaitBarrier (
+threadWaitBarrier2 (
 ThreadContext * const       contptr)
 {
   int                 barrnbr;
@@ -290,6 +374,7 @@ ThreadContext * const       contptr)
   }
   else {                                          /* Not last thread         */
     contptr->barrnbr = barrnbr;                   /* One more thread blocked */
+
     do
       pthread_cond_wait (&contptr->conddat, &contptr->lockdat);
     while (contptr->bainnum == bainnum);
@@ -314,7 +399,7 @@ ThreadDescriptor * const    thrdptr)              /* Initial thread descriptor; 
 
   thrddat = *thrdptr;                             /* Make local copy of thread descriptor before barrier */
 
-  threadContextBarrier (thrddat.contptr);         /* Wait for all threads to complete initialization */
+  threadWaitBarrier1 (thrddat.contptr);           /* Wait for all threads to complete initialization with a possibly changing number of active threads */
 
   while (1) {
     pthread_mutex_lock (&thrddat.contptr->lockdat);
@@ -327,7 +412,7 @@ ThreadDescriptor * const    thrdptr)              /* Initial thread descriptor; 
 
     thrddat.contptr->funcptr (&thrddat, (void *) thrddat.contptr->paraptr); /* Call routine */
 
-    threadWaitBarrier (thrddat.contptr);          /* Special barrier to reset to wait state */
+    threadWaitBarrier2 (thrddat.contptr);         /* Special barrier to reset to wait state */
   }
 
 #ifdef COMMON_DEBUG
@@ -374,7 +459,7 @@ void * const                paraptr)              /* Function parameters */
 
   funcptr (&thrddat, paraptr);                    /* Run function along with other threads */
 
-  threadWaitBarrier (contptr);                    /* Special barrier to reset to wait state */
+  threadWaitBarrier2 (contptr);                   /* Special barrier to reset to wait state */
 }
 
 /* This routine performs a synchronous
