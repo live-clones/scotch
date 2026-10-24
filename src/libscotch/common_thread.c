@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 04 jul 2012     **/
 /**                                 to   : 27 apr 2015     **/
 /**                # Version 7.0  : from : 03 jun 2018     **/
-/**                                 to   : 13 oct 2026     **/
+/**                                 to   : 24 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -137,7 +137,7 @@ const int * const           coretab)
   for (thrdnum = 1; thrdnum < thrdnbr; thrdnum ++) { /* Launch threads from 1 to (thrdnbr - 1) */
     desctab[thrdnum].contptr = contptr;
     desctab[thrdnum].thrdnum = thrdnum;
-    corenum = (coretab != NULL) ? (coretab[thrdnum] % corenbr) : threadProcessCoreNum (contptr, thrdnum);
+    corenum = threadProcessCoreNum (contptr, (coretab != NULL) ? coretab[thrdnum] : thrdnum);
 
     if (threadCreate (&desctab[thrdnum], thrdnum, corenum) != 0) {
       errorPrint ("threadContextInit: cannot create thread (%d)", thrdnum);
@@ -148,7 +148,7 @@ const int * const           coretab)
   }
   desctab[0].contptr = contptr;
   desctab[0].thrdnum = 0;
-  corenum = (coretab != NULL) ? (coretab[0] % corenbr) : threadProcessCoreNum (contptr, 0);
+  corenum = threadProcessCoreNum (contptr, (coretab != NULL) ? coretab[0] : 0);
   threadCreate (&desctab[0], 0, corenum);         /* Set affinity of local thread (slaves use saved main thread mask) */
 
   threadContextBarrier (contptr);                 /* Ensure all slave threads have started before cleaning-up resources */
@@ -833,12 +833,12 @@ ThreadContext * const       contptr,
 int                         thrdnum)
 {
   int                 corenum;
-#ifdef COMMON_PTHREAD_AFFINITY_LINUX
   int                 corenbr;
 
-  corenbr  = CPU_COUNT (&contptr->savedat.cpusdat);
+  corenbr  = threadProcessCoreNbr (contptr);
   thrdnum %= corenbr;                             /* Round-robin on thread allocation */
 
+#ifdef COMMON_PTHREAD_AFFINITY_LINUX
   for (corenum = 0; thrdnum >= 0; corenum ++) {   /* For all potential cores       */
     if (CPU_ISSET (corenum, &contptr->savedat.cpusdat)) { /* If core is available  */
       if (thrdnum <= 0)                           /* And it is the one we want     */
