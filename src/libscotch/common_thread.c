@@ -402,9 +402,9 @@ const void * const              globptr)          /* Global data for reduction  
   int                 thrdnsk;                    /* Rank of thread in skewed reduction tree */
   int                 thrdmsk;
 
-  ThreadContext * const     contptr = thrdptr->contptr; /* Fast accesses */
-  const int                 thrdnbr = contptr->thrdnbr;
-  const int                 thrdnum = thrdptr->thrdnum;
+  ThreadContext * const contptr = thrdptr->contptr; /* Fast accesses */
+  const int             thrdnbr = contptr->thrdnbr;
+  const int             thrdnum = thrdptr->thrdnum;
 
 #ifdef COMMON_DEBUG
   if ((rootnum < 0) || (rootnum >= thrdnbr)) {
@@ -450,9 +450,9 @@ ThreadReduceFunc const          redfptr,          /* Pointer to reduction routin
 const int                       rootnum,          /* Root of reduction             */
 const void * const              globptr)          /* Global data for reduction     */
 {
-  ThreadContext * const     contptr = thrdptr->contptr; /* Fast accesses */
-  const int                 thrdnbr = contptr->thrdnbr;
-  const int                 thrdnum = thrdptr->thrdnum;
+  ThreadContext * const contptr = thrdptr->contptr; /* Fast accesses */
+  const int             thrdnbr = contptr->thrdnbr;
+  const int             thrdnum = thrdptr->thrdnum;
 
 #ifdef COMMON_DEBUG
   if ((rootnum < 0) || (rootnum >= thrdnbr)) {
@@ -507,9 +507,9 @@ const void * const              globptr)          /* Global data for reduction  
   int                 thrdmsk;                    /* Thread number skew mask     */
   int                 phasnum;                    /* Phase number                */
 
-  ThreadContext * const     contptr = thrdptr->contptr; /* Fast accesses */
-  const int                 thrdnbr = contptr->thrdnbr;
-  const int                 thrdnum = thrdptr->thrdnum;
+  ThreadContext * const contptr = thrdptr->contptr; /* Fast accesses */
+  const int             thrdnbr = contptr->thrdnbr;
+  const int             thrdnum = thrdptr->thrdnum;
 
   if (thrdnbr <= 1)                               /* If thread system not started, nothing to do */
     return;
@@ -552,9 +552,9 @@ const void * const              globptr)          /* Global data for reduction  
   byte *              cellptr;                    /* Pointer to local data block */
   int                 thrdtmp;
 
-  ThreadContext * const     contptr = thrdptr->contptr; /* Fast accesses */
-  const int                 thrdnbr = contptr->thrdnbr;
-  const int                 thrdnum = thrdptr->thrdnum;
+  ThreadContext * const contptr = thrdptr->contptr; /* Fast accesses */
+  const int             thrdnbr = contptr->thrdnbr;
+  const int             thrdnum = thrdptr->thrdnum;
 
   if (thrdnbr <= 1)                               /* If thread system not started, nothing to do */
     return;
