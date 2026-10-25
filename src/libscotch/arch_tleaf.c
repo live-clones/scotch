@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010-2012,2015,2018,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2010-2012,2015,2018,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -66,7 +66,7 @@
 /**                # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 03 may 2019     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 17 jan 2023     **/
+/**                                 to   : 25 oct 2026     **/
 /**                                                        **/
 /**   NOTES      : # The ltleaf architecture was proposed  **/
 /**                  by Emmanuel Jeannot and Francois      **/
@@ -101,7 +101,7 @@ archTleafArchLoad (
 ArchTleaf * restrict const  archptr,
 FILE * restrict const       stream)
 {
-  Anum                sizeval;
+  Anum                archsiz;
   Anum                levlnum;
 
 #ifdef SCOTCH_DEBUG_ARCH1
@@ -112,7 +112,8 @@ FILE * restrict const       stream)
   }
 #endif /* SCOTCH_DEBUG_ARCH1 */
 
-  if (intLoad (stream, &archptr->levlnbr) != 1) {
+  if ((intLoad (stream, &archptr->levlnbr) != 1) ||
+      (archptr->levlnbr < 1)) {
     errorPrint ("archTleafArchLoad: bad input (1)");
     return (1);
   }
@@ -125,17 +126,26 @@ FILE * restrict const       stream)
   archptr->linktab[-1] = 0;                       /* Dummy slot for for level-0 communication */
   archptr->permtab     = NULL;                    /* Assume no permutation array              */
 
-  for (levlnum = 0, sizeval = 1; levlnum < archptr->levlnbr; levlnum ++) {
+  for (levlnum = 0; levlnum < archptr->levlnbr; levlnum ++) {
     if ((intLoad (stream, &archptr->sizetab[levlnum]) != 1) ||
         (intLoad (stream, &archptr->linktab[levlnum]) != 1) ||
         (archptr->sizetab[levlnum] < 2)                     ||
         (archptr->linktab[levlnum] < 1)) {
       errorPrint ("archTleafArchLoad: bad input (2)");
+      memFree    (archptr->sizetab);
       return (1);
     }
-    sizeval *= archptr->sizetab[levlnum];
   }
-  archptr->termnbr = sizeval;
+
+  for (levlnum = 0, archsiz = 1; levlnum < archptr->levlnbr; levlnum ++) {
+    if ((archsiz * archptr->sizetab[levlnum]) < archsiz) {
+      errorPrint ("archTleafArchLoad: invalid architecture size");
+      memFree    (archptr->sizetab);
+      return (1);
+    }
+    archsiz *= archptr->sizetab[levlnum];
+  }
+  archptr->termnbr = archsiz;
 
   return (0);
 }
@@ -684,12 +694,13 @@ FILE * restrict const       stream)
     return (1);
 
   if ((intLoad (stream, &archptr->permnbr) != 1) ||
-      (archptr->permnbr <= 0)) {
+      (archptr->permnbr < 1)) {
     errorPrint ("archLtleafArchLoad: bad input (1)");
-    return (1);
+fail:
+    memFree (archptr->sizetab);
+    return  (1);
   }
 
-#ifdef SCOTCH_DEBUG_ARCH2
   if (archptr->permnbr != 1) {                    /* Valid empty permutation is of size 1 */
     Anum                levlnum;
     Anum                sizeval;
@@ -698,41 +709,32 @@ FILE * restrict const       stream)
          sizeval != archptr->permnbr; levlnum --, sizeval *= archptr->sizetab[levlnum]) {
       if (levlnum < 0) {
         errorPrint ("archLtleafArchLoad: permutation size does not match level boundaries");
-        return (1);
+        goto fail;
       }
     }
   }
-#endif /* SCOTCH_DEBUG_ARCH2 */
 
   if ((archptr->permtab = memAlloc (archptr->permnbr * 2 * sizeof (Anum))) == NULL) { /* TRICK: space for peritab too */
     errorPrint ("archLtleafArchLoad: out of memory");
-    return (1);
+    goto fail;
   }
+  archptr->peritab = archptr->permtab + archptr->permnbr;
 
+  memSet (archptr->peritab, ~0, archptr->permnbr * sizeof (Anum)); /* Set array to search for duplicates */
   for (permnum = 0; permnum < archptr->permnbr; permnum ++) {
-#ifdef SCOTCH_DEBUG_ARCH2
-    Anum                permtmp;
-#endif /* SCOTCH_DEBUG_ARCH2 */
-
     if ((intLoad (stream, &archptr->permtab[permnum]) != 1) ||
         (archptr->permtab[permnum] < 0)                     ||
         (archptr->permtab[permnum] >= archptr->permnbr)) {
       errorPrint ("archLtleafArchLoad: bad input (2)");
-      return (1);
+      goto fail;
     }
-#ifdef SCOTCH_DEBUG_ARCH2
-    for (permtmp = 0; permtmp < permnum; permtmp ++) {
-      if (archptr->permtab[permtmp] == archptr->permtab[permnum]) {
-        errorPrint ("archLtleafArchLoad: duplicate permutation index");
-        return (1);
-      }
-    }
-#endif /* SCOTCH_DEBUG_ARCH2 */
-  }
 
-  archptr->peritab = archptr->permtab + archptr->permnbr;
-  for (permnum = 0; permnum < archptr->permnbr; permnum ++) /* Build inverse permutation */
+    if (archptr->peritab[archptr->permtab[permnum]] != ~0) { /* Check and build inverse permutation */
+      errorPrint ("archLtleafArchLoad: duplicate permutation index");
+      goto fail;
+    }
     archptr->peritab[archptr->permtab[permnum]] = permnum;
+  }
 
   return (0);
 }

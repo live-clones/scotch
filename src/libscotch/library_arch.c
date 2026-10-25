@@ -57,7 +57,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 19 oct 2026     **/
+/**                                 to   : 25 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -541,12 +541,16 @@ const SCOTCH_Num * const    sizetab,              /*+ Size array, by increasing 
 const SCOTCH_Num * const    linktab)              /*+ Link cost array, by increasing level number +*/
 {
   Anum                levlnum;
-  Anum                sizeval;
+  Anum                archsiz;
   Arch *              tgtarchptr;
   ArchTleaf *         tgtarchdatptr;
 
   if (sizeof (SCOTCH_Num) != sizeof (Gnum)) {
     errorPrint (STRINGIFY (SCOTCH_archTleaf) ": internal error");
+    return (1);
+  }
+  if (levlnbr < 1) {
+    errorPrint (STRINGIFY (SCOTCH_archTleaf) ": invalid number of levels");
     return (1);
   }
 
@@ -564,12 +568,24 @@ const SCOTCH_Num * const    linktab)              /*+ Link cost array, by increa
   tgtarchdatptr->linktab[-1] = 0;                 /* TRICK: Dummy slot for for level-0 communication */
   tgtarchdatptr->permtab     = NULL;              /* Assume no permutation array                     */
 
-  for (levlnum = 0, sizeval = 1; levlnum < tgtarchdatptr->levlnbr; levlnum ++) {
+  for (levlnum = 0, archsiz = 1; levlnum < tgtarchdatptr->levlnbr; levlnum ++) {
     tgtarchdatptr->sizetab[levlnum] = sizetab[levlnum];
     tgtarchdatptr->linktab[levlnum] = linktab[levlnum];
-    sizeval *= tgtarchdatptr->sizetab[levlnum];
+
+    if ((tgtarchdatptr->sizetab[levlnum] < 2) ||
+        (tgtarchdatptr->linktab[levlnum] < 1)) {
+      errorPrint (STRINGIFY (SCOTCH_archTleaf) ": invalid level data");
+      memFree    (tgtarchdatptr->sizetab);
+      return (1);
+    }
+    if ((archsiz * tgtarchdatptr->sizetab[levlnum]) < archsiz) {
+      errorPrint (STRINGIFY (SCOTCH_archTleaf) ": invalid architecture size");
+      memFree    (tgtarchdatptr->sizetab);
+      return (1);
+    }
+    archsiz *= tgtarchdatptr->sizetab[levlnum];
   }
-  tgtarchdatptr->termnbr = sizeval;
+  tgtarchdatptr->termnbr = archsiz;
 
   return (0);
 }
@@ -604,10 +620,25 @@ const SCOTCH_Num * const    permtab)              /*+ Permutation array         
   tgtarchdatptr->permnbr = (Anum) permnbr;
   tgtarchdatptr->peritab = tgtarchdatptr->permtab + permnbr;
 
-  for (permnum = 0; permnum < tgtarchdatptr->permnbr; permnum ++)
+  memSet (tgtarchdatptr->peritab, ~0, tgtarchdatptr->permnbr * sizeof (Anum)); /* Set array to search for duplicates */
+  for (permnum = 0; permnum < tgtarchdatptr->permnbr; permnum ++) {
     tgtarchdatptr->permtab[permnum] = permtab[permnum];
-  for (permnum = 0; permnum < tgtarchdatptr->permnbr; permnum ++) /* Build inverse permutation */
+
+    if ((tgtarchdatptr->permtab[permnum] < 0) ||
+        (tgtarchdatptr->permtab[permnum] >= tgtarchdatptr->permnbr)) {
+      errorPrint (STRINGIFY (SCOTCH_archLtleaf) ": invalid permutation index");
+      memFree    (tgtarchdatptr->permtab);
+      return (1);
+    }
+  }
+  for (permnum = 0; permnum < tgtarchdatptr->permnbr; permnum ++) { /* Build inverse permutation      */
+    if (tgtarchdatptr->peritab[tgtarchdatptr->permtab[permnum]] != ~0) { /* Check inverse permutation */
+      errorPrint (STRINGIFY (SCOTCH_archLtleaf) ": duplicate permutation index");
+      memFree    (tgtarchdatptr->permtab);
+      return (1);
+    }
     tgtarchdatptr->peritab[tgtarchdatptr->permtab[permnum]] = permnum;
+  }
 
   return (0);
 }
