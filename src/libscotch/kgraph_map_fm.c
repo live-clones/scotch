@@ -340,7 +340,7 @@ Gnum * const                                chektab)
     edgenbr = 0;
     domnlst = -1;                                 /* Invalid domnain to recompute distance                         */
     memSet (edlosumtab, 0, grafptr->m.domnnbr * 3 * sizeof(Gnum)); /* Reset edlosumtab, edgenbrtab and commgaintab */
-    for (edgenum = verttax[vertnum];              /* For all neighbors */
+    for (edgenum = verttax[vertnum];              /* For all neighbors                                             */
          edgenum < vendtax[vertnum]; edgenum ++) {
       Gnum                vertend;
       Anum                domnend;
@@ -412,8 +412,8 @@ Gnum * const                                chektab)
         }
 
         edloval *= grafptr->r.crloval;
-        commgaintab[domncur] += edloval        /* Add edge contribution to target domain */
-                              * archDomDist (grafptr->m.archptr, &grafptr->m.domntab[domncur], &grafptr->m.domntab[domnend]);
+        commgaintab[domncur] += edloval *         /* Add edge contribution to target domain */
+                                archDomDist (grafptr->m.archptr, &grafptr->m.domntab[domncur], &grafptr->m.domntab[domnend]);
       }
       if (domnflg == 0) {
         errorPrint ("kgraphMapFmCheck: extra link for migration of vertex %d to domain %d", vexxtab[vexxidx].vertnum, domncur);
@@ -1099,7 +1099,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
     }
   }
   memSet (vexxtab, ~0, hashsiz * sizeof (KgraphMapFmVertex)); /* Set all vertex numbers to ~0 */
-  memSet (edxxtab, ~0, edxxsiz * sizeof (KgraphMapFmEdge));   /* Set all edge numbers to ~0   */
+  memSet (edxxtab, ~0, edxxsiz * sizeof (KgraphMapFmEdge)); /* Set all edge numbers to ~0     */
 
   hashnbr = grafptr->fronnbr;
   while (hashnbr >= hashmax) {
