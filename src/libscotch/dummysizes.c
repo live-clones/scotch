@@ -191,15 +191,17 @@ char *                      argv[])
 
   suffptr = "";                                   /* No suffix */
 
-  for (i = 0; i < C_FILENBR; i ++)                /* Set default stream pointers */
+  for (i = 0; i < C_FILENBR; i ++) {              /* Set default stream pointers */
     C_fileTab[i].fileptr = ((C_fileTab[i].flagval & FILEMODE) == FILEMODER) ? stdin : stdout;
+    C_fileTab[i].nameptr = "-";
+  }
   for (i = 1; i < argc; i ++) {                   /* Loop for all option codes */
     if ((argv[i][0] != '+') &&                    /* If found a file name      */
         ((argv[i][0] != '-') || (argv[i][1] == '\0'))) {
       if (C_fileNum < C_FILEARGNBR)               /* A file name has been given */
         C_fileTab[C_fileNum ++].nameptr = argv[i];
       else {
-        fprintf (stderr, "dummysizes: ERROR: main: too many file names given");
+        fprintf (stderr, "dummysizes: ERROR: main: too many file names given\n");
         exit    (EXIT_FAILURE);
       }
     }
@@ -219,17 +221,17 @@ char *                      argv[])
           fprintf (stderr, "This software is libre/free software under CeCILL-C -- see the user's manual for more information\n");
           return  (0);
         default :
-          fprintf (stderr, "dummysizes: ERROR: main: unprocessed option (\"%s\")", argv[i]);
+          fprintf (stderr, "dummysizes: ERROR: main: unprocessed option (\"%s\")\n", argv[i]);
           exit    (EXIT_FAILURE);
       }
     }
   }
 
   for (i = 0; i < C_FILENBR; i ++) {              /* For all file names     */
-    if ((C_fileTab[i].nameptr[0] != '-') ||       /* If not standard stream */
+    if ((C_fileTab[i].nameptr[0] != '-') &&       /* If not standard stream */
         (C_fileTab[i].nameptr[1] != '\0')) {
       if ((C_fileTab[i].fileptr = fopen (C_fileTab[i].nameptr, ((C_fileTab[i].flagval & FILEMODE) == FILEMODER) ? "r" : "w")) == NULL) { /* Open the file */
-          fprintf (stderr, "dummysizes: ERROR: main: cannot open file (%d)", i);
+          fprintf (stderr, "dummysizes: ERROR: main: cannot open file (%d)\n", i);
           exit    (EXIT_FAILURE);
       }
     }
