@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010,2016,2018,2019,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2010,2016,2018,2019,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 04 aug 2016     **/
 /**                                 to   : 27 aug 2019     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 31 jul 2024     **/
+/**                                 to   : 26 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -234,6 +234,7 @@ const char * const          dataptr)              /* Tag value        */
     }
     if (c == EOF) {
       errorPrint ("graphGeomLoadHabo: bad input (6)");
+fail:
       graphFree  (grafptr);
       return (1);
     }
@@ -241,8 +242,7 @@ const char * const          dataptr)              /* Tag value        */
   }
   if (habcoltab[habcolnbr] != (Gnum) habnzrnbr + 1) {
     errorPrint ("graphGeomLoadHabo: bad input (7)");
-    graphFree  (grafptr);
-    return (1);
+    goto fail;
   }
 
   memSet (grafptr->vendtax, 0, habcolnbr * sizeof (Gnum)); /* Here, vendtax = verttab */
@@ -271,8 +271,11 @@ const char * const          dataptr)              /* Tag value        */
       }
       if (c == EOF) {
         errorPrint ("graphGeomLoadHabo: bad input (8)");
-        graphFree  (grafptr);
-        return (1);
+        goto fail;
+      }
+      if (habnzrval < grafptr->baseval || habnzrval > grafptr->vertnnd) {
+        errorPrint ("graphGeomLoadHabo: bad input (9)");
+        goto fail;
       }
       habnzrtab[habnzrnum] = habnzrval;
       if (habnzrval != vertnum) {                 /* If not loop edge      */
@@ -311,8 +314,7 @@ const char * const          dataptr)              /* Tag value        */
 
   if ((hashtab = (GraphGeomHaboHash *) memAlloc ((hashmsk + 1) * sizeof (GraphGeomHaboHash))) == NULL) {
     errorPrint ("graphGeomLoadHabo: out of memory (2)");
-    graphFree  (grafptr);
-    return (1);
+    goto fail;
   }
   memSet (hashtab, ~0, (hashmsk + 1) * sizeof (GraphGeomHaboHash)); /* Pre-set hash table */
 
@@ -351,8 +353,7 @@ const char * const          dataptr)              /* Tag value        */
 #ifdef SCOTCH_DEBUG_GRAPH2
   if (graphCheck (grafptr) != 0) {                /* Check graph consistency */
     errorPrint ("graphGeomLoadHabo: internal error");
-    graphFree  (grafptr);
-    return (1);
+    goto fail;
   }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
