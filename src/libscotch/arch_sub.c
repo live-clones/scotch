@@ -1,4 +1,4 @@
-/* Copyright 2015,2016,2018,2019,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2015,2016,2018,2019,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 13 mar 2015     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 10 sep 2024     **/
+/**                                 to   : 27 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -88,7 +88,8 @@ FILE * restrict const       stream)
   }
 #endif /* SCOTCH_DEBUG_ARCH1 */
 
-  if (intLoad (stream, &termnbr) != 1) {
+  if ((intLoad (stream, &termnbr) != 1) ||
+      (termnbr < 0)) {
     errorPrint ("archSubArchLoad: bad input (1)");
     return (1);
   }
@@ -99,26 +100,26 @@ FILE * restrict const       stream)
   }
 
   for (termnum = 0; termnum < termnbr; termnum ++) {
-    if (intLoad (stream, &termtab[termnum]) != 1) {
+    if ((intLoad (stream, &termtab[termnum]) != 1) ||
+        (termtab[termnum] < 0)) {
       errorPrint ("archSubArchLoad: bad input (2)");
-      memFree    (termtab);
-      return (1);
+fail:
+      memFree (termtab);
+      return  (1);
     }
   }
 
   if ((orgarchptr = memAlloc (sizeof (Arch))) == NULL) {
     errorPrint ("archSubArchLoad: out of memory (2)");
-    memFree    (termtab);
-    return (1);
+    goto fail;
   }
 
-  o = archLoad (orgarchptr, stream);
-  if (o == 0)
-    o = archSubArchBuild (subarchptr, orgarchptr, termnbr, termtab);
-  if (o != 0) {
-    archExit (orgarchptr);
-    memFree  (orgarchptr);
+  if (archLoad (orgarchptr, stream) != 0) {
+    memFree (orgarchptr);
+    goto fail;
   }
+
+  o = archSubArchBuild (subarchptr, orgarchptr, termnbr, termtab); /* Build sob-architecture from original architecture */
 
   memFree (termtab);
 
@@ -191,11 +192,14 @@ ArchSub * const             archptr)
 #endif /* SCOTCH_DEBUG_ARCH1 */
 
   if ((archArch (archptr)->flagval & ARCHFREE) != 0) { /* If sub-architecture needs to be freed too */
-    archFree (archptr->archptr);
-    memFree  (archptr->archptr);
+    if (archptr->archptr != NULL) {
+      archFree (archptr->archptr);
+      memFree  (archptr->archptr);
+    }
   }
 
-  memFree (archptr->termtab);                     /* Free group leader */
+  if (archptr->termtab != NULL)
+    memFree (archptr->termtab);                   /* Free group leader */
 
   return (0);
 }
@@ -360,8 +364,8 @@ int
 archSubArchBuild (
 ArchSub * const             subarchptr,
 Arch * const                orgarchptr,
-const Anum                  vnumnbr,              /* Number of terminal domains in sub-architecture */
-const Anum * const          vnumtab)              /* Ordered list of remaining terminal numbers     */
+const Anum                  vnumnbr,              /*+ Number of terminal domains in sub-architecture +*/
+const Anum * const          vnumtab)              /*+ Ordered list of remaining terminal numbers     +*/
 {
   Anum                    orgtermnbr;             /* Number of terminals in original graph */
   Anum                    orgtermnum;
@@ -374,9 +378,9 @@ const Anum * const          vnumtab)              /* Ordered list of remaining t
   ArchSubData * restrict  domntab;
   Anum                    domnnbr;                /* Number of domains                     */
   Anum                    vnumnum;
-#ifdef SCOTCH_DEBUG_ARCH1
   const char *            messptr;                /* Pointer to error message              */
-#endif /* SCOTCH_DEBUG_ARCH1 */
+
+  subarchptr->archptr = orgarchptr;               /* Make sure original architecture is freed in case of error */
 
   if ((orgarchptr->clasptr->flagval & ARCHVAR) != 0) {
     errorPrint ("archSubArchBuild: variable-sized architectures not supported");
@@ -389,15 +393,12 @@ const Anum * const          vnumtab)              /* Ordered list of remaining t
 
   archDomFrst (orgarchptr, &orgdomndat);          /* Get number of terminal domains in original architecture */
   orgtermnbr = archDomSize (orgarchptr, &orgdomndat);
-
-#ifdef SCOTCH_DEBUG_ARCH1
   if ((vnumnbr < 0) || (vnumnbr > orgtermnbr)) {
-    errorPrint ("archSubArchBuild: invalid number of terminal domains");
+    errorPrint ("archSubArchBuild: invalid parameters");
     return (2);
   }
-  messptr = NULL;
-#endif /* SCOTCH_DEBUG_ARCH1 */
 
+  messptr = NULL;
   domnnbr = 2 * vnumnbr - 1;
   if (memAllocGroup ((void **) (void *)
                      &termtab, (size_t) (vnumnbr * sizeof (ArchSubTerm)),
@@ -420,7 +421,6 @@ const Anum * const          vnumtab)              /* Ordered list of remaining t
 
   treetab ++;                                     /* TRICK: Hide first slot */
 
-  subarchptr->archptr = orgarchptr;
   subarchptr->termnbr = vnumnbr;
   subarchptr->termtab = termtab;
   subarchptr->domnnbr = domnnbr;
@@ -437,36 +437,24 @@ const Anum * const          vnumtab)              /* Ordered list of remaining t
 
   for (vnumnum = 0; vnumnum < vnumnbr; vnumnum ++) { /* For all kept terminal numbers         */
     Anum                orgtermnum;               /* Terminal number in original architecture */
-#ifdef SCOTCH_DEBUG_ARCH2
-    int                 o;
-#endif /* SCOTCH_DEBUG_ARCH2 */
 
     orgtermnum = vnumtab[vnumnum];
-#ifdef SCOTCH_DEBUG_ARCH1
     if ((orgtermnum < 0) || (orgtermnum >= orgtermnbr))
       messptr = "archSubArchBuild: invalid vertex number in vertex list";
     else if (treetab[orgtermnum].domnsiz != 0)
       messptr = "archSubArchBuild: duplicate vertex number in vertex list";
     if (messptr != NULL) {
       errorPrint (messptr);
+fail1:
       orgarchptr->clasptr->matchExit (&matcdat);  /* Free matching structure */
       memFree (treetab - 1);
       memFree (termtab);
       return  (2);
     }
-#endif /* SCOTCH_DEBUG_ARCH1 */
-#ifdef SCOTCH_DEBUG_ARCH2
-    o =
-#endif /* SCOTCH_DEBUG_ARCH2 */
-    archDomTerm (orgarchptr, &orgdomndat, orgtermnum);
-#ifdef SCOTCH_DEBUG_ARCH2
-    if (o != 0) {
+    if (archDomTerm (orgarchptr, &orgdomndat, orgtermnum) != 0) {
       errorPrint ("archSubArchBuild: internal error (1)");
-      memFree    (treetab - 1);
-      memFree    (termtab);
-      return (2);
+      goto fail1;
     }
-#endif /* SCOTCH_DEBUG_ARCH2 */
     termtab[vnumnum].termnum = vnumtab[vnumnum];  /* Record number of original terminal number */
 
     treetab[orgtermnum].domnsiz = 1;              /* Here lies one terminal vertex */
@@ -481,20 +469,18 @@ const Anum * const          vnumtab)              /* Ordered list of remaining t
 
   if (rootptr == NULL) {
     errorPrint ("archSubArchBuild: cannot create sub-architecture (1)");
-    memFree    (treetab - 1);
-    return (2);
+fail2:
+    memFree (treetab - 1);
+    return  (2);
   }
-#ifdef SCOTCH_DEBUG_ARCH2
   if (rootptr->domnsiz != vnumnbr) {
     errorPrint ("archSubArchBuild: internal error (2)");
-    return (2);
+    goto fail2;
   }
-#endif /* SCOTCH_DEBUG_ARCH2 */
 
   if (archSubArchBuild3 (domntab, termtab, rootptr, 1, 0) != domnnbr) {
     errorPrint ("archSubArchBuild: cannot create sub-architecture (2)");
-    memFree    (treetab - 1);
-    return (2);
+    goto fail2;
   }
   domntab[0].dfatidx = -1;                        /* Set index of root father as -1 */
 
