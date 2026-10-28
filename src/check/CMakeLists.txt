@@ -157,7 +157,6 @@ add_test_scotch(test_fibo 1)
 
 if(BUILD_LIBESMUMPS AND NOT USE_SUFFIX)
   add_executable(test_libesmumps test_libesmumps.c)
-  add_dependencies(test_libesmumps esmumps_h)
   set_target_properties(test_libesmumps PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
   target_include_directories(test_libesmumps PRIVATE ${GENERATED_INCLUDE_DIR})
   target_link_libraries(test_libesmumps scotch esmumps scotcherr)

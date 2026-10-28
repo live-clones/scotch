@@ -49,13 +49,12 @@
 #  dummysizes  #
 ################
 
-add_executable(dummysizes dummysizes.c)
+add_executable(dummysizes dummysizes.c ${GENERATED_INCLUDE_DIR}/scotch.h)
 set_target_properties(dummysizes PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 if(BUILD_PTSCOTCH)
-  add_executable(ptdummysizes dummysizes.c)
+  add_executable(ptdummysizes dummysizes.c ${GENERATED_INCLUDE_DIR}/ptscotch.h)
   set_target_properties(ptdummysizes PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
   target_link_libraries(ptdummysizes PRIVATE MPI::MPI_C)
-  add_dependencies(ptdummysizes scotch_h)
   set_target_properties(ptdummysizes PROPERTIES
     COMPILE_FLAGS -DSCOTCH_PTSCOTCH)
 endif()
@@ -70,8 +69,6 @@ add_custom_command(OUTPUT ${GENERATED_INCLUDE_DIR}/scotch.h
   ${CMAKE_CURRENT_SOURCE_DIR}/library.h ${GENERATED_INCLUDE_DIR}/scotch.h DEPENDS dummysizes
   DEPENDS library.h
   COMMENT "Generate scotch.h")
-add_custom_target(scotch_h
-  DEPENDS "${GENERATED_INCLUDE_DIR}/scotch.h")
 
 # Generate scotchf.h
 add_custom_command(OUTPUT ${GENERATED_INCLUDE_DIR}/scotchf.h
@@ -79,8 +76,6 @@ add_custom_command(OUTPUT ${GENERATED_INCLUDE_DIR}/scotchf.h
   ${CMAKE_CURRENT_SOURCE_DIR}/library_f.h ${GENERATED_INCLUDE_DIR}/scotchf.h DEPENDS dummysizes
   DEPENDS library.h
   COMMENT "Generate scotchf.h")
-add_custom_target(scotchf_h
-  DEPENDS "${GENERATED_INCLUDE_DIR}/scotchf.h")
 
 ################
 #  ptscotch.h  #
@@ -91,10 +86,10 @@ if(BUILD_PTSCOTCH)
   add_custom_command(OUTPUT ${GENERATED_INCLUDE_DIR}/ptscotch.h
     COMMAND $<TARGET_FILE:ptdummysizes> "-s${SCOTCH_NAME_SUFFIX}"
     ${CMAKE_CURRENT_SOURCE_DIR}/library_pt.h ${GENERATED_INCLUDE_DIR}/ptscotch.h DEPENDS ptdummysizes
-    DEPENDS library_pt.h scotch_h
+    DEPENDS
+      ${GENERATED_INCLUDE_DIR}/scotch.h
+      library_pt.h
     COMMENT "Generate ptscotch.h")
-  add_custom_target(ptscotch_h
-    DEPENDS ${GENERATED_INCLUDE_DIR}/ptscotch.h)
 
   # Generate ptscotchf.h
   add_custom_command(OUTPUT ${GENERATED_INCLUDE_DIR}/ptscotchf.h
@@ -102,8 +97,6 @@ if(BUILD_PTSCOTCH)
     ${CMAKE_CURRENT_SOURCE_DIR}/library_pt_f.h ${GENERATED_INCLUDE_DIR}/ptscotchf.h DEPENDS ptdummysizes
     DEPENDS library.h
     COMMENT "Generate ptscotchf.h")
-  add_custom_target(ptscotchf_h
-    DEPENDS "${GENERATED_INCLUDE_DIR}/ptscotchf.h")
 endif()
 
 #################
@@ -114,14 +107,13 @@ if (BISON_FOUND)
   # Generate parser_yy.c using Bison
   add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/parser_yy.c ${CMAKE_CURRENT_BINARY_DIR}/parser_ly.h
     COMMAND ${BISON_EXECUTABLE} "-p_SCOTCHyy${SCOTCH_NAME_SUFFIX}" --defines="parser_ly.h" --output="parser_yy.c" ${CMAKE_CURRENT_SOURCE_DIR}/parser_yy.y
-    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/parser_yy.y module.h common.h parser.h parser_yy.h
+    DEPENDS parser_yy.y module.h common.h parser.h parser_yy.h
     COMMENT "Generate parser_yy.c and parser_ly.h using Bison")
 else()
   # use fallback
   add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/parser_yy.c ${CMAKE_CURRENT_BINARY_DIR}/parser_ly.h
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/last_resort/parser_yy.c" "${CMAKE_CURRENT_SOURCE_DIR}/last_resort/parser_ly.h" "${CMAKE_CURRENT_BINARY_DIR}/.")
 endif(BISON_FOUND)
-add_custom_target(parser_yy_c DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/parser_yy.c ${CMAKE_CURRENT_BINARY_DIR}/parser_ly.h)
 
 #################
 #  parser_ll.c  #
@@ -133,16 +125,19 @@ if (FLEX_FOUND)
     ${CMAKE_CURRENT_BINARY_DIR}/parser_lh.h
     COMMAND ${FLEX_EXECUTABLE} "-P_SCOTCHyy${SCOTCH_NAME_SUFFIX}"  "-oparser_ll.c"
     "--header-file=parser_lh.h"
-    ${CMAKE_CURRENT_SOURCE_DIR}/parser_ll.l
-    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/parser_ll.l
-    module.h common.h parser.h parser_ll.h parser_ly.h
+      ${CMAKE_CURRENT_SOURCE_DIR}/parser_ll.l
+    DEPENDS
+      ${CMAKE_CURRENT_BINARY_DIR}/parser_ly.h
+      module.h
+      common.h
+      parser.h
+      parser_ll.h
     COMMENT "Generate parser_ll.c using Flex")
 else()
   # use fallback
   add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/parser_ll.c ${CMAKE_CURRENT_BINARY_DIR}/parser_lh.h
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/last_resort/parser_ll.c" "${CMAKE_CURRENT_SOURCE_DIR}/last_resort/parser_lh.h" "${CMAKE_CURRENT_BINARY_DIR}/.")
 endif(FLEX_FOUND)
-add_custom_target(parser_ll_c DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/parser_ll.c ${CMAKE_CURRENT_BINARY_DIR}/parser_lh.h)
 
 ###############
 #  libScotch  #
@@ -453,6 +448,7 @@ set(SCOTCH_C_SOURCES
   ${CMAKE_CURRENT_BINARY_DIR}/parser_yy.c
   parser_yy.h
   ${GENERATED_INCLUDE_DIR}/scotch.h
+  ${GENERATED_INCLUDE_DIR}/scotchf.h
   vgraph.c
   vgraph.h
   vgraph_check.c
@@ -517,7 +513,6 @@ add_library(scotch
 add_library(SCOTCH::scotch ALIAS scotch)
 set_target_properties(scotch PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
   SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
-add_dependencies(scotch parser_yy_c parser_ll_c)
 
 # scotcherr lib
 if(NOT "${LIBSCOTCHERR}" STREQUAL "")
@@ -576,13 +571,7 @@ if(Threads_FOUND)
   target_link_libraries(scotch PRIVATE Threads::Threads ${THREADS_PTHREADS_WIN32_LIBRARY})
 endif()
 
-# Include files
-add_dependencies(scotch scotch_h scotchf_h)
-if(BUILD_PTSCOTCH)
-  add_dependencies(scotch ptscotch_h ptscotchf_h)
-endif()
-
-add_library(scotcherr library_error.c)
+add_library(scotcherr library_error.c ${GENERATED_INCLUDE_DIR}/scotch.h)
 add_library(SCOTCH::scotcherr ALIAS scotcherr)
 set_target_properties(scotcherr PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
   SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
@@ -591,13 +580,11 @@ target_include_directories(scotcherr PUBLIC
   $<BUILD_INTERFACE:${GENERATED_INCLUDE_DIR}>
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-add_dependencies(scotcherr scotch_h)
-
 if(NOT "${LIBSCOTCHERR}" STREQUAL "")
   add_dependencies(scotch ${LIBSCOTCHERR})
 endif()
 
-add_library(scotcherrexit library_error_exit.c)
+add_library(scotcherrexit library_error_exit.c ${GENERATED_INCLUDE_DIR}/scotch.h)
 add_library(SCOTCH::scotcherrexit ALIAS scotcherrexit)
 set_target_properties(scotcherrexit PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
   SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
@@ -606,7 +593,6 @@ target_include_directories(scotcherrexit PUBLIC
   $<BUILD_INTERFACE:${GENERATED_INCLUDE_DIR}>
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-add_dependencies(scotcherrexit scotch_h)
 
 #################
 #  libPTScotch  #
@@ -809,6 +795,7 @@ set(PTSCOTCH_C_SOURCES
   library_dorder.c
   ${GENERATED_INCLUDE_DIR}/scotch.h
   ${GENERATED_INCLUDE_DIR}/ptscotch.h
+  ${GENERATED_INCLUDE_DIR}/ptscotchf.h
   vdgraph.c
   vdgraph.h
   vdgraph_check.c
@@ -845,8 +832,6 @@ if(BUILD_PTSCOTCH)
     $<BUILD_INTERFACE:${GENERATED_INCLUDE_DIR}>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-  add_dependencies(ptscotch ptscotch_h scotch_h)
-
   if(APPLE)
     set_target_properties(ptscotch PROPERTIES LINK_FLAGS "-undefined dynamic_lookup")
   endif()
@@ -856,9 +841,8 @@ if(BUILD_PTSCOTCH)
     target_link_libraries(ptscotch PRIVATE Threads::Threads ${THREADS_PTHREADS_WIN32_LIBRARY})
   endif()
 
-  add_library(ptscotcherr library_error.c)
+  add_library(ptscotcherr library_error.c ${GENERATED_INCLUDE_DIR}/scotch.h ${GENERATED_INCLUDE_DIR}/ptscotch.h)
   add_library(SCOTCH::ptscotcherr ALIAS ptscotcherr)
-
   set_target_properties(ptscotcherr PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
     SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
   target_include_directories(ptscotcherr PUBLIC
@@ -867,9 +851,7 @@ if(BUILD_PTSCOTCH)
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-  add_dependencies(ptscotcherr ptscotch_h scotch_h)
-
-  add_library(ptscotcherrexit library_error_exit.c)
+  add_library(ptscotcherrexit library_error_exit.c ${GENERATED_INCLUDE_DIR}/scotch.h ${GENERATED_INCLUDE_DIR}/ptscotch.h)
   add_library(SCOTCH::ptscotcherrexit ALIAS ptscotcherrexit)
   set_target_properties(ptscotcherrexit PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
     SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
@@ -879,10 +861,8 @@ if(BUILD_PTSCOTCH)
     $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-  add_dependencies(ptscotcherrexit ptscotch_h scotch_h)
   if(NOT "${LIBPTSCOTCHERR}" STREQUAL "")
     target_link_libraries(ptscotch PUBLIC ${LIBPTSCOTCHERR})
-    add_dependencies(ptscotch ${LIBPTSCOTCHERR})
   endif()
 endif()
 

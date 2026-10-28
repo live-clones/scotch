@@ -60,9 +60,6 @@ add_custom_command(OUTPUT ${GENERATED_INCLUDE_DIR}/esmumps.h
   DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/library.h
   COMMENT "Copy esmumps.h to include directory")
 
-add_custom_target(esmumps_h
-  DEPENDS "${GENERATED_INCLUDE_DIR}/esmumps.h")
-
 # libEsMUMPS
 set(esmumps_src
   dof.c
@@ -96,8 +93,6 @@ set(esmumps_headers
 add_library(esmumps ${esmumps_src} ${esmumps_headers})
 add_library(SCOTCH::esmumps ALIAS esmumps)
 
-add_dependencies(esmumps esmumps_h)
-
 set_target_properties(esmumps PROPERTIES PUBLIC_HEADER "${GENERATED_INCLUDE_DIR}/esmumps.h")
 set_target_properties(esmumps PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
   SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
@@ -116,19 +111,15 @@ if(NOT "${LIBSCOTCHERR}" STREQUAL "")
   target_link_libraries(esmumps PRIVATE ${LIBSCOTCHERR})
 endif()
 
-add_dependencies(esmumps scotch_h)
-
 add_executable(test_esmumps test_esmumps.c)
 set_target_properties(test_esmumps PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 target_include_directories(test_esmumps PRIVATE ${GENERATED_INCLUDE_DIR}/)
 target_link_libraries(test_esmumps PRIVATE esmumps scotch scotcherrexit)
-add_dependencies(test_esmumps scotch_h)
 
 add_executable(test_fax test_fax.c)
 set_target_properties(test_fax PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 target_include_directories(test_fax PRIVATE ${GENERATED_INCLUDE_DIR}/)
 target_link_libraries(test_fax PRIVATE esmumps scotch scotcherrexit)
-add_dependencies(test_fax scotch_h)
 
 # libEsMUMPS targets install
 install(EXPORT esmumpsTargets
@@ -168,7 +159,6 @@ if(BUILD_PTSCOTCH)
   if(NOT "${LIBPTSCOTCHERR}" STREQUAL "")
     target_link_libraries(ptesmumps PRIVATE ${LIBPTSCOTCHERR})
   endif()
-  add_dependencies(ptesmumps scotch_h)
 
   # libptesmumps targets install
   install(EXPORT ptesmumpsTargets

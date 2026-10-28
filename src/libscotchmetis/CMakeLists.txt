@@ -58,17 +58,12 @@ add_custom_command(OUTPUT ${GENERATED_INCLUDE_DIR}/metis.h
   DEPENDS library_metis.h
   COMMENT "Generating metis.h")
 
-add_custom_target(metis_h
-  DEPENDS "${GENERATED_INCLUDE_DIR}/metis.h")
-
 # metisf.h
 add_custom_command(OUTPUT ${GENERATED_INCLUDE_DIR}/metisf.h
   COMMAND $<TARGET_FILE:dummysizes> ${CMAKE_CURRENT_SOURCE_DIR}/library_metis_f.h ${GENERATED_INCLUDE_DIR}/metisf.h DEPENDS dummysizes
   DEPENDS library_metis_f.h
   COMMENT "Generating metisf.h")
 
-add_custom_target(metisf_h
-  DEPENDS "${GENERATED_INCLUDE_DIR}/metisf.h")
 
 # libScotchMeTiS
 foreach(version 3 5)
@@ -108,7 +103,6 @@ foreach(version 3 5)
     target_link_libraries(scotchmetisv${version} PRIVATE ${LIBSCOTCHERR})
   endif()
 
-  add_dependencies(scotchmetisv${version} scotch_h metisf_h)
   if(INSTALL_METIS_HEADERS)
     set_target_properties(scotchmetisv${version} PROPERTIES PUBLIC_HEADER "${GENERATED_INCLUDE_DIR}/metis.h;${GENERATED_INCLUDE_DIR}/metisf.h")
   endif()
@@ -154,9 +148,6 @@ if(BUILD_PTSCOTCH)
     DEPENDS library_parmetis.h
     COMMENT "Generating parmetis.h")
 
-  add_custom_target(parmetis_h
-    DEPENDS "${GENERATED_INCLUDE_DIR}/parmetis.h")
-
   # libPTScotchParMeTiS
   foreach(version 3)
     add_library(ptscotchparmetisv${version}
@@ -190,7 +181,6 @@ if(BUILD_PTSCOTCH)
       target_link_libraries(ptscotchparmetisv${version} PRIVATE ${LIBPTSCOTCHERR})
     endif()
 
-    add_dependencies(ptscotchparmetisv${version} ptscotch_h)
     if(INSTALL_METIS_HEADERS)
       set_target_properties(ptscotchparmetisv${version} PROPERTIES PUBLIC_HEADER "${GENERATED_INCLUDE_DIR}/parmetis.h")
     endif()
@@ -224,7 +214,6 @@ if(BUILD_PTSCOTCH)
     endif()
     # adm2dgr
     add_executable(adm2dgr adm2dgr.c adm2dgr.h)
-    add_dependencies(adm2dgr parmetis_h)
     target_link_libraries(adm2dgr PRIVATE ptscotchparmetisv${version} ptscotch scotch ptscotcherr)
     install(TARGETS adm2dgr COMPONENT ptscotch RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
   endforeach(version 3)

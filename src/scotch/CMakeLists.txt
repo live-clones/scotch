@@ -64,7 +64,6 @@ function(add_scotch_exe)
     ${LIBSCOTCH_INCLUDE_DIR}/module.h
     ${GENERATED_INCLUDE_DIR}/scotch.h
     ${LIBSCOTCH_INCLUDE_DIR}/common.h)
-  add_dependencies(${file_we} scotch_h)
   target_include_directories(${file_we} PRIVATE ${GENERATED_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
   target_compile_definitions(${file_we} PUBLIC "SCOTCH_CODENAME=\"${SCOTCH_CODENAME}\"")
   if(Threads_FOUND)
@@ -143,7 +142,6 @@ if(BUILD_PTSCOTCH)
       ${LIBSCOTCH_INCLUDE_DIR}/module.h
       ${LIBSCOTCH_INCLUDE_DIR}/common.h
       ${GENERATED_INCLUDE_DIR}/ptscotch.h)
-    add_dependencies(${file_we} ptscotch_h)
     target_compile_definitions(${file_we} PUBLIC "SCOTCH_CODENAME=\"${SCOTCH_CODENAME}\"")
     if(Threads_FOUND)
       target_compile_definitions(${file_we} PUBLIC SCOTCH_PTHREAD COMMON_PTHREAD)
