@@ -1,4 +1,4 @@
-/* Copyright 2007,2010,2013,2014,2018,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2010,2013,2014,2018,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -54,7 +54,7 @@
 /**                # Version 6.0  : from : 23 dec 2013     **/
 /**                                 to   : 03 jun 2018     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 01 oct 2025     **/
+/**                                 to   : 28 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -210,7 +210,7 @@ const Gnum                  degrlocmax)
   grafptr->procdsptab[0] =                        /* Build vertex-to-process array */
   grafptr->procvrttab[0] = baseval;
   for (procnum = 0; procnum < grafptr->procglbnbr; procnum ++) {
-    if (grafptr->procngbtab[procnum] < 0) {       /* If error notified by another process during memory allocation */
+    if (grafptr->procngbtab[2 * procnum] < 0) {   /* If error notified by another process during memory allocation */
       memFree (grafptr->procdsptab);
       grafptr->procdsptab = NULL;                 /* Free memory that has just been allocated */
       return (1);
