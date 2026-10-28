@@ -126,14 +126,14 @@ const Anum                  partval)              /*+ Part (index) value +*/
   for (passnum = 1, rootnum = grafptr->baseval; ; passnum ++) { /* For all connected components */
     Gnum                diamnum;                  /* Vertex which achieves diameter             */
 
-    while ((rootnum < grafptr->vertnbr) &&
+    while ((rootnum < grafptr->vertnnd) &&
            ((vexxtax[rootnum].passnum != 0) ||    /* Find first unallocated vertex */
             (parttax[rootnum] != partval)))
       rootnum ++;
-    if (rootnum >= grafptr->vertnbr)              /* Exit if all of graph processed */
+    if (rootnum >= grafptr->vertnnd)              /* Exit if all of graph processed */
       break;
 
-    connval = ++ distmax;                         /* Start from previous distance */
+    connval = distmax ++;                         /* Start from previous distance */
     diamnum = rootnum;                            /* Start from found root        */
 
     for (flagval = 1; flagval -- != 0; passnum ++) { /* Loop if modifications   */
@@ -538,7 +538,13 @@ FILE * const                  stream)             /*+ Output stream             
     do {
       Gnum                diamval;
 
-      diamval  = graphMapView3 (grafptr, pidxtax, mapnum);
+      diamval = graphMapView3 (grafptr, pidxtax, mapnum);
+      if (diamval < 0) {
+        errorPrint (STRINGIFY (SCOTCH_graphMapView) ": cannot compute diameter");
+        memFree    (domntab);                     /* Free group leader */
+        return (1);
+      }
+
       diamsum += diamval;
       if (diamval < diammin)
         diammin = diamval;
