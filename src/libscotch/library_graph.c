@@ -54,7 +54,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 31 may 2021     **/
 /**                # Version 7.0  : from : 07 may 2019     **/
-/**                                 to   : 06 oct 2026     **/
+/**                                 to   : 28 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -495,8 +495,9 @@ double *                    edlodltptr)
           edlosum += srcgrafptr->edlotax[edgenum];
         }
       }
-      edloavg = (double) edlosum /
-                (double) srcgrafptr->edgenbr;
+      edloavg  = (double) edlosum /
+                 (double) srcgrafptr->edgenbr;
+      edlosum /= 2;                               /* Count edges, not arcs */
 
       for (vertnum = srcgrafptr->baseval; vertnum < srcgrafptr->vertnnd; vertnum ++) {
         for (edgenum = srcgrafptr->verttax[vertnum]; edgenum < srcgrafptr->vendtax[vertnum]; edgenum ++) /* For all edges */

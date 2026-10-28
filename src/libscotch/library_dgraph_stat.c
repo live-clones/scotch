@@ -246,7 +246,8 @@ double *                    edlodltptr)
         errorPrint (STRINGIFY (SCOTCH_dgraphStat) ": communication error (1)");
         return (1);
       }
-      edloglbavg = (double) edloglbsum / (double) srcgrafptr->edgeglbnbr; /* Divide arc sum by arc count */
+      edloglbavg  = (double) edloglbsum / (double) srcgrafptr->edgeglbnbr; /* Divide arc sum by arc count */
+      edloglbsum /= 2;                            /* Count edges, not arcs                                */
 
       for (vertlocnum = srcgrafptr->baseval; vertlocnum < srcgrafptr->vertlocnnd; vertlocnum ++) {
         Gnum                edgelocnum;
