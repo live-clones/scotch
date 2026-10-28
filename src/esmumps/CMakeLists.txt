@@ -164,9 +164,9 @@ if(BUILD_PTSCOTCH)
     $<BUILD_INTERFACE:${GENERATED_INCLUDE_DIR}>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-  target_link_libraries(ptesmumps PRIVATE scotch)
-  if(NOT "${LIBSCOTCHERR}" STREQUAL "")
-    target_link_libraries(ptesmumps PRIVATE ${LIBSCOTCHERR})
+  target_link_libraries(ptesmumps PRIVATE ptscotch)
+  if(NOT "${LIBPTSCOTCHERR}" STREQUAL "")
+    target_link_libraries(ptesmumps PRIVATE ${LIBPTSCOTCHERR})
   endif()
   add_dependencies(ptesmumps scotch_h)
 
