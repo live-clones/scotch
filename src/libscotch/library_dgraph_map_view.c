@@ -1,4 +1,4 @@
-/* Copyright 2008-2010,2012,2018,2019,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2008-2010,2012,2018,2019,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 29 nov 2012     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 19 sep 2024     **/
+/**                                 to   : 28 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -145,7 +145,7 @@ FILE * const                  stream)
   fprintf (stream, "M\tCommDelta=%f\n",
            (((double) cmlosum  * (double) cmdisum) == 0.0L)
            ? (double) 0.0L
-           : ((double) grafptr->edgeglbnbr) / (double) (cmlosum * 2));
+           : ((double) cmexsum * (double) grafptr->edgeglbnbr) / ((double) cmlosum * (double) cmdisum));
 
   for (cdstnum = 0; cdstnum <= cdstmax; cdstnum ++) /* Print distance histogram */
     fprintf (stream, "M\tCmlosum[" ANUMSTRING "]=%f\n",
