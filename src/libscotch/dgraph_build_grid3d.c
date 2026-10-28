@@ -1,4 +1,4 @@
-/* Copyright 2007,2010,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2010,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 5.1  : from : 05 jun 2010     **/
 /**                                 to   : 06 jun 2010     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 28 jul 2024     **/
+/**                                 to   : 28 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -473,8 +473,6 @@ const Gnum                  flagval)              /* Grid type        */
   }
   vertloctax[vertlocnum] = edgelocnum;            /* Mark end of local vertex array */
 
-  grafptr->flagval = (DGRAPHFREETABS | DGRAPHVERTGROUP | DGRAPHEDGEGROUP); /* All arrays will be freed on exit */
-
   if (dgraphBuild2 (grafptr, baseval,             /* Build distributed graph */
                     vertlocnbr, vertlocnbr, vertloctax, vertloctax + 1, veloloctax, velolocsum, NULL, vlblloctax,
                     edgelocnum - baseval, edgelocsiz, datadat.edgeloctax, NULL, datadat.edloloctax, degrglbmax) != 0) {
@@ -482,6 +480,8 @@ const Gnum                  flagval)              /* Grid type        */
     memFree (vertloctax + baseval);
     return  (1);
   }
+
+  grafptr->flagval |= (DGRAPHFREETABS | DGRAPHVERTGROUP | DGRAPHEDGEGROUP); /* All arrays will be freed on exit */
 
   return (0);
 }
