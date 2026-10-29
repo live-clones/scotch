@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 29 aug 2012     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 05 oct 2026     **/
+/**                                 to   : 29 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -174,7 +174,7 @@ fail2:
 
   indgrafptr->procdsptab[0] = baseval;            /* Build vertex-to-process array */
   for (procnum = 0; procnum < indgrafptr->procglbnbr; procnum ++) {
-    if (indgrafptr->procdsptab[procnum] < 0)      /* If error notified by another process */
+    if (indgrafptr->proccnttab[procnum] < 0)      /* If error notified by another process */
       goto fail2;
     indgrafptr->procdsptab[procnum + 1] = indgrafptr->procdsptab[procnum] + indgrafptr->proccnttab[procnum];
   }
