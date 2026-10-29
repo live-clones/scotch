@@ -1,4 +1,4 @@
-/* Copyright 2007-2009,2012,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007-2009,2012,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 25 aug 2012     **/
 /**                                 to   : 18 nov 2012     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 07 oct 2025     **/
+/**                                 to   : 29 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -221,10 +221,10 @@ const int                   protnum)              /* Root process number        
         (intLoad (fileptr, &reduglbtab[2]) != 1) ||
         (intLoad (fileptr, &reduglbtab[3]) != 1) ||
         (intLoad (fileptr, &reduglbtab[4]) != 1) ||
-        (reduglbtab[4] < 0)                     ||
+        (reduglbtab[4] < 0)                      ||
         (reduglbtab[4] > 111)) {
       errorPrint ("dgraphLoadCent: bad input (1)");
-      cheklocval = 1;
+      reduglbtab[0] = 1;
     }
   }
 
