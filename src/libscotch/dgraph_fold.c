@@ -47,7 +47,7 @@
 /**                # Version 6.1  : from : 18 jun 2021     **/
 /**                                 to   : 19 jun 2021     **/
 /**                # Version 7.0  : from : 14 sep 2021     **/
-/**                                 to   : 05 sep 2026     **/
+/**                                 to   : 29 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -193,6 +193,7 @@ MPI_Datatype                  datatype)
 
     memSet (fldgrafptr, 0, sizeof (Dgraph));      /* Pre-initialize graph fields */
 
+    fldgrafptr->baseval    = orggrafptr->baseval; /* Set base early in case dgraphExit() is called */
     fldgrafptr->proccomm   = fldproccomm;
     fldgrafptr->procglbnbr = fldprocglbnbr;
     fldgrafptr->proclocnum = fldproclocnum;
@@ -748,7 +749,6 @@ fail2:                                            /* Receivers must fail collect
       }
     }
 
-    fldgrafptr->baseval    = orggrafptr->baseval;
     fldgrafptr->vertlocnbr = fldvertlocnbr;
     fldgrafptr->vertlocnnd = fldvertlocnbr + orggrafptr->baseval;
     fldgrafptr->velolocsum = fldvelolocsum;
