@@ -59,7 +59,7 @@
 /**                # Version 6.0  : from : 03 aug 2016     **/
 /**                                 to   : 03 aug 2016     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 07 oct 2026     **/
+/**                                 to   : 29 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -137,7 +137,7 @@ const GraphLoadFlag         flagval)              /* Graph loading flags        
     errorPrint ("graphLoad: invalid number of edges");
     return (1);
   }
-  sprintf (proptab, "%3.3d", (int) propval);      /* Compute file properties */
+  snprintf (proptab, 4, "%3.3d", (int) propval);  /* Compute file properties */
   proptab[0] -= '0';                              /* Vertex labels flag      */
   proptab[1] -= '0';                              /* Edge weights flag       */
   proptab[2] -= '0';                              /* Vertex loads flag       */

@@ -246,10 +246,10 @@ const int                   protnum)              /* Root process number        
   vertglbmax = DATASIZE (vertglbnbr, grafptr->procglbnbr, 0);
   vertlocnbr = DATASIZE (vertglbnbr, grafptr->procglbnbr, grafptr->proclocnum);
 
-  sprintf (proptab, "%3.3d", (int) reduglbtab[4]); /* Compute file properties */
-  proptab[0] -= '0';                              /* Vertex labels flag       */
-  proptab[1] -= '0';                              /* Edge weights flag        */
-  proptab[2] -= '0';                              /* Vertex loads flag        */
+  snprintf (proptab, 4, "%3.3d", (int) reduglbtab[4]); /* Compute file properties */
+  proptab[0] -= '0';                              /* Vertex labels flag           */
+  proptab[1] -= '0';                              /* Edge weights flag            */
+  proptab[2] -= '0';                              /* Vertex loads flag            */
 
   velolocnbr = ((proptab[2] != 0) && ((flagval & GRAPHIONOLOADVERT) == 0)) ? vertglbmax : 0;
   vlbllocnbr = (proptab[0] != 0) ? vertglbmax : 0;
@@ -738,10 +738,10 @@ const GraphLoadFlag         flagval)              /* Graph loading flags        
   vertlocnbr = reduloctab[10];
   edgelocnbr = reduloctab[11];
 
-  sprintf (proptab, "%3.3d", (int) reduglbtab[9]); /* Compute file properties */
-  proptab[0] -= '0';                              /* Vertex labels flag       */
-  proptab[1] -= '0';                              /* Edge weights flag        */
-  proptab[2] -= '0';                              /* Vertex loads flag        */
+  snprintf (proptab, 4, "%3.3d", (int) reduglbtab[9]); /* Compute file properties */
+  proptab[0] -= '0';                              /* Vertex labels flag           */
+  proptab[1] -= '0';                              /* Edge weights flag            */
+  proptab[2] -= '0';                              /* Vertex loads flag            */
 
   velolocnbr = ((proptab[2] != 0) && ((flagval & GRAPHIONOLOADVERT) == 0)) ? vertlocnbr : 0;
   vlbllocnbr = (proptab[0] != 0) ? vertlocnbr : 0;
