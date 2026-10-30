@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2010,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2010,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,7 +43,7 @@
 /**                # Version 5.1  : from : 30 jul 2010     **/
 /**                                 to   : 11 aug 2010     **/
 /**                # Version 7.0  : from : 18 jan 2023     **/
-/**                                 to   : 01 aug 2024     **/
+/**                                 to   : 30 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -114,13 +114,13 @@ FILE * restrict const         stream)
   reduloctab[0] = 0;
   permtab       = NULL;
   if (protnum == ordeptr->proclocnum) {
-    Gnum                  vlblnbr;
+    Gnum                  vlblsiz;
 
-    vlblnbr = (grafptr->vlblloctax != NULL) ? ordeptr->vnodglbnbr : 0;
+    vlblsiz = (grafptr->vlblloctax != NULL) ? ordeptr->vnodglbnbr : 0;
     if (memAllocGroup ((void **) (void *)
                        &permtab, (size_t) (ordeptr->vnodglbnbr * sizeof (Gnum)),
                        &peritab, (size_t) (ordeptr->vnodglbnbr * sizeof (Gnum)),
-                       &vlbltax, (size_t) (vlblnbr             * sizeof (Gnum)), NULL) == NULL) {
+                       &vlbltax, (size_t) (vlblsiz             * sizeof (Gnum)), NULL) == NULL) {
       errorPrint ("dorderSave: out of memory");
 #ifdef SCOTCH_DEBUG_DORDER1
       reduloctab[0] = 1;
@@ -141,7 +141,9 @@ FILE * restrict const         stream)
 #endif /* SCOTCH_DEBUG_DORDER1 */
 
   if (grafptr->vlblloctax != NULL) {
-    if (commGatherv (grafptr->vlblloctax + grafptr->baseval, grafptr->vertlocnbr, GNUM_MPI,
+   vlbltax -= grafptr->baseval;                  /* Base label array since displacement array is based */
+
+   if (commGatherv (grafptr->vlblloctax + grafptr->baseval, grafptr->vertlocnbr, GNUM_MPI,
                      vlbltax, grafptr->proccnttab, grafptr->procdsptab, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dorderSave: communication error (3)");
       return (1);
@@ -200,8 +202,6 @@ FILE * restrict const         stream)
     orderPeri (peritab, ordeptr->baseval, ordeptr->vnodglbnbr, permtab, ordeptr->baseval); /* Compute direct permutation */
 
     if (grafptr->vlblloctax != NULL) {            /* If ordering has label array */
-      vlbltax -= ordeptr->baseval;                /* Base label array            */
-
       for (vertnum = 0; vertnum < ordeptr->vnodglbnbr; vertnum ++) {
         if (fprintf (stream, GNUMSTRING "\t" GNUMSTRING "\n",
                      (Gnum) vlbltax[vertnum + ordeptr->baseval],
