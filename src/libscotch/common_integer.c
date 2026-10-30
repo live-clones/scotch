@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 03 jun 2018     **/
 /**                # Version 7.0  : from : 03 jun 2018     **/
-/**                                 to   : 10 oct 2026     **/
+/**                                 to   : 30 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -78,55 +78,47 @@
 int
 intLoad (
 FILE * const                stream,               /*+ Stream to read from     +*/
-INT * const                 valptr)               /*+ Area where to put value +*/
+INT * const                 intgptr)              /*+ Area where to put value +*/
 {
-  int                 sign;                       /* Sign flag      */
-  int                 car;                        /* Character read */
-  INT                 val;                        /* Value          */
+  int                 signval;                    /* Sign flag      */
+  int                 charval;                    /* Character read */
+  UINT                intgval;                    /* Integer value  */
 
-  sign = 0;                                       /* Assume positive constant     */
+  signval = 0;                                    /* Assume positive constant     */
   for ( ; ; ) {                                   /* Consume whitespaces and sign */
-    car = getc (stream);
-    if (isspace (car))
+    charval = getc (stream);
+    if (isspace (charval))
       continue;
-    if ((car >= '0') && (car <= '9'))
+    if ((charval >= '0') && (charval <= '9'))
       break;
-    if (car == '-') {
-      sign = 1;
-      car  = getc (stream);
+    if (charval == '-') {
+      signval = 1;
+      charval  = getc (stream);
       break;
     }
-    if (car == '+') {
-      car = getc (stream);
+    if (charval == '+') {
+      charval = getc (stream);
       break;
     }
     return (0);
   }
-  if ((car < '0') || (car > '9'))                 /* If first char is non numeric */
+  if ((charval < '0') || (charval > '9'))         /* If first char is non numeric */
     return (0);                                   /* Then it is an error          */
-  val = car - '0';                                /* Get first digit              */
+  intgval = (UINT) (charval - '0');               /* Get first digit              */
   for ( ; ; ) {
-#ifdef COMMON_DEBUG
-    INT                 tmp;                      /* Saved value */
-#endif /* COMMON_DEBUG */
-
-    car = getc (stream);
-    if ((car < '0') || (car > '9')) {
-      ungetc (car, stream);
+    charval = getc (stream);
+    if ((charval < '0') || (charval > '9')) {
+      ungetc (charval, stream);
       break;
     }
-#ifdef COMMON_DEBUG
-    tmp = val;
-#endif /* COMMON_DEBUG */
-    val = val * 10 + (car - '0');                 /* Accumulate digits */
-#ifdef COMMON_DEBUG
-    if (val < tmp) {                              /* In case of overflow */
+
+    if ((intgval >= ((((UINT) INTVALMAX) + 9U) / 10U)) ||
+        ((intgval = intgval * 10U + (UINT) (charval - '0')) > ((UINT) INTVALMAX))) { /* Accumulate digits */
       errorPrint ("intLoad: overflow");
       return (0);
     }
-#endif /* COMMON_DEBUG */
   }
-  *valptr = (sign != 0) ? (- val) : val;          /* Set result */
+  *intgptr = (INT) ((signval != 0) ? (- intgval) : intgval); /* Set result */
 
   return (1);
 }
