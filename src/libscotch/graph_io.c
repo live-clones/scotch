@@ -59,7 +59,7 @@
 /**                # Version 6.0  : from : 03 aug 2016     **/
 /**                                 to   : 03 aug 2016     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 29 oct 2026     **/
+/**                                 to   : 30 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -222,7 +222,8 @@ const GraphLoadFlag         flagval)              /* Graph loading flags        
 
     grafptr->verttax[vertnum] = edgenum;          /* Set index in edge array */
     degrval += edgenum;
-    if (degrval > edgennd) {                      /* Check if edge array overflows */
+    if ((degrval > edgennd) ||                    /* Check if edge array overflows */
+        (degrval < 0)) {
       errorPrint ("graphLoad: invalid arc count (1)");
       graphFree  (grafptr);
       return (1);
