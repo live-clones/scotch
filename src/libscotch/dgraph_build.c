@@ -165,7 +165,7 @@ const Gnum                  degrlocmax)
   int                   reduloctab[2];
 
 #ifdef SCOTCH_DEBUG_DGRAPH2
-  if ((vertlocmax < vertlocnbr) ||
+  if ((vertlocmax < vertlocnbr) ||                /* TRICK: both can be "-1" error codes */
       (edgelocsiz < edgelocnbr)) {
     errorPrint ("dgraphBuild2: invalid parameters");
     return (1);
@@ -199,7 +199,7 @@ const Gnum                  degrlocmax)
     }
   }
 
-  reduloctab[0] = (int) vertlocnbr;
+  reduloctab[0] = (int) vertlocnbr;               /* TRICK: possibly propagate external error code */
   reduloctab[1] = (int) vertlocmax;
   if (MPI_Allgather (reduloctab,          2, MPI_INT, /* Use procngbtab and procrcvtab as a joint allreduce receive array */
                      grafptr->procngbtab, 2, MPI_INT, grafptr->proccomm) != MPI_SUCCESS) {

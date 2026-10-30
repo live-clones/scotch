@@ -41,7 +41,7 @@
 /**                conversion function.                    **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 26 aug 2026     **/
+/**                                 to   : 30 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -80,8 +80,10 @@ const Gnum                            vertnum)    /* Current vertex number for u
 
   hashold = *hashsizptr;
   hashsiz = hashold * 2;
-  if ((hashtab = memRealloc (*hashtabptr, hashsiz * sizeof (DmeshDgraphDualHashEdge))) == NULL) /* Resize hash table */
+  if ((hashtab = memRealloc (*hashtabptr, hashsiz * sizeof (DmeshDgraphDualHashEdge))) == NULL) { /* Resize hash table */
+    errorPrint ("dmeshDgraphDualHashEdgeResize: out of memory");
     return (1);
+  }
 
   memSet (hashtab + hashold, ~0, hashold * sizeof (DmeshDgraphDualHashEdge)); /* Initialize second half */
 
@@ -167,6 +169,7 @@ const Dmesh * restrict const  meshptr,            /*+ Original mesh             
 Dgraph * restrict const       grafptr,            /*+ Graph to build                                          +*/
 const Gnum                    noconbr)            /*+ Number of common points to define adjacency of elements +*/
 {
+  Gnum                                velmlocnbr;
   Gnum                                velmlocnum;
   Gnum                                eelmlocnum;
   int * restrict                      vnflloctax; /* Flag array for sending node vertices to processes     */
@@ -226,7 +229,6 @@ const Gnum                    noconbr)            /*+ Number of common points to
   const Gnum                        baseval    = meshptr->baseval;
   const Gnum                        velmlocbas = meshptr->prelvrttab[proclocnum];
   const Gnum                        velmlocnnd = meshptr->prelvrttab[proclocnum + 1];
-  const Gnum                        velmlocnbr = velmlocnnd - velmlocbas;
   const Gnum * restrict       const velmloctax = meshptr->velmloctab - velmlocbas; /* TRICK: base with respect to global indices */
   const Gnum * restrict       const eelmloctax = meshptr->eelmloctab - baseval;
   const Gnum                        eelmlocnnd = velmloctax[velmlocnnd]; /* Because element vertex array is compact */
@@ -427,6 +429,7 @@ const Gnum                    noconbr)            /*+ Number of common points to
     nrcvdatsiz += nrcvcnttab[procnum];            /* Sum-up size of data receive array             */
   }
 
+  velmlocnbr = meshptr->velmlocnbr;
   edgelocnnd = nrcvdatsiz + baseval + 4;          /* Estimate on number of edges to be built; TRICK: "+4" for 25% increase to work */
   if (((vertloctax = memAlloc ((velmlocnbr + 1)       * sizeof (Gnum))) == NULL) || /* Dual graph vertex array                     */
       ((edgeloctax = memAlloc ((edgelocnnd - baseval) * sizeof (Gnum))) == NULL) ||
@@ -591,7 +594,10 @@ redo:
 
           if (helmtab[helmend].vertnum != velmlocnum) { /* If edge not yet created      */
             if (helmnbr >= helmmax) {             /* If edge hash table full, resize it */
-              dmeshDgraphDualHashEdgeResize (&helmtab, &helmsiz, &helmmax, &helmmsk, velmlocnum);
+              if (dmeshDgraphDualHashEdgeResize (&helmtab, &helmsiz, &helmmax, &helmmsk, velmlocnum) != 0) {
+                velmlocnbr = -1;                  /* TRICK: make dgraphBuild2() fail collectively */
+                goto abort;
+              }
               goto redo;                          /* Recompute helmend with new mask */
             }
 
@@ -637,6 +643,7 @@ test:         if (nghbnbr <= 0) {                 /* If new instance allows us t
       degrlocmax = degrlocval;
   }
   vertloctax[velmlocnum] = edgelocnum;            /* Set end of vertex array */
+abort:
 
   memFree (helmtab);
   memFree (hnodtab);
@@ -645,8 +652,8 @@ test:         if (nghbnbr <= 0) {                 /* If new instance allows us t
   edgeloctax  = memRealloc (edgeloctax + baseval, (edgelocnum - baseval) * sizeof (Gnum)); /* Reduce size of edge array */
   edgeloctax -= baseval;
 
-  if (dgraphBuild2 (grafptr, baseval,             /* Build distributed graph */
-                    meshptr->velmlocnbr, meshptr->velmlocnbr,
+  if (dgraphBuild2 (grafptr, baseval,             /* Build distributed graph         */
+                    velmlocnbr, velmlocnbr,       /* TRICK: possibly propagate error */
                     vertloctax + velmlocbas - baseval, vertloctax + velmlocbas - baseval + 1,
                     NULL, meshptr->velmlocnbr, NULL, NULL,
                     edgelocnum - baseval, edgelocnum - baseval, edgeloctax, NULL, NULL, degrlocmax) != 0) {
