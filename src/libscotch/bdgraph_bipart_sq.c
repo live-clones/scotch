@@ -1,4 +1,4 @@
-/* Copyright 2007,2008,2010,2011,2013,2014,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2008,2010,2011,2013,2014,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -49,7 +49,7 @@
 /**                # Version 6.0  : from : 27 dec 2007     **/
 /**                                 to   : 31 aug 2014     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 17 jan 2023     **/
+/**                                 to   : 30 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -204,20 +204,22 @@ const BdgraphBipartSqParam * const  paraptr)      /*+ Method parameters +*/
     errorPrint ("bdgraphBipartSq: communication error (2)");
     return (1);
   }
-  if ((reduloctab[4] != 0) && (reduloctab[4] != dgrfptr->s.procglbnbr)) {
-    errorPrint ("bdgraphBipartSq: internal error");
-    return (1);
-  }
-
   if ((MPI_Op_free   (&bestoperdat) != MPI_SUCCESS) ||
       (MPI_Type_free (&besttypedat) != MPI_SUCCESS)) {
     errorPrint ("bdgraphBipartSq: communication error (3)");
     return (1);
   }
 
-  if (reduglbtab[3] != 0) {                       /* If none of the sequential methods succeeded */
+  if ((reduglbtab[4] != 0) && (reduglbtab[4] != dgrfptr->s.procglbnbr)) {
+    errorPrint ("bdgraphBipartSq: internal error");
+fail:
     bgraphExit (&cgrfdat);
     return (1);
+  }
+
+  if ((reduglbtab[5] != 0) ||                     /* In case of memory allocation error             */
+      (reduglbtab[3] != 0)) {                     /* Or if none of the sequential methods succeeded */
+    goto fail;
   }
 
   bestprocnum = (int) reduglbtab[2];
