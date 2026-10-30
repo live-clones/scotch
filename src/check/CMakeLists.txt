@@ -306,13 +306,13 @@ add_test(NAME test_scotch_graph_induce_2 COMMAND test_scotch_graph_induce ${dat}
 
 add_test_scotch(test_scotch_graph_map)
 
-add_test(NAME test_scotch_graph_1 COMMAND test_scotch_graph_map ${dat}/m4x4.grf)
+add_test(NAME test_scotch_graph_map_1 COMMAND test_scotch_graph_map ${dat}/m4x4.grf)
 
-add_test(NAME test_scotch_graph_2 COMMAND test_scotch_graph_map ${dat}/m4x4_b100000.grf)
+add_test(NAME test_scotch_graph_map_2 COMMAND test_scotch_graph_map ${dat}/m4x4_b100000.grf)
 
-add_test(NAME test_scotch_graph_3 COMMAND test_scotch_graph_map ${dat}/m16x16.grf)
+add_test(NAME test_scotch_graph_map_3 COMMAND test_scotch_graph_map ${dat}/m16x16.grf)
 
-add_test(NAME test_scotch_graph_4 COMMAND test_scotch_graph_map ${dat}/m16x16_b100000.grf)
+add_test(NAME test_scotch_graph_map_4 COMMAND test_scotch_graph_map ${dat}/m16x16_b100000.grf)
 
 # test_scotch_graph_map_copy
 
