@@ -151,7 +151,7 @@ const BdgraphBipartSqParam * const  paraptr)      /*+ Method parameters +*/
       (MPI_Type_commit (&besttypedat)                                               != MPI_SUCCESS) ||
       (MPI_Op_create ((MPI_User_function *) bdgraphBipartSqOpBest, 1, &bestoperdat) != MPI_SUCCESS)) {
     errorPrint ("bdgraphBipartSq: communication error (1)");
-    return     (1);
+    return (1);
   }
 
   reduloctab[0] =                                 /* In case of error, maximum communication load */
@@ -167,7 +167,7 @@ const BdgraphBipartSqParam * const  paraptr)      /*+ Method parameters +*/
   dgrfptr->s.vnumloctax = vnumloctax;             /* Restore vertex number array */
   if (o != 0) {
     errorPrint ("bdgraphBipartSq: cannot build centralized graph");
-    return     (1);
+    return (1);
   }
 
   if (bgraphBipartSt (&cgrfdat, paraptr->strat) != 0) { /* Bipartition centralized graph */
@@ -202,22 +202,22 @@ const BdgraphBipartSqParam * const  paraptr)      /*+ Method parameters +*/
 
   if (MPI_Allreduce (reduloctab, reduglbtab, 1, besttypedat, bestoperdat, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphBipartSq: communication error (2)");
-    return     (1);
+    return (1);
   }
   if ((reduloctab[4] != 0) && (reduloctab[4] != dgrfptr->s.procglbnbr)) {
     errorPrint ("bdgraphBipartSq: internal error");
-    return     (1);
+    return (1);
   }
 
   if ((MPI_Op_free   (&bestoperdat) != MPI_SUCCESS) ||
       (MPI_Type_free (&besttypedat) != MPI_SUCCESS)) {
     errorPrint ("bdgraphBipartSq: communication error (3)");
-    return     (1);
+    return (1);
   }
 
   if (reduglbtab[3] != 0) {                       /* If none of the sequential methods succeeded */
     bgraphExit (&cgrfdat);
-    return     (1);
+    return (1);
   }
 
   bestprocnum = (int) reduglbtab[2];
@@ -230,7 +230,7 @@ const BdgraphBipartSqParam * const  paraptr)      /*+ Method parameters +*/
   }
   if (MPI_Bcast (reduloctab, 5, GNUM_MPI, bestprocnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphBipartSq: communication error (4)");
-    return     (1);
+    return (1);
   }
   dgrfptr->compglbload0    = reduloctab[0];
   dgrfptr->compglbload0dlt = reduloctab[0] - dgrfptr->compglbload0avg;
@@ -243,12 +243,12 @@ const BdgraphBipartSqParam * const  paraptr)      /*+ Method parameters +*/
                     dgrfptr->partgsttax + dgrfptr->s.baseval, dgrfptr->s.vertlocnbr, GRAPHPART_MPI,
                     bestprocnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphBipartSq: communication error (5)");
-    return     (1);
+    return (1);
   }
 
   if (dgraphHaloSync (&dgrfptr->s, (byte *) (dgrfptr->partgsttax + dgrfptr->s.baseval), GRAPHPART_MPI) != 0) {
     errorPrint ("bdgraphBipartSq: cannot perform halo exchange");
-    return     (1);
+    return (1);
   }
 
   complocsize1 =
@@ -290,7 +290,7 @@ const BdgraphBipartSqParam * const  paraptr)      /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BDGRAPH2
   if (bdgraphCheck (dgrfptr) != 0) {
     errorPrint ("bdgraphBipartSq: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BDGRAPH2 */
 
