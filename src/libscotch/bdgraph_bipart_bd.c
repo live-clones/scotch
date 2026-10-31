@@ -441,7 +441,7 @@ loop_exit :
   orggrafptr->fronglbnbr      = reduglbtab[3];
   orggrafptr->commglbload     = (reduglbtab[0] / 2) * orggrafptr->domndist + reduglbtab[1];
   orggrafptr->commglbgainextn = reduglbtab[2];
-  orggrafptr->bbalglbval      = (double) ((orggrafptr->compglbload0dlt < 0) ? (- orggrafptr->compglbload0dlt) : orggrafptr->compglbload0dlt) / (double) orggrafptr->compglbload0avg;
+  orggrafptr->bbalglbval      = (double) ABS (orggrafptr->compglbload0dlt) / (double) orggrafptr->compglbload0avg;
 
 #ifdef SCOTCH_DEBUG_BDGRAPH2
   if (bdgraphCheck (orggrafptr) != 0) {

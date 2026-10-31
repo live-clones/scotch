@@ -190,4 +190,5 @@ Bdgraph * const             grafptr)
   grafptr->compglbsize0    = grafptr->s.vertglbnbr;
   grafptr->commglbload     = grafptr->commglbloadextn0;
   grafptr->commglbgainextn = grafptr->commglbgainextn0;
+  grafptr->bbalglbval      = (double) ABS (grafptr->compglbload0dlt) / (double) grafptr->compglbload0avg;
 }

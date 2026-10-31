@@ -750,8 +750,7 @@ const DgraphCoarsenMulti * restrict const coarmulttax) /*+ Multinode array +*/
   finegrafptr->fronglbnbr      = reduglbtab[2];
   finegrafptr->commglbload     = ((reduglbtab[3] / 2) * finegrafptr->domndist + reduglbtab[4] + finegrafptr->commglbloadextn0);
   finegrafptr->commglbgainextn = reduglbtab[5];
-  finegrafptr->bbalglbval      = coargrafptr->bbalglbval;
-
+  finegrafptr->bbalglbval      = (double) ABS (finegrafptr->compglbload0dlt) / (double) finegrafptr->compglbload0avg; /* Recompute from best unfolded partition */
 #ifdef SCOTCH_DEBUG_BDGRAPH2
   if (bdgraphCheck (finegrafptr) != 0) {
     errorPrint ("bdgraphBipartMlUncoarsen: inconsistent graph data (2)");

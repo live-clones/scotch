@@ -240,6 +240,7 @@ fail:
   dgrfptr->commglbload     = reduloctab[2];
   dgrfptr->commglbgainextn = reduloctab[3];
   dgrfptr->fronglbnbr      = reduloctab[4];
+  dgrfptr->bbalglbval      = (double) ABS (dgrfptr->compglbload0dlt) / (double) dgrfptr->compglbload0avg;
 
   if (commScatterv (cgrfdat.parttax, dgrfptr->s.proccnttab, dgrfptr->s.procdsptab, GRAPHPART_MPI, /* No base for sending as procdsptab holds based values */
                     dgrfptr->partgsttax + dgrfptr->s.baseval, dgrfptr->s.vertlocnbr, GRAPHPART_MPI,
