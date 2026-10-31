@@ -419,7 +419,7 @@ const DgraphCoarsenMulti * restrict const coarmulttax) /*+ Based multinode array
     reduloctab[1] = (Gnum) finegrafptr->s.proclocnum; /* Set rank according to global order on both sub-communicators */
     reduloctab[2] = (Gnum) coargrafptr->s.pkeyglbval; /* Set color key according to coarse graph sub-communicator     */
     reduloctab[3] = coargrafptr->compglbsize[2];
-    reduloctab[4] = coargrafptr->compglbloaddlt;
+    reduloctab[4] = ABS (coargrafptr->compglbloaddlt); /* Take absolute value for imbalance comparisons */
   }
 
   if ((MPI_Type_contiguous (6, GNUM_MPI, &besttypedat)                                != MPI_SUCCESS) ||
