@@ -49,7 +49,7 @@
 /**                # Version 6.0  : from : 27 dec 2007     **/
 /**                                 to   : 31 aug 2014     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 30 oct 2026     **/
+/**                                 to   : 31 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -179,7 +179,7 @@ const BdgraphBipartSqParam * const  paraptr)      /*+ Method parameters +*/
     reduloctab[0] = ((cgrfdat.fronnbr != 0) || ((cgrfdat.compsize0 != 0) && ((cgrfdat.s.vertnbr - cgrfdat.compsize0) != 0)))
                     ? cgrfdat.commload
                     : GNUMMAX; /* Partitions with empty bipartitions unwanted if they are completely unbalanced */
-    reduloctab[1] = cgrfdat.compload0dlt;
+    reduloctab[1] = ABS (cgrfdat.compload0dlt);   /* Take absolute value for imbalance comparisons              */
   }
 
   if (dgrfptr->partgsttax == NULL) {
