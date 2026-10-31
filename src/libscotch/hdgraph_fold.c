@@ -891,7 +891,7 @@ fail2:                                            /* Receivers must fail collect
 fail3:
 #ifdef SCOTCH_DEBUG_DGRAPH1                       /* Communication cannot be merged with a useful one */
     if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, fldproccomm) != MPI_SUCCESS) {
-      errorPrint ("dgraphFold2: communication error (18)"); /* Communication among receivers only */
+      errorPrint ("hdgraphFold2: communication error (18)"); /* Communication among receivers only */
       chekglbval = 1;
     }
 #else /* SCOTCH_DEBUG_DGRAPH1 */
