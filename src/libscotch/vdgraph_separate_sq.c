@@ -177,16 +177,6 @@ const VdgraphSeparateSqParam * const  paraptr)    /*+ Method parameters +*/
     errorPrint ("vdgraphSeparateSq: communication error (2)");
     return (1);
   }
-#ifdef SCOTCH_DEBUG_VDGRAPH2
-  if (MPI_Allreduce (&reduglbtab[3], &reduloctab[3], 1, GNUM_MPI, MPI_SUM, dgrfptr->s.proccomm) != MPI_SUCCESS) {
-    errorPrint ("vdgraphSeparateSq: communication error (3)");
-    return (1);
-  }
-  if ((reduloctab[3] != 0) && (reduloctab[3] != dgrfptr->s.procglbnbr)) {
-    errorPrint ("vdgraphSeparateSq: internal error (1)");
-    return (1);
-  }
-#endif /* SCOTCH_DEBUG_VDGRAPH2 */
 
   if ((MPI_Op_free   (&bestoperdat) != MPI_SUCCESS) ||
       (MPI_Type_free (&besttypedat) != MPI_SUCCESS)) {
