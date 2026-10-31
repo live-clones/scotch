@@ -1,4 +1,4 @@
-/* Copyright 2007,2008,2010,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2008,2010,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**   DATES      : # Version 5.1  : from : 15 feb 2006     **/
 /**                                 to   : 30 jul 2010     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 20 jan 2023     **/
+/**                                 to   : 31 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -170,7 +170,7 @@ const VdgraphSeparateSqParam * const  paraptr)    /*+ Method parameters +*/
     reduloctab[0] = ((cgrfdat.fronnbr != 0) || ((cgrfdat.compload[0] != 0) && (cgrfdat.compload[1] != 0)))
                     ? cgrfdat.fronnbr
                     : (cgrfdat.fronnbr + cgrfdat.s.vertnbr); /* Partitions with empty separators unwanted if they are completely unbalanced */
-    reduloctab[1] = cgrfdat.comploaddlt;
+    reduloctab[1] = ABS (cgrfdat.comploaddlt);    /* Take absolute value for imbalance comparisons                                          */
   }
 
   if (MPI_Allreduce (reduloctab, reduglbtab, 1, besttypedat, bestoperdat, dgrfptr->s.proccomm) != MPI_SUCCESS) {
