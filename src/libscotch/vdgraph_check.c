@@ -104,26 +104,31 @@ const Vdgraph * const       grafptr)
     cheklocval |= 2;
   }
 
+  if ((grafptr->complocload[0] + grafptr->complocload[1] + grafptr->complocload[2]) != grafptr->s.velolocsum) {
+    errorPrint ("vdgraphCheck: invalid local size sum");
+    cheklocval |= 4;
+  }
+
   if ((grafptr->compglbsize[0] + grafptr->compglbsize[1] + grafptr->compglbsize[2]) != grafptr->s.vertglbnbr) {
     errorPrint ("vdgraphCheck: invalid global size sum");
-    cheklocval |= 4;
+    cheklocval |= 8;
   }
 
   if ((grafptr->complocsize[0] + grafptr->complocsize[1] + grafptr->complocsize[2]) != grafptr->s.vertlocnbr) {
     errorPrint ("vdgraphCheck: invalid local size sum");
-    cheklocval |= 8;
+    cheklocval |= 16;
   }
 
   if ((grafptr->complocsize[2] < 0) ||
       (grafptr->complocsize[2] > grafptr->s.vertlocnbr)) {
     errorPrint ("vdgraphCheck: invalid number of local frontier vertices");
-    cheklocval |= 16;
+    cheklocval |= 32;
   }
 
   for (vertnum = grafptr->s.baseval; vertnum < grafptr->s.vertlocnnd; vertnum ++) {
     if (grafptr->partgsttax[vertnum] > 2) {
       errorPrint ("vdgraphCheck: invalid local part array");
-      cheklocval |= 32;
+      cheklocval |= 64;
       break;
     }
   }
@@ -134,12 +139,12 @@ const Vdgraph * const       grafptr)
     vertnum = grafptr->fronloctab[fronnum];
     if ((vertnum < grafptr->s.baseval) || (vertnum >= grafptr->s.vertlocnnd)) {
       errorPrint ("vdgraphCheck: invalid vertex index in frontier array");
-      cheklocval |= 64;
+      cheklocval |= 128;
       break;
     }
     if (grafptr->partgsttax[vertnum] != 2) {
       errorPrint ("vdgraphCheck: invalid vertex in frontier array");
-      cheklocval |= 64;
+      cheklocval |= 128;
       break;
     }
   }
@@ -147,12 +152,12 @@ const Vdgraph * const       grafptr)
   grafdat = grafptr->s;                           /* Copy minimal distributed graph data      */
   if (dgraphGhst (&grafdat) != 0) {               /* Create ghost edge array if did not exist */
     errorPrint ("vdgraphCheck: cannot compute ghost edge array");
-    cheklocval |= 128;
+    cheklocval |= 256;
   }
 
   if ((partgsttax = memAlloc (grafdat.vertgstnbr * sizeof (byte))) == NULL) {
     errorPrint ("vdgraphCheck: out of memory");
-    cheklocval |= 256;
+    cheklocval |= 512;
   }
 
   reduloctab[0]  =   grafptr->compglbload[0];
@@ -231,6 +236,13 @@ const Vdgraph * const       grafptr)
       ((complocsize[0] != grafptr->complocsize[0]) ||
        (complocsize[1] != grafptr->complocsize[1]) ||
        (complocsize[2] != grafptr->complocsize[2]))) {
+    errorPrint ("vgraphCheck: invalid local part sizes");
+    cheklocval = 1;
+  }
+  if ((cheklocval == 0) &&
+      ((complocload[0] != grafptr->complocload[0]) ||
+       (complocload[1] != grafptr->complocload[1]) ||
+       (complocload[2] != grafptr->complocload[2]))) {
     errorPrint ("vgraphCheck: invalid local part sizes");
     cheklocval = 1;
   }
