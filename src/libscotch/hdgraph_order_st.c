@@ -1,4 +1,4 @@
-/* Copyright 2007,2008,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2008,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**                # Version 5.1  : from : 11 nov 2008     **/
 /**                                 to   : 11 nov 2008     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 07 nov 2024     **/
+/**                                 to   : 31 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -187,7 +187,7 @@ const Strat * restrict const  straptr)            /*+ Graph ordering strategy +*
       o = stratTestEval (straptr->data.conddat.testptr, &testdat, (void *) grafptr); /* Evaluate expression */
       if (o == 0) {                               /* If evaluation was correct */
 #ifdef SCOTCH_DEBUG_HDGRAPH2
-        if ((testdat.testval != STRATTESTVAL) &&
+        if ((testdat.testval != STRATTESTVAL) ||
             (testdat.nodeval != STRATPARAMLOG)) {
           errorPrint ("hdgraphOrderSt: invalid test result");
           o = 1;
