@@ -50,7 +50,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 11 jul 2026     **/
+/**                                 to   : 31 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -217,7 +217,7 @@ int * const                 charptr), \
 SCOTCH_FORTRAN (                      \
 ARCHSIZE, archsize, (                 \
 SCOTCH_Arch * const         archptr,  \
-int * const                 sizeptr), \
+SCOTCH_Num * const          sizeptr), \
 (archptr, sizeptr))
 {
   *sizeptr = SCOTCH_archSize (archptr);
