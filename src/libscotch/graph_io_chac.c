@@ -114,7 +114,7 @@ const char * const          dataptr)              /* No use           */
                &chaedgenbr,
                &chaflagval) < 2)) {
     errorPrint ("graphGeomLoadChac: bad input (1)");
-    return     (1);
+    return (1);
   }
   getc (filesrcptr);                              /* Purge newline; cannot be merged with fscanf above */
 
@@ -146,7 +146,7 @@ const char * const          dataptr)              /* No use           */
     if (grafptr->verttax != NULL)
       memFree (grafptr->verttax);
     errorPrint ("graphGeomLoadChac: out of memory");
-    return     (1);
+    return (1);
   }
   grafptr->verttax --;
   grafptr->vendtax = grafptr->verttax + 1;
@@ -186,7 +186,7 @@ const char * const          dataptr)              /* No use           */
           (grafptr->vlbltax[vertnum] > chavertnbr)) {
         errorPrint ("graphGeomLoadChac: bad input (2)");
         graphFree  (grafptr);
-        return     (1);
+        return (1);
       }
       if (grafptr->vlbltax[vertnum] > vlblmax)
         vlblmax = grafptr->vlbltax[vertnum];
@@ -196,7 +196,7 @@ const char * const          dataptr)              /* No use           */
           (grafptr->velotax[vertnum] < 1)) {
         errorPrint ("graphGeomLoadChac: bad input (3)");
         graphFree  (grafptr);
-        return     (1);
+        return (1);
       }
       velosum += grafptr->velotax[vertnum];
     }
@@ -220,12 +220,12 @@ const char * const          dataptr)              /* No use           */
             (edlosum += grafptr->edlotax[edgenum], grafptr->edlotax[edgenum] < 1)))) {
         errorPrint ("graphGeomLoadChac: bad input (4)");
         graphFree  (grafptr);
-        return     (1);
+        return (1);
       }
       if (edgenum > (grafptr->edgenbr + 1)) { /* Test edge array overflow */
         errorPrint ("graphGeomLoadChac: bad input (5)");
         graphFree  (grafptr);
-        return     (1);
+        return (1);
       }
       grafptr->edgetax[edgenum ++] = chavertnum;
     }
@@ -244,7 +244,7 @@ const char * const          dataptr)              /* No use           */
                     grafptr->edgetax, vlblmax, grafptr->vlbltax) != 0) {
       errorPrint ("graphGeomLoadChac: cannot relabel graph");
       graphFree  (grafptr);
-      return     (1);
+      return (1);
     }
   }
 
@@ -252,7 +252,7 @@ const char * const          dataptr)              /* No use           */
   if (graphCheck (grafptr) != 0) {                /* Check graph consistency */
     errorPrint ("graphGeomLoadChac: internal error");
     graphFree  (grafptr);
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
