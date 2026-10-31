@@ -1,4 +1,4 @@
-/* Copyright 2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -41,7 +41,7 @@
 /**                of the libSCOTCH library.               **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 10 sep 2024     **/
-/**                                 to   : 19 sep 2024     **/
+/**                                 to   : 31 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -81,16 +81,17 @@ SCOTCH_Num * const            cdstmaxptr,   \
 SCOTCH_Num                    cdsttab[256], \
 SCOTCH_Num * const            cmlosumptr,   \
 SCOTCH_Num * const            cmdisumptr,   \
-SCOTCH_Num * const            cmexsumptr),  \
+SCOTCH_Num * const            cmexsumptr,   \
+int * const                   revaptr),     \
 (grafptr, mapptr, tgtnbrptr,                \
  mapnbrptr, mapminptr, mapmaxptr,           \
  mapavgptr, mapdltptr,		            \
  ngbsumptr, ngbminptr, ngbmaxptr,           \
- cdstmaxptr, cdsttab, cmlosumptr, cmdisumptr, cmexsumptr))
+ cdstmaxptr, cdsttab, cmlosumptr, cmdisumptr, cmexsumptr, revaptr))
 {
-  SCOTCH_dgraphMapStat (grafptr, mapptr, tgtnbrptr,
-                        mapnbrptr, mapminptr, mapmaxptr, mapavgptr, mapdltptr,
-                        ngbsumptr, ngbminptr, ngbmaxptr,
-                        cdstmaxptr, cdsttab,
-                        cmlosumptr, cmdisumptr, cmexsumptr);
+  *revaptr = SCOTCH_dgraphMapStat (grafptr, mapptr, tgtnbrptr,
+                                   mapnbrptr, mapminptr, mapmaxptr, mapavgptr, mapdltptr,
+                                   ngbsumptr, ngbminptr, ngbmaxptr,
+                                   cdstmaxptr, cdsttab,
+                                   cmlosumptr, cmdisumptr, cmexsumptr);
 }
