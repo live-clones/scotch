@@ -110,7 +110,7 @@ Hgraph * restrict const       grafptr)            /*+ Graph to build +*/
 #ifdef SCOTCH_DEBUG_HMESH2
   if (hmeshCheck (meshptr) != 0) {
     errorPrint ("hmeshHgraph: invalid input halo mesh");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_HMESH2 */
 
@@ -130,12 +130,12 @@ Hgraph * restrict const       grafptr)            /*+ Graph to build +*/
                      &grafptr->s.verttax, (size_t) ((grafptr->s.vertnbr + 1) * sizeof (Gnum)),
                      &grafptr->vnhdtax,   (size_t) ( grafptr->vnohnbr        * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("hmeshHgraph: out of memory (1)");
-    return     (1);
+    return (1);
   }
   if ((hashtab = memAlloc (hashsiz * sizeof (HmeshHgraphHash))) == NULL) {
     errorPrint ("hmeshHgraph: out of memory (2)");
     memFree    (grafptr->s.verttax);
-    return     (1);
+    return (1);
   }
   grafptr->s.verttax -= grafptr->s.baseval;
   grafptr->s.vendtax  = grafptr->s.verttax + 1;
@@ -157,7 +157,7 @@ Hgraph * restrict const       grafptr)            /*+ Graph to build +*/
     errorPrint ("hmeshHgraph: out of memory (3)");
     hgraphFree (grafptr);
     memFree    (hashtab);
-    return     (1);
+    return (1);
   }
   grafptr->s.edgetax -= grafptr->s.baseval;
 
@@ -206,7 +206,7 @@ Hgraph * restrict const       grafptr)            /*+ Graph to build +*/
                 errorPrint ("hmeshHgraph: out of memory (4)");
                 hgraphFree (grafptr);
                 memFree    (hashtab);
-                return     (1);
+                return (1);
               }
 
               grafptr->s.edgetax = edgetmp - grafptr->s.baseval;
@@ -264,7 +264,7 @@ Hgraph * restrict const       grafptr)            /*+ Graph to build +*/
 #ifdef SCOTCH_DEBUG_HMESH2
         if (vnodend >= meshptr->vnohnnd) {        /* Not visiting halo edges should prevent this */
           errorPrint ("hmeshHgraph: internal error (1)");
-          return     (1);
+          return (1);
         }
 #endif /* SCOTCH_DEBUG_HMESH2 */
 
@@ -283,7 +283,7 @@ Hgraph * restrict const       grafptr)            /*+ Graph to build +*/
                 errorPrint ("hmeshHgraph: out of memory (5)");
                 hgraphFree (grafptr);
                 memFree    (hashtab);
-                return     (1);
+                return (1);
               }
 
               grafptr->s.edgetax = edgetmp - grafptr->s.baseval;
@@ -315,7 +315,7 @@ Hgraph * restrict const       grafptr)            /*+ Graph to build +*/
 #ifdef SCOTCH_DEBUG_HMESH2
   if (hgraphCheck (grafptr) != 0) {
     errorPrint ("hmeshHgraph: internal error (2)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_HMESH2 */
 
