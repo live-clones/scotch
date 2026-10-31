@@ -1,4 +1,4 @@
-/* Copyright 2007,2008,2010,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2008,2010,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,7 +43,7 @@
 /**                # Version 5.1  : from : 11 aug 2010     **/
 /**                                 to   : 11 aug 2010     **/
 /**                # Version 7.0  : from : 18 jan 2023     **/
-/**                                 to   : 18 jan 2023     **/
+/**                                 to   : 31 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -85,12 +85,6 @@ FILE * const                  stream)
   Gnum              cblknum;
   int               o;
 
-  if ((rangtab = memAlloc ((cordptr->vnodnbr + 1) * sizeof (Gnum))) == NULL) {
-    errorPrint ("dorderSaveBlock2: out of memory");
-    return (1);
-  }
-  orderRang (cordptr, rangtab);
-
   if (fprintf (stream, "0\n" GNUMSTRING "\t" GNUMSTRING "\n",
                (Gnum) cordptr->cblknbr,
                (Gnum) cordptr->vnodnbr) < 0) {
@@ -98,26 +92,42 @@ FILE * const                  stream)
     return (1);
   }
 
-  for (cblknum = 0, o = 1; (o == 1) && (cblknum < cordptr->cblknbr); cblknum ++) { /* Save column-block range array */
-    o = intSave (stream, rangtab[cblknum]);
+  if ((rangtab = memAlloc ((cordptr->vnodnbr + 1) * sizeof (Gnum))) == NULL) {
+    errorPrint ("dorderSaveBlock2: out of memory");
+    return (1);
+  }
+  orderRang (cordptr, rangtab);
+
+  o = 1;                                          /* Assume an error */
+
+  for (cblknum = 0; cblknum < cordptr->cblknbr; cblknum ++) { /* Save column-block range array */
+    if (intSave (stream, rangtab[cblknum]) != 1)
+      goto fail;
     putc (((cblknum & 7) == 7) ? '\n' : '\t', stream);
   }
-  o = intSave (stream, rangtab[cblknum]);
+  if (intSave (stream, rangtab[cblknum]) != 1)
+    goto fail;
   putc ('\n', stream);
 
   orderPeri (cordptr->peritab, cordptr->baseval, cordptr->vnodnbr, rangtab, cordptr->baseval); /* TRICK: re-use rangtab as permtab */
 
-  for (vertnum = 0; (o == 1) && (vertnum < (cordptr->vnodnbr - 1)); vertnum ++) { /* Save direct permutation */
-    o = intSave (stream, rangtab[vertnum]);
+  for (vertnum = 0; vertnum < (cordptr->vnodnbr - 1); vertnum ++) { /* Save direct permutation */
+    if (intSave (stream, rangtab[vertnum]) != 1)
+      goto fail;
     putc (((vertnum & 7) == 7) ? '\n' : '\t', stream);
   }
-  o = intSave (stream, rangtab[vertnum]);
+  if (intSave (stream, rangtab[vertnum]) != 1)
+    goto fail;
   putc ('\n', stream);
 
-  if (o != 1)
+  o = 0;                                          /* Everything went well */
+fail:
+  if (o != 0)
     errorPrint ("dorderSaveBlock2: bad output (2)");
 
-  return (1 - o);
+  memFree (rangtab);
+
+  return (o);
 }
 
 int
