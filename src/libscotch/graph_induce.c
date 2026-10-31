@@ -118,7 +118,7 @@ Graph * restrict const          indgrafptr)
 
   if (graphInduce2 (orggrafptr, indgrafptr, indvnumnbr) != 0) {
     errorPrint ("graphInduceList: cannot create induced graph");
-    return     (1);
+    return (1);
   }
 
   memCpy (indgrafptr->vnumtax + indgrafptr->baseval, /* Copy vertex number array from list */
@@ -172,7 +172,7 @@ Graph * restrict const        indgrafptr)         /* Pointer to induced subgraph
 
   if (graphInduce2 (orggrafptr, indgrafptr, indvnumnbr) != 0) {
     errorPrint ("graphInducePart: cannot create induced graph");
-    return     (1);
+    return (1);
   }
 
   orgindxtax = indgrafptr->edlotax;
@@ -192,7 +192,7 @@ Graph * restrict const        indgrafptr)         /* Pointer to induced subgraph
   if ((indvertnum - indgrafptr->baseval) != indvnumnbr) {
     errorPrint ("graphInducePart: inconsistent data");
     graphExit  (indgrafptr);
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
@@ -227,7 +227,7 @@ const Gnum                    indvertnbr)         /* Number of vertices in induc
                        &indgrafptr->vnumtax, (size_t) ( indvertnbr      * sizeof (Gnum)),
                        &indgrafptr->velotax, (size_t) ( indvertnbr      * sizeof (Gnum)), NULL) == NULL) {
       errorPrint ("graphInduce2: out of memory (1)");
-      return     (1);                             /* Nothing to free because group allocation failed */
+      return (1);                                 /* Nothing to free because group allocation failed */
     }
     indgrafptr->velotax -= baseval;
   }
@@ -236,7 +236,7 @@ const Gnum                    indvertnbr)         /* Number of vertices in induc
                        &indgrafptr->verttax, (size_t) ((indvertnbr + 1) * sizeof (Gnum)),
                        &indgrafptr->vnumtax, (size_t) ( indvertnbr      * sizeof (Gnum)), NULL) == NULL) {
       errorPrint ("graphInduce2: out of memory (2)");
-      return     (1);
+      return (1);
     }
   }
   indgrafptr->verttax -= baseval;                 /* Adjust base of arrays */
@@ -255,7 +255,7 @@ const Gnum                    indvertnbr)         /* Number of vertices in induc
                      &indgrafptr->edlotax, (size_t) (orggrafptr->vertnbr * sizeof (Gnum)), NULL) == NULL) { /* orgindxtab is at the end of the heap */
     errorPrint ("graphInduce2: out of memory (3)");
     graphExit  (indgrafptr);
-    return     (1);
+    return (1);
   }
   indgrafptr->edgetax -= baseval;                 /* TRICK: base edge array in case of premature freeing */
   indgrafptr->edlotax -= baseval;                 /* TRICK: use edlotax as return slot for orgindxtax    */
@@ -373,7 +373,7 @@ const Gnum                    indedgenbr)         /* (Upper bound of) number of 
   if (graphCheck (indgrafptr) != 0) {             /* Check graph consistency */
     errorPrint ("graphInduce3: inconsistent graph data");
     graphExit  (indgrafptr);
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
