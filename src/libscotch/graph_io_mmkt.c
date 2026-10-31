@@ -107,16 +107,16 @@ const char * const          dataptr)              /* Fake base value  */
       ((baseval = (Gnum) atol (dataptr)) == 0) && /* Get base value */
       (dataptr[0] != '0')) {
     errorPrint ("graphGeomLoadMmkt: invalid parameter");
-    return     (1);
+    return (1);
   }
 
   if (fgets (linetab, 1025, filesrcptr) == NULL) { /* Read header lines */
     errorPrint ("graphGeomLoadMmkt: bad input (1)");
-    return     (1);
+    return (1);
   }
   if (strncmp (linetab, "%%MatrixMarket", 14) != 0) {
     errorPrint ("graphGeomLoadMmkt: invalid header");
-    return     (1);
+    return (1);
   }
 
   for (lineptr = linetab + 14; *lineptr != '\0'; lineptr ++)
@@ -139,11 +139,11 @@ const char * const          dataptr)              /* Fake base value  */
       (intLoad (filesrcptr, &mcolnbr) != 1) ||    /* Read number of columns */
       (intLoad (filesrcptr, &linenbr) != 1)) {    /* Read number of lines   */
     errorPrint ("graphGeomLoadMmkt: bad input (3)");
-    return     (1);
+    return (1);
   }
   if (mrownbr != mcolnbr) {                       /* If not a square matrix */
     errorPrint ("graphGeomLoadMmkt: not a square matrix");
-    return     (1);
+    return (1);
   }
 
   memSet (grafptr, 0, sizeof (Graph));
@@ -156,7 +156,7 @@ const char * const          dataptr)              /* Fake base value  */
   if ((grafptr->verttax = memAlloc ((grafptr->vertnbr + 1) * sizeof (Gnum))) == NULL) {
     errorPrint ("graphGeomLoadMmkt: out of memory (1)");
     graphExit  (grafptr);
-    return     (1);
+    return (1);
   }
   grafptr->verttax -= baseval;
   grafptr->vendtax  = grafptr->verttax + 1;
@@ -168,7 +168,7 @@ const char * const          dataptr)              /* Fake base value  */
   if ((sorttab = (GraphGeomMmktEdge *) memAlloc (2 * linenbr * sizeof (GraphGeomMmktEdge))) == NULL) { /* Twice the space for symmetric edges */
     errorPrint ("graphGeomLoadMmkt: out of memory (2)");
     graphExit  (grafptr);
-    return     (1);
+    return (1);
   }
   grafptr->edgetax = ((Gnum *) sorttab) - baseval; /* TRICK: will be freed if graph is freed */
   grafptr->edlotax = NULL;
@@ -179,14 +179,14 @@ const char * const          dataptr)              /* Fake base value  */
         (fgets (linetab, 1025, filesrcptr) == NULL)) { /* Skip end of line */
       errorPrint ("graphGeomLoadMmkt: bad input (4)");
       graphExit  (grafptr);
-      return     (1);
+      return (1);
     }
 
     if ((sorttab[sortnbr].vertnum[0] < baseval) || (sorttab[sortnbr].vertnum[0] >= (mrownbr + baseval)) ||
         (sorttab[sortnbr].vertnum[1] < baseval) || (sorttab[sortnbr].vertnum[1] >= (mrownbr + baseval))) {
       errorPrint ("graphGeomLoadMmkt: bad input (5)");
       graphExit  (grafptr);
-      return     (1);
+      return (1);
     }
 
     if (sorttab[sortnbr].vertnum[0] != sorttab[sortnbr].vertnum[1]) { /* If not loop edge  */
@@ -232,7 +232,7 @@ const char * const          dataptr)              /* Fake base value  */
   if (vertnum != grafptr->vertnnd) {
     errorPrint ("graphGeomLoadMmkt: internal error (1)");
     graphExit  (grafptr);
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
@@ -246,7 +246,7 @@ const char * const          dataptr)              /* Fake base value  */
   if (graphCheck (grafptr) != 0) {                /* Check graph consistency */
     errorPrint ("graphGeomLoadMmkt: internal error (2)");
     graphExit  (grafptr);
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
