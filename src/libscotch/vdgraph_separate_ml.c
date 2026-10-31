@@ -1,4 +1,4 @@
-/* Copyright 2007-2010,2012,2014,2019,2020,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007-2010,2012,2014,2019,2020,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 11 sep 2012     **/
 /**                                 to   : 28 sep 2014     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 14 aug 2023     **/
+/**                                 to   : 31 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -380,14 +380,14 @@ const DgraphCoarsenMulti * restrict const coarmulttax) /*+ Based multinode array
   }
 
   if (coargrafptr == NULL) {                      /* If coarser graph not provided                      */
-#ifdef SCOTCH_DEBUG_BDGRAPH1                      /* Communication cannot be overlapped by a useful one */
+#ifdef SCOTCH_DEBUG_VDGRAPH1                      /* Communication cannot be overlapped by a useful one */
     if (MPI_Allreduce (&reduloctab[5], &reduglbtab[5], 1, GNUM_MPI, MPI_SUM, finegrafptr->s.proccomm) != MPI_SUCCESS) {
       errorPrint ("vdgraphSeparateMlUncoarsen: communication error (1)");
       return (1);
     }
-#else /* SCOTCH_DEBUG_BDGRAPH1 */
+#else /* SCOTCH_DEBUG_VDGRAPH1 */
     reduglbtab[5] = reduloctab[5];
-#endif /* SCOTCH_DEBUG_BDGRAPH1 */
+#endif /* SCOTCH_DEBUG_VDGRAPH1 */
     if (reduglbtab[5] != 0)
       return (1);
 
