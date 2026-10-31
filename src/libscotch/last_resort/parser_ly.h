@@ -71,7 +71,7 @@ extern int _SCOTCHyydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 107 "parser_yy.y"
+#line 108 "parser_yy.y"
 
   char                      CASEVAL;              /* Case value          */
   StratTest *               TEST;                 /* Test type           */
