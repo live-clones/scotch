@@ -297,6 +297,8 @@ const DmeshFlag             flagval)              /* Mesh loading flags         
     errorPrint ("dmeshLoadAdm: out of memory (3)");
     reduloctab[10] = -1;
   }
+  else
+    eelmloctax -= baseval;                        /* Base edge array with new base */
 
   if (MPI_Allgather (&reduloctab[10], 1, GNUM_MPI,
                      prelvrttab,      1, GNUM_MPI, meshptr->proccomm) != MPI_SUCCESS) {
@@ -311,7 +313,7 @@ const DmeshFlag             flagval)              /* Mesh loading flags         
     preldspval = prelvrttab[procnum];
     if (preldspval < 0) {                         /* If error notified by us or by another process */
       if (eelmloctax != NULL)
-        memFree (eelmloctax);                     /* Array is not yet based */
+        memFree (eelmloctax + baseval);
       if (velmloctab != NULL)
         memFree (velmloctab);
       memFree (prelvrttab);
@@ -328,9 +330,8 @@ const DmeshFlag             flagval)              /* Mesh loading flags         
     goto fail;
   }
 
-  vnodglbnnd  = vnodglbnbr + baseval;
-  eelmloctax -= baseval;                          /* Base edge array with new base */
-  eelmlocnnd  = eelmlocnbr + baseval;
+  vnodglbnnd = vnodglbnbr + baseval;
+  eelmlocnnd = eelmlocnbr + baseval;
   for (velmlocnum = 0, eelmlocnum = baseval; velmlocnum < velmlocnbr; velmlocnum ++) {
     Gnum                degrval;                  /* Number of neighbors for element */
 
