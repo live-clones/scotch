@@ -145,7 +145,7 @@ const VdgraphSeparateSqParam * const  paraptr)    /*+ Method parameters +*/
       (MPI_Type_commit (&besttypedat)                                                 != MPI_SUCCESS) ||
       (MPI_Op_create ((MPI_User_function *) vdgraphSeparateSqOpBest, 1, &bestoperdat) != MPI_SUCCESS)) {
     errorPrint ("vdgraphSeparateSq: communication error (1)");
-    return     (1);
+    return (1);
   }
 
   reduloctab[0] =                                 /* In case of error, maximum frontier size */
@@ -159,7 +159,7 @@ const VdgraphSeparateSqParam * const  paraptr)    /*+ Method parameters +*/
   dgrfptr->s.vnumloctax = vnumloctax;             /* Restore vertex number array */
   if (o != 0) {
     errorPrint ("vdgraphSeparateSq: cannot build centralized graph");
-    return     (1);
+    return (1);
   }
 
   if (vgraphSeparateSt (&cgrfdat, paraptr->strat) != 0) { /* Separate centralized graph */
@@ -175,28 +175,28 @@ const VdgraphSeparateSqParam * const  paraptr)    /*+ Method parameters +*/
 
   if (MPI_Allreduce (reduloctab, reduglbtab, 1, besttypedat, bestoperdat, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("vdgraphSeparateSq: communication error (2)");
-    return     (1);
+    return (1);
   }
 #ifdef SCOTCH_DEBUG_VDGRAPH2
   if (MPI_Allreduce (&reduglbtab[3], &reduloctab[3], 1, GNUM_MPI, MPI_SUM, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("vdgraphSeparateSq: communication error (3)");
-    return     (1);
+    return (1);
   }
   if ((reduloctab[3] != 0) && (reduloctab[3] != dgrfptr->s.procglbnbr)) {
     errorPrint ("vdgraphSeparateSq: internal error (1)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_VDGRAPH2 */
 
   if ((MPI_Op_free   (&bestoperdat) != MPI_SUCCESS) ||
       (MPI_Type_free (&besttypedat) != MPI_SUCCESS)) {
     errorPrint ("vdgraphSeparateSq: communication error (4)");
-    return     (1);
+    return (1);
   }
 
   if (reduglbtab[3] != 0) {                       /* If none of the sequential methods succeeded */
     vgraphExit (&cgrfdat);
-    return     (1);
+    return (1);
   }
 
   bestprocnum = (int) reduglbtab[2];
@@ -211,7 +211,7 @@ const VdgraphSeparateSqParam * const  paraptr)    /*+ Method parameters +*/
   }
   if (MPI_Bcast (reduloctab, 7, GNUM_MPI, bestprocnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("vdgraphSeparateSq: communication error (5)");
-    return     (1);
+    return (1);
   }
   dgrfptr->compglbload[0] = reduloctab[0];
   dgrfptr->compglbload[1] = reduloctab[1];
@@ -225,7 +225,7 @@ const VdgraphSeparateSqParam * const  paraptr)    /*+ Method parameters +*/
                     dgrfptr->partgsttax + dgrfptr->s.baseval, dgrfptr->s.vertlocnbr, GRAPHPART_MPI,
                     bestprocnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("vdgraphSeparateSq: communication error (6)");
-    return     (1);
+    return (1);
   }
 
   complocsize1 =
@@ -270,7 +270,7 @@ const VdgraphSeparateSqParam * const  paraptr)    /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_VDGRAPH2
   if (vdgraphCheck (dgrfptr) != 0) {
     errorPrint ("vdgraphSeparateSq: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_VDGRAPH2 */
 
