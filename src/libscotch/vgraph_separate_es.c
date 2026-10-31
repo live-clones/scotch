@@ -144,14 +144,14 @@ Gnum * const                  sepaptr)            /* Pointer to size of the arra
 #ifdef SCOTCH_DEBUG_VGRAPH2
   if (sizeof (VgraphSeparateEsType) > sizeof (VgraphSeparateEsTrav)) {  /* Assert next trick will work */
     errorPrint ("vgraphSeparateEsCover: internal error (1)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_VGRAPH2 */
   if (memAllocGroup ((void **) (void *)
                      &travtax, (size_t) (grafptr->vertnbr * sizeof (VgraphSeparateEsTrav)), /* TRICK: VgraphSeparateEsType should also fit */
                      &matetax, (size_t) (grafptr->vertnbr * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("vgraphSeparateEsCover: out of memory (1)");
-    return     (1);
+    return (1);
   }
   if (memAllocGroup ((void **) (void *)
                      &queutab, (size_t) (partnbr          * sizeof (Gnum)),
@@ -159,7 +159,7 @@ Gnum * const                  sepaptr)            /* Pointer to size of the arra
                      &listtab, (size_t) (grafptr->vertnbr * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("vgraphSeparateEsCover: out of memory (2)");
     memFree    (travtax);                         /* Not based yet */
-    return     (1);
+    return (1);
   }
   travtax -= grafptr->baseval;
   matetax -= grafptr->baseval;
@@ -301,7 +301,7 @@ Gnum * const                  sepaptr)            /* Pointer to size of the arra
              (typetax[vertnum] != VGRAPHSEPAESTYPESC) &&
              (typetax[vertnum] != VGRAPHSEPAESTYPEVC))) {
           errorPrint ("vgraphSeparateEsCover: internal error (2)");
-          return     (1);
+          return (1);
         }
 #endif /* SCOTCH_DEBUG_VGRAPH2 */
         sepatab[sepanum ++] = vertnum;
@@ -310,7 +310,7 @@ Gnum * const                  sepaptr)            /* Pointer to size of the arra
 #ifdef SCOTCH_DEBUG_VGRAPH2
     if (sepanum != sizecval) {
       errorPrint ("vgraphSeparateEsCover: internal error (3)");
-      return     (1);
+      return (1);
     }
 #endif /* SCOTCH_DEBUG_VGRAPH2 */
   }
@@ -329,7 +329,7 @@ Gnum * const                  sepaptr)            /* Pointer to size of the arra
              (typetax[vertnum] != VGRAPHSEPAESTYPESR) &&
              (typetax[vertnum] != VGRAPHSEPAESTYPEVC))) {
           errorPrint ("vgraphSeparateEsCover: internal error (4)");
-          return     (1);
+          return (1);
         }
 #endif /* SCOTCH_DEBUG_VGRAPH2 */
         sepatab[sepanum ++] = vertnum;
@@ -338,7 +338,7 @@ Gnum * const                  sepaptr)            /* Pointer to size of the arra
 #ifdef SCOTCH_DEBUG_VGRAPH2
     if (sepanum != sizerval) {
       errorPrint ("vgraphSeparateEsCover: internal error (5)");
-      return     (1);
+      return (1);
     }
 #endif /* SCOTCH_DEBUG_VGRAPH2 */
   }
@@ -494,7 +494,7 @@ const VgraphSeparateEsParam * const paraptr)      /*+ Method parameters +*/
 
   if (bgraphBipartSt (&actgrafdat, paraptr->strat) != 0) { /* Bipartition active subgraph */
     errorPrint ("vgraphSeparateEs: cannot bipartition active graph");
-    return     (1);
+    return (1);
   }
 
   grafptr->compload[0] = actgrafdat.compload0;    /* Reset vertex counts */
@@ -520,7 +520,7 @@ const VgraphSeparateEsParam * const paraptr)      /*+ Method parameters +*/
 
       if ((actvnumtax = (Gnum *) memAlloc (actgrafdat.s.vertnbr * sizeof (Gnum))) == NULL) {
         errorPrint ("vgraphSeparateEs: out of memory (1)");
-        return     (1);
+        return (1);
       }
 #ifdef SCOTCH_DEBUG_VGRAPH2
       memSet (actvnumtax, ~0, actgrafdat.s.vertnbr * sizeof (Gnum));
@@ -561,7 +561,7 @@ const VgraphSeparateEsParam * const paraptr)      /*+ Method parameters +*/
                          &bipgrafdat.edgetax, (size_t) (bipedgenbr * sizeof (Gnum)), NULL) == NULL) {
         errorPrint ("vgraphSeparateEs: out of memory (2)");
         memFree    (actvnumtax + actgrafdat.s.baseval);
-        return     (1);
+        return (1);
       }
       bipgrafdat.vendtax = bipgrafdat.verttax + 1;
       if (actgrafdat.s.velotax == NULL)
@@ -620,7 +620,7 @@ const VgraphSeparateEsParam * const paraptr)      /*+ Method parameters +*/
             if (actvnumtax[actvertend] == ~0) {
               errorPrint ("vgraphSeparateEs: internal error (1)");
               graphExit  (&bipgrafdat);
-              return     (1);
+              return (1);
             }
 #endif /* SCOTCH_DEBUG_VGRAPH2 */
             bipedgenum   = actpartval * (bipedgenbr1 - bipedgenbr0) + bipedgenbr0;
@@ -639,19 +639,19 @@ const VgraphSeparateEsParam * const paraptr)      /*+ Method parameters +*/
       if (((bipedgenbr0 - bipedgenbr1) * bippartval + bipedgenbr1) != bipgrafdat.edgenbr) {
         errorPrint ("vgraphSeparateEs: internal error (2)");
         graphExit  (&bipgrafdat);
-        return     (1);
+        return (1);
       }
       if (graphCheck (&bipgrafdat) != 0) {
         errorPrint ("vgraphSeparateEs: internal error (3)");
         graphExit  (&bipgrafdat);
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_VGRAPH2 */
 
       if (vgraphSeparateEsCover (&bipgrafdat, bipvertnbrp, grafptr->frontab, &grafptr->fronnbr) != 0) {
         errorPrint ("vgraphSeparateEs: cannot compute cover");
         graphExit  (&bipgrafdat);
-        return     (1);
+        return (1);
       }
 
       compsizep = 0;
@@ -763,7 +763,7 @@ const VgraphSeparateEsParam * const paraptr)      /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_VGRAPH2
   if (vgraphCheck (grafptr) != 0) {
     errorPrint ("vgraphSeparateEs: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_VGRAPH2 */
 
