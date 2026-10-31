@@ -92,7 +92,7 @@ Graph * restrict const          clngrafptr)
 
   if ((datatab = memAlloc (datasiz * sizeof (Gnum))) == NULL) {
     errorPrint ("graphClone: out of memory (1)");
-    return     (1);
+    return (1);
   }
 
   clngrafptr->flagval = GRAPHFREETABS | GRAPHVERTGROUP | GRAPHEDGEGROUP; /* Cloned graph has its own arrays */
@@ -162,7 +162,7 @@ Graph * restrict const          clngrafptr)
   if ((datatab = memAlloc (datasiz * sizeof (Gnum))) == NULL) {
     errorPrint ("graphClone: out of memory (2)");
     memFree    (clngrafptr->verttax + baseval);   /* Free group leader */
-    return     (1);
+    return (1);
   }
 
   clngrafptr->edgenbr = orggrafptr->edgenbr;
@@ -185,7 +185,7 @@ Graph * restrict const          clngrafptr)
   if (graphCheck (clngrafptr) != 0) {             /* Check graph consistency */
     errorPrint ("graphClone: inconsistent graph data");
     graphExit  (clngrafptr);
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
