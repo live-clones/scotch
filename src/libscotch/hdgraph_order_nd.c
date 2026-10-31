@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 12 sep 2012     **/
 /**                                 to   : 01 may 2019     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 17 aug 2026     **/
+/**                                 to   : 31 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -359,7 +359,9 @@ const HdgraphOrderNdParam * restrict const  paraptr)
     DorderCblk *        cblkptr2;
     Hdgraph             indgrafdat2;
 
-    cblkptr2 = dorderNew (cblkptr, grafptr->s.proccomm); /* Create separator node */
+    if ((cblkptr2 = dorderNew (cblkptr, grafptr->s.proccomm)) == NULL) /* Create separator node */
+      goto fail;
+
     cblkptr2->ordeglbval = cblkptr->ordeglbval + grafptr->s.vertglbnbr - vspgrafdat.compglbsize[2];
     cblkptr2->vnodglbnbr = vspgrafdat.compglbsize[2];
     cblkptr2->cblkfthnum = 2;
