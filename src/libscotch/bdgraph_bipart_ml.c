@@ -1,4 +1,4 @@
-/* Copyright 2007-2014,2018-2020,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007-2014,2018-2020,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**              : # Version 6.0  : from : 11 sep 2011     **/
 /**                                 to   : 31 aug 2019     **/
 /**              : # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 14 aug 2023     **/
+/**                                 to   : 31 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -100,7 +100,7 @@ const BdgraphBipartMlParam * const    paraptr)    /*+ Method parameters         
     case 2 :
       foldval = DGRAPHCOARSENFOLDDUP;
       break;
-#ifdef SCOTCH_DEBUG_BGRAPH2
+#ifdef SCOTCH_DEBUG_BDGRAPH2
     default :
       errorPrint ("bdgraphBipartMlCoarsen: invalid parameter");
       return (1);
