@@ -87,7 +87,7 @@ FILE * const                  stream)
 
   if ((rangtab = memAlloc ((cordptr->vnodnbr + 1) * sizeof (Gnum))) == NULL) {
     errorPrint ("dorderSaveBlock2: out of memory");
-    return     (1);
+    return (1);
   }
   orderRang (cordptr, rangtab);
 
@@ -95,7 +95,7 @@ FILE * const                  stream)
                (Gnum) cordptr->cblknbr,
                (Gnum) cordptr->vnodnbr) < 0) {
     errorPrint ("dorderSaveBlock2: bad output (1)");
-    return     (1);
+    return (1);
   }
 
   for (cblknum = 0, o = 1; (o == 1) && (cblknum < cordptr->cblknbr); cblknum ++) { /* Save column-block range array */
