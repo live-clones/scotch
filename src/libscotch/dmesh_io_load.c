@@ -1,4 +1,4 @@
-/* Copyright 2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -40,7 +40,7 @@
 /**                distributed mesh.                       **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 11 jan 2024     **/
-/**                                 to   : 09 aug 2025     **/
+/**                                 to   : 31 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -268,10 +268,17 @@ const DmeshFlag             flagval)              /* Mesh loading flags         
   velmlocnbr = reduloctab[10];
   eelmlocnbr = reduloctab[11];
 
-  if ((prelvrttab = memAlloc ((meshptr->procglbnbr + 1) * sizeof (Gnum))) == NULL) {
-    errorPrint ("dmeshLoadAdm: out of memory (1)");
-    reduloctab[0] = 1;
+  if (meshptr->prelvrttab == NULL) {              /* If private array not allocated yet */
+    if ((prelvrttab = memAlloc ((meshptr->procglbnbr + 1) * sizeof (Gnum))) == NULL) {
+      errorPrint ("dmeshLoadAdm: out of memory (1)");
+      reduloctab[0] = 1;
+    }
   }
+  else {
+    prelvrttab = meshptr->prelvrttab;             /* Re-use existing array  */
+    meshptr->prelvrttab = NULL;                   /* Prevent double freeing */
+  }
+
   if (MPI_Allreduce (&reduloctab[0], &reduglbtab[0], 1, GNUM_MPI, MPI_MAX, meshptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dmeshLoadAdm: communication error (2)");
     return (1);
@@ -367,7 +374,7 @@ fail:
     return (1);
   }
 
-  meshptr->flagval   |= DMESHFREETABS;
+  meshptr->flagval   |= DMESHFREEPRIV | DMESHFREETABS;
   meshptr->baseval    = baseval;
   meshptr->velmglbnbr = reduglbtab[3];
   meshptr->velmglbmax = reduglbtab[10];
