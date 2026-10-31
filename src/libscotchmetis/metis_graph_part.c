@@ -550,16 +550,16 @@ SCOTCH_Num * const          part)
   SCOTCH_Num          baseval;
   double              kbalval;
 
-  kbalval = 0.01;
+  kbalval = (ubvec != NULL) ? (ubvec[0] - 1.0L) : 0.01;
   baseval = ((options != NULL) && (options != xadj)) ? options[METIS_OPTION_NUMBERING] : 0;
 
   return ((vsize == NULL)
           ? _SCOTCH_METIS_PartGraph (nvtxs, ncon, xadj, adjncy, vwgt, adjwgt,
                                      &baseval, nparts, tpwgts, options, objval, part,
-                                     SCOTCH_STRATDEFAULT, (ubvec != NULL) ? ubvec : &kbalval)
+                                     SCOTCH_STRATDEFAULT, &kbalval)
           : _SCOTCH_METIS_PartGraph_Volume (nvtxs, ncon, xadj, adjncy, vwgt, vsize,
                                             &baseval, nparts, tpwgts, options, objval, part,
-                                            SCOTCH_STRATDEFAULT, (ubvec != NULL) ? ubvec : &kbalval));
+                                            SCOTCH_STRATDEFAULT, &kbalval));
 }
 
 /*
@@ -586,15 +586,15 @@ SCOTCH_Num * const          part)
   double              kbalval;
 
   baseval = ((options != NULL) && (options != xadj)) ? options[METIS_OPTION_NUMBERING] : 0;
-  kbalval = 0.01;
+  kbalval = (ubvec != NULL) ? (ubvec[0] - 1.0L) : 0.01L;
 
   return ((vsize == NULL)
           ? _SCOTCH_METIS_PartGraph (nvtxs, ncon, xadj, adjncy, vwgt, adjwgt,
                                      &baseval, nparts, tpwgts, options, objval, part,
-                                     SCOTCH_STRATRECURSIVE, (ubvec != NULL) ? ubvec : &kbalval)
+                                     SCOTCH_STRATRECURSIVE, &kbalval)
           : _SCOTCH_METIS_PartGraph_Volume (nvtxs, ncon, xadj, adjncy, vwgt, vsize,
                                             &baseval, nparts, tpwgts, options, objval, part,
-                                            SCOTCH_STRATRECURSIVE, (ubvec != NULL) ? ubvec : &kbalval));
+                                            SCOTCH_STRATRECURSIVE, &kbalval));
 }
 
 /*******************/
