@@ -1,4 +1,4 @@
-/* Copyright 2007,2008,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2008,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**   DATES      : # Version 4.0  : from : 08 mar 2006     **/
 /**                                 to   : 01 mar 2008     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 20 jan 2023     **/
+/**                                 to   : 31 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -119,6 +119,8 @@ VdgraphStore * const        storptr)
   storptr->compglbload[0] = grafptr->compglbload[0];
   storptr->compglbload[1] = grafptr->compglbload[1];
   storptr->compglbsize0   = grafptr->compglbsize[0];
+  storptr->complocload[0] = grafptr->complocload[0];
+  storptr->complocload[1] = grafptr->complocload[1];
   storptr->complocsize0   = grafptr->complocsize[0];
   storptr->fronlocnbr     = grafptr->complocsize[2];
 
@@ -150,6 +152,9 @@ const VdgraphStore * const  storptr)
   grafptr->compglbsize[0] = storptr->compglbsize0;
   grafptr->compglbsize[1] = grafptr->s.vertglbnbr - (storptr->compglbsize0 + storptr->fronglbnbr);
   grafptr->compglbsize[2] = storptr->fronglbnbr;
+  grafptr->complocload[0] = storptr->complocload[0];
+  grafptr->complocload[1] = storptr->complocload[1];
+  grafptr->complocload[2] = grafptr->s.velolocsum - (storptr->complocload[0] + storptr->complocload[1]);
   grafptr->complocsize[0] = storptr->complocsize0;
   grafptr->complocsize[1] = grafptr->s.vertlocnbr - (storptr->complocsize0 + storptr->fronlocnbr);
   grafptr->complocsize[2] = storptr->fronlocnbr;

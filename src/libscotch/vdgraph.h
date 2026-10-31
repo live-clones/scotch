@@ -1,4 +1,4 @@
-/* Copyright 2007,2008,2010,2018,2019 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2008,2010,2018,2019,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 06 jun 2018     **/
 /**                                 to   : 06 jun 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 27 aug 2019     **/
+/**                                 to   : 31 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -76,6 +76,7 @@ typedef struct VdgraphStore_ {
   Gnum                      compglbloaddlt;       /*+ Difference from the average       +*/
   Gnum                      compglbload[2];       /*+ Load in both parts                +*/
   Gnum                      compglbsize0;         /*+ Number of vertices in part 0      +*/
+  Gnum                      complocload[2];       /*+ Local load in both parts          +*/
   Gnum                      complocsize0;         /*+ Number of vertices in parts       +*/
   Gnum                      fronlocnbr;           /*+ Number of local frontier vertices +*/
   byte *                    datatab;              /*+ Variable-sized data array         +*/
