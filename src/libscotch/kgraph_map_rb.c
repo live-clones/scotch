@@ -69,7 +69,7 @@
 /**                # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 21 jun 2019     **/
 /**                # Version 7.0  : from : 23 aug 2019     **/
-/**                                 to   : 19 oct 2026     **/
+/**                                 to   : 10 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -552,6 +552,7 @@ Context * const                         contptr)  /*+ Execution context         
 
   if ((veextax = (Gnum *) memAlloc (actgrafptr->s.vertnbr * sizeof (Gnum))) == NULL) {
     errorPrint ("kgraphMapRbBgraph: out of memory");
+    bgraphExit (actgrafptr);
     return (1);
   }
   veextax -= actgrafptr->s.baseval;
@@ -668,12 +669,10 @@ Context * const                         contptr)  /*+ Execution context         
     veextax[actvertnum] = commgainextn;           /* Record external gain value */
     veexmsk            |= commgainextn;           /* Accumulate non-zero values */
   }
-  o = 0;                                          /* Computations succeeded */
 
-fail:
-  if ((o != 0) || (veexmsk == 0)) {               /* If external gain array is useless */
+  if (veexmsk == 0) {                             /* If external gain array is useless */
     memFree (veextax + actgrafptr->s.baseval);    /* Forget about it                   */
-    return  (o);                                  /* Return error code                 */
+    return  (0);
   }
 
   actgrafptr->s.flagval |= BGRAPHFREEVEEX;        /* Keep external gain array */
@@ -687,9 +686,15 @@ fail:
 #ifdef SCOTCH_DEBUG_KGRAPH2
   if (bgraphCheck (actgrafptr) != 0) {
     errorPrint ("kgraphMapRbBgraph: inconsistent graph data");
+    bgraphExit (actgrafptr);
     return (1);
   }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
 
   return (0);
+
+fail:
+  bgraphExit (actgrafptr);
+  memFree (veextax + actgrafptr->s.baseval);
+  return  (o);
 }
