@@ -1,4 +1,4 @@
-/* Copyright 2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 27 dec 2019     **/
 /**                                 to   : 29 dec 2019     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 19 jan 2023     **/
+/**                                 to   : 10 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -128,7 +128,7 @@ FILE * const                fileptr)              /* Output stream       */
                  dataptr, prefptr, suffptr, grafptr->baseval) < 0);
   if (grafptr->edlotax != NULL)
     o |= (fprintf (fileptr,
-                   "  %sedlotax = %sdelotab%s - " GNUMSTRING ";\n",
+                   "  %sedlotax = %sedlotab%s - " GNUMSTRING ";\n",
                    dataptr, prefptr, suffptr, grafptr->baseval) < 0);
   o |= (fprintf (fileptr,
                  "  %sedlosum = " GNUMSTRING ";\n"
