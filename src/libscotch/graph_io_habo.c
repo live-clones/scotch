@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 04 aug 2016     **/
 /**                                 to   : 27 aug 2019     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 26 oct 2026     **/
+/**                                 to   : 10 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -405,7 +405,7 @@ const char * const                  dataptr)      /* Format string       */
     for (charptr ++; *charptr != '\0'; charptr ++) {
       if (*charptr == '\0')                       /* Error if end of string */
         return (1);
-      if (! isdigit (*charptr < '0'))
+      if (! isdigit ((int) (unsigned char) *charptr))
         break;
       number = number * 10 + *charptr - '0';
     }
