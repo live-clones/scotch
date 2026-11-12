@@ -45,7 +45,7 @@
 /**                # Version 6.1  : from : 01 nov 2021     **/
 /**                                 to   : 25 nov 2021     **/
 /**                # Version 7.0  : from : 23 aug 2019     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code originally derived from     **/
 /**                  the code of kgraph_map_rb_part.c,     **/
@@ -192,12 +192,18 @@ const Anum                        inddomnnum)     /* Domain onto which to map th
   const Gnum * restrict const       orgvnumtax = orggrafptr->vnumtax;
   Anum * restrict const             parttax    = dataptr->parttax;
 
-#ifdef SCOTCH_DEBUG_WGRAPH2
-  if (orgparttax == NULL) {                       /* Graph can never be a full graph */
-    errorPrint ("wgraphPartRb3One: invalid parameters");
+  if (orgparttax == NULL) {                       /* If graph is a full graph, all of its vertices belong to the domain */
+    if (orgvnumtax == NULL) {                     /* If original graph is not itself a subgraph                         */
+      for (vertnum = orggrafptr->baseval; vertnum < orggrafptr->vertnnd; vertnum ++)
+        parttax[vertnum] = inddomnnum;
+    }
+    else {
+      for (vertnum = orggrafptr->baseval; vertnum < orggrafptr->vertnnd; vertnum ++)
+        parttax[orgvnumtax[vertnum]] = inddomnnum;
+    }
+
     return;
   }
-#endif /* SCOTCH_DEBUG_WGRAPH2 */
 
   indparttmp = 1 - indpartval;                    /* Part to exclude from update                */
   if (orgvnumtax == NULL) {                       /* If original graph is not itself a subgraph */
@@ -302,6 +308,10 @@ const WgraphPartRbSplit * const spltptr)
     }
     wgraphPartRb3SepFron (dataptr, orggrafptr, orgfrontab, orgfronnbr); /* Copy previous frontier to global frontier array and update separator */
   }
+  else if (inddomnsiz <= 1) {                     /* If terminal target domain */
+    wgraphPartRb3One (dataptr, orggrafptr, orgparttax, indpartval, inddomnnum); /* TRICK: a fake part 1 covers the whole graph */
+    return;
+  }
 
   if (orgparttax == NULL) {                       /* If working graph is original graph */
     actgrafdat.s = *orggrafptr;                   /* Clone original graph data          */
@@ -360,7 +370,7 @@ const WgraphPartRbSplit * const spltptr)
     spltdat.frontab = NULL;                       /* No separator vertices, even if they were some */
     spltdat.fronnbr = 0;
     spltdat.parttax = NULL;
-    wgraphPartRb2 (contptr, partval, &spltdat);
+    wgraphPartRb2 (contptr, 1, &spltdat);
     vgraphExit    (&actgrafdat);
     if (o != 0)
       goto fail;
