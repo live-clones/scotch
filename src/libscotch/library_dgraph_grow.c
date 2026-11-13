@@ -1,4 +1,4 @@
-/* Copyright 2012,2018,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2012,2018,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 26 sep 2012     **/
 /**                                 to   : 21 may 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 13 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -114,7 +114,7 @@ SCOTCH_Num * const          partgsttab)
   o = 1;                                          /* Assume an error */
 
   if (CONTEXTINIT (orggrafptr)) {
-    errorPrint (STRINGIFY (SCOTCH_dgraphBand) ": cannot initialize context");
+    errorPrint (STRINGIFY (SCOTCH_dgraphGrow) ": cannot initialize context");
     goto fail;
   }
 
@@ -123,7 +123,7 @@ SCOTCH_Num * const          partgsttab)
 
   if (dgraphGhst (&grafdat) != 0) {               /* Compute ghost edge array if not already present */
     errorPrint (STRINGIFY (SCOTCH_dgraphGrow) ": cannot compute ghost edge array");
-    return (1);
+    goto fail;
   }
 
   bandpartgsttax = (partgsttab != NULL) ? (Gnum *) partgsttab - grafdat.baseval : NULL;
