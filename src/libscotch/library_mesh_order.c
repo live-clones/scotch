@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 14 nov 2012     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 12 sep 2019     **/
-/**                                 to   : 08 feb 2026     **/
+/**                                 to   : 17 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -409,9 +409,12 @@ const double                balrat)               /*+ Desired imbalance ratio +*
   char                bufftab[8192];              /* Should be enough */
   char                bbaltab[32];
 
+  if ((balrat < 0.0) || (balrat > 1.0))
+    errorPrintW (STRINGIFY (SCOTCH_stratMeshOrderBuild) ": argument out range");
+
   strcpy (bufftab, "c{rat=0.7,cpr=n{sep=/(vnod>120)?m{vnod=100,low=h{pass=10},asc=f{bal=<BBAL>}}:;,ole=v{strat=d{cmin=0,cmax=10000000,frat=0}},ose=g},unc=n{sep=/(vnod>120)?m{vnod=100,low=h{pass=10},asc=f{bal=<BBAL>}}:;,ole=v{strat=d{cmin=0,cmax=10000000,frat=0}},ose=g}}");
 
-  sprintf (bbaltab, "%lf", balrat);
+  sprintf (bbaltab, "%lf", MIN (MAX (balrat, 0), 1));
   stringSubst (bufftab, "<BBAL>", bbaltab);
 
   return (SCOTCH_stratMeshOrder (stratptr, bufftab));

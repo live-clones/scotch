@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 07 may 2019     **/
-/**                                 to   : 08 feb 2026     **/
+/**                                 to   : 17 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -666,8 +666,11 @@ const double                kbalval)              /*+ Desired imbalance ratio   
   const char *        exasptr;
   const char *        exaxptr;
 
-  sprintf (bbaltab, "%lf", kbalval);
-  sprintf (kbaltab, "%lf", kbalval);
+  if ((kbalval < 0.0) || (kbalval > 1.0))
+    errorPrintW (STRINGIFY (SCOTCH_stratGraphMapBuild) ": argument out range");
+
+  sprintf (bbaltab, "%lf", MIN (MAX (kbalval, 0), 1));
+  sprintf (kbaltab, "%lf", MIN (MAX (kbalval, 0), 1));
   sprintf (kmovtab, GNUMSTRING, (Gnum) (((flagval & SCOTCH_STRATQUALITY) != 0) ? 200 : 80));
   sprintf (mvrttab, GNUMSTRING, (Gnum) (MAX ((20 * partnbr), 10000)));
 
@@ -727,8 +730,13 @@ const double                bbalval)              /*+ Maximum imbalance ratio +*
   char *              difsptr;
   char *              exasptr;
 
-  sprintf (bbaltab, "%lf", bbalval);
-  sprintf (denstab, "%lf", densval);
+  if ((densval < 0.0) || (densval > 1.0))
+    errorPrintW (STRINGIFY (SCOTCH_stratGraphClusterBuild) ": argument out range (1)");
+  if ((bbalval < 0.0) || (bbalval > 1.0))
+    errorPrintW (STRINGIFY (SCOTCH_stratGraphClusterBuild) ": argument out range (2)");
+
+  sprintf (bbaltab, "%lf", MIN (MAX (bbalval, 0), 1));
+  sprintf (denstab, "%lf", MIN (MAX (densval, 0), 1));
   sprintf (pwgttab, GNUMSTRING, pwgtval);
 
   strcpy (bufftab, "r{job=u,map=t,poli=L,sep=/((load><PWGT>)&!(edge>vert*<DENS>*(vert-1)))?(<BIPA>m{vert=80,low=h{pass=10}f{bal=<BBAL>,move=80},asc=b{bnd=<DIFS>,org=f{bal=<BBAL>,move=80}}})<EXAS>;}");

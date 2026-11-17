@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 08 jan 2012     **/
 /**                                 to   : 29 sep 2019     **/
 /**                # Version 7.0  : from : 07 may 2019     **/
-/**                                 to   : 08 feb 2026     **/
+/**                                 to   : 17 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -511,7 +511,10 @@ const double                balrat)               /*+ Desired imbalance ratio   
   char *              oleaptr;
   char *              osepptr;
 
-  sprintf (bbaltab, "%lf", balrat);
+  if ((balrat < 0.0) || (balrat > 1.0))
+    errorPrintW (STRINGIFY (SCOTCH_stratGraphOrderBuild) ": argument out range");
+
+  sprintf (bbaltab, "%lf", MIN (MAX (balrat, 0), 1));
   sprintf (levltab, GNUMSTRING, levlnbr);
 
   sprintf (bufftab, (((flagval & SCOTCH_STRATDISCONNECTED) != 0) ? "o{strat=%s}" : "%s"),

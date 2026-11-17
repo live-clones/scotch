@@ -48,7 +48,7 @@
 /**                # Version 6.1  : from : 24 sep 2021     **/
 /**                                 to   : 25 sep 2021     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 08 feb 2026     **/
+/**                                 to   : 17 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -400,7 +400,10 @@ const double                balrat)               /*+ Desired imbalance ratio   
   vertnbr = MAX (2000 * procnbr, 10000);
   vertnbr = MIN (vertnbr, 1000000);
 
-  sprintf (bbaltab, "%lf", balrat);
+  if ((balrat < 0.0) || (balrat > 1.0))
+    errorPrintW (STRINGIFY (SCOTCH_stratDgraphOrderBuild) ": argument out range");
+
+  sprintf (bbaltab, "%lf", MIN (MAX (balrat, 0), 1));
   sprintf (levltab, GNUMSTRING, levlnbr);
   sprintf (verttab, GNUMSTRING, vertnbr);
 

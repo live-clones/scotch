@@ -44,7 +44,7 @@
 /**                # Version 6.1  : from : 02 dec 2021     **/
 /**                                 to   : 20 dec 2021     **/
 /**                # Version 7.0  : from : 07 may 2019     **/
-/**                                 to   : 08 feb 2026     **/
+/**                                 to   : 17 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -166,7 +166,10 @@ const double                balrat)               /*+ Desired imbalance ratio   
   char                bufftab[8192];              /* Should be enough */
   char                kbaltab[64];
 
-  sprintf (kbaltab, "%lf", balrat);
+  if ((balrat < 0.0) || (balrat > 1.0))
+    errorPrintW (STRINGIFY (SCOTCH_stratGraphPartOvlBuild) ": argument out range");
+
+  sprintf (kbaltab, "%lf", MIN (MAX (balrat, 0), 1));
 
   if ((flagval & SCOTCH_STRATRECURSIVE) != 0)
     strcpy (bufftab, "<RECU>");                   /* Use only the recursive bipartitioning framework */

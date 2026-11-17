@@ -44,7 +44,7 @@
 /**                # Version 6.0  : from : 14 nov 2012     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 08 feb 2026     **/
+/**                                 to   : 17 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -304,8 +304,11 @@ const double                kbalval)              /*+ Desired imbalance ratio   
   char *              exasptr;
   char *              muceptr;
 
-  sprintf (kbaltab, "%lf", kbalval);
-  sprintf (bbaltab, "%lf", kbalval);
+  if ((kbalval < 0.0) || (kbalval > 1.0))
+    errorPrintW (STRINGIFY (SCOTCH_stratDgraphMapBuild) ": argument out range");
+
+  sprintf (kbaltab, "%lf", MIN (MAX (kbalval, 0), 1));
+  sprintf (bbaltab, "%lf", MIN (MAX (kbalval, 0), 1));
 
   vertnbr = MAX (2000 * procnbr, 10000);
   vertnbr = MIN (vertnbr, 100000);
@@ -378,8 +381,13 @@ const double                bbalval)              /*+ Maximum imbalance ratio   
   char *              exasptr;
   char *              muceptr;
 
-  sprintf (bbaltab, "%lf", bbalval);
-  sprintf (denstab, "%lf", densval);
+  if ((densval < 0.0) || (densval > 1.0))
+    errorPrintW (STRINGIFY (SCOTCH_stratDgraphClusterBuild) ": argument out range (1)");
+  if ((bbalval < 0.0) || (bbalval > 1.0))
+    errorPrintW (STRINGIFY (SCOTCH_stratDgraphClusterBuild) ": argument out range (2)");
+
+  sprintf (bbaltab, "%lf", MIN (MAX (bbalval, 0), 1));
+  sprintf (denstab, "%lf", MIN (MAX (densval, 0), 1));
   sprintf (pwgttab, GNUMSTRING, pwgtval);
 
   vertnbr = MAX (2000 * procnbr, 10000);
