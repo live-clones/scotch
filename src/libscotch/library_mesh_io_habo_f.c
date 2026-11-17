@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2010,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2010,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 20 apr 2018     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -69,21 +69,22 @@
 ** end of the argument list.
 */
 
-SCOTCH_FORTRAN (                                  \
-MESHGEOMLOADHABO, meshgeomloadhabo, (             \
-SCOTCH_Mesh * const         meshptr,              \
-SCOTCH_Geom * const         geomptr,              \
-const int * const           filegrfptr,           \
-const int * const           filegeoptr,           \
-const char * const          dataptr, /* No use */ \
-int * const                 revaptr,              \
-const int                   datanbr),             \
+SCOTCH_FORTRAN (                        \
+MESHGEOMLOADHABO, meshgeomloadhabo, (   \
+SCOTCH_Mesh * const         meshptr,    \
+SCOTCH_Geom * const         geomptr,    \
+const int * const           filegrfptr, \
+const int * const           filegeoptr, \
+const char * const          dataptr,    \
+int * const                 revaptr,    \
+const int                   datanbr),   \
 (meshptr, geomptr, filegrfptr, filegeoptr, dataptr, revaptr, datanbr))
 {
-  FILE *              filegrfstream;              /* Streams to build from handles */
+  FILE *              filegrfstream;              /* Streams to build from handles     */
   FILE *              filegeostream;
-  int                 filegrfnum;                 /* Duplicated handle */
+  int                 filegrfnum;                 /* Duplicated handle                 */
   int                 filegeonum;
+  char * restrict     datatab;                    /* Pointer to null-terminated string */
   int                 o;
 
   if ((filegrfnum = dup (*filegrfptr)) < 0) {     /* If cannot duplicate file descriptor */
@@ -112,10 +113,21 @@ const int                   datanbr),             \
     return;
   }
 
-  o = SCOTCH_meshGeomLoadHabo (meshptr, geomptr, filegrfstream, filegeostream, NULL);
+  o = 1;                                          /* Assume an error */
 
-  fclose (filegrfstream);                         /* This closes file descriptors too */
-  fclose (filegeostream);
+  if ((datatab = (char *) memAlloc (datanbr + 1)) == NULL) { /* Fortran does not terminate its strings */
+    errorPrint (STRINGIFY (SCOTCH_NAME_PUBLICFU (MESHGEOMLOADHABO)) ": out of memory");
+    goto fail;
+  }
+  memCpy  (datatab, dataptr, datanbr);            /* Copy string contents */
+  datatab[datanbr] = '\0';                        /* Terminate string     */
+
+  o = SCOTCH_meshGeomLoadHabo (meshptr, geomptr, filegrfstream, filegeostream, datatab);
+
+  memFree (datatab);
+fail:
+  fclose  (filegrfstream);                        /* This closes file descriptors too */
+  fclose  (filegeostream);
 
   *revaptr = o;
 }

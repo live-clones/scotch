@@ -71,7 +71,7 @@ Mesh * restrict const       meshptr,              /* Mesh to load     */
 Geom * restrict const       geomptr,              /* Geometry to load */
 FILE * const                filesrcptr,           /* Topological data */
 FILE * const                filegeoptr,           /* No use           */
-const char * const          dataptr)              /* No use           */
+const char * const          dataptr)
 {
   long              habmattag;                    /* Matrix tag number in file                 */
   long              habmatnum;                    /* Current matrix number                     */

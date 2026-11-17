@@ -77,7 +77,7 @@ SCOTCH_Mesh * restrict const  meshptr,
 SCOTCH_Geom * restrict const  geomptr,
 FILE * const                  filesrcptr,
 FILE * const                  filegeoptr,
-const char * const            dataptr)            /* No use */
+const char * const            dataptr)
 {
   return (meshGeomLoadHabo ((Mesh *) meshptr, (Geom *) geomptr, filesrcptr, filegeoptr, dataptr));
 }
