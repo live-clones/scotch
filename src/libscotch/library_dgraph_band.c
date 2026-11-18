@@ -1,4 +1,4 @@
-/* Copyright 2011,2012,2018,2019,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2011,2012,2018,2019,2021,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 28 oct 2011     **/
 /**                                 to   : 21 may 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 18 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -139,7 +139,7 @@ SCOTCH_Dgraph * const       bndgrafptr)
   }
 
   cheklocval = 0;
-  bandvnumgstsiz = MAX ((grafptr->vertgstnbr * sizeof (Gnum)), (grafptr->procglbnbr * sizeof (int))); /* TRICK: re-use array for further error collective communications */
+  bandvnumgstsiz = MAX (grafptr->vertgstnbr, grafptr->procglbnbr) * sizeof (Gnum); /* TRICK: re-use array for further error collective communications */
   if ((bandvnumgsttax = memAlloc (bandvnumgstsiz)) == NULL)
     errorPrint (STRINGIFY (SCOTCH_dgraphBand) ": out of memory (1)"); /* Error will be propagated by dgraphBand2*() */
   else {
