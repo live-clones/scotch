@@ -1,4 +1,4 @@
-/* Copyright 2007-2009,2011,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007-2009,2011,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -54,7 +54,7 @@
 /**                # Version 6.0  : from : 21 nov 2011     **/
 /**                                 to   : 21 nov 2011     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 22 mar 2023     **/
+/**                                 to   : 18 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -150,10 +150,10 @@ const int                   flagval)              /* Replacement flag */
   reduloctab[1] =
   reduloctab[2] = 0;
   if (cheklocval != 0) {                          /* TRICK: Processes not on error will perform collective communication at end of routine */
-    if (dgraphAllreduceMaxSum (reduloctab, reduglbtab, 2, 1, grafptr->proccomm) != 0) {
+    if (dgraphAllreduceMaxSum (reduloctab, reduglbtab, 2, 1, grafptr->proccomm) != 0)
       errorPrint ("dgraphGhst: communication error (1)");
-      return (1);
-    }
+
+    return (1);
   }
 
   vertlocmin = procvrttab[grafptr->proclocnum];
