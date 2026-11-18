@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2011,2012,2018,2021,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2011,2012,2018,2021,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -59,7 +59,7 @@
 /**                # Version 6.1  : from : 04 apr 2021     **/
 /**                                 to   : 28 aug 2021     **/
 /**                # Version 7.0  : from : 31 aug 2021     **/
-/**                                 to   : 13 jul 2025     **/
+/**                                 to   : 18 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -400,9 +400,12 @@ FILE * const                fileptr)              /* Output stream              
 
   fprintf (fileptr, "  IndexedLineSet {\n    coordIndex ["); /* Write set of lines */
   for (indxnum = 0; indxnum < indxnbr - 1; indxnum ++) {
+    SCOTCH_Num          verttmp;
+
+    verttmp = (indxtab[indxnum] < 0) ? -1 : (indxtab[indxnum] - baseval); /* Un-base vertex indices in paths */
     if ((indxnum % 8) == 0)
       fprintf (fileptr, "\n");
-    fprintf (fileptr, "\t" SCOTCH_NUMSTRING ",", indxtab[indxnum] - baseval); /* Un-base vertex indices in paths */
+    fprintf (fileptr, "\t" SCOTCH_NUMSTRING ",", verttmp);
   }
   if (((indxnbr - 1) % 8) == 0)
     fprintf (fileptr, "\n");
@@ -1118,7 +1121,7 @@ FILE * const                fileptr)              /* Output stream              
 
     indxtmp = indxnbr ++;                         /* Save space for number of points */
     verttmp = vertnum;                            /* Begin with this vertex          */
-    indxtab[indxnbr ++] = verttmp;                /* Add it to the current path      */
+    indxtab[indxnbr ++] = verttmp - baseval;      /* Add it to the current path      */
     do {                                          /* Build path from current vertex  */
       SCOTCH_Num          parttmp;
       SCOTCH_Num          vertend;
@@ -1139,7 +1142,7 @@ FILE * const                fileptr)              /* Output stream              
       pathtax[verttmp].pathnbr --;                /* One less output path remaining    */
       pathtax[verttmp].edgenum = edgetmp + 1;     /* Search from the next position     */
       verttmp = vertend;                          /* Go-on from end vertex             */
-      indxtab[indxnbr ++] = verttmp;              /* Add end vertex to current path    */
+      indxtab[indxnbr ++] = verttmp - baseval;    /* Add end vertex to current path    */
     } while (pathtax[verttmp].pathnbr > 0);       /* As long as there is an exit route */
     indxtab[indxtmp] = indxnbr - indxtmp - 1;     /* Set size of created path          */
     pathnbr ++;                                   /* One more path created             */
@@ -1172,7 +1175,7 @@ FILE * const                fileptr)              /* Output stream              
 
     pontnbr = indxtab[indxnum];
     for (indxtmp = indxnum + pontnbr; indxnum < indxtmp; )
-      fprintf (fileptr, SCOTCH_NUMSTRING "\t", indxtab[indxnum ++]);
+      fprintf (fileptr, SCOTCH_NUMSTRING "\t", indxtab[indxnum ++]); /* Write un-based vertex index */
     fprintf (fileptr, SCOTCH_NUMSTRING "\n", indxtab[indxnum ++]);
   }
 
