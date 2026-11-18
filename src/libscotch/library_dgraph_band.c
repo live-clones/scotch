@@ -117,7 +117,7 @@ SCOTCH_Dgraph * const       bndgrafptr)
 
   Dgraph * restrict const bandgrafptr = (Dgraph *) CONTEXTOBJECT (bndgrafptr);
 
-  o = 1;                                          /* Assume an error */
+  bandvnumgsttax = NULL;
 
   if (CONTEXTINIT (orggrafptr)) {
     errorPrint (STRINGIFY (SCOTCH_dgraphBand) ": cannot initialize context");
@@ -149,8 +149,6 @@ SCOTCH_Dgraph * const       bndgrafptr)
 
   if ((((grafptr->flagval & DGRAPHCOMMPTOP) != 0) ? dgraphBand2Ptop : dgraphBand2Coll)
       (grafptr, fronlocnbr, fronloctab, distval, bandvnumgsttax, &bandvertlvlnum, &bandvertlocnbr, &bandedgelocsiz, CONTEXTGETDATA (orggrafptr)) != 0) {
-    if (bandvnumgsttax != NULL)
-      memFree (bandvnumgsttax + grafptr->baseval);
     goto fail;
   }
 
@@ -204,10 +202,7 @@ SCOTCH_Dgraph * const       bndgrafptr)
     if (MPI_Allgather (&dummval, 1, GNUM_MPI,     /* Send received data to dummy array */
                        bandvnumgsttax + bandgrafptr->baseval, 1, GNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint (STRINGIFY (SCOTCH_dgraphBand) ": communication error (2)");
-      goto fail;
     }
-    dgraphExit (bandgrafptr);
-    memFree    (bandvnumgsttax + bandgrafptr->baseval);
     goto fail;
   }
   else {
@@ -225,8 +220,6 @@ SCOTCH_Dgraph * const       bndgrafptr)
 
   for (procngbnum = 1; procngbnum <= grafptr->procglbnbr; procngbnum ++) { /* Process potential error flags from other processes */
     if (bandgrafptr->procdsptab[procngbnum] < 0) { /* If error notified by another process                                       */
-      dgraphExit (bandgrafptr);
-      memFree    (bandvnumgsttax + bandgrafptr->baseval);
       goto fail;
     }
     bandgrafptr->procdsptab[procngbnum]    += bandgrafptr->procdsptab[procngbnum - 1];
@@ -320,8 +313,6 @@ SCOTCH_Dgraph * const       bndgrafptr)
   }
   bandvertloctax[bandvertlocnnd] = bandedgelocnum; /* Set end of vertex array */
 
-  memFree (bandvnumgsttax + bandgrafptr->baseval);  /* Free useless space */
-
   if (bandedloloctax != NULL) {                   /* If graph has edge weights                             */
     for (bandvertlocnum = bandgrafptr->baseval;   /* For all vertices that do not belong to the last level */
          bandvertlocnum < bandvertlvlnum; bandvertlocnum ++) {
@@ -360,7 +351,14 @@ SCOTCH_Dgraph * const       bndgrafptr)
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
   o = 0;                                          /* Everything went well */
-fail:
+end:
   CONTEXTEXIT (orggrafptr);
+  if (bandvnumgsttax != NULL)
+    memFree (bandvnumgsttax + grafptr->baseval);
   return (o);
+
+fail:
+  o = 1;
+  dgraphExit (bandgrafptr);
+  goto end;
 }

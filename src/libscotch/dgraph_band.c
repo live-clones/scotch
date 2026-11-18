@@ -43,7 +43,7 @@
 /**                # Version 6.0  : from : 03 apr 2012     **/
 /**                                 to   : 22 may 2018     **/
 /**                # Version 7.0  : from : 08 oct 2021     **/
-/**                                 to   : 18 nov 2026     **/
+/**                                 to   : 20 nov 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code derives from the code of    **/
 /**                  vdgraph_separate_bd.c in version      **/
@@ -232,7 +232,7 @@ Context *                           contptr)      /*+ Execution context         
     if (bandfronloctab != NULL)
       memFree (bandfronloctab);
     dgraphFree (bandgrafptr);
-    memFree    (bandvnumgsttax + bandgrafptr->baseval);
+    memFree    (bandvnumgsttax + grafptr->baseval);
     return (1);
   }
   else {
@@ -255,7 +255,7 @@ Context *                           contptr)      /*+ Execution context         
       if (bandfronloctab != NULL)
         memFree (bandfronloctab);
       dgraphFree (bandgrafptr);
-      memFree    (bandvnumgsttax + bandgrafptr->baseval);
+      memFree    (bandvnumgsttax + grafptr->baseval);
       return (1);
     }
     bandgrafptr->procdsptab[procngbnum]    += bandgrafptr->procdsptab[procngbnum - 1];
