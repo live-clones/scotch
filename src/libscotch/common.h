@@ -60,7 +60,7 @@
 /**                # Version 7.0  : from : 03 jun 2018     **/
 /**                                 to   : 29 dec 2026     **/
 /**                # Version 7.1  : from : 14 jul 2026     **/
-/**                                 to   : 14 jul 2026     **/
+/**                                 to   : 18 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -222,6 +222,7 @@
 #define INT                         int32_t
 #define UINT                        UINT32
 #define COMM_INT                    MPI_INT32_T
+#define INTVALMAX                   INT32_MAX
 #ifdef PRId32
 #define INTSTRING                   "%" PRId32
 #define UINTSTRING                  "%" PRIu32
@@ -238,6 +239,7 @@
 #define UINT                        u_int64_t
 #endif /* (((defined __STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)) || (defined HAVE_UINT_T)) */
 #define COMM_INT                    MPI_INT64_T
+#define INTVALMAX                   INT64_MAX
 #ifdef PRId64
 #define INTSTRING                   "%" PRId64
 #define UINTSTRING                  "%" PRIu64
@@ -250,12 +252,14 @@
 #define INT                         long          /* Long integer type */
 #define UINT                        unsigned long
 #define COMM_INT                    MPI_LONG
+#define INTVALMAX                   LONG_MAX
 #define INTSTRING                   "%ld"
 #define UINTSTRING                  "%lu"
 #else /* LONG */
 #define INT                         int           /* Default integer type */
 #define UINT                        unsigned int
 #define COMM_INT                    MPI_INT       /* Generic MPI integer type */
+#define INTVALMAX                   INT_MAX
 #define INTSTRING                   "%d"
 #define UINTSTRING                  "%u"
 #endif /* LONG      */
@@ -278,8 +282,6 @@
 #ifndef INTSIZEBITS
 #define INTSIZEBITS                 (sizeof (INT) << 3)
 #endif /* INTSIZEBITS */
-
-#define INTVALMAX                   ((INT) (((UINT) 1 << (INTSIZEBITS - 1)) - 1))
 
 #ifndef byte
 #define byte unsigned char                        /* Byte type */
