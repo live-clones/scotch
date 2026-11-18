@@ -221,8 +221,10 @@ Context *                           contptr)      /*+ Execution context         
   }
 
   if (cheklocval != 0) {                          /* In case of memory error */
-    bandgrafptr->procdsptab[0] = -1;
-    if (MPI_Allgather (&bandgrafptr->procdsptab[0], 1, GNUM_MPI, /* Send received data to dummy array */
+    Gnum                dummval;
+
+    dummval = -1;
+    if (MPI_Allgather (&dummval, 1, GNUM_MPI,     /* Send received data to dummy array */
                        bandvnumgsttax + bandgrafptr->baseval, 1, GNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dgraphBand: communication error (1)");
       return (1);
