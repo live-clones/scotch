@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010-2012,2014,2018,2019,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2010-2012,2014,2018,2019,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -56,7 +56,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 24 sep 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 20 nov 2024     **/
+/**                                 to   : 18 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -158,7 +158,7 @@ char *                      argv[])
       (termnum != termnbr))
     errorPrint ("main: cannot enumerate terminal domains");
 
-  distmin = (SCOTCH_Num) (((unsigned long) ((SCOTCH_Num) -1)) >> 1); /* Set to maximum number in Anum */
+  distmin = SCOTCH_NUMMAX;                        /* Set to maximum number in Anum */
   distmax = 0;
   distsum = 0;
 
