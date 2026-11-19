@@ -1,4 +1,4 @@
-/* Copyright 2007,2008,2011,2014,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2008,2011,2014,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 11 sep 2011     **/
 /**                                 to   : 31 aug 2014     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 09 aug 2024     **/
+/**                                 to   : 19 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -120,6 +120,7 @@ const BdgraphBipartDfParam * const  paraptr)      /*+ Method parameters +*/
     reduloctab[2] = grafptr->s.veloloctax[grafptr->s.vertlocnnd - 2];
     reduloctab[3] = grafptr->s.veloloctax[grafptr->s.vertlocnnd - 1];
   }
+  reduloctab[4] = 0;                              /* Assume everything will be all right */
 
   veexlocnbr = (grafptr->veexloctax != NULL) ? grafptr->s.vertlocnbr : 0;
   if (memAllocGroup ((void **) (void *)
@@ -128,19 +129,21 @@ const BdgraphBipartDfParam * const  paraptr)      /*+ Method parameters +*/
                      &difogsttax, (size_t) (grafptr->s.vertgstnbr * sizeof (float)),
                      &difngsttax, (size_t) (grafptr->s.vertgstnbr * sizeof (float)), NULL) == NULL) {
     errorPrint ("bdgraphBipartDf: out of memory");
-    reduloctab[0] = -1;
+    reduloctab[4] = 1;
   }
-  ielsloctax -= grafptr->s.baseval;
-  difogsttax -= grafptr->s.baseval;
-  difngsttax -= grafptr->s.baseval;
-  veexloctax  = (grafptr->veexloctax != NULL) ? (veexloctax - grafptr->s.baseval) : NULL;
+  else {
+    ielsloctax -= grafptr->s.baseval;
+    difogsttax -= grafptr->s.baseval;
+    difngsttax -= grafptr->s.baseval;
+    veexloctax  = (grafptr->veexloctax != NULL) ? (veexloctax - grafptr->s.baseval) : NULL;
+  }
 
-  if (MPI_Allreduce (reduloctab, reduglbtab, 4, GNUM_MPI, MPI_SUM, grafptr->s.proccomm) != MPI_SUCCESS) {
+  if (MPI_Allreduce (reduloctab, reduglbtab, 5, GNUM_MPI, MPI_SUM, grafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphBipartDf: communication error (1)");
     return (1);
   }
 
-  if (reduglbtab[0] < 0) {
+  if (reduglbtab[4] != 0) {                       /* If memory error */
     if (ielsloctax != NULL)
       memFree (ielsloctax + grafptr->s.baseval);  /* Free group leader */
     return (1);
