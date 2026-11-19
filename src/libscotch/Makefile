@@ -1,4 +1,4 @@
-## Copyright 2004,2007-2021,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+## Copyright 2004,2007-2021,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 ##
 ## This file is part of the Scotch software package for static mapping,
 ## graph partitioning and sparse matrix ordering.
@@ -252,6 +252,7 @@ LIBPTSCOTCHDEPS =	arch_mpi$(OBJ)				\
 			library_dgraph_gather$(OBJ)		\
 			library_dgraph_gather_f$(OBJ)		\
 			library_dgraph_grow$(OBJ)		\
+			library_dgraph_grow_f$(OBJ)		\
 			library_dgraph_halo$(OBJ)		\
 			library_dgraph_halo_f$(OBJ)		\
 			library_dgraph_induce$(OBJ)		\
@@ -2330,6 +2331,11 @@ library_dgraph_grow$(OBJ)	:	library_dgraph_grow.c			\
 					common.h				\
 					context.h				\
 					dgraph.h				\
+					ptscotch.h
+
+library_dgraph_grow_f$(OBJ)	:	library_dgraph_grow_f.c			\
+					module.h				\
+					common.h				\
 					ptscotch.h
 
 library_dgraph_halo$(OBJ)	:	library_dgraph_halo.c			\

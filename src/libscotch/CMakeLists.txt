@@ -1,4 +1,4 @@
-## Copyright 2014-2016,2021-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+## Copyright 2014-2016,2021-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 ##
 ## This file is part of the Scotch software package for static mapping,
 ## graph partitioning and sparse matrix ordering.
@@ -41,7 +41,7 @@
 ##   DATES      : # Version 6.0  : from : 01 sep 2014     ##
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
-##                                 to     11 aug 2025     ##
+##                                 to     19 nov 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -749,6 +749,7 @@ set(PTSCOTCH_C_SOURCES
   library_dgraph_gather.c
   library_dgraph_gather_f.c
   library_dgraph_grow.c
+  library_dgraph_grow_f.c
   library_dgraph_halo.c
   library_dgraph_halo_f.c
   library_dgraph_induce.c
