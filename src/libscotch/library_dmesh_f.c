@@ -1,4 +1,4 @@
-/* Copyright 2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -40,7 +40,7 @@
 /**                routines of the libSCOTCH library.      **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 12 aug 2025     **/
-/**                                 to   : 12 aug 2025     **/
+/**                                 to   : 19 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -86,6 +86,18 @@ SCOTCH_Dmesh * const        meshptr), \
 (meshptr))
 {
   SCOTCH_dmeshExit (meshptr);
+}
+
+/*
+**
+*/
+
+SCOTCH_FORTRAN (                      \
+DMESHFREE, dmeshfree, (               \
+SCOTCH_Dmesh * const        meshptr), \
+(meshptr))
+{
+  SCOTCH_dmeshFree (meshptr);
 }
 
 /*
