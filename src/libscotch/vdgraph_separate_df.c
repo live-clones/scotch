@@ -107,7 +107,7 @@ const VdgraphSeparateDfParam * const  paraptr)    /*+ Method parameters +*/
 
   if (dgraphGhst (&grafptr->s) != 0) {            /* Compute ghost edge array if not already present */
     errorPrint ("vdgraphSeparateDf: cannot compute ghost edge array");
-    return     (1);
+    return (1);
   }
 
   reduloctab[0] = grafptr->s.vendloctax[grafptr->s.vertlocnnd - 2] - grafptr->s.vertloctax[grafptr->s.vertlocnnd - 2] - (grafptr->s.procglbnbr - 1);
@@ -135,7 +135,7 @@ const VdgraphSeparateDfParam * const  paraptr)    /*+ Method parameters +*/
 
   if (MPI_Allreduce (reduloctab, reduglbtab, 4, GNUM_MPI, MPI_SUM, grafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("vdgraphSeparateDf: communication error (1)");
-    return     (1);
+    return (1);
   }
 
   if (reduglbtab[0] < 0) {                        /* If memory error */
@@ -171,7 +171,7 @@ const VdgraphSeparateDfParam * const  paraptr)    /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_VDGRAPH2
     if ((grafptr->s.vendloctax[vertlocnum] - grafptr->s.vertloctax[vertlocnum]) == 0) {
       errorPrint ("vdgraphSeparateDf: internal error (1)");
-      return     (1);
+      return (1);
     }
 #endif /* SCOTCH_DEBUG_VDGRAPH2 */
     ielsloctax[vertlocnum] = 1.0F / (float) (grafptr->s.vendloctax[vertlocnum] - grafptr->s.vertloctax[vertlocnum]);
@@ -187,7 +187,7 @@ const VdgraphSeparateDfParam * const  paraptr)    /*+ Method parameters +*/
   if (dgraphHaloSync (&grafptr->s, (byte *) (void *) (difogsttax + grafptr->s.baseval), MPI_FLOAT) != 0) { /* Perform initial diffusion (and build communication structures) */
     errorPrint ("vdgraphSeparateDf: cannot propagate diffusion data (1)");
     memFree    (ielsloctax + grafptr->s.baseval); /* Free group leader */
-    return     (1);
+    return (1);
   }
 
   ovflval    = 0;
@@ -276,7 +276,7 @@ fail:                                             /* If overflow occured, resume
     if (dgraphHaloSync (&grafptr->s, (byte *) (void *) (difogsttax + grafptr->s.baseval), MPI_FLOAT) != 0) {
       errorPrint ("vdgraphSeparateDf: cannot propagate diffusion data (2)");
       memFree    (ielsloctax + grafptr->s.baseval); /* Free group leader */
-      return     (1);
+      return (1);
     }
   }
 
@@ -298,7 +298,7 @@ fail:                                             /* If overflow occured, resume
 
   if (dgraphHaloSync (&grafptr->s, (byte *) (void *) (grafptr->partgsttax + grafptr->s.baseval), GRAPHPART_MPI) != 0) {
     errorPrint ("vdgraphSeparateDf: cannot propagate part data");
-    return     (1);
+    return (1);
   }
 
   for (vertlocnum = grafptr->s.baseval, fronlocnum = complocsize1 = complocload1 = complocload2 = 0;
@@ -350,14 +350,14 @@ fail:                                             /* If overflow occured, resume
 
   if (MPI_Allreduce (&grafptr->complocload[0], &grafptr->compglbload[0], 6, GNUM_MPI, MPI_SUM, grafptr->s.proccomm) != MPI_SUCCESS) { /* TRICK: all arrays */
     errorPrint ("vdgraphSeparateDf: communication error (2)");
-    return     (1);
+    return (1);
   }
   grafptr->compglbloaddlt = grafptr->compglbload[0] - grafptr->compglbload[1];
 
 #ifdef SCOTCH_DEBUG_VDGRAPH2
   if (vdgraphCheck (grafptr) != 0) {
     errorPrint ("vdgraphSeparateDf: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_VDGRAPH2 */
 
