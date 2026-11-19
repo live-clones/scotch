@@ -1,4 +1,4 @@
-/* Copyright 2007,2008,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2008,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,7 +43,7 @@
 /**   DATES      : # Version 5.1  : from : 05 nov 2007     **/
 /**                                 to   : 09 nov 2008     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 09 aug 2024     **/
+/**                                 to   : 19 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -97,8 +97,8 @@ const VdgraphSeparateDfParam * const  paraptr)    /*+ Method parameters +*/
   float                           valolocval[2];  /* Fraction of load to remove from anchor vertices at each step */
   Gnum                            vanclocnnd;
   Gnum                            vertlocnum;
-  Gnum                            reduloctab[4];  /* Local degree of both anchor vertices, minus edges to other anchors, and their loads */
-  Gnum                            reduglbtab[4];
+  Gnum                            reduloctab[5];  /* Local degree of both anchor vertices, minus edges to other anchors, and their loads */
+  Gnum                            reduglbtab[5];
   Gnum                            passnum;
   float                           cdifval;
   float                           cremval;
@@ -119,13 +119,14 @@ const VdgraphSeparateDfParam * const  paraptr)    /*+ Method parameters +*/
     reduloctab[2] = grafptr->s.veloloctax[grafptr->s.vertlocnnd - 2];
     reduloctab[3] = grafptr->s.veloloctax[grafptr->s.vertlocnnd - 1];
   }
+  reduloctab[4] = 0;                              /* Assume everything will be all right */
 
   if (memAllocGroup ((void **) (void *)
                      &ielsloctax, (size_t) (grafptr->s.vertlocnbr * sizeof (float)),
                      &difogsttax, (size_t) (grafptr->s.vertgstnbr * sizeof (float)),
                      &difngsttax, (size_t) (grafptr->s.vertgstnbr * sizeof (float)), NULL) == NULL) {
     errorPrint ("vdgraphSeparateDf: out of memory");
-    reduloctab[0] = -1;
+    reduloctab[4] = 1;
   }
   else {
     ielsloctax -= grafptr->s.baseval;
@@ -133,14 +134,15 @@ const VdgraphSeparateDfParam * const  paraptr)    /*+ Method parameters +*/
     difngsttax -= grafptr->s.baseval;
   }
 
-  if (MPI_Allreduce (reduloctab, reduglbtab, 4, GNUM_MPI, MPI_SUM, grafptr->s.proccomm) != MPI_SUCCESS) {
+  if (MPI_Allreduce (reduloctab, reduglbtab, 5, GNUM_MPI, MPI_SUM, grafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("vdgraphSeparateDf: communication error (1)");
     return (1);
   }
 
-  if (reduglbtab[0] < 0) {                        /* If memory error */
+  if (reduglbtab[4] != 0) {                       /* If memory error */
     if (ielsloctax != NULL)
       memFree (ielsloctax + grafptr->s.baseval);  /* Free group leader */
+    return (1);
   }
   if ((reduglbtab[0] == 0) ||                     /* If graph is too small to have any usable anchors, leave partition as is */
       (reduglbtab[1] == 0)) {
