@@ -444,7 +444,8 @@ SCOTCH_Num * const          treetab)              /*+ Column block range array  
   SCOTCH_Ordering     ordedat;
   int                 o;
 
-  SCOTCH_graphOrderInit (grafptr, &ordedat, permtab, peritab, cblkptr, rangtab, treetab);
+  if ((o = SCOTCH_graphOrderInit (grafptr, &ordedat, permtab, peritab, cblkptr, rangtab, treetab)) != 0)
+    return (o);
   o = SCOTCH_graphOrderComputeList (grafptr, &ordedat, listnbr, listtab, straptr);
   SCOTCH_graphOrderExit (grafptr, &ordedat);
 

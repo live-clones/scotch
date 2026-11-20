@@ -408,7 +408,9 @@ SCOTCH_Num * const          parttab)              /*+ Partition array     +*/
   SCOTCH_Mapping      mappdat;
   int                 o;
 
-  SCOTCH_graphMapInit (grafptr, &mappdat, archptr, parttab);
+  if ((o = SCOTCH_graphMapInit (grafptr, &mappdat, archptr, parttab)) != 0)
+    return (o);
+
   o = SCOTCH_graphMapCompute (grafptr, &mappdat, straptr);
   SCOTCH_graphMapExit (grafptr, &mappdat);
 
@@ -435,7 +437,9 @@ SCOTCH_Num * const          parttab)              /*+ Partition array     +*/
   SCOTCH_Mapping      mappdat;
   int                 o;
 
-  SCOTCH_graphMapInit (grafptr, &mappdat, archptr, parttab);
+  if ((o = SCOTCH_graphMapInit (grafptr, &mappdat, archptr, parttab)) != 0)
+    return (o);
+
   o = SCOTCH_graphMapFixedCompute (grafptr, &mappdat, straptr);
   SCOTCH_graphMapExit (grafptr, &mappdat);
 
@@ -465,10 +469,14 @@ SCOTCH_Num * const          parttab)              /*+ Partition array           
   SCOTCH_Mapping      mapodat;
   int                 o;
 
-  SCOTCH_graphMapInit (grafptr, &mappdat, archptr, parttab);
-  SCOTCH_graphMapInit (grafptr, &mapodat, archptr, parotab);
+  if ((o = SCOTCH_graphMapInit (grafptr, &mappdat, archptr, parttab)) != 0)
+    return (o);
+  if ((o = SCOTCH_graphMapInit (grafptr, &mapodat, archptr, parotab)) != 0)
+    goto fail;
+
   o = SCOTCH_graphRemapCompute (grafptr, &mappdat, &mapodat, emraval, vmlotab, straptr);
   SCOTCH_graphMapExit (grafptr, &mapodat);
+fail:
   SCOTCH_graphMapExit (grafptr, &mappdat);
 
   return (o);
@@ -498,10 +506,14 @@ SCOTCH_Num * const          parttab)              /*+ Partition array           
   SCOTCH_Mapping      mapodat;
   int                 o;
 
-  SCOTCH_graphMapInit (grafptr, &mappdat, archptr, parttab);
-  SCOTCH_graphMapInit (grafptr, &mapodat, archptr, parotab);
+  if ((o = SCOTCH_graphMapInit (grafptr, &mappdat, archptr, parttab)) != 0)
+    return (o);
+  if ((o = SCOTCH_graphMapInit (grafptr, &mapodat, archptr, parotab)) != 0)
+    goto fail;
+
   o = SCOTCH_graphRemapFixedCompute (grafptr, &mappdat, &mapodat, emraval, vmlotab, straptr);
   SCOTCH_graphMapExit (grafptr, &mapodat);
+fail:
   SCOTCH_graphMapExit (grafptr, &mappdat);
 
   return (o);

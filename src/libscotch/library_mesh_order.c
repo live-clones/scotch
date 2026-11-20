@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 14 nov 2012     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 12 sep 2019     **/
-/**                                 to   : 17 nov 2026     **/
+/**                                 to   : 23 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -316,7 +316,8 @@ SCOTCH_Num * const          treetab)              /*+ Separator tree array      
   SCOTCH_Ordering     ordedat;
   int                 o;
 
-  SCOTCH_meshOrderInit (meshptr, &ordedat, permtab, peritab, cblkptr, rangtab, treetab);
+  if ((o = SCOTCH_meshOrderInit (meshptr, &ordedat, permtab, peritab, cblkptr, rangtab, treetab)) != 0)
+    return (o);
   o = SCOTCH_meshOrderCompute (meshptr, &ordedat, stratptr);
   SCOTCH_meshOrderExit (meshptr, &ordedat);
 
@@ -348,7 +349,8 @@ SCOTCH_Num * const          treetab)              /*+ Column block range array  
   SCOTCH_Ordering     ordedat;
   int                 o;
 
-  SCOTCH_meshOrderInit (meshptr, &ordedat, permtab, peritab, cblkptr, rangtab, treetab);
+  if ((o = SCOTCH_meshOrderInit (meshptr, &ordedat, permtab, peritab, cblkptr, rangtab, treetab)) != 0)
+    return (o);
   o = SCOTCH_meshOrderComputeList (meshptr, &ordedat, listnbr, listtab, stratptr);
   SCOTCH_meshOrderExit (meshptr, &ordedat);
 
