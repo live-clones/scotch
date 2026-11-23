@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 06 jun 2018     **/
 /**                # Version 7.0  : from : 03 aug 2018     **/
-/**                                 to   : 14 oct 2026     **/
+/**                                 to   : 23 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -980,6 +980,8 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
   Gnum                            edcpflag;       /* Extended edge array compacting flag            */
   Gnum                            comploaddiff;
   Gnum                            flagval;
+  ArchDom * restrict              domntab;
+  Anum                            domnnbr;
   Anum                            domnnum;
   Gnum                            vexxidx;
   Gnum                            passnbr;        /* Maximum number of passes to go                 */
@@ -1002,12 +1004,11 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
   const Gnum * restrict const     edgetax = grafptr->s.edgetax;
   const Gnum * restrict const     edlotax = grafptr->s.edlotax;
   const Arch * restrict const     archptr = grafptr->m.archptr;
-  const Gnum                      domnnbr = grafptr->m.domnnbr;
-  const ArchDom * restrict const  domntab = grafptr->m.domntab;
   Anum * restrict const           parttax = grafptr->m.parttax;
   Anum * restrict const           parotax = grafptr->r.m.parttax;
   const Gnum * restrict const     pfixtax = grafptr->pfixtax;
 
+  domnnbr = grafptr->m.domnnbr;
 #ifdef SCOTCH_DEBUG_KGRAPH3                       /* Allocation of extra memory needed for the check routine */
   if ((chektab = memAlloc (domnnbr * 3 * sizeof(Gnum))) == NULL) {
     errorPrint ("kgraphMapFm: out of memory (1)");
@@ -1031,6 +1032,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
   }
 
   if (grafptr->fronnbr == 0) {                    /* If no current frontier */
+    const Strat *      strat;
     Anum               domnnum;
 
     for (domnnum = 0; domnnum < domnnbr; domnnum ++) {
@@ -1041,28 +1043,26 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
       memFree (comploadmax);                      /* Nothing to do         */
       return  (0);
     }
-    else {                                        /* Imbalance must be fought */
-      const Strat *         strat;
 
-      strat = stratInit (&kgraphmapststratab, "r{sep=h{pass=10}}"); /* Use a standard algorithm */
-      kgraphMapSt (grafptr, strat);               /* Perform mapping */
+    strat = stratInit (&kgraphmapststratab, "r{sep=h{pass=10}}"); /* Use a standard algorithm */
+    kgraphMapSt (grafptr, strat);                 /* Perform mapping                          */
 
-      if (grafptr->fronnbr == 0) {                /* If new partition has no frontier */
-        memFree (comploadmax);
-        return  (0);                              /* This algorithm is still useless  */
-      }
+    if (grafptr->fronnbr == 0) {                  /* If new partition has no frontier */
+      memFree (comploadmax);
+      return  (0);                                /* This algorithm is still useless  */
+    }
 
-      if (memReallocGroup ((void *) comploadmax,  /* domnnbr has changed after mapping */
-                           &comploadmax, (size_t) (domnnbr * sizeof (Gnum)),
-                           &comploaddlt, (size_t) (domnnbr * sizeof (Gnum)), NULL) == NULL) {
-        errorPrint ("kgraphMapFm: out of memory (3)");
-        return (1);
-      }
+    domnnbr = grafptr->m.domnnbr;                 /* domnnbr has changed after mapping */
+    if (memReallocGroup ((void *) comploadmax,
+                         &comploadmax, (size_t) (domnnbr * sizeof (Gnum)),
+                         &comploaddlt, (size_t) (domnnbr * sizeof (Gnum)), NULL) == NULL) {
+      errorPrint ("kgraphMapFm: out of memory (3)");
+      return (1);
+    }
 
-      for (domnnum = 0; domnnum < domnnbr; domnnum ++) { /* Else update compload{max,dlt} according to new partition */
-        comploadmax[domnnum] = (Gnum) ((double) grafptr->comploadavg[domnnum] * paraptr->deltval);
-        comploaddlt[domnnum] = grafptr->comploaddlt[domnnum];
-      }
+    for (domnnum = 0; domnnum < domnnbr; domnnum ++) { /* Else update compload{max,dlt} according to new partition */
+      comploadmax[domnnum] = (Gnum) ((double) grafptr->comploadavg[domnnum] * paraptr->deltval);
+      comploaddlt[domnnum] = grafptr->comploaddlt[domnnum];
     }
   }
 
@@ -1145,6 +1145,8 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
     return (1);
   }
 #endif /* SCOTCH_DEBUG_KGRAPH3 */
+
+  domntab = grafptr->m.domntab;                   /* Domain array may have changed after resizing */
 
   passnbr = paraptr->passnbr;                     /* Set remaining number of passes    */
   savenbr = 0;                                    /* For empty backtrack of first pass */
@@ -1836,7 +1838,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
   grafptr->fronnbr  = fronnbr;
   grafptr->commload = commload / 2;
 
-  for (domnnum = 0; domnnum < domnnbr; domnnum ++)  /* Update graph information */
+  for (domnnum = 0; domnnum < domnnbr; domnnum ++) /* Update graph information */
     grafptr->comploaddlt[domnnum] = comploaddlt[domnnum];
 
 #ifdef SCOTCH_DEBUG_KGRAPH3
