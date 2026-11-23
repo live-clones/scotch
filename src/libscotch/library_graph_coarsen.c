@@ -1,4 +1,4 @@
-/* Copyright 2011,2012,2014,2015,2018,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2011,2012,2014,2015,2018,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**                # Version 6.0  : from : 06 sep 2011     **/
 /**                                 to   : 23 apr 2018     **/
 /**                # Version 7.0  : from : 03 may 2019     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 23 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -97,7 +97,7 @@ SCOTCH_Num * restrict const         coarmulttab)  /* Pointer to multinode array 
 
   if (CONTEXTINIT (finegrafptr) != 0) {
     errorPrint (STRINGIFY (SCOTCH_graphCoarsen) ": cannot initialize context");
-    return (1);
+    return (2);
   }
 
   coarmultptr = (GraphCoarsenMulti *) coarmulttab; /* Indicate multinode array is user-provided */
