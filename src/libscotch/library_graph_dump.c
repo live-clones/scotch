@@ -1,4 +1,4 @@
-/* Copyright 2019,2020,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2019,2020,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 28 dec 2019     **/
 /**                                 to   : 09 jan 2020     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 23 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -52,6 +52,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "context.h"
 #include "graph.h"
 #include "graph_dump.h"
 #include "scotch.h"
@@ -84,7 +85,7 @@ FILE * const                fileptr)
 
   prefstr = (prefptr != NULL) ? prefptr : "";
   suffstr = (suffptr != NULL) ? suffptr : "";
-  grafptr = (const Graph *) libgrafptr;
+  grafptr = (const Graph *) CONTEXTOBJECT (libgrafptr);
 
   o = graphDumpArrays (grafptr, "SCOTCH_Num", prefstr, suffstr, fileptr);
 

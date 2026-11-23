@@ -1,4 +1,4 @@
-/* Copyright 2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -39,7 +39,7 @@
 /**                mesh-to-graph converter.                **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 15 aug 2025     **/
-/**                                 to   : 15 aug 2025     **/
+/**                                 to   : 23 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -49,6 +49,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "context.h"
 #include "dgraph.h"
 #include "dmesh.h"
 #include "ptscotch.h"
@@ -75,5 +76,5 @@ const SCOTCH_Dmesh * restrict const meshptr,
 SCOTCH_Dgraph * restrict const      grafptr,
 const SCOTCH_Num                    noconbr)
 {
-  return (dmeshDgraphDual ((Dmesh *) meshptr, (Dgraph *) grafptr, noconbr));
+  return (dmeshDgraphDual ((Dmesh *) CONTEXTOBJECT (meshptr), (Dgraph *) grafptr, noconbr));
 }

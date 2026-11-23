@@ -2734,6 +2734,7 @@ library_graph_diam_f$(OBJ)	:	library_graph_diam_f.c			\
 library_graph_dump$(OBJ)	:	library_graph_dump.c			\
 					module.h				\
 					common.h				\
+					context.h				\
 					graph.h					\
 					graph_dump.h				\
 					scotch.h
