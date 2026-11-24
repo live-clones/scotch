@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010,2019,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2010,2019,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -49,7 +49,7 @@
 /**                # Version 6.0  : from : 29 sep 2019     **/
 /**                                 to   : 29 sep 2019     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 11 jul 2024     **/
+/**                                 to   : 15 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -81,6 +81,9 @@ const Gnum * restrict const vlbltax,
 FILE * restrict const       stream)
 {
   Gnum * restrict     permtab;
+  Gnum * restrict     peritab;
+  Gnum                baseval;
+  Gnum                vnodnbr;
   Gnum                vertnum;
 
   if (vlbltax != NULL) {
@@ -88,36 +91,57 @@ FILE * restrict const       stream)
     return (1);
   }
 
-  if ((permtab = memAlloc (ordeptr->vnodnbr * sizeof (Gnum))) == NULL) {
+  if (intLoad (stream, &vnodnbr) != 1) {
+    errorPrint ("orderLoad: bad input (1)");
+    return (1);
+  }
+  if (vnodnbr != ordeptr->vnodnbr) {
+    errorPrint ("orderLoad: bad input (2)");
+    return (1);
+  }
+
+  if ((permtab = memAlloc (vnodnbr * sizeof (Gnum))) == NULL) {
     errorPrint ("orderLoad: out of memory");
     return (1);
   }
 
-  if (intLoad (stream, &ordeptr->vnodnbr) != 1) {
-    errorPrint ("orderLoad: bad input (1)");
-    memFree    (permtab);
-    return (1);
-  }
+  baseval = ordeptr->baseval;
+  peritab = ordeptr->peritab;
+  memSet (permtab, ~0, vnodnbr * sizeof (Gnum));  /* Mark all slots as unused */
+  memSet (peritab, ~0, vnodnbr * sizeof (Gnum));
 
-  if (vlbltax == NULL) {                          /* If ordering does not have label array */
-    for (vertnum = 0; vertnum < ordeptr->vnodnbr; vertnum ++) {
-      Gnum                vertval;
+  for (vertnum = 0; vertnum < vnodnbr; vertnum ++) {
+    Gnum                vertval;
+    Gnum                permval;
 
-      if ((intLoad (stream, &vertval)          != 1) || /* Read item data */
-          (intLoad (stream, &permtab[vertnum]) != 1)) {
-        errorPrint ("orderLoad: bad input (2)");
-        memFree    (permtab);
-        return (1);
-      }
-      if (vertval != (vertnum + ordeptr->baseval)) { /* Read item data */
-        errorPrint ("orderLoad: bad input (3)");
-        memFree    (permtab);
-        return (1);
-      }
+    if ((intLoad (stream, &vertval) != 1) ||      /* Read permutation data */
+        (intLoad (stream, &permval) != 1)) {
+      errorPrint ("orderLoad: bad input (3)");
+fail:
+      memFree (permtab);
+      return  (1);
     }
+    if ((vertval <  baseval) ||
+        (vertval >= (vnodnbr + baseval))) {
+      errorPrint ("orderLoad: bad input (4)");
+      goto fail;
+    }
+    if ((permval <  baseval) ||
+        (permval >= (vnodnbr + baseval))) {
+      errorPrint ("orderLoad: bad input (5)");
+      goto fail;
+    }
+    if (permtab[vertval - baseval] != ~0) {       /* If index already used */
+      errorPrint ("orderLoad: bad input (6)");
+      goto fail;
+    }
+    if (peritab[permval - baseval] != ~0) {       /* If permutation value already used */
+      errorPrint ("orderLoad: bad input (7)");
+      goto fail;
+    }
+    permtab[vertval - baseval] = permval;         /* Build direct and inverse permutations on the fly */
+    peritab[permval - baseval] = vertval;
   }
-
-  orderPeri (permtab, ordeptr->baseval, ordeptr->vnodnbr, ordeptr->peritab, ordeptr->baseval); /* Compute inverse permutation */
 
   memFree (permtab);
   return  (0);
