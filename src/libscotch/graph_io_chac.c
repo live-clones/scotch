@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010,2013,2016,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2010,2013,2016,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -53,7 +53,7 @@
 /**                # Version 6.0  : from : 10 oct 2013     **/
 /**                                 to   : 03 aug 2016     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 19 jan 2023     **/
+/**                                 to   : 15 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -214,18 +214,25 @@ const char * const          dataptr)              /* No use           */
 
       if ((intLoad (filesrcptr, &chavertnum) != 1) ||
           (chavertnum < 1)                         ||
-          (chavertnum > chavertnbr)                ||
-          ((grafptr->edlotax != NULL) &&
-           ((intLoad (filesrcptr, &grafptr->edlotax[edgenum]) != 1) ||
-            (edlosum += grafptr->edlotax[edgenum], grafptr->edlotax[edgenum] < 1)))) {
+          (chavertnum > chavertnbr)) {
         errorPrint ("graphGeomLoadChac: bad input (4)");
         graphFree  (grafptr);
         return (1);
       }
-      if (edgenum > (grafptr->edgenbr + 1)) { /* Test edge array overflow */
+      if (edgenum > grafptr->edgenbr) {           /* Test edge array overflow */
         errorPrint ("graphGeomLoadChac: bad input (5)");
         graphFree  (grafptr);
         return (1);
+      }
+
+      if (grafptr->edlotax != NULL) {
+        if ((intLoad (filesrcptr, &grafptr->edlotax[edgenum]) != 1) ||
+            (grafptr->edlotax[edgenum] < 1)) {
+          errorPrint ("graphGeomLoadChac: bad input (6)");
+          graphFree  (grafptr);
+          return (1);
+        }
+        edlosum += grafptr->edlotax[edgenum];
       }
       grafptr->edgetax[edgenum ++] = chavertnum;
     }
