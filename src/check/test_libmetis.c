@@ -44,7 +44,7 @@
 /**                # Version 6.1  : from : 22 jun 2021     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 08 aug 2024     **/
-/**                                 to   : 12 apr 2026     **/
+/**                                 to   : 25 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -173,7 +173,7 @@ char *              argv[])
 #if (SCOTCH_METIS_VERSION == 5)
   const double        awgttab[9] = { 0.10, 0.10, 0.05, 0.10, 0.20, 0.30, 0.05, 0.05, 0.05 };
   const SCOTCH_Num    nconval = 1;
-  const double        kbaltab[1] = { 0.05 };
+  const double        kbaltab[1] = { 1.05 };
   SCOTCH_Num          options[METIS_NOPTIONS];
 #endif /* (SCOTCH_METIS_VERSION == 5) */
 
