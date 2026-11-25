@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.1  : from : 01 sep 2020     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 01 apr 2026     **/
+/**                                 to   : 25 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -105,7 +105,8 @@ SCOTCH_Num * const          npart)                /*+ Node partition array to be
 
   baseval = 0;                                    /* Assume base value is 0 */
 
-  if ((options != NULL) && (options != ne))       /* For the Fortran interface, null arrays are those equal to ne */
+  if ((options != NULL) && (options != ne) &&     /* For the Fortran interface, null arrays are those equal to ne */
+      (options[METIS_OPTION_NUMBERING] > 0))
     baseval = options[METIS_OPTION_NUMBERING];    /* Get base value                                               */
 
   if ((tpwgts != NULL) && ((const SCOTCH_Num * const) tpwgts != ne)) {

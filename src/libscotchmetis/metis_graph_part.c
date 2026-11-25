@@ -49,7 +49,7 @@
 /**                # Version 6.1  : from : 20 jun 2021     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 31 oct 2026     **/
+/**                                 to   : 25 nov 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -277,7 +277,7 @@ const double * const        kbalval)
 
     free (twdbtab);                               /* Array no longer of use */
   }
-  
+
   SCOTCH_graphInit (&grafdat);
 
   baseval = *numflag;
@@ -550,8 +550,10 @@ SCOTCH_Num * const          part)
   SCOTCH_Num          baseval;
   double              kbalval;
 
+  baseval = 0;
+  if ((options != NULL) && (options != xadj) && (options[METIS_OPTION_NUMBERING] > 0))
+    baseval = options[METIS_OPTION_NUMBERING];
   kbalval = (ubvec != NULL) ? (ubvec[0] - 1.0L) : 0.01;
-  baseval = ((options != NULL) && (options != xadj)) ? options[METIS_OPTION_NUMBERING] : 0;
 
   return ((vsize == NULL)
           ? _SCOTCH_METIS_PartGraph (nvtxs, ncon, xadj, adjncy, vwgt, adjwgt,
@@ -585,7 +587,9 @@ SCOTCH_Num * const          part)
   SCOTCH_Num          baseval;
   double              kbalval;
 
-  baseval = ((options != NULL) && (options != xadj)) ? options[METIS_OPTION_NUMBERING] : 0;
+  baseval = 0;
+  if ((options != NULL) && (options != xadj) && (options[METIS_OPTION_NUMBERING] > 0))
+    baseval = options[METIS_OPTION_NUMBERING];
   kbalval = (ubvec != NULL) ? (ubvec[0] - 1.0L) : 0.01L;
 
   return ((vsize == NULL)
