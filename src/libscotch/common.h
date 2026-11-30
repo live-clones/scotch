@@ -85,7 +85,9 @@
 
 #ifdef COMMON_PTHREAD
 #ifdef COMMON_PTHREAD_AFFINITY_LINUX
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE                               /* Must define this before any include */
+#endif /* _GNU_SOURCE */
 #endif /* COMMON_PTHREAD_AFFINITY_LINUX */
 #endif /* COMMON_PTHREAD */
 
