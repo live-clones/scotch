@@ -51,6 +51,11 @@ set(CMAKE_C_STANDARD 99)
 # Set MPI components depending on language support
 set(MPI_COMPONENTS C)
 
+# Allow setting of options via non-cache variable
+if(POLICY CMP0077)
+  cmake_policy(SET CMP0077 NEW)
+endif()
+
 # Add Fortran support
 option(BUILD_FORTRAN "Enable Fortran" ON)
 if(BUILD_FORTRAN)
