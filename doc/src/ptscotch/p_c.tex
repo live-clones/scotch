@@ -11,7 +11,17 @@
 \section{Updates}
 \label{sec-changes}
 
-\subsection{Changes from version 6.0}
+\subsection{Changes in version 7.0 from version 6.1}
+
+The prototype \texttt{Dmesh} distributed mesh data type has been
+created, to allow one to compute dual distributed graphs, using
+the \texttt{dmeshDgraphDual\,()} routine (see
+Section~\ref{sec-lib-func-dmeshdgraphdual}). This routine, and others,
+allowed for the addition of the
+\texttt{ParMETIS\_\lbt V3\_\lbt Mesh2Dual\,()} routine to the
+\parmetis\ compatibility module (see
+Section~\ref{sec-lib-func-parmetis-meshtodual}).
+\\
 
 Thread management in \scotch\ is now dynamic. This allows the user to
 control dynamically the number of threads that are used by the
@@ -43,15 +53,17 @@ Please refer to section \ref{sec-lib-thread} for more information.
 
 Support for CMake has been added.
 
-\subsection{Changes from version 5.0}
+\subsection{Changes in version 6.0 from version 5.1}
 
 \ptscotch\ now provides routines to compute in
 parallel partitions of distributed graphs.
+\\
 
 A new integer index type has been created in the Fortran interface, to
 address array indices larger than the maximum value which can be
 stored in a regular integer. Please refer to
 Section~\ref{sec-install-inttypesize} for more information.
+\\
 
 A new set of routines has been designed, to ease the use of the
 \libscotch\ as a dynamic library. The {\tt SCOTCH\_\lbt version}
@@ -62,26 +74,10 @@ dynamically allocate storage space for the opaque API
 \scotch\ structures, which frees application programs from the need
 to be systematically recompiled because of possible changes of
 \scotch\ structure sizes.
+\\
 
-\subsection{Changes from version 5.1}
-
-Unlike its sequential counterpart, version {\sc 6.0} of
-\ptscotch\ does not bring major algorithmic improvements with respect
-to the latest {\sc 5.1.12} release of the {\sc 5.1} branch.
-
-In order to ease the work of people writing numerical solvers, it
-exposes in its interface a new distributed graph handling routine,
-{\tt SCOTCH\_\lbt dgraph\lbt Redist}, that builds a redistributed
-graph from an existing distributed graph and partition data. See
-Section~\ref{sec-lib-func-dgraphredist}.
-
-\subsection{Changes from version 6.1}
-
-The prototype \texttt{Dmesh} distributed mesh data type has been
-created, to allow one to compute dual distributed graphs, using
-the \texttt{dmeshDgraphDual\,()} routine (see
-Section~\ref{sec-lib-func-dmeshdgraphdual}). This routine, and others,
-allowed for the addition of the
-\texttt{ParMETIS\_\lbt V3\_\lbt Mesh2Dual\,()} routine to the
-\parmetis\ compatibility module (see
-Section~\ref{sec-lib-func-parmetis-meshtodual}).
+In order to ease the work of people writing numerical solvers, version
+\textsc{6.0} exposes in its interface a new distributed graph handling
+routine, {\tt SCOTCH\_\lbt dgraph\lbt Redist}, that builds a
+redistributed graph from an existing distributed graph and partition
+data. See Section~\ref{sec-lib-func-dgraphredist}.
