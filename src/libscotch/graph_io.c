@@ -59,7 +59,7 @@
 /**                # Version 6.0  : from : 03 aug 2016     **/
 /**                                 to   : 03 aug 2016     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 30 oct 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -191,7 +191,8 @@ const GraphLoadFlag         flagval)              /* Graph loading flags        
     if (grafptr->vlbltax != NULL) {               /* If must read label               */
       Gnum                vlblval;                /* Value where to read vertex label */
 
-      if (intLoad (stream, &vlblval) != 1) {      /* Read label data */
+      if ((intLoad (stream, &vlblval) != 1) ||    /* Read label data           */
+          (vlblval < 0)) {                        /* Labels cannot be negative */
         errorPrint ("graphLoad: bad input (3)");
         graphFree  (grafptr);
         return (1);
@@ -249,7 +250,16 @@ const GraphLoadFlag         flagval)              /* Graph loading flags        
         graphFree  (grafptr);
         return (1);
       }
-      grafptr->edgetax[edgenum] = edgeval + baseadj;
+      edgeval += baseadj;
+
+      if ((grafptr->vlbltax == NULL) &&           /* If vertices do not have labels */
+          ((edgeval <  grafptr->baseval) ||
+           (edgeval >= grafptr->vertnnd))) {
+        errorPrint ("graphLoad: bad input (8)");
+        graphFree  (grafptr);
+        return (1);
+      }
+      grafptr->edgetax[edgenum] = edgeval;
     }
   }
   grafptr->verttax[vertnum] = edgenum;            /* Set end of edge array             */
@@ -313,7 +323,8 @@ const Gnum * const          vlbltax)
     Gnum                edgenum;                  /* Number of current edge */
 
     for (edgenum = verttax[vertnum]; edgenum < vendtax[vertnum]; edgenum ++) {
-      if (edgetax[edgenum] > vlblmax) {           /* If invalid edge end number */
+      if ((edgetax[edgenum] < 0) ||               /* If invalid edge end number */
+          (edgetax[edgenum] > vlblmax)) {
         errorPrint ("graphLoad2: invalid arc end number (1)");
         memFree    (indxtab);
         return (1);
