@@ -165,8 +165,6 @@ const GraphLoadFlag         flagval)              /* Graph loading flags        
       (memAllocGroup ((void **) (void *)
                       &grafptr->edgetax, (size_t) (grafptr->edgenbr       * sizeof (Gnum)),
                       &grafptr->edlotax, (size_t) (edlosiz                * sizeof (Gnum)), NULL) == NULL)) {
-    if (grafptr->verttax != NULL)
-      memFree (grafptr->verttax);
     errorPrint ("graphLoad: out of memory");
     graphFree  (grafptr);
     return (1);
