@@ -18,6 +18,15 @@ quotient graph of a distributed graph, \eg, to coalesce vertices which
 should not be separated; see
 Section~\ref{sec-lib-func-dgraphquotient},
 page~\pageref{sec-lib-func-dgraphquotient} for further information.
+\\
+
+\scotch\ can now process graphs above two billion vertices and/or
+edges, by taking advantage of the `large count' routines of MPI~4, if
+they are available and the \texttt{INTSIZE64} flag is
+set. Irrespective of the MPI version and \texttt{SCOTCH\_Num} size,
+implementers can coerce \scotch\ into using the classic
+\texttt{int}-based MPI API by defining the
+\texttt{COMMON\_\lbo MPI\_\lbt COMM\_\lbo INT} flag at compile time.
 
 \subsection{Changes in version 7.0 from version 6.1}
 

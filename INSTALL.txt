@@ -130,6 +130,12 @@ Some structuring options can be set during this phase, by using the
     threaded algorithms in parallel across compute nodes. This option
     is relevant only if BUILD_PTSCOTCH is set to ON.
 
+  - MPI_COMM_INT:BOOL (default value OFF): set this flag to ON
+    to use exclusively the MPI 3 integer API, even when INTSIZE is set
+    to "64". This option is relevant only if BUILD_PTSCOTCH is set to
+    ON. If MPI_COMM_INT is set to OFF when INTSIZE is set to "64", the
+    `large count` API of MPI 4 is used if it is available.
+
   - SCOTCH_DETERMINISTIC:STRING (default value FIXED_SEED): set this
     flag to NONE to use faster, non-deterministic algorithms in
     Scotch, and a variable random seed; FIXED_SEED to use these

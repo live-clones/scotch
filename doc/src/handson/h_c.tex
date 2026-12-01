@@ -84,43 +84,50 @@ be that of an address, which is nowadays 64~bits.
 \subsubsection{Integer size issues in \ptscotch}
 
 Setting \texttt{SCOTCH\_\lbt Num}s bigger than \texttt{int}s may cause
-integer overflow issues in \ptscotch. Indeed, in the
-prototypes of most communication routines of the MPI interface, counts
-and array indices are declared as \texttt{int}s. Consequently, for big
-graphs comprising more than $2$~billion vertices and/or edges, that
-can only be represented with 64-bit \texttt{SCOTCH\_\lbt Num}s, it may
-happen that message counts and displacement values go beyond the
-$2$~billion boundary, inevitably resulting in a communication
-subsystem crash.
+integer overflow issues in \ptscotch. Indeed, up to MPI~3 included,
+object counts and array displacements are declared as
+\texttt{int}s in the MPI API. Consequently, for big graphs comprising
+more than $2$~billion vertices and/or edges, which can only be
+represented with 64-bit \texttt{SCOTCH\_\lbt Num}s, it may happen that
+message counts and displacement values go beyond the ``$2$~billion
+boundary'', inevitably resulting in a communication subsystem crash.
 
-The ability to use 64-bit \texttt{SCOTCH\_\lbt Num}s with 32-bit MPI
-implementations was a temporary hack to break the ``2-billion
-barrier'', in a time when there were no 64-bit implementations of MPI,
-while knowing that there would be a breaking point beyond which this
-solution would not work (\ie, when the amount of data to be exchanged
-also breaks this boundary).
+Since version \textsc{v7.1}, \scotch\ can take advantage of the
+`large count' routines of MPI~4, if they are available and the
+\texttt{INTSIZE64} flag is set. Irrespective of the MPI version and
+\texttt{SCOTCH\_Num} size, implementers can coerce \scotch\ into
+using the classic \texttt{int}-based MPI API by defining the
+\texttt{COMMON\_\lbo MPI\_\lbt COMM\_\lbo INT} flag at compile time.
 
-To be on the safe side when using \ptscotch\ on big graphs, the width
-of the \texttt{SCOTCH\_\lbt Num} datatype should always be that of the
-\texttt{int} datatype, whatever it is.
+Using 64-bit \texttt{SCOTCH\_\lbt Num}s with 32-bit MPI
+implementations is still possible, as a hack to handle graphs having
+more than 2~billion edges but less than 2~billion vertices when no
+64-bit implementation of MPI is available. However, the ``2~billion
+boundary'' constitutes a breaking point beyond which this solution
+will not work (\ie, when the amount of data to be exchanged breaks
+this boundary).
 
 \begin{center}
 \framebox{\begin{minipage}[t]{0.9\textwidth}%
 \noi
-\textbf{ADVICE}: \Verb+sizeof (SCOTCH\_Num) == sizeof (int)+~. This is
-the behavior by default.
+\textbf{ADVICE}: When the MPI version is less than~4, set
+\Verb+sizeof (SCOTCH\_Num) == sizeof (int)+~. This is
+the default behavior.
 
 \noi
-\textbf{ADVICE}: To use \ptscotch\ on big graphs, use 64-bit
-\texttt{int}s and link against a 64-bit implementation of MPI.
+\textbf{ADVICE}: To use \ptscotch\ on big graphs, either use MPI~4,
+which provides big counts, or else use 64-bit \texttt{int}s and link
+against a 64-bit-\texttt{int} implementation of MPI.
 \end{minipage}}
 \end{center}
 
 \begin{lstlisting}[style=language-c]
+  #if ((MPI_VERSION < 4) || (defined COMMON_MPI_COMM_INT))
   if (sizeof (SCOTCH_Num) > sizeof (int)) {
     SCOTCH_errorPrintW ("PT-Scotch users, beware: here be dragons");
     proceedWithCaution ();
   }
+  #endif /* ((MPI_VERSION < 4) || (defined COMMON_MPI_COMM_INT)) */
 \end{lstlisting}
 
 \subsection{Linking with the proper \scotch\ library}
