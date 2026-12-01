@@ -10,8 +10,8 @@
 \section{Troubleshooting}
 
 Although \scotch\ is a mature and extensively tested software, it is
-still possible that remaining bugs may show off in specific cases, or
-that specific configurations and graph topologies may induce an
+still possible that remaining bugs may show up in specific cases, or
+that specific configurations and graph topologies may induce
 exceptional behavior (poor partition quality, etc.).
 
 Most systematic errors, which occur when using \scotch\ for the first
@@ -41,12 +41,12 @@ debugging level for assessing issues is obtained by compiling
 Check whether the \scotch\ test programs run without errors.
 \item
 Check that your execution environment does not fall into the
-categories listed in Section~\ref{sec-execution-issues}; if yes, apply
-the provided workarounds, if they exist.
+categories listed in Section~\ref{sec-execution-issues}; if it does,
+apply the provided workarounds, if they exist.
 \item
 Check integer size match between your code and the \libscotch, using
-the library function \texttt{SCOTCH\_\lbt numSizeof()}. This general
-sanity check may be beneficially included in all software linked
+the library function \texttt{SCOTCH\_\lbt numSizeof()}. It is
+beneficial to include this general sanity check in all software linked
 against the \libscotch\ library.
 \item
 In case \scotch\ works for small cases, yet produces ``out of memory''
@@ -65,10 +65,10 @@ Compile \scotch\ with symbolic debugging options, so that system error
 messages (\eg, stack traces) are as informative as possible.
 \item
 Whenever possible, run a memory checker (\eg, \textsc{Valgrind}) on
-the executables. Alternately, use a memory library that allows for
+the executables. Alternatively, use a memory library that allows for
 consistency checking (\eg, by setting the \texttt{MALLOC\_\lbt
 CHECK\_} environment variable when using the \textsc{glibc}).
-Alternately, compile \scotch\ with the \texttt{-DCOMMON\_\lbt
+Alternatively, compile \scotch\ with the \texttt{-DCOMMON\_\lbt
 MEMORY\_\lbt CHECK} flag, to activate a (minimal) memory consistency
 checking in \scotch.
 \item
@@ -81,7 +81,7 @@ terms of graph size and/or number of nodes and threads.
 \noi
 \textbf{ADVICE}: Configure your execution environment so that
 error messages are collected and displayed to the end user. For
-\ptscotch, this may require to tweak your MPI execution environment so
+\ptscotch, this may require tweaking your MPI execution environment so
 as to funnel error messages from remote nodes.
 
 \noi

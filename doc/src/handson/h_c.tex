@@ -18,12 +18,12 @@ In order to compile \scotch, one needs:
 \item
   possibly CMake, version at least~3.10;
 \item
-  a C compiler that can handle the C99 standard (and is parametrized
+  a C compiler that can handle the C99 standard (and is configured
   to do so);
 \item
   Flex and Bison, version at least~3.4;
 \item
-  a MPI implementation, for \ptscotch.
+  an MPI implementation, for \ptscotch.
 \end{itemize}
 
 \subsection{32 or 64 bits?}
@@ -32,13 +32,13 @@ In order to compile \scotch, one needs:
 \scotch\ libraries can typically be found in 32~bit or 64~bit
 implementations. It is possible to use both, but this requires a bit
 of tweaking (using the \texttt{SCOTCH\_\lbt NAME\_\lbt SUFFIX} flag),
-because two coexisting versions cannot expose simultaneously routines
-with same names, all the more when they expect integer types of
-different sizes. In most of the cases, however, only one version will
+because two coexisting versions cannot simultaneously expose routines
+with the same names, especially when these routines expect integer
+types of different sizes. In most cases, however, only one version will
 be linked against the user's program, which requires no specific
 action.
 
-One should not mistake the size of machine integers, that is,
+One should not confuse the size of machine integers, that is,
 \texttt{int}s, and the size of integer values used within \scotch,
 that is, \texttt{SCOTCH\_Num}s and \texttt{SCOTCH\_Idx}s.
 \begin{itemize}
@@ -55,7 +55,7 @@ that is, \texttt{SCOTCH\_Num}s and \texttt{SCOTCH\_Idx}s.
   (see, e.g., \texttt{SCOTCH\_\lbt memMax()}), or the indices in
   memory of the cells of vertex and edge arrays, with respect to a
   given reference (see, e.g., \texttt{scotchf\lbt graph\lbt data()}).
-  Its witdh can be defined at compile time by way of the
+  Its width can be defined at compile time by way of the
   \texttt{IDXSIZE32} or \texttt{IDXSIZE64} flags. By default, its
   width is that of the \texttt{int} type.
 \end{itemize}
@@ -69,7 +69,7 @@ from that of the \texttt{int} type. One may use 32-bit
 memory, or use 64-bit \texttt{SCOTCH\_\lbt Num}s in a 32-bit
 environment, to handle big graphs (provided the address space is large
 enough). In all cases, the width of \texttt{SCOTCH\_\lbt Idx} should
-be that of an address, that is, nowadays, 64~bits.
+be that of an address, which is nowadays 64~bits.
 
 \begin{center}
 \framebox{\begin{minipage}[t]{0.9\textwidth}%
@@ -127,7 +127,7 @@ the behavior by default.
 
 Users should make sure that they link their programs with the proper
 \scotch\ library, that is, the library whose type width matches the
-one which was defined in the \texttt{scotch.h} and \texttt{ptscotch.h}
+one defined in the \texttt{scotch.h} and \texttt{ptscotch.h}
 header files.
 
 This can be verified dynamically at run time, by comparing the value
@@ -157,14 +157,14 @@ to rule out this issue.
 \label{sec-c-scotcherr}
 
 When a \scotch\ routine encounters an error, it generates an error
-message, by calling the \texttt{SCOTCH\_\lbt error\lbt Print()}
-routine, and tries to returns an error value. By design, this routine
-is not part of the standard \scotch\ libraries, to allow editors of
+message by calling the \texttt{SCOTCH\_\lbt error\lbt Print()}
+routine, and tries to return an error value. By design, this routine
+is not part of the standard \scotch\ libraries, to allow developers of
 third-party software to funnel \scotch\ error messages to their own
 error logging system, by providing their own implementation of
 \texttt{SCOTCH\_\lbt error\lbt Print()}. \scotch\ users who do not
-want to undertake this task have just to link their software with one
-of the defaut error handling libraries that are part of the
+want to undertake this task just have to link their software with one
+of the default error handling libraries that are part of the
 \scotch\ distribution.
 \begin{itemize}
 \item
@@ -175,7 +175,7 @@ upper layers of \scotch\ routines and errors are detected in turn;
 \item
 \texttt{libscotcherrexit}, which sends the error message to the standard
 error stream, and exits immediately after. No subsequent messages are
-produced, which may have helped to locate the error;
+produced, which might otherwise have helped locate the error;
 \item
 \texttt{libptscotcherr}, which sends the error message, comprising the
 MPI process number, to the standard error stream, and tries to return
@@ -208,17 +208,18 @@ activated by setting some compilation flags, notably:
 \begin{itemize}
 \item
 \texttt{COMMON\_PTHREAD}: activate threads at the service routine
-level (\eg: I/O compression-decompression).
+level (\eg, I/O compression-decompression).
 \item
 \texttt{COMMON\_\lbt PTHREAD\_\lbt AFFINITY\_\lbt LINUX}: use
 the Linux API for thread affinity management. Indeed, to enhance
 memory locality and efficiency, it is better for each thread to be
-assigned to a given processing element. While the API for this feature
-is not normalized, the Linux API is quite standard. No other thread
-affinity API is used in \scotch\ at the time being.
+assigned to a given processing element. Since the API for this feature
+is not standardized, the Linux API, which is a de facto standard, is
+used. No other thread affinity API is used in \scotch\ at the time
+being.
 \item
 \texttt{SCOTCH\_PTHREAD}: activate threads for the shared-memory
-algorithms of \scotch\ and \ptscotch\ (which do not require to have
+algorithms of \scotch\ and \ptscotch\ (which do not require
 a thread-safe implementation of MPI);
 \item
 \texttt{SCOTCH\_PTHREAD\_MPI}: activate threads for the
@@ -233,12 +234,12 @@ run some threaded algorithms in parallel across compute nodes.
 be used. A value of \texttt{1} means that no multi-threading will take
 place in absence of specific user action, and a value of \texttt{-1}
 that \scotch\ will use all the threads provided by the system at run
-time. Set to \texttt{-1} by default if no value provided.
+time. Set to \texttt{-1} by default if no value is provided.
 \end{itemize}
 These flags are usually activated in compilation configuration files,
-but this may depend on the packager for your distribution and of the
+but this may depend on the packager for your distribution and on the
 thread-safety level of your local MPI package. For each of these
-classes, there exist sub-flags to activate or deactivate specific
+classes, there are sub-flags to activate or deactivate specific
 features and algorithms (e.g.,
 \texttt{COMMON\_\lbt PTHREAD\_\lbt FILE}). For CMake, these flags may
 have different names. Please refer to the
@@ -246,17 +247,18 @@ have different names. Please refer to the
 file of your version of \scotch.
 \\
 
-Additionnally, environment variables may be set to dynamically
-change the behavior of the \libscotch\ and all the executables
+Additionally, environment variables may be set to dynamically
+change the behavior of \libscotch\ and of all the executables
 that rely on it (including the \scotch\ standalone programs
 themselves). These variables take precedence over the compilation
-flags with same purpose.
+flags with the same purpose.
 \begin{itemize}
 \item
 \texttt{SCOTCH\_PTHREAD\_NUMBER}: this environment variable sets the
 prescribed maximum number of threads that \scotch\ may use in the
-course of its computations. A value of \texttt{-1} indicates to use as
-many threads as provided by the system at launch time. Setting this
+course of its computations. A value of \texttt{-1} indicates that as
+many threads as provided by the system at launch time should be used.
+Setting this
 number to \texttt{1} will coerce \scotch\ into using only purely
 sequential algorithms (which may differ in nature from their
 multi-threaded counterparts).
@@ -281,7 +283,7 @@ it.
 
 \noi
 \textbf{ADVICE}: Activate threads whenever possible, since they are
-likely to speed-up computations.
+likely to speed up computations.
 
 \noi
 \textbf{ADVICE}: Activate the extension for thread affinity whenever
@@ -295,7 +297,7 @@ possible.
 \subsubsection{Intel MPI}
 
 Some hanging issues have been reported when running \ptscotch\ in
-multi-threaded mode on Intel MPI. Until Intel fixes this issue, a
+multi-threaded mode on Intel MPI. Until Intel fixes these issues, a
 workaround, available since Intel MPI version 2021.17, is to run
 Intel's \texttt{mpiexec} command with some configuration variables set
 as follows:

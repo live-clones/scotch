@@ -41,8 +41,8 @@ include 'scotchf.h'
 \noi
 \textbf{RULE}: In \textsc{FORTRAN}, in the absence of function
 prototypes, always pass integer constants through variables of
-type \texttt{SCOTCH\_\lbt Num}, to make sure the integer type width
-will always be the proper one.
+type \texttt{SCOTCH\_\lbt Num}, to make sure that the width of the
+integer type is always the proper one.
 \end{minipage}}
 \end{center}
 
@@ -51,13 +51,13 @@ will always be the proper one.
 All data structures in the \scotch\ API are ``opaque objects'', that
 is, mock data structures meant to hide their contents from the
 user. Hence, interactions with \scotch\ can only take place through
-its API, which preserves ascending compatibility with future versions
-(and backwards compatibility as well, to some extent).
+its API, which preserves forward compatibility with future versions
+(and backward compatibility as well, to some extent).
 
 \subsubsection{Allocation of data structures}
 
 \scotch\ data structures can be allocated at compile time by
-specifying memory areas of the adequate size. For data alignment
+specifying memory areas of the appropriate size. For data alignment
 concerns, these structures are exposed as arrays of \texttt{double}s,
 of a size defined in the API.
 
@@ -79,7 +79,7 @@ include 'scotchf.h'
   doubleprecision, dimension (SCOTCH_GRAPHDIM) ::  grafdat
 \end{lstlisting}
 
-Alternately, users can allocate memory for \scotch\ objects from the
+Alternatively, users can allocate memory for \scotch\ objects from the
 heap at run time. The size of these objects can be based on the size
 values provided at compile time (\eg, \texttt{SCOTCH\_\lbt GRAPHDIM}),
 or returned by the API routines \texttt{SCOTCH\_\lbt *Sizeof()}. In
@@ -104,12 +104,12 @@ object category. The deconstructor routine is needed to free the
 internal memory associated with the object. When objects depend on
 other objects, by way of references, the referenced object must not be
 deconstructed before the referring object (\eg, a \texttt{SCOTCH\_\lbt
-Graph} refrenced by a \texttt{SCOTCH\_\lbt Mapping}).
+Graph} referenced by a \texttt{SCOTCH\_\lbt Mapping}).
 
 \subsection{Error handling}
 
 For the \textsc{C}-language API of \scotch, errors are usually
-reported by returning a non-zero \textit{int} value~; please check the
+reported by returning a non-zero \textit{int} value; please check the
 user's manuals for more information. For the \textsc{FORTRAN}-language
 API, errors are reported through a specific variable, of
 \texttt{integer} type, which is passed as the last argument of
@@ -147,12 +147,12 @@ APIs, the type of these error values is a standard \texttt{int}, not a
 \subsection{File input/output}
 
 \textsc{C}-language API routines handle files as streams, of type
-\texttt{FILE~*}. This allows users to read and/or write from any kind
-of I/O structure (\eg, regular files, but also pipes, network sockets,
-etc.). \textsc{FORTRAN}-language API routines handle files as I/O
-units, which are turned internally into file descriptors and then
+\texttt{FILE~*}. This allows users to read from and/or write to any
+kind of I/O structure (\eg, regular files, but also pipes, network
+sockets, etc.). \textsc{FORTRAN}-language API routines handle files as
+I/O units, which are turned internally into file descriptors and then
 into \textsc{C} streams, by adding buffering capabilities. This added
-buffering improves performance but may bring input over-consumption,
+buffering improves performance but may cause input over-consumption,
 if the same unit is used for different read operations.
 
 \begin{lstlisting}[style=language-c]
@@ -181,7 +181,7 @@ if the same unit is used for different read operations.
 
 \scotch\ provides graph consistency checking routines, both for
 centralized and distributed graphs. These routines will perform a set
-of sanity checks on the graph data (\eg, assert that when vertex $v'$
+of sanity checks on the graph data (\eg, assert that if vertex $v'$
 is in the list of neighbors of $v$, then $v$ is in the list of
 neighbors of $v'$, etc.).
 
@@ -190,7 +190,7 @@ the graph checking routine on your graph structure (similarly, the
 \texttt{gtst} and \texttt{dgtst} command-line programs check the
 consistency of graph files). If the graph consistency checking routine
 reports an error, then all subsequent \scotch\ errors are likely to
-derive from this non-consistent input. If no error is reported and
+derive from this inconsistent input. If no error is reported and
 \scotch\ crashes afterwards, then the issue is most likely on
 \scotch's side.
 
@@ -200,17 +200,17 @@ derive from this non-consistent input. If no error is reported and
 \textbf{ADVICE}: In the early stages of development of your program
 and/or in debug mode, always call the relevant \scotch\ graph checking
 routine (\texttt{SCOTCH\_\lbt graph\lbt Check()} or
-\texttt{SCOTCH\_\lbt dgraph\lbt Check()} before launching partitioning
+\texttt{SCOTCH\_\lbt dgraph\lbt Check()}) before launching partitioning
 tasks.
 \end{minipage}}
 \end{center}
 
 \subsection{Basic use of \scotch}
 
-The behavior of \scotch\ can be parametrized in many ways (threading,
+The behavior of \scotch\ can be parameterized in many ways (threading,
 strategy strings, etc.). However, routines have been designed for a
 simplified use, for graph partitioning, static mapping, and sparse
-mapping ordering.
+matrix ordering.
 
 \subsubsection{Graph partitioning}
 
@@ -255,7 +255,7 @@ mapping ordering.
 
 Static mapping is carried out in the same way as graph
 partitioning. The sole difference is that, instead of providing a
-number of parts, one has to provide a target architecture, on a
+number of parts, one has to provide a target architecture, based on a
 prescribed topology. See the \scotch\ user's manual for all the
 available sorts of target architectures, including how to turn a graph
 into a target architecture.
