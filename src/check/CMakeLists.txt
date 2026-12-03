@@ -447,13 +447,13 @@ if(BUILD_PTSCOTCH)
 
     # Small test (procnbr, baseval, noconbr) = (3, 1, 2)
     add_test(NAME parmetis_mesh2dual_small COMMAND ${BASH} -c
-      "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:adm2dgr> -c2 '${dat}/small3-%r.adm' small3-%r.dgr && \
+      "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:adm2dgr> -c2 '${dat}/small3-%r.adm' small3-%r.dgr && \
        '${CMAKE_COMMAND}' -E compare_files '${dat}/small3-0.dgr' small3-0.dgr && \
        '${CMAKE_COMMAND}' -E compare_files '${dat}/small3-1.dgr' small3-1.dgr && \
        '${CMAKE_COMMAND}' -E compare_files '${dat}/small3-2.dgr' small3-2.dgr")
     # Larger test (procnbr, baseval, noconbr) = (4, 0, 3)
     add_test(NAME parmetis_mesh2dual_larger COMMAND ${BASH} -c
-      "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:adm2dgr> -c3 '${dat}/ship001-%r.adm' ship001-%r.dgr && \
+      "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:adm2dgr> -c3 '${dat}/ship001-%r.adm' ship001-%r.dgr && \
        '${CMAKE_COMMAND}' -E compare_files '${dat}/ship001-0.dgr' ship001-0.dgr && \
        '${CMAKE_COMMAND}' -E compare_files '${dat}/ship001-1.dgr' ship001-1.dgr && \
        '${CMAKE_COMMAND}' -E compare_files '${dat}/ship001-2.dgr' ship001-2.dgr && \
@@ -733,28 +733,28 @@ if(BUILD_PTSCOTCH)
 
   add_test(NAME dgpart_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:dgpart> 9 ${dat}/bump_b100000.grf ${dev_null} -vmt)
 
-  add_test(NAME dgpart_3 COMMAND ${BASH} -c "'${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 '$<TARGET_FILE:dgpart>' 50 '${dat}/small1-%r.grf' ${dev_null} -vmt")
+  add_test(NAME dgpart_3 COMMAND ${BASH} -c "'${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 4 '$<TARGET_FILE:dgpart>' 50 '${dat}/small1-%r.grf' ${dev_null} -vmt")
 
   # check_prog_dgscat-dggath
 
   add_test(NAME test_dgscat COMMAND
-    ${BASH} -c "'${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dgscat>' \
+    ${BASH} -c "'${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dgscat>' \
       -r1 -c '${dat}/m16x16.grf' out_dgscat-%r.grf ; \
-      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dggath>' \
+      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dggath>' \
       -r1 -c out_dgscat-%r.grf out_dggat.grf ; \
       '${CMAKE_COMMAND}' -E compare_files '${dat}/m16x16.grf' out_dggat.grf")
 
   add_test(NAME test_dgscat_b100000 COMMAND
-    ${BASH} -c "'${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dgscat>' \
+    ${BASH} -c "'${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dgscat>' \
       -c '${dat}/m16x16_b100000.grf' out_b100000_dgscat-%r.grf ; \
-      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dggath>' \
+      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dggath>' \
       -c out_b100000_dgscat-%r.grf out_b100000_ddgat.grf ; \
       '${CMAKE_COMMAND}' -E compare_files '${dat}/m16x16_b100000.grf' out_b100000_ddgat.grf")
 
   add_test(NAME test_dgscat_b1 COMMAND
-    ${BASH} -c "'${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dgscat>' \
+    ${BASH} -c "'${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dgscat>' \
       -c '${dat}/m4x4_b1_elv.grf' out_m1elv_dgscat-%r.grf ; \
-      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dggath>' \
+      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dggath>' \
       -c out_m1elv_dgscat-%r.grf out_m1elv_ddgat.grf ; \
       '${CMAKE_COMMAND}' -E compare_files '${dat}/m4x4_b1_elv.grf' out_m1elv_ddgat.grf")
 

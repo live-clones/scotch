@@ -191,6 +191,8 @@ if(BUILD_PTSCOTCH)
     endif()
   endif()
 
+  string(REPLACE ";" " " MPIEXEC_PREFLAGS_STR "${MPIEXEC_PREFLAGS}")
+
   if(MPI_THREAD_MULTIPLE)
     if(Threads_FOUND)
       include(CheckMpiThreadMultiple)
