@@ -41,6 +41,8 @@
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 07 may 2019     **/
 /**                                 to   : 11 oct 2026     **/
+/**                # Version 7.1  : from : 03 dec 2026     **/
+/**                                 to   : 03 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -315,6 +317,10 @@ const SCOTCH_Num            optival)
         o = contextValuesSetInt ((Context *) libcontptr, CONTEXTOPTIONNUMRANDOMFIXEDSEED, 1); /* If deterministic behavior wanted, use fixed random seed */
       }
       break;
+    case CONTEXTOPTIONNUMMEMORY :
+      if (optitmp != 0)
+        optitmp = 1;                              /* Only two values available */
+      break;
     default :
       errorPrint (STRINGIFY (SCOTCH_contextOptionSetNum) ": invalid option name");
       return (1);
@@ -336,6 +342,8 @@ static ContextOptionArg     contextOptionTab[] = {
   { 'u',  CONTEXTOPTIONNUMDETERMINISTIC,   0 },
   { 'f',  CONTEXTOPTIONNUMRANDOMFIXEDSEED, 1 },
   { 'r',  CONTEXTOPTIONNUMRANDOMFIXEDSEED, 0 },
+  { 'm',  CONTEXTOPTIONNUMMEMORY,          1 },
+  { 'n',  CONTEXTOPTIONNUMMEMORY,          0 },
   { '\0', -1, -1 } };
 
 int

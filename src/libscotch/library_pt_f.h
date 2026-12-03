@@ -1,4 +1,4 @@
-!* Copyright 2000,2001,2004,2006,2009-2012,2024,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+!* Copyright 2000,2001,2004,2006,2009-2012,2024-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 !*
 !* This file is part of the Scotch software package for static mapping,
 !* graph partitioning and sparse matrix ordering.
@@ -52,6 +52,8 @@
 !*                                 to   : 27 nov 2012     **
 !*                # Version 7.0  : from : 28 jul 2024     **
 !*                                 to   : 29 aug 2025     **
+!*                # Version 7.1  : from : 03 dec 2026     **
+!*                                 to   : 03 dec 2026     **
 !*                                                        **
 !***********************************************************
 
@@ -67,10 +69,12 @@
 
         INTEGER SCOTCH_OPTIONNUMDETERMINISTIC
         INTEGER SCOTCH_OPTIONNUMRANDOMFIXEDSEED
+        INTEGER SCOTCH_OPTIONNUMMEMORY
         INTEGER SCOTCH_OPTIONNUMNBR
         PARAMETER (SCOTCH_OPTIONNUMDETERMINISTIC   = 0)
         PARAMETER (SCOTCH_OPTIONNUMRANDOMFIXEDSEED = 1)
-        PARAMETER (SCOTCH_OPTIONNUMNBR             = 2)
+        PARAMETER (SCOTCH_OPTIONNUMMEMORY          = 2)
+        PARAMETER (SCOTCH_OPTIONNUMNBR             = 3)
 
 !* Flag definitions for the coarsening
 !* routines.

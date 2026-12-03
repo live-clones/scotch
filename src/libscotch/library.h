@@ -59,6 +59,8 @@
 /**                                 to   : 01 apr 2021     **/
 /**                # Version 7.0  : from : 25 aug 2019     **/
 /**                                 to   : 17 dec 2026     **/
+/**                # Version 7.1  : from : 03 dec 2026     **/
+/**                                 to   : 03 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -97,7 +99,8 @@ typedef DUMMYINT SCOTCH_Num;
 #ifndef SCOTCH_OPTIONNUMNBR
 #define SCOTCH_OPTIONNUMDETERMINISTIC 0
 #define SCOTCH_OPTIONNUMRANDOMFIXEDSEED 1
-#define SCOTCH_OPTIONNUMNBR         2
+#define SCOTCH_OPTIONNUMMEMORY      2
+#define SCOTCH_OPTIONNUMNBR         3
 #endif /* SCOTCH_OPTIONNUMNBR */
 
 /*+ Coarsening flags. +*/

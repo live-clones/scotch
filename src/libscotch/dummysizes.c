@@ -288,6 +288,7 @@ char *                      argv[])
     subsSuffix ("SCOTCH_COARSENFOLDDUP");
     subsSuffix ("SCOTCH_COARSENNOMERGE");
     subsSuffix ("SCOTCH_OPTIONNUMDETERMINISTIC");
+    subsSuffix ("SCOTCH_OPTIONNUMMEMORY");
     subsSuffix ("SCOTCH_OPTIONNUMRANDOMFIXEDSEED");
     subsSuffix ("SCOTCH_OPTIONNUMNBR");
     subsSuffix ("SCOTCH_STRATDEFAULT");

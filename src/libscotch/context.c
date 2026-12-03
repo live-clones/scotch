@@ -1,4 +1,4 @@
-/* Copyright 2021,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2021,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -40,6 +40,8 @@
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 03 oct 2021     **/
 /**                                 to   : 14 sep 2025     **/
+/**                # Version 7.1  : from : 03 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -70,6 +72,12 @@ static struct ContextValuesData_ {
 #else /* ((defined SCOTCH_DETERMINISTIC) || (defined COMMON_RANDOM_FIXED_SEED)) */
                               0
 #endif /* ((defined SCOTCH_DETERMINISTIC) || (defined COMMON_RANDOM_FIXED_SEED)) */
+                              ,
+#ifdef SCOTCH_MEMORY
+                              1
+#else /* SCOTCH_MEMORY */
+                              0                   /* No memory saving by default: favor speed */
+#endif /* SCOTCH_MEMORY */
   }, { -1.0 } };                                  /* Temporary hack: dummy value since ISO C does not accept zero-sized arrays */
 
 /***********************************/
@@ -96,13 +104,21 @@ Context * const             contptr)
 
   if (o == 0) {                                   /* If values array allocated, update it with existing environment variables */
     INT                 deteval;
+    INT                 memoval;
     INT                 rafival;
 
     contextValuesGetInt (contptr, CONTEXTOPTIONNUMDETERMINISTIC, &deteval);
     contextValuesSetInt (contptr, CONTEXTOPTIONNUMDETERMINISTIC, envGetInt ("SCOTCH_DETERMINISTIC", deteval));
 
+    contextValuesGetInt (contptr, CONTEXTOPTIONNUMMEMORY, &memoval);
+    contextValuesSetInt (contptr, CONTEXTOPTIONNUMMEMORY, envGetInt ("SCOTCH_MEMORY", memoval));
+
     contextValuesGetInt (contptr, CONTEXTOPTIONNUMRANDOMFIXEDSEED, &rafival);
     contextValuesSetInt (contptr, CONTEXTOPTIONNUMRANDOMFIXEDSEED, envGetInt ("SCOTCH_RANDOM_FIXED_SEED", rafival));
+
+    contextValuesGetInt (contptr, CONTEXTOPTIONNUMDETERMINISTIC, &deteval);
+    if (deteval != 0)                             /* As in SCOTCH_contextOptionSetNum(), deterministic behavior implies fixed random seed */
+      contextValuesSetInt (contptr, CONTEXTOPTIONNUMRANDOMFIXEDSEED, 1);
   }
 
   return (o);
