@@ -81,7 +81,7 @@ ifneq ($(strip $(SCOTCH_METIS_PREFIXFU)),)
 endif
 
 EXECPPROG		?= mpirun
-EXECPFLAGS		?= $(if $(findstring Open,$(shell $(EXECPPROG) --version)),--oversubscribe)
+EXECPFLAGS		?= $(if $(findstring Open,$(shell $(EXECPPROG) --version)),--oversubscribe --mca mpi_yield_when_idle 1)
 # EXECPFLAGS		+= valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes
 EXECS			?=
 # EXECS			+= valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes
