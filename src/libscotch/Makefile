@@ -1433,6 +1433,7 @@ graph_coarsen$(OBJ)		:	graph_coarsen.c				\
 					graph_quotient_edge.c			\
 					module.h				\
 					common.h				\
+					context.h				\
 					graph.h					\
 					graph_quotient_edge.h			\
 					graph_coarsen.h
@@ -1514,6 +1515,7 @@ graph_quotient$(OBJ)		:	graph_quotient.c			\
 					graph_quotient_edge.c			\
 					module.h				\
 					common.h				\
+					context.h				\
 					graph.h					\
 					graph_quotient_edge.h			\
 					graph_quotient.h

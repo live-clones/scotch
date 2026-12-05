@@ -666,6 +666,7 @@ const Gnum                    coarvertnbr,        /*+ User-provided number of co
 Context * restrict const      contptr)
 {
   GraphQuotientData   quotdat;
+  INT                 memoval;                    /* Flag for memory saving */
 #ifdef SCOTCH_DEBUG_GRAPH2
   Gnum                finevertnum;
 
@@ -686,7 +687,8 @@ Context * restrict const      contptr)
   }                                               /* Empty coarse vertices are checked by graphQuotient3() in all builds */
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
-  quotdat.flagval     = GRAPHQUOTIENTNOCOMPACT;
+  contextValuesGetInt (contptr, CONTEXTOPTIONNUMMEMORY, &memoval); /* Get memory option flag                                               */
+  quotdat.flagval     = (memoval != 0) ? GRAPHQUOTIENTNONE : GRAPHQUOTIENTNOCOMPACT; /* If willing to save memory, request a compact graph */
   quotdat.finegrafptr = finegrafptr;
   quotdat.finecoartax = finecoartab - finegrafptr->baseval;
   quotdat.coarvertnbr = coarvertnbr;

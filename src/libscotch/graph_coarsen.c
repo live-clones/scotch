@@ -61,7 +61,7 @@
 /**                # Version 7.0  : from : 28 jul 2018     **/
 /**                                 to   : 29 dec 2026     **/
 /**                # Version 7.1  : from : 18 aug 2023     **/
-/**                                 to   : 18 jan 2026     **/
+/**                                 to   : 05 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -73,6 +73,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "context.h"
 #include "arch.h"
 #include "graph.h"
 #include "graph_quotient_edge.h"
@@ -532,6 +533,7 @@ GraphCoarsenData * restrict const     coarptr)
 #else /* GRAPHCOARSENNOTHREAD */
   const int                     thrdnbr     = 1;  /* Only thread 0 will run graphCoarsen3() */
 #endif /* GRAPHCOARSENNOTHREAD */
+  INT                           memoval;          /* Flag for memory saving */
 
   for (coarhashmsk = 31; coarhashmsk < finegrafptr->degrmax; coarhashmsk = coarhashmsk * 2 + 1) ; /* Compute size of hash table */
   coarptr->coarhashmsk = coarhashmsk * 4 + 3;     /* Record it for (local) hash table allocation */
@@ -544,6 +546,10 @@ GraphCoarsenData * restrict const     coarptr)
     }
     coarptr->finematetax = finematetab - baseval;
   }
+
+  contextValuesGetInt (coarptr->contptr, CONTEXTOPTIONNUMMEMORY, &memoval); /* Get memory option flag   */
+  if (memoval != 0)                               /* If willing to save momory, request a compact graph */
+    coarptr->flagval &= ~GRAPHCOARSENNOCOMPACT;
 
 #ifndef GRAPHCOARSENNOTHREAD
   if (thrdnbr <= 1)                               /* If no multithreading, coarse graph will always be compact */
