@@ -1615,8 +1615,11 @@ has an edge load array.
 
 The routine is multi-threaded. When more than one thread is used,
 coarse vertices are evenly distributed across threads, by way of the
-\texttt{DATASCAN} macro, and a non-compact coarse graph is produced.
-With a single thread, the coarse graph is always compact.
+\texttt{DATASCAN} macro, and a non-compact coarse graph is produced,
+unless the memory-saving option of the context
+(\texttt{CONTEXT\lbt OPTION\lbt NUM\lbt MEMORY}) is set, in which case
+the coarse graph is compact. With a single thread, the coarse graph is
+always compact.
 
 The provided part array should be dense, \ie, all part indices from
 \texttt{baseval} to $(\mathtt{baseval} + \mathtt{coarvertnbr} - 1)$
