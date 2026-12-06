@@ -177,6 +177,8 @@ The following people contribute(d) to the development of **Scotch**:
 
 * François PELLEGRINI (PI)
 
+* Robert PERRY
+
 * Florent PRUVOST
 
 * Luca SCARANO
