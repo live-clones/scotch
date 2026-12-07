@@ -97,6 +97,9 @@ option(THREADS "Use multi-threading in Scotch and PT-Scotch" ON)
 # Use MPI with threads
 option(MPI_THREAD_MULTIPLE "Use multi-threading with MPI in PT-Scotch" ON)
 
+# Build all executables
+option(SCOTCH_BUILD_EXECUTABLES "Build all executables" ON)
+
 # Build PT-Scotch
 option(BUILD_PTSCOTCH "Build PT-Scotch" ON)
 
@@ -162,15 +165,18 @@ mmk_m2.1
 mord.1
 mtst.1
 )
-foreach(f IN LISTS scotch_man_pages)
-  install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/man/man1/${f}
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/man/man1 COMPONENT scotch)
-endforeach()
 
-if(BUILD_PTSCOTCH)
-  set(ptscotch_man_pages dgmap.1 dgord.1 dgscat.1 dgtst.1)
-  foreach(f IN LISTS ptscotch_man_pages)
+if(SCOTCH_BUILD_EXECUTABLES)
+  foreach(f IN LISTS scotch_man_pages)
     install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/man/man1/${f}
-      DESTINATION ${CMAKE_INSTALL_DATADIR}/man/man1 COMPONENT ptscotch)
+      DESTINATION ${CMAKE_INSTALL_DATADIR}/man/man1 COMPONENT scotch)
   endforeach()
-endif(BUILD_PTSCOTCH)
+
+  if(BUILD_PTSCOTCH)
+    set(ptscotch_man_pages dgmap.1 dgord.1 dgscat.1 dgtst.1)
+    foreach(f IN LISTS ptscotch_man_pages)
+      install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/man/man1/${f}
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/man/man1 COMPONENT ptscotch)
+    endforeach()
+  endif(BUILD_PTSCOTCH)
+endif(SCOTCH_BUILD_EXECUTABLES)

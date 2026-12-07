@@ -169,6 +169,7 @@ if(BUILD_PTSCOTCH)
       ${LIBSCOTCH_INCLUDE_DIR}/common.h
       ${GENERATED_INCLUDE_DIR}/ptscotch.h)
     add_dependencies(ptscotchparmetisv${version} parmetis_h)
+    add_library(SCOTCH::ptscotchparmetisv${version} ALIAS ptscotchparmetisv${version})
 
     set_target_properties(ptscotchparmetisv${version} PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
       SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
@@ -220,9 +221,17 @@ if(BUILD_PTSCOTCH)
         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
     endif()
-    # adm2dgr
-    add_executable(adm2dgr adm2dgr.c adm2dgr.h)
-    target_link_libraries(adm2dgr PRIVATE ptscotchparmetisv${version} ptscotch scotch ptscotcherrexit)
-    install(TARGETS adm2dgr COMPONENT ptscotch RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    if(SCOTCH_BUILD_EXECUTABLES)
+      # adm2dgr
+      add_executable(adm2dgr adm2dgr.c adm2dgr.h)
+      add_executable(SCOTCH::adm2dgr ALIAS adm2dgr)
+      target_link_libraries(adm2dgr PRIVATE ptscotchparmetisv${version} ptscotch scotch ptscotcherrexit)
+      install(TARGETS adm2dgr EXPORT ptscotchparmetisExecutablesTargets COMPONENT ptscotch RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+      install(EXPORT ptscotchparmetisExecutablesTargets
+        COMPONENT ptscotch
+        FILE ptscotchparmetisExecutablesTargets.cmake
+        NAMESPACE SCOTCH::
+        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
+    endif()
   endforeach(version 3)
 endif()

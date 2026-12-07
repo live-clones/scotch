@@ -49,8 +49,6 @@
 # Add general compiler options
 add_definitions(-Drestrict=__restrict -DSCOTCH_RENAME)
 
-set(dev_null /dev/null)
-
 # Add OS-specific compiler options
 if(APPLE)
   add_definitions(-DCOMMON_OS_MACOS -D_DARWIN_C_SOURCE)
@@ -64,9 +62,12 @@ if(MSVC)
 endif(MSVC)
 
 # Detect FreeBSD
+# These definitions apply to all Scotch sources, but are not
+# exported to the consumers of the installed targets
 if(${CMAKE_HOST_SYSTEM_NAME} MATCHES "^.*FreeBSD.*$")
   set(OS_IS_FREEBSD ON)
   message(STATUS "OS is FreeBSD")
+  add_definitions(-Dcpu_set_t=cpuset_t -D__BSD_VISIBLE)
 endif()
 
 # Manage suffixes
@@ -132,6 +133,19 @@ if(NOT IDXSIZE STREQUAL "")
   endif()
 endif()
 
+# Set determinism level
+# These definitions apply to all Scotch sources (libraries, programs
+# and tests), but are not exported to the consumers of the installed targets
+if(SCOTCH_DETERMINISTIC STREQUAL FULL)
+  add_definitions(-DCOMMON_RANDOM_FIXED_SEED -DSCOTCH_DETERMINISTIC)
+  message(STATUS "Determinism: full")
+elseif(SCOTCH_DETERMINISTIC STREQUAL FIXED_SEED)
+  add_definitions(-DCOMMON_RANDOM_FIXED_SEED)
+  message(STATUS "Determinism: fixed random seed")
+else()
+  message(STATUS "Determinism: none")
+endif()
+
 # Error management libraries
 if(CMAKE_BUILD_TYPE STREQUAL Debug)
   add_definitions(-DSCOTCH_DEBUG_ALL)
@@ -177,21 +191,7 @@ if(BUILD_PTSCOTCH)
   find_package(MPI COMPONENTS ${MPI_COMPONENTS})
   if(NOT MPI_C_FOUND)
     message(FATAL_ERROR "MPI required to compile PT-Scotch\n Rerun cmake with -DBUILD_PTSCOTCH=OFF")
-  else()
-    message(STATUS "Found ${MPI_C_LIBRARY_VERSION_STRING}")
-    string(REGEX MATCH "\(Open MPI\)+" found_suite ${MPI_C_LIBRARY_VERSION_STRING})
-    if(NOT ${found_suite} STREQUAL "")
-      message(STATUS "Found OpenMPI: using '--oversubscribe' policy for testing")
-      set(MPIEXEC_PREFLAGS ${MPIEXEC_PREFLAGS} "--oversubscribe" "--mca" "mpi_yield_when_idle" "1")
-    endif()
-    string(REGEX MATCH "\(Intel\)+" found_suite ${MPI_C_LIBRARY_VERSION_STRING})
-    if(NOT ${found_suite} STREQUAL "")
-      message(STATUS "Found Intel MPI: using '-genv=I_MPI_PIN_DOMAIN=core' for testing")
-      set(MPIEXEC_PREFLAGS ${MPIEXEC_PREFLAGS} -genv=I_MPI_PIN_DOMAIN=core)
-    endif()
   endif()
-
-  string(REPLACE ";" " " MPIEXEC_PREFLAGS_STR "${MPIEXEC_PREFLAGS}")
 
   if(MPI_THREAD_MULTIPLE)
     if(Threads_FOUND)
@@ -220,8 +220,11 @@ file(MAKE_DIRECTORY ${GENERATED_INCLUDE_DIR})
 
 # Build Scotch and PT-Scotch libraries
 add_subdirectory(libscotch)
+
 # Build Scotch executables
-add_subdirectory(scotch)
+if(SCOTCH_BUILD_EXECUTABLES)
+  add_subdirectory(scotch)
+endif()
 
 # Build EsMUMPS library
 if(BUILD_LIBESMUMPS AND NOT USE_SUFFIX)

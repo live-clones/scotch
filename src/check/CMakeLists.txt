@@ -47,17 +47,90 @@
 ##                                                        ##
 ############################################################
 
-# Set directory aliases
+cmake_minimum_required(VERSION 3.14)
+project(scotch-check)
 
+set(PROJECT_IS_TOP_LEVEL OFF) # PROJECT_IS_TOP_LEVEL set by default with cmake >= 3.21
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+  set(PROJECT_IS_TOP_LEVEL ON)
+endif()
+
+if(PROJECT_IS_TOP_LEVEL)
+  # Add module directory
+  list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../cmake/Modules)
+
+  set(MPI_DETERMINE_LIBRARY_VERSION ON)
+  find_package(SCOTCH 7.0.19 REQUIRED) # standalone test supported from v7.0.19
+
+  enable_testing()
+  set(SCOTCH_BUILD_EXECUTABLES ${SCOTCH_EXECUTABLES_FOUND})
+  set(BUILD_PTSCOTCH ${SCOTCH_PTSCOTCH_FOUND})
+  set(BUILD_LIBESMUMPS ${SCOTCH_LIBESMUMPS_FOUND})
+  set(BUILD_LIBSCOTCHMETIS ${SCOTCH_LIBSCOTCH_METIS_FOUND})
+  set(BUILD_FORTRAN OFF)
+
+  add_definitions(-DSCOTCH_RENAME)
+  add_definitions(-DINTSIZE${SCOTCH_INTSIZE})
+  add_definitions(-DIDXSIZE${SCOTCH_IDXSIZE})
+
+  # Threads definitions are not exported by the installed targets
+  if(SCOTCH_THREADS)
+    add_definitions(-DCOMMON_PTHREAD -DSCOTCH_PTHREAD)
+    if(CMAKE_USE_WIN32_THREADS_INIT)
+      add_definitions(-DCOMMON_THREAD_WIN32)
+    endif()
+    include(CheckPthreadAffinity)
+    if(PTHREAD_AFFINITY_LINUX_OK)
+      add_definitions(-DCOMMON_PTHREAD_AFFINITY_LINUX)
+    endif()
+  endif()
+
+  # Determinism definitions are not exported by the installed targets
+  if(SCOTCH_DETERMINISTIC STREQUAL FULL)
+    add_definitions(-DCOMMON_RANDOM_FIXED_SEED -DSCOTCH_DETERMINISTIC)
+  elseif(SCOTCH_DETERMINISTIC STREQUAL FIXED_SEED)
+    add_definitions(-DCOMMON_RANDOM_FIXED_SEED)
+  endif()
+endif()
+
+# Set directory aliases
 set(dat ${CMAKE_CURRENT_SOURCE_DIR}/data)
-set(tgt ${PROJECT_SOURCE_DIR}/tgt)
+set(tgt ${CMAKE_CURRENT_SOURCE_DIR}/../../tgt)
+set(dev_null /dev/null)
+
+# Output test executables in their own directory
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
+
+# Set mpiexec flags
+
+if(BUILD_PTSCOTCH)
+  message(STATUS "Found ${MPI_C_LIBRARY_VERSION_STRING}")
+  string(REGEX MATCH "\(Open MPI\)+" found_suite ${MPI_C_LIBRARY_VERSION_STRING})
+  if(NOT ${found_suite} STREQUAL "")
+    message(STATUS "Found OpenMPI: using '--oversubscribe' policy for testing")
+    set(MPIEXEC_PREFLAGS ${MPIEXEC_PREFLAGS} "--oversubscribe" "--mca" "mpi_yield_when_idle" "1")
+  endif()
+  string(REGEX MATCH "\(Intel\)+" found_suite ${MPI_C_LIBRARY_VERSION_STRING})
+  if(NOT ${found_suite} STREQUAL "")
+    message(STATUS "Found Intel MPI: using '-genv=I_MPI_PIN_DOMAIN=core' for testing")
+    set(MPIEXEC_PREFLAGS ${MPIEXEC_PREFLAGS} -genv=I_MPI_PIN_DOMAIN=core)
+  endif()
+  string(REPLACE ";" " " MPIEXEC_PREFLAGS_STR "${MPIEXEC_PREFLAGS}")
+
+  # MPI definitions not exported by the installed targets
+  get_target_property(MPI_THREAD_MULTIPLE SCOTCH::ptscotch MPI_THREAD_MULTIPLE)
+  if(MPI_THREAD_MULTIPLE)
+    add_definitions(-DSCOTCH_PTHREAD_MPI)
+  endif()
+endif()
 
 # Macro to add quickly a Scotch test executable
 
 function(add_test_scotch)
   add_executable(${ARGV0} ${ARGV0}.c)
-  set_target_properties(${ARGV0} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
-  target_link_libraries(${ARGV0} PRIVATE scotch scotcherr)
+  target_link_libraries(${ARGV0} PRIVATE SCOTCH::scotch SCOTCH::scotcherr)
+  target_include_directories(${ARGV0} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
   if(${ARGC} GREATER_EQUAL 2)
     add_test(NAME ${ARGV0} COMMAND ${ARGV0})
   endif()
@@ -160,9 +233,8 @@ add_test_scotch(test_fibo 1)
 
 if(BUILD_LIBESMUMPS AND NOT USE_SUFFIX)
   add_executable(test_libesmumps test_libesmumps.c)
-  set_target_properties(test_libesmumps PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
   target_include_directories(test_libesmumps PRIVATE ${GENERATED_INCLUDE_DIR})
-  target_link_libraries(test_libesmumps scotch esmumps scotcherr)
+  target_link_libraries(test_libesmumps SCOTCH::scotch SCOTCH::esmumps SCOTCH::scotcherr)
   add_test(NAME test_libesmumps_1 COMMAND $<TARGET_FILE:test_libesmumps> ${dat}/bump.grf)
   add_test(NAME test_libesmumps_2 COMMAND $<TARGET_FILE:test_libesmumps> ${dat}/bump_imbal_32.grf)
 endif(BUILD_LIBESMUMPS AND NOT USE_SUFFIX)
@@ -173,7 +245,7 @@ if (BUILD_FORTRAN)
   foreach(tst_ftn scotch_mesh_build)
     suffix_fortran_file(test_${tst_ftn}_f.f90.in)
     add_executable(test_${tst_ftn}_f ${CMAKE_CURRENT_BINARY_DIR}/test_${tst_ftn}_f.f90)
-    target_link_libraries(test_${tst_ftn}_f scotch scotcherr)
+    target_link_libraries(test_${tst_ftn}_f SCOTCH::scotch SCOTCH::scotcherr)
     add_test(NAME test_${tst_ftn}_f COMMAND test_${tst_ftn}_f)
   endforeach()
 endif(BUILD_FORTRAN)
@@ -195,10 +267,9 @@ if(BUILD_LIBSCOTCHMETIS)
   endif(BUILD_FORTRAN)
   foreach(version 3 5)
     add_executable(test_libmetisv${version} test_libmetis.c)
-    set_target_properties(test_libmetisv${version} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
     target_compile_definitions(test_libmetisv${version} PRIVATE SCOTCH_METIS_VERSION=${version})
     target_include_directories(test_libmetisv${version} PRIVATE ${GENERATED_INCLUDE_DIR})
-    target_link_libraries(test_libmetisv${version} scotchmetisv${version} scotch scotcherr)
+    target_link_libraries(test_libmetisv${version} SCOTCH::scotchmetisv${version} SCOTCH::scotch SCOTCH::scotcherr)
 
     add_test(NAME test_libmetisv${version}_1 COMMAND $<TARGET_FILE:test_libmetisv${version}> ${dat}/bump.grf)
 
@@ -209,7 +280,7 @@ if(BUILD_LIBSCOTCHMETIS)
     add_executable(test_libmetis_dualv${version} test_libmetis_dual.c)
     target_compile_definitions(test_libmetis_dualv${version} PRIVATE SCOTCH_METIS_VERSION=${version})
     target_include_directories(test_libmetis_dualv${version} PRIVATE ${GENERATED_INCLUDE_DIR})
-    target_link_libraries(test_libmetis_dualv${version} scotchmetisv${version} scotch scotcherr)
+    target_link_libraries(test_libmetis_dualv${version} SCOTCH::scotchmetisv${version} SCOTCH::scotch SCOTCH::scotcherr)
 
     add_test(NAME test_libmetis_dualv${version} COMMAND test_libmetis_dualv${version})
 
@@ -220,7 +291,7 @@ if(BUILD_LIBSCOTCHMETIS)
         add_executable(test_${tst_ftn}_f_v${version} ${CMAKE_CURRENT_BINARY_DIR}/test_${tst_ftn}_f.f90)
         target_compile_definitions(test_${tst_ftn}_f_v${version} PRIVATE SCOTCH_METIS_VERSION=${version})
         target_include_directories(test_${tst_ftn}_f_v${version} PRIVATE ${GENERATED_INCLUDE_DIR})
-        target_link_libraries(test_${tst_ftn}_f_v${version} scotchmetisv${version} scotch scotcherr)
+        target_link_libraries(test_${tst_ftn}_f_v${version} SCOTCH::scotchmetisv${version} SCOTCH::scotch SCOTCH::scotcherr)
         add_test(NAME test_${tst_ftn}_f_v${version} COMMAND test_${tst_ftn}_f_v${version})
       endforeach()
     endif()
@@ -284,31 +355,33 @@ add_test(NAME test_scotch_graph_diam_4 COMMAND test_scotch_graph_diam ${dat}/bum
 
 # test_graph_dump
 
-add_custom_command(OUTPUT m16x16_b1.c
-  COMMAND $<TARGET_FILE:gdump> -ptest ${dat}/m16x16_b1.grf ${CMAKE_CURRENT_BINARY_DIR}/m16x16_b1.c)
+if(SCOTCH_BUILD_EXECUTABLES)
+  add_custom_command(OUTPUT m16x16_b1.c
+    COMMAND $<TARGET_FILE:SCOTCH::gdump> -ptest ${dat}/m16x16_b1.grf ${CMAKE_CURRENT_BINARY_DIR}/m16x16_b1.c)
 
-# Concatenation script ("cmake -E cat" requires CMake 3.18)
-file(WRITE
-  "${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/cmake_cat_test_scotch_graph_dump2.cmake"
+  # Concatenation script ("cmake -E cat" requires CMake 3.18)
+  file(WRITE
+    "${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/cmake_cat_test_scotch_graph_dump2.cmake"
 "
 file(READ \"${CMAKE_CURRENT_SOURCE_DIR}/test_scotch_graph_dump.c\" FILE_CONTENTS)
 file(READ \"${CMAKE_CURRENT_BINARY_DIR}/m16x16_b1.c\" FILE_CONTENTS_2)
 file(WRITE \"${CMAKE_CURRENT_BINARY_DIR}/test_scotch_graph_dump2.c\" \"\${FILE_CONTENTS}\${FILE_CONTENTS_2}\")
 "
-)
+  )
 
-add_custom_command(OUTPUT test_scotch_graph_dump2.c
-  COMMAND ${CMAKE_COMMAND} -P ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/cmake_cat_test_scotch_graph_dump2.cmake
-  DEPENDS
-    ${CMAKE_CURRENT_SOURCE_DIR}/test_scotch_graph_dump.c
-    ${CMAKE_CURRENT_BINARY_DIR}/m16x16_b1.c
-    ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/cmake_cat_test_scotch_graph_dump2.cmake)
+  add_custom_command(OUTPUT test_scotch_graph_dump2.c
+    COMMAND ${CMAKE_COMMAND} -P ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/cmake_cat_test_scotch_graph_dump2.cmake
+    DEPENDS
+      ${CMAKE_CURRENT_SOURCE_DIR}/test_scotch_graph_dump.c
+      ${CMAKE_CURRENT_BINARY_DIR}/m16x16_b1.c
+      ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/cmake_cat_test_scotch_graph_dump2.cmake)
 
-add_test_scotch(test_scotch_graph_dump2)
+  add_test_scotch(test_scotch_graph_dump2)
 
-add_test(NAME test_scotch_graph_dump COMMAND ${BASH} -c
-  "'$<TARGET_FILE:test_scotch_graph_dump2>' 'm16x16_b1_dump2.grf' && \
-   '${CMAKE_COMMAND}' -E compare_files '${dat}/m16x16_b1.grf' m16x16_b1_dump2.grf")
+  add_test(NAME test_scotch_graph_dump COMMAND ${BASH} -c
+    "'$<TARGET_FILE:test_scotch_graph_dump2>' 'm16x16_b1_dump2.grf' && \
+     '${CMAKE_COMMAND}' -E compare_files '${dat}/m16x16_b1.grf' m16x16_b1_dump2.grf")
+endif(SCOTCH_BUILD_EXECUTABLES)
 
 # test_graph_induce
 
@@ -372,8 +445,7 @@ if(BUILD_PTSCOTCH)
   # Macro to add quickly a PT-Scotch test executable
   function(add_exec_ptscotch)
     add_executable(${ARGV0} ${ARGV0}.c)
-    set_target_properties(${ARGV0} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
-    target_link_libraries(${ARGV0} ptscotch ptscotcherr)
+    target_link_libraries(${ARGV0} SCOTCH::ptscotch SCOTCH::ptscotcherr)
   endfunction(add_exec_ptscotch)
 
   function(add_test_ptscotch)
@@ -455,25 +527,27 @@ if(BUILD_PTSCOTCH)
     set_target_properties(test_libparmetisv${version} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
     target_compile_definitions(test_libparmetisv${version} PRIVATE SCOTCH_METIS_VERSION=${version})
     target_include_directories(test_libparmetisv${version} PRIVATE ${GENERATED_INCLUDE_DIR})
-    target_link_libraries(test_libparmetisv${version} ptscotchparmetisv${version} ptscotch ptscotcherr)
+    target_link_libraries(test_libparmetisv${version} SCOTCH::ptscotchparmetisv${version} SCOTCH::ptscotch SCOTCH::ptscotcherr)
 
     add_test(NAME test_libparmetisv${version}_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:test_libparmetisv${version}> ${dat}/bump.grf)
     add_test(NAME test_libparmetisv${version}_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:test_libparmetisv${version}> ${dat}/bump_b1.grf)
     add_test(NAME test_libparmetisv${version}_3 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:test_libparmetisv${version}> ${dat}/bump_imbal_32.grf)
 
-    # Small test (procnbr, baseval, noconbr) = (3, 1, 2)
-    add_test(NAME parmetis_mesh2dual_small COMMAND ${BASH} -c
-      "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:adm2dgr> -c2 '${dat}/small3-%r.adm' small3-%r.dgr && \
-       '${CMAKE_COMMAND}' -E compare_files '${dat}/small3-0.dgr' small3-0.dgr && \
-       '${CMAKE_COMMAND}' -E compare_files '${dat}/small3-1.dgr' small3-1.dgr && \
-       '${CMAKE_COMMAND}' -E compare_files '${dat}/small3-2.dgr' small3-2.dgr")
-    # Larger test (procnbr, baseval, noconbr) = (4, 0, 3)
-    add_test(NAME parmetis_mesh2dual_larger COMMAND ${BASH} -c
-      "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:adm2dgr> -c3 '${dat}/ship001-%r.adm' ship001-%r.dgr && \
-       '${CMAKE_COMMAND}' -E compare_files '${dat}/ship001-0.dgr' ship001-0.dgr && \
-       '${CMAKE_COMMAND}' -E compare_files '${dat}/ship001-1.dgr' ship001-1.dgr && \
-       '${CMAKE_COMMAND}' -E compare_files '${dat}/ship001-2.dgr' ship001-2.dgr && \
-       '${CMAKE_COMMAND}' -E compare_files '${dat}/ship001-3.dgr' ship001-3.dgr")
+    if(SCOTCH_BUILD_EXECUTABLES)
+      # Small test (procnbr, baseval, noconbr) = (3, 1, 2)
+      add_test(NAME parmetis_mesh2dual_small COMMAND ${BASH} -c
+        "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::adm2dgr> -c2 '${dat}/small3-%r.adm' small3-%r.dgr && \
+         '${CMAKE_COMMAND}' -E compare_files '${dat}/small3-0.dgr' small3-0.dgr && \
+         '${CMAKE_COMMAND}' -E compare_files '${dat}/small3-1.dgr' small3-1.dgr && \
+         '${CMAKE_COMMAND}' -E compare_files '${dat}/small3-2.dgr' small3-2.dgr")
+      # Larger test (procnbr, baseval, noconbr) = (4, 0, 3)
+      add_test(NAME parmetis_mesh2dual_larger COMMAND ${BASH} -c
+        "${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:SCOTCH::adm2dgr> -c3 '${dat}/ship001-%r.adm' ship001-%r.dgr && \
+         '${CMAKE_COMMAND}' -E compare_files '${dat}/ship001-0.dgr' ship001-0.dgr && \
+         '${CMAKE_COMMAND}' -E compare_files '${dat}/ship001-1.dgr' ship001-1.dgr && \
+         '${CMAKE_COMMAND}' -E compare_files '${dat}/ship001-2.dgr' ship001-2.dgr && \
+         '${CMAKE_COMMAND}' -E compare_files '${dat}/ship001-3.dgr' ship001-3.dgr")
+    endif()
   endif(BUILD_LIBSCOTCHMETIS)
 endif(BUILD_PTSCOTCH)
 
@@ -481,309 +555,311 @@ endif(BUILD_PTSCOTCH)
 #  Tests of the sequential programs  #
 ######################################
 
-# check_prog_acpl
+if(SCOTCH_BUILD_EXECUTABLES)
+  # check_prog_acpl
 
-add_test(NAME amk_acpl_1 COMMAND ${BASH} -c "'$<TARGET_FILE:amk_m2>' 5 12 | '$<TARGET_FILE:acpl>' | '$<TARGET_FILE:atst>'")
-add_test(NAME amk_acpl_2 COMMAND ${BASH} -c "'$<TARGET_FILE:amk_grf>' ${dat}/m4x4.grf | '$<TARGET_FILE:acpl>' | '$<TARGET_FILE:atst>'")
-add_test(NAME amk_acpl_3 COMMAND ${BASH} -c "'$<TARGET_FILE:amk_grf>' -2 ${dat}/m4x4.grf | '$<TARGET_FILE:acpl>' | '$<TARGET_FILE:atst>'")
+  add_test(NAME amk_acpl_1 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::amk_m2>' 5 12 | '$<TARGET_FILE:SCOTCH::acpl>' | '$<TARGET_FILE:SCOTCH::atst>'")
+  add_test(NAME amk_acpl_2 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::amk_grf>' ${dat}/m4x4.grf | '$<TARGET_FILE:SCOTCH::acpl>' | '$<TARGET_FILE:SCOTCH::atst>'")
+  add_test(NAME amk_acpl_3 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::amk_grf>' -2 ${dat}/m4x4.grf | '$<TARGET_FILE:SCOTCH::acpl>' | '$<TARGET_FILE:SCOTCH::atst>'")
 
-# check_prog_amk
+  # check_prog_amk
 
-add_test(NAME amk_ccc COMMAND $<TARGET_FILE:amk_ccc> 5 ${dev_null})
+  add_test(NAME amk_ccc COMMAND $<TARGET_FILE:SCOTCH::amk_ccc> 5 ${dev_null})
 
-add_test(NAME amk_fft2 COMMAND $<TARGET_FILE:amk_fft2> 5 ${dev_null})
+  add_test(NAME amk_fft2 COMMAND $<TARGET_FILE:SCOTCH::amk_fft2> 5 ${dev_null})
 
-add_test(NAME amk_hy COMMAND $<TARGET_FILE:amk_hy> 5 ${dev_null})
+  add_test(NAME amk_hy COMMAND $<TARGET_FILE:SCOTCH::amk_hy> 5 ${dev_null})
 
-add_test(NAME amk_m2 COMMAND $<TARGET_FILE:amk_m2> 5 12 ${dev_null})
+  add_test(NAME amk_m2 COMMAND $<TARGET_FILE:SCOTCH::amk_m2> 5 12 ${dev_null})
 
-add_test(NAME amk_m2_mo COMMAND $<TARGET_FILE:amk_m2> -mo 5 12 ${dev_null})
+  add_test(NAME amk_m2_mo COMMAND $<TARGET_FILE:SCOTCH::amk_m2> -mo 5 12 ${dev_null})
 
-add_test(NAME amk_p2 COMMAND $<TARGET_FILE:amk_p2> 5 7 ${dev_null})
+  add_test(NAME amk_p2 COMMAND $<TARGET_FILE:SCOTCH::amk_p2> 5 7 ${dev_null})
 
-# check_prog_amk_grf
+  # check_prog_amk_grf
 
-add_test(NAME amk_grf_m16x16 COMMAND $<TARGET_FILE:amk_grf> ${dat}/m16x16.grf ${dev_null})
+  add_test(NAME amk_grf_m16x16 COMMAND $<TARGET_FILE:SCOTCH::amk_grf> ${dat}/m16x16.grf ${dev_null})
 
-add_test(NAME amk_grf_m16x16_2 COMMAND $<TARGET_FILE:amk_grf> -2 ${dat}/m16x16.grf ${dev_null})
+  add_test(NAME amk_grf_m16x16_2 COMMAND $<TARGET_FILE:SCOTCH::amk_grf> -2 ${dat}/m16x16.grf ${dev_null})
 
-add_test(NAME amk_grf_m4x4 COMMAND $<TARGET_FILE:amk_grf> -l${dat}/m4x4_vertlist.txt ${dat}/m4x4.grf ${dev_null})
+  add_test(NAME amk_grf_m4x4 COMMAND $<TARGET_FILE:SCOTCH::amk_grf> -l${dat}/m4x4_vertlist.txt ${dat}/m4x4.grf ${dev_null})
 
-add_test(NAME amk_grf_m4x4_2 COMMAND $<TARGET_FILE:amk_grf> -l${dat}/m4x4_vertlist.txt -2 ${dat}/m4x4.grf ${dev_null})
+  add_test(NAME amk_grf_m4x4_2 COMMAND $<TARGET_FILE:SCOTCH::amk_grf> -l${dat}/m4x4_vertlist.txt -2 ${dat}/m4x4.grf ${dev_null})
 
-# check_prog_atst
+  # check_prog_atst
 
-add_test(NAME atst_4x4x4 COMMAND $<TARGET_FILE:atst> ${tgt}/t4x4x4.tgt)
+  add_test(NAME atst_4x4x4 COMMAND $<TARGET_FILE:SCOTCH::atst> ${tgt}/t4x4x4.tgt)
 
-# check_prog_gbase
+  # check_prog_gbase
 
-add_test(NAME test_gbase COMMAND ${BASH} -c
-  "'$<TARGET_FILE:gbase>' 1 '${dat}/m4x4.grf' m4x4_b1.grf && \
-   '${CMAKE_COMMAND}' -E compare_files '${dat}/m4x4_b1.grf' m4x4_b1.grf && \
-   '$<TARGET_FILE:gbase>' 1 '${dat}/m4x4_b1.grf' m4x4_b1.grf && \
-   '${CMAKE_COMMAND}' -E compare_files '${dat}/m4x4_b1.grf' m4x4_b1.grf && \
-   '$<TARGET_FILE:gbase>' 0 '${dat}/m4x4_b1.grf' m4x4.grf && \
-   '${CMAKE_COMMAND}' -E compare_files '${dat}/m4x4.grf' m4x4.grf")
+  add_test(NAME test_gbase COMMAND ${BASH} -c
+    "'$<TARGET_FILE:SCOTCH::gbase>' 1 '${dat}/m4x4.grf' m4x4_b1.grf && \
+     '${CMAKE_COMMAND}' -E compare_files '${dat}/m4x4_b1.grf' m4x4_b1.grf && \
+     '$<TARGET_FILE:SCOTCH::gbase>' 1 '${dat}/m4x4_b1.grf' m4x4_b1.grf && \
+     '${CMAKE_COMMAND}' -E compare_files '${dat}/m4x4_b1.grf' m4x4_b1.grf && \
+     '$<TARGET_FILE:SCOTCH::gbase>' 0 '${dat}/m4x4_b1.grf' m4x4.grf && \
+     '${CMAKE_COMMAND}' -E compare_files '${dat}/m4x4.grf' m4x4.grf")
 
-# check_prog_gmk
+  # check_prog_gmk
 
-add_test(NAME gmk_hy COMMAND ${BASH} -c "'$<TARGET_FILE:gmk_hy>' 5 | '$<TARGET_FILE:gtst>'")
+  add_test(NAME gmk_hy COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_hy>' 5 | '$<TARGET_FILE:SCOTCH::gtst>'")
 
-add_test(NAME gmk_m2 COMMAND ${BASH} -c "'$<TARGET_FILE:gmk_m2>' 5 1 | '$<TARGET_FILE:gtst>'")
+  add_test(NAME gmk_m2 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_m2>' 5 1 | '$<TARGET_FILE:SCOTCH::gtst>'")
 
-add_test(NAME gmk_m2_b1 COMMAND ${BASH} -c "'$<TARGET_FILE:gmk_m2>' -b1 5 4 -g${dev_null} | '$<TARGET_FILE:gtst>'")
+  add_test(NAME gmk_m2_b1 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_m2>' -b1 5 4 -g${dev_null} | '$<TARGET_FILE:SCOTCH::gtst>'")
 
-add_test(NAME gmk_m2_t COMMAND ${BASH} -c "'$<TARGET_FILE:gmk_m2>' -t 5 4 | '$<TARGET_FILE:gtst>'")
+  add_test(NAME gmk_m2_t COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_m2>' -t 5 4 | '$<TARGET_FILE:SCOTCH::gtst>'")
 
-add_test(NAME gmk_m2_b1_t COMMAND ${BASH} -c "'$<TARGET_FILE:gmk_m2>' -b1 -t 5 1 | '$<TARGET_FILE:gtst>'")
+  add_test(NAME gmk_m2_b1_t COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_m2>' -b1 -t 5 1 | '$<TARGET_FILE:SCOTCH::gtst>'")
 
-add_test(NAME gmk_m3 COMMAND ${BASH} -c "'$<TARGET_FILE:gmk_m3>' -b1 5 4 3 -g${dev_null} | '$<TARGET_FILE:gtst>'")
+  add_test(NAME gmk_m3 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_m3>' -b1 5 4 3 -g${dev_null} | '$<TARGET_FILE:SCOTCH::gtst>'")
 
-add_test(NAME gmk_ub2 COMMAND ${BASH} -c "'$<TARGET_FILE:gmk_ub2>' 5 | '$<TARGET_FILE:gtst>'")
+  add_test(NAME gmk_ub2 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_ub2>' 5 | '$<TARGET_FILE:SCOTCH::gtst>'")
 
-# check_prog_mmk
+  # check_prog_mmk
 
-add_test(NAME mmk_m2_5_1 COMMAND ${BASH} -c "'$<TARGET_FILE:mmk_m2>' 5 1 m2_5_1.msh && '$<TARGET_FILE:mtst>' m2_5_1.msh")
+  add_test(NAME mmk_m2_5_1 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::mmk_m2>' 5 1 m2_5_1.msh && '$<TARGET_FILE:SCOTCH::mtst>' m2_5_1.msh")
 
-add_test(NAME mmk_m2_5_4 COMMAND ${BASH} -c "'$<TARGET_FILE:mmk_m2>' 5 4 m2_5_4.msh && '$<TARGET_FILE:mtst>' m2_5_4.msh")
+  add_test(NAME mmk_m2_5_4 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::mmk_m2>' 5 4 m2_5_4.msh && '$<TARGET_FILE:SCOTCH::mtst>' m2_5_4.msh")
 
-add_test(NAME mmk_m3_5_4_3 COMMAND ${BASH} -c "'$<TARGET_FILE:mmk_m3>' 5 4 3 m3_5_4_3.msh && '$<TARGET_FILE:mtst>' m3_5_4_3.msh")
+  add_test(NAME mmk_m3_5_4_3 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::mmk_m3>' 5 4 3 m3_5_4_3.msh && '$<TARGET_FILE:SCOTCH::mtst>' m3_5_4_3.msh")
 
-set_tests_properties(mmk_m2_5_1 mmk_m2_5_4 mmk_m3_5_4_3 PROPERTIES FIXTURES_SETUP MMK_MESHES)
+  set_tests_properties(mmk_m2_5_1 mmk_m2_5_4 mmk_m3_5_4_3 PROPERTIES FIXTURES_SETUP MMK_MESHES)
 
-# check_prog_gmk_msh
+  # check_prog_gmk_msh
 
-foreach(mmk_msh m2_5_1 m2_5_4 m3_5_4_3)
-  add_test(NAME gmk_msh_${mmk_msh} COMMAND ${BASH} -c
-    "'$<TARGET_FILE:gmk_msh>' ${mmk_msh}.msh ${mmk_msh}.grf && '$<TARGET_FILE:gtst>' ${mmk_msh}.grf")
-  set_tests_properties(gmk_msh_${mmk_msh} PROPERTIES FIXTURES_REQUIRED MMK_MESHES FIXTURES_SETUP GMK_GRAPHS)
-endforeach()
+  foreach(mmk_msh m2_5_1 m2_5_4 m3_5_4_3)
+    add_test(NAME gmk_msh_${mmk_msh} COMMAND ${BASH} -c
+      "'$<TARGET_FILE:SCOTCH::gmk_msh>' ${mmk_msh}.msh ${mmk_msh}.grf && '$<TARGET_FILE:SCOTCH::gtst>' ${mmk_msh}.grf")
+    set_tests_properties(gmk_msh_${mmk_msh} PROPERTIES FIXTURES_REQUIRED MMK_MESHES FIXTURES_SETUP GMK_GRAPHS)
+  endforeach()
 
-add_test(NAME gmk_msh_ship001 COMMAND ${BASH} -c "'$<TARGET_FILE:gmk_msh>' ${dat}/ship001.msh ${CMAKE_CURRENT_BINARY_DIR}/ship001.grf && '$<TARGET_FILE:gtst>' ${CMAKE_CURRENT_BINARY_DIR}/ship001.grf")
-set_tests_properties(gmk_msh_ship001 PROPERTIES FIXTURES_SETUP GMK_GRAPHS)
+  add_test(NAME gmk_msh_ship001 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_msh>' ${dat}/ship001.msh ${CMAKE_CURRENT_BINARY_DIR}/ship001.grf && '$<TARGET_FILE:SCOTCH::gtst>' ${CMAKE_CURRENT_BINARY_DIR}/ship001.grf")
+  set_tests_properties(gmk_msh_ship001 PROPERTIES FIXTURES_SETUP GMK_GRAPHS)
 
-foreach(i RANGE 1 2)
-  add_test(NAME gmk_msh_dual_${i} COMMAND ${BASH} -c "'$<TARGET_FILE:gmk_msh>' '${dat}/small2.msh' ${CMAKE_CURRENT_BINARY_DIR}/small2_d${i}.grf -d${i} && \
-  '${CMAKE_COMMAND}' -E compare_files '${dat}/small2_d${i}.grf' ${CMAKE_CURRENT_BINARY_DIR}/small2_d${i}.grf")
-  set_tests_properties(gmk_msh_dual_${i} PROPERTIES FIXTURES_SETUP GMK_GRAPHS)
-endforeach()
+  foreach(i RANGE 1 2)
+    add_test(NAME gmk_msh_dual_${i} COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_msh>' '${dat}/small2.msh' ${CMAKE_CURRENT_BINARY_DIR}/small2_d${i}.grf -d${i} && \
+    '${CMAKE_COMMAND}' -E compare_files '${dat}/small2_d${i}.grf' ${CMAKE_CURRENT_BINARY_DIR}/small2_d${i}.grf")
+    set_tests_properties(gmk_msh_dual_${i} PROPERTIES FIXTURES_SETUP GMK_GRAPHS)
+  endforeach()
 
-add_test(NAME gmk_msh_dual_3 COMMAND ${BASH} -c "'$<TARGET_FILE:gmk_msh>' '${dat}/small2.msh' ${CMAKE_CURRENT_BINARY_DIR}/small2_d3.grf -d3 && \
-'${CMAKE_COMMAND}' -E compare_files '${dat}/small2_d2.grf' ${CMAKE_CURRENT_BINARY_DIR}/small2_d3.grf")
-set_tests_properties(gmk_msh_dual_3 PROPERTIES FIXTURES_SETUP GMK_GRAPHS)
+  add_test(NAME gmk_msh_dual_3 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_msh>' '${dat}/small2.msh' ${CMAKE_CURRENT_BINARY_DIR}/small2_d3.grf -d3 && \
+  '${CMAKE_COMMAND}' -E compare_files '${dat}/small2_d2.grf' ${CMAKE_CURRENT_BINARY_DIR}/small2_d3.grf")
+  set_tests_properties(gmk_msh_dual_3 PROPERTIES FIXTURES_SETUP GMK_GRAPHS)
 
-# check_prog_mcv
+  # check_prog_mcv
 
-foreach(mmk_msh m2_5_1 m2_5_4 m3_5_4_3)
-  add_test(NAME mcv_msh_${mmk_msh} COMMAND ${BASH} -c
-    "'$<TARGET_FILE:mcv>' ${mmk_msh}.msh output_${mmk_msh}.msh -is -os && \
-    '${CMAKE_COMMAND}' -E compare_files ${mmk_msh}.msh output_${mmk_msh}.msh")
-  set_tests_properties(mcv_msh_${mmk_msh} PROPERTIES FIXTURES_REQUIRED MMK_MESHES)
-endforeach()
+  foreach(mmk_msh m2_5_1 m2_5_4 m3_5_4_3)
+    add_test(NAME mcv_msh_${mmk_msh} COMMAND ${BASH} -c
+      "'$<TARGET_FILE:SCOTCH::mcv>' ${mmk_msh}.msh output_${mmk_msh}.msh -is -os && \
+      '${CMAKE_COMMAND}' -E compare_files ${mmk_msh}.msh output_${mmk_msh}.msh")
+    set_tests_properties(mcv_msh_${mmk_msh} PROPERTIES FIXTURES_REQUIRED MMK_MESHES)
+  endforeach()
 
-# check_prog_mord
+  # check_prog_mord
 
-foreach(mmk_msh m2_5_1 m2_5_4 m3_5_4_3)
-  add_test(NAME mord_${mmk_msh} COMMAND ${BASH} -c "'$<TARGET_FILE:mord>' ${mmk_msh}.msh | '$<TARGET_FILE:gotst>' ${mmk_msh}.grf")
-  set_tests_properties(mord_${mmk_msh} PROPERTIES FIXTURES_REQUIRED MMK_MESHES)
-endforeach()
+  foreach(mmk_msh m2_5_1 m2_5_4 m3_5_4_3)
+    add_test(NAME mord_${mmk_msh} COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::mord>' ${mmk_msh}.msh | '$<TARGET_FILE:SCOTCH::gotst>' ${mmk_msh}.grf")
+    set_tests_properties(mord_${mmk_msh} PROPERTIES FIXTURES_REQUIRED MMK_MESHES)
+  endforeach()
 
-add_test(NAME mord_ship001 COMMAND ${BASH} -c "'$<TARGET_FILE:mord>' ${dat}/ship001.msh -t${CMAKE_CURRENT_BINARY_DIR}/ship001.tre | '$<TARGET_FILE:gotst>' ${CMAKE_CURRENT_BINARY_DIR}/ship001.grf")
-set_tests_properties(mord_ship001 PROPERTIES FIXTURES_REQUIRED GMK_GRAPHS)
+  add_test(NAME mord_ship001 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::mord>' ${dat}/ship001.msh -t${CMAKE_CURRENT_BINARY_DIR}/ship001.tre | '$<TARGET_FILE:SCOTCH::gotst>' ${CMAKE_CURRENT_BINARY_DIR}/ship001.grf")
+  set_tests_properties(mord_ship001 PROPERTIES FIXTURES_REQUIRED GMK_GRAPHS)
 
-# check_prog_gmap
+  # check_prog_gmap
 
-add_test(NAME gmap_bump_h3 COMMAND $<TARGET_FILE:gmap> ${dat}/bump.grf ${tgt}/h3.tgt bump_h3.map -vmt)
+  add_test(NAME gmap_bump_h3 COMMAND $<TARGET_FILE:SCOTCH::gmap> ${dat}/bump.grf ${tgt}/h3.tgt bump_h3.map -vmt)
 
-add_test(NAME gmap_bump_sdm2d COMMAND $<TARGET_FILE:gmap> ${dat}/bump.grf ${dat}/sub_dist_mesh2d.tgt bump_sdm2d.map -vmt)
+  add_test(NAME gmap_bump_sdm2d COMMAND $<TARGET_FILE:SCOTCH::gmap> ${dat}/bump.grf ${dat}/sub_dist_mesh2d.tgt bump_sdm2d.map -vmt)
 
-add_test(NAME gmap_small COMMAND $<TARGET_FILE:gmap> ${dat}/small1.grf ${tgt}/m11x13.tgt small1_m11x13.map -vmt)
+  add_test(NAME gmap_small COMMAND $<TARGET_FILE:SCOTCH::gmap> ${dat}/small1.grf ${tgt}/m11x13.tgt small1_m11x13.map -vmt)
 
-# check_prog_gord
+  # check_prog_gord
 
-add_test(NAME gord_bump COMMAND $<TARGET_FILE:gord> ${dat}/bump.grf ${CMAKE_CURRENT_BINARY_DIR}/bump.ord -t${CMAKE_CURRENT_BINARY_DIR}/bump.tre -Cu -vt)
+  add_test(NAME gord_bump COMMAND $<TARGET_FILE:SCOTCH::gord> ${dat}/bump.grf ${CMAKE_CURRENT_BINARY_DIR}/bump.ord -t${CMAKE_CURRENT_BINARY_DIR}/bump.tre -Cu -vt)
 
-add_test(NAME gord_bump_b1 COMMAND ${BASH} -c "'$<TARGET_FILE:gord>' '${dat}/bump_b1.grf' '-On{sep=(/((vert)>(240))?(e{strat=g}|g|h);),ole=d{cmin=15,cmax=100000,frat=0},ose=g{pass=3}}' ${CMAKE_CURRENT_BINARY_DIR}/bump_b1.ord -Cr -vt")
+  add_test(NAME gord_bump_b1 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gord>' '${dat}/bump_b1.grf' '-On{sep=(/((vert)>(240))?(e{strat=g}|g|h);),ole=d{cmin=15,cmax=100000,frat=0},ose=g{pass=3}}' ${CMAKE_CURRENT_BINARY_DIR}/bump_b1.ord -Cr -vt")
 
-add_test(NAME gord_bump_b100000 COMMAND $<TARGET_FILE:gord> ${dat}/bump_b100000.grf ${CMAKE_CURRENT_BINARY_DIR}/bump_b100000.ord -Cd -vt)
+  add_test(NAME gord_bump_b100000 COMMAND $<TARGET_FILE:SCOTCH::gord> ${dat}/bump_b100000.grf ${CMAKE_CURRENT_BINARY_DIR}/bump_b100000.ord -Cd -vt)
 
-add_test(NAME gord_bump_imbal COMMAND $<TARGET_FILE:gord> ${dat}/bump_imbal_32.grf ${CMAKE_CURRENT_BINARY_DIR}/bump_imbal_32.ord -vt)
+  add_test(NAME gord_bump_imbal COMMAND $<TARGET_FILE:SCOTCH::gord> ${dat}/bump_imbal_32.grf ${CMAKE_CURRENT_BINARY_DIR}/bump_imbal_32.ord -vt)
 
-add_test(NAME gord_compress-coarsen COMMAND $<TARGET_FILE:gord> ${dat}/compress-coarsen.grf ${CMAKE_CURRENT_BINARY_DIR}/compress-coarsen.ord -vt)
+  add_test(NAME gord_compress-coarsen COMMAND $<TARGET_FILE:SCOTCH::gord> ${dat}/compress-coarsen.grf ${CMAKE_CURRENT_BINARY_DIR}/compress-coarsen.ord -vt)
 
-add_test(NAME gord_disconnected COMMAND $<TARGET_FILE:gord> ${dat}/disconnected.grf ${CMAKE_CURRENT_BINARY_DIR}/disconnected.ord -cd -vt)
+  add_test(NAME gord_disconnected COMMAND $<TARGET_FILE:SCOTCH::gord> ${dat}/disconnected.grf ${CMAKE_CURRENT_BINARY_DIR}/disconnected.ord -cd -vt)
 
-add_test(NAME gord_m16x16_b100000_v COMMAND ${BASH} -c "'$<TARGET_FILE:gord>' '${dat}/m16x16_b100000_v.grf' '-On{sep=(/((vert)>(20))?h;),ole=b{cmin=100},ose=b{cmin=3}}' ${CMAKE_CURRENT_BINARY_DIR}/m16x16_b100000_v.ord -vt")
+  add_test(NAME gord_m16x16_b100000_v COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gord>' '${dat}/m16x16_b100000_v.grf' '-On{sep=(/((vert)>(20))?h;),ole=b{cmin=100},ose=b{cmin=3}}' ${CMAKE_CURRENT_BINARY_DIR}/m16x16_b100000_v.ord -vt")
 
-add_test(NAME gord_nocoarsen COMMAND $<TARGET_FILE:gord> ${dat}/nocoarsen.grf ${CMAKE_CURRENT_BINARY_DIR}/nocoarsen.ord -vt)
+  add_test(NAME gord_nocoarsen COMMAND $<TARGET_FILE:SCOTCH::gord> ${dat}/nocoarsen.grf ${CMAKE_CURRENT_BINARY_DIR}/nocoarsen.ord -vt)
 
-add_test(NAME gord_ship001 COMMAND $<TARGET_FILE:gord> ${CMAKE_CURRENT_BINARY_DIR}/ship001.grf ${CMAKE_CURRENT_BINARY_DIR}/ship001.ord -vt)
+  add_test(NAME gord_ship001 COMMAND $<TARGET_FILE:SCOTCH::gord> ${CMAKE_CURRENT_BINARY_DIR}/ship001.grf ${CMAKE_CURRENT_BINARY_DIR}/ship001.ord -vt)
 
-set_tests_properties(gord_bump gord_bump_b1 gord_bump_b100000 gord_bump_imbal gord_disconnected gord_m16x16_b100000_v gord_nocoarsen gord_compress-coarsen gord_ship001 PROPERTIES FIXTURES_SETUP GORD_DEPS)
-set_tests_properties(gord_ship001 PROPERTIES FIXTURES_REQUIRED GMK_GRAPHS)
+  set_tests_properties(gord_bump gord_bump_b1 gord_bump_b100000 gord_bump_imbal gord_disconnected gord_m16x16_b100000_v gord_nocoarsen gord_compress-coarsen gord_ship001 PROPERTIES FIXTURES_SETUP GORD_DEPS)
+  set_tests_properties(gord_ship001 PROPERTIES FIXTURES_REQUIRED GMK_GRAPHS)
 
-# check_prog_gotst
+  # check_prog_gotst
 
-foreach(grf bump bump_b1 bump_imbal_32 nocoarsen compress-coarsen)
-  add_test(NAME gotst_${grf} COMMAND $<TARGET_FILE:gotst> ${dat}/${grf}.grf ${CMAKE_CURRENT_BINARY_DIR}/${grf}.ord)
-  set_tests_properties(gotst_${grf} PROPERTIES FIXTURES_REQUIRED GORD_DEPS)
-endforeach()
+  foreach(grf bump bump_b1 bump_imbal_32 nocoarsen compress-coarsen)
+    add_test(NAME gotst_${grf} COMMAND $<TARGET_FILE:SCOTCH::gotst> ${dat}/${grf}.grf ${CMAKE_CURRENT_BINARY_DIR}/${grf}.ord)
+    set_tests_properties(gotst_${grf} PROPERTIES FIXTURES_REQUIRED GORD_DEPS)
+  endforeach()
 
-add_test(NAME gotst_ship001 COMMAND $<TARGET_FILE:gotst> ${CMAKE_CURRENT_BINARY_DIR}/ship001.grf ${CMAKE_CURRENT_BINARY_DIR}/ship001.ord)
-set_tests_properties(gotst_ship001 PROPERTIES FIXTURES_REQUIRED GORD_DEPS)
+  add_test(NAME gotst_ship001 COMMAND $<TARGET_FILE:SCOTCH::gotst> ${CMAKE_CURRENT_BINARY_DIR}/ship001.grf ${CMAKE_CURRENT_BINARY_DIR}/ship001.ord)
+  set_tests_properties(gotst_ship001 PROPERTIES FIXTURES_REQUIRED GORD_DEPS)
 
-# check_prog_gord_block
+  # check_prog_gord_block
 
-add_test(NAME gord_block_1 COMMAND $<TARGET_FILE:gord> ${dat}/m4x4_b1_ev.grf m4x4_b1.ord '-ob{cmin=3,strat=s}')
+  add_test(NAME gord_block_1 COMMAND $<TARGET_FILE:SCOTCH::gord> ${dat}/m4x4_b1_ev.grf m4x4_b1.ord '-ob{cmin=3,strat=s}')
 
-add_test(NAME gord_block_2 COMMAND $<TARGET_FILE:gord> ${dat}/m4x4_b1_ev.grf m4x4_b1_ev.ord '-ob{cmin=2,strat=s}')
+  add_test(NAME gord_block_2 COMMAND $<TARGET_FILE:SCOTCH::gord> ${dat}/m4x4_b1_ev.grf m4x4_b1_ev.ord '-ob{cmin=2,strat=s}')
 
-add_test(NAME gord_block_3 COMMAND $<TARGET_FILE:gord> ${dat}/m4x4_b1_ev.grf m4x4_b1_ev.ord '-ob{cmin=1,strat=s}')
+  add_test(NAME gord_block_3 COMMAND $<TARGET_FILE:SCOTCH::gord> ${dat}/m4x4_b1_ev.grf m4x4_b1_ev.ord '-ob{cmin=1,strat=s}')
 
-# check_prog_gpart
+  # check_prog_gpart
 
-add_test(NAME gpart_1 COMMAND $<TARGET_FILE:gpart> 9 ${dat}/bump.grf ${CMAKE_CURRENT_BINARY_DIR}/bump_k9.map -vmt)
+  add_test(NAME gpart_1 COMMAND $<TARGET_FILE:SCOTCH::gpart> 9 ${dat}/bump.grf ${CMAKE_CURRENT_BINARY_DIR}/bump_k9.map -vmt)
 
-add_test(NAME gpart_2 COMMAND $<TARGET_FILE:gpart> 9 ${dat}/bump_b100000.grf ${CMAKE_CURRENT_BINARY_DIR}/bump_k9_b100000.map -vmt)
+  add_test(NAME gpart_2 COMMAND $<TARGET_FILE:SCOTCH::gpart> 9 ${dat}/bump_b100000.grf ${CMAKE_CURRENT_BINARY_DIR}/bump_k9_b100000.map -vmt)
 
-add_test(NAME gpart_3 COMMAND $<TARGET_FILE:gpart> 9 ${dat}/nocoarsen.grf ${CMAKE_CURRENT_BINARY_DIR}/nocoarsen_k9.map -vmt)
+  add_test(NAME gpart_3 COMMAND $<TARGET_FILE:SCOTCH::gpart> 9 ${dat}/nocoarsen.grf ${CMAKE_CURRENT_BINARY_DIR}/nocoarsen_k9.map -vmt)
 
-add_test(NAME gpart_4 COMMAND $<TARGET_FILE:gpart> 5 ${dat}/bump_b100000.grf bump_k5.map -vmt -Mr{bal=0.05,sep=m{vert=120,low=h{pass=10}f{bal=0.05,move=120},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}}}|m{vert=1000,low=r{bal=0.05,sep=m{vert=120,low=h{pass=10}f{bal=0.05,move=120},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}}},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}})
+  add_test(NAME gpart_4 COMMAND $<TARGET_FILE:SCOTCH::gpart> 5 ${dat}/bump_b100000.grf bump_k5.map -vmt -Mr{bal=0.05,sep=m{vert=120,low=h{pass=10}f{bal=0.05,move=120},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}}}|m{vert=1000,low=r{bal=0.05,sep=m{vert=120,low=h{pass=10}f{bal=0.05,move=120},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}}},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}})
 
-set_tests_properties(gpart_1 gpart_2 gpart_3 gpart_4 PROPERTIES FIXTURES_SETUP GPART_DEPS)
+  set_tests_properties(gpart_1 gpart_2 gpart_3 gpart_4 PROPERTIES FIXTURES_SETUP GPART_DEPS)
 
-# check_prog_gout
+  # check_prog_gout
 
-add_test(NAME gout_1 COMMAND ${BASH} -c "'$<TARGET_FILE:gout>' '-Oi{c,r}' '${dat}/bump.grf' '${dat}/bump.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9.map bump_k9.iv")
-set_tests_properties(gout_1 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
+  add_test(NAME gout_1 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gout>' '-Oi{c,r}' '${dat}/bump.grf' '${dat}/bump.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9.map bump_k9.iv")
+  set_tests_properties(gout_1 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
 
-add_test(NAME gout_2 COMMAND ${BASH} -c "'$<TARGET_FILE:gout>' '-Oi{g,r}' '${dat}/bump_b100000.grf' '${dat}/bump_b100000.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9_b100000.map bump_k9_b100000.iv")
-set_tests_properties(gout_2 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
+  add_test(NAME gout_2 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gout>' '-Oi{g,r}' '${dat}/bump_b100000.grf' '${dat}/bump_b100000.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9_b100000.map bump_k9_b100000.iv")
+  set_tests_properties(gout_2 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
 
-add_test(NAME gout_3 COMMAND ${BASH} -c "'$<TARGET_FILE:gout>' '-Om{e}' -gn '${dat}/bump.grf' ${dev_null} ${CMAKE_CURRENT_BINARY_DIR}/bump.ord bump_ord.eps")
-set_tests_properties(gout_3 PROPERTIES FIXTURES_REQUIRED GORD_DEPS)
+  add_test(NAME gout_3 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gout>' '-Om{e}' -gn '${dat}/bump.grf' ${dev_null} ${CMAKE_CURRENT_BINARY_DIR}/bump.ord bump_ord.eps")
+  set_tests_properties(gout_3 PROPERTIES FIXTURES_REQUIRED GORD_DEPS)
 
-add_test(NAME gout_4 COMMAND ${BASH} -c "'$<TARGET_FILE:gout>' '-Om{e}' -gn '${dat}/bump_b100000.grf' ${dev_null} ${CMAKE_CURRENT_BINARY_DIR}/bump_b100000.ord bump_ord_b100000.eps")
-set_tests_properties(gout_4 PROPERTIES FIXTURES_REQUIRED GORD_DEPS)
+  add_test(NAME gout_4 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gout>' '-Om{e}' -gn '${dat}/bump_b100000.grf' ${dev_null} ${CMAKE_CURRENT_BINARY_DIR}/bump_b100000.ord bump_ord_b100000.eps")
+  set_tests_properties(gout_4 PROPERTIES FIXTURES_REQUIRED GORD_DEPS)
 
-add_test(NAME gout_5 COMMAND ${BASH} -c "'$<TARGET_FILE:gout>' '-Op{d,e,g,r,s}' '${dat}/bump.grf' '${dat}/bump.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9.map bump_k9.eps")
-set_tests_properties(gout_5 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
+  add_test(NAME gout_5 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gout>' '-Op{d,e,g,r,s}' '${dat}/bump.grf' '${dat}/bump.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9.map bump_k9.eps")
+  set_tests_properties(gout_5 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
 
-add_test(NAME gout_6 COMMAND ${BASH} -c "'$<TARGET_FILE:gout>' '-Op{a,e,c,d,l}' '${dat}/bump_b100000.grf' '${dat}/bump_b100000.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9_b100000.map bump_k9_b100000.eps")
-set_tests_properties(gout_6 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
+  add_test(NAME gout_6 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gout>' '-Op{a,e,c,d,l}' '${dat}/bump_b100000.grf' '${dat}/bump_b100000.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9_b100000.map bump_k9_b100000.eps")
+  set_tests_properties(gout_6 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
 
-add_test(NAME gout_7 COMMAND ${BASH} -c "'$<TARGET_FILE:gout>' '-Ot{c,d,v}' -mn '${dat}/bump.grf' '${dat}/bump.xyz' ${dev_null} bump_k9.tlp")
-set_tests_properties(gout_7 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
+  add_test(NAME gout_7 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gout>' '-Ot{c,d,v}' -mn '${dat}/bump.grf' '${dat}/bump.xyz' ${dev_null} bump_k9.tlp")
+  set_tests_properties(gout_7 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
 
-add_test(NAME gout_8 COMMAND ${BASH} -c "'$<TARGET_FILE:gout>' '-Ot{b,a,r}' '${dat}/bump_b100000.grf' '${dat}/bump_b100000.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9_b100000.map bump_k9_b100000.tlp")
-set_tests_properties(gout_8 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
+  add_test(NAME gout_8 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gout>' '-Ot{b,a,r}' '${dat}/bump_b100000.grf' '${dat}/bump_b100000.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9_b100000.map bump_k9_b100000.tlp")
+  set_tests_properties(gout_8 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
 
-add_test(NAME gout_9 COMMAND ${BASH} -c "'$<TARGET_FILE:gout>' '-Ov{r}' '${dat}/bump.grf' '${dat}/bump.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9.map bump_k9.vtk")
-set_tests_properties(gout_9 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
+  add_test(NAME gout_9 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gout>' '-Ov{r}' '${dat}/bump.grf' '${dat}/bump.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9.map bump_k9.vtk")
+  set_tests_properties(gout_9 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
 
-add_test(NAME gout_10 COMMAND ${BASH} -c "'$<TARGET_FILE:gout>' '-Ov{v}' '${dat}/bump_b100000.grf' '${dat}/bump_b100000.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9_b100000.map bump_k9_b100000.vtk")
-set_tests_properties(gout_10 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
+  add_test(NAME gout_10 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gout>' '-Ov{v}' '${dat}/bump_b100000.grf' '${dat}/bump_b100000.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9_b100000.map bump_k9_b100000.vtk")
+  set_tests_properties(gout_10 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)
 
-# check_prog_gpart_clustering
+  # check_prog_gpart_clustering
 
-add_test(NAME gpart_cluster_1 COMMAND ${BASH} -c "'$<TARGET_FILE:gpart>' -q 1 '${dat}/bump.grf' bump_part_cls_9.map -vmt && \
-  '$<TARGET_FILE:gpart>' -q 1 '${dat}/bump_b100000.grf' bump_b100000_part_cls_9.map -vmt && \
-  '$<TARGET_FILE:gmtst>' '${dat}/bump_b100000.grf' '${tgt}/vcmplt.tgt' bump_b100000_part_cls_9.map")
+  add_test(NAME gpart_cluster_1 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gpart>' -q 1 '${dat}/bump.grf' bump_part_cls_9.map -vmt && \
+    '$<TARGET_FILE:SCOTCH::gpart>' -q 1 '${dat}/bump_b100000.grf' bump_b100000_part_cls_9.map -vmt && \
+    '$<TARGET_FILE:SCOTCH::gmtst>' '${dat}/bump_b100000.grf' '${tgt}/vcmplt.tgt' bump_b100000_part_cls_9.map")
 
-add_test(NAME gpart_cluster_2 COMMAND ${BASH} -c "'$<TARGET_FILE:gpart>' -q 1 '${dat}/bump_imbal_32.grf' bump_imbal_32_part_cls_32.map -vmt && \
-  '$<TARGET_FILE:gmtst>' '${dat}/bump_imbal_32.grf' '${tgt}/vhcub.tgt' bump_imbal_32_part_cls_32.map")
+  add_test(NAME gpart_cluster_2 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gpart>' -q 1 '${dat}/bump_imbal_32.grf' bump_imbal_32_part_cls_32.map -vmt && \
+    '$<TARGET_FILE:SCOTCH::gmtst>' '${dat}/bump_imbal_32.grf' '${tgt}/vhcub.tgt' bump_imbal_32_part_cls_32.map")
 
-# check_prog_gpart_overlap
+  # check_prog_gpart_overlap
 
-add_test(NAME gpart_overlap_1 COMMAND ${BASH} -c "'$<TARGET_FILE:gpart>' -o 9 '${dat}/bump.grf' bump_part_ovl_9.map -vmt && \
-  '$<TARGET_FILE:gpart>' -o 9 '${dat}/bump_b100000.grf' bump_b100000_part_ovl_9.map -vmt && \
-  '$<TARGET_FILE:gmtst>' -o '${dat}/bump_b100000.grf' '${tgt}/k9.tgt' bump_b100000_part_ovl_9.map")
+  add_test(NAME gpart_overlap_1 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gpart>' -o 9 '${dat}/bump.grf' bump_part_ovl_9.map -vmt && \
+    '$<TARGET_FILE:SCOTCH::gpart>' -o 9 '${dat}/bump_b100000.grf' bump_b100000_part_ovl_9.map -vmt && \
+    '$<TARGET_FILE:SCOTCH::gmtst>' -o '${dat}/bump_b100000.grf' '${tgt}/k9.tgt' bump_b100000_part_ovl_9.map")
 
-add_test(NAME gpart_overlap_2 COMMAND ${BASH} -c "'$<TARGET_FILE:gpart>' -o 32 '${dat}/bump_imbal_32.grf' bump_imbal_32_part_ovl_32.map -vmt && \
-  '$<TARGET_FILE:gmtst>' -o '${dat}/bump_imbal_32.grf' '${tgt}/k32.tgt' bump_imbal_32_part_ovl_32.map")
+  add_test(NAME gpart_overlap_2 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gpart>' -o 32 '${dat}/bump_imbal_32.grf' bump_imbal_32_part_ovl_32.map -vmt && \
+    '$<TARGET_FILE:SCOTCH::gmtst>' -o '${dat}/bump_imbal_32.grf' '${tgt}/k32.tgt' bump_imbal_32_part_ovl_32.map")
 
-add_test(NAME gpart_overlap_3 COMMAND ${BASH} -c "'$<TARGET_FILE:gpart>' -o 6 '${dat}/bump_imbal_32.grf' bump_imbal_32_part_ovl_32_6.map '-me{strat=m{asc=b{width=3,bnd=d{pass=40,dif=1,rem=0}f{move=80,pass=-1,bal=0.01},org=f{move=80,pass=-1,bal=0.01}},low=r{job=t,bal=0.01,map=t,poli=S,sep=(m{asc=b{bnd=f{move=120,pass=-1,bal=0.01,type=b},org=f{move=120,pass=-1,bal=0.01,type=b},width=3},low=h{pass=10}f{move=120,pass=-1,bal=0.01,type=b},vert=120,rat=0.8}|m{asc=b{bnd=f{move=120,pass=-1,bal=0.01,type=b},org=f{move=120,pass=-1,bal=0.01,type=b},width=3},low=h{pass=10}f{move=120,pass=-1,bal=0.01,type=b},vert=120,rat=0.8})},vert=10000,rat=0.8,type=h}}f' -vmt")
+  add_test(NAME gpart_overlap_3 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gpart>' -o 6 '${dat}/bump_imbal_32.grf' bump_imbal_32_part_ovl_32_6.map '-me{strat=m{asc=b{width=3,bnd=d{pass=40,dif=1,rem=0}f{move=80,pass=-1,bal=0.01},org=f{move=80,pass=-1,bal=0.01}},low=r{job=t,bal=0.01,map=t,poli=S,sep=(m{asc=b{bnd=f{move=120,pass=-1,bal=0.01,type=b},org=f{move=120,pass=-1,bal=0.01,type=b},width=3},low=h{pass=10}f{move=120,pass=-1,bal=0.01,type=b},vert=120,rat=0.8}|m{asc=b{bnd=f{move=120,pass=-1,bal=0.01,type=b},org=f{move=120,pass=-1,bal=0.01,type=b},width=3},low=h{pass=10}f{move=120,pass=-1,bal=0.01,type=b},vert=120,rat=0.8})},vert=10000,rat=0.8,type=h}}f' -vmt")
 
-add_test(NAME gpart_overlap_4 COMMAND ${BASH} -c "'$<TARGET_FILE:gpart>' -o 24 '${dat}/m4x4.grf' bump_m4x4_part_ovl_24.map -vmt && \
-  '$<TARGET_FILE:gmtst>' -o '${dat}/m4x4.grf' '${tgt}/k24.tgt' bump_m4x4_part_ovl_24.map")
+  add_test(NAME gpart_overlap_4 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gpart>' -o 24 '${dat}/m4x4.grf' bump_m4x4_part_ovl_24.map -vmt && \
+    '$<TARGET_FILE:SCOTCH::gmtst>' -o '${dat}/m4x4.grf' '${tgt}/k24.tgt' bump_m4x4_part_ovl_24.map")
 
-# check_prog_gpart_remap
+  # check_prog_gpart_remap
 
-add_test(NAME gpart_remap COMMAND $<TARGET_FILE:gpart> 32 ${dat}/bump_imbal_32.grf ${dev_null} -ro${dat}/bump_old.map -vmt)
+  add_test(NAME gpart_remap COMMAND $<TARGET_FILE:SCOTCH::gpart> 32 ${dat}/bump_imbal_32.grf ${dev_null} -ro${dat}/bump_old.map -vmt)
 
-# check_prog_gscat
+  # check_prog_gscat
 
-add_test(NAME gscat_1 COMMAND $<TARGET_FILE:gscat> 4 ${dat}/small1.grf small1-%r.grf)
+  add_test(NAME gscat_1 COMMAND $<TARGET_FILE:SCOTCH::gscat> 4 ${dat}/small1.grf small1-%r.grf)
 
-add_test(NAME gscat_2 COMMAND $<TARGET_FILE:gscat> 4 -i1 ${dat}/bump.grf bump4-%r.grf)
+  add_test(NAME gscat_2 COMMAND $<TARGET_FILE:SCOTCH::gscat> 4 -i1 ${dat}/bump.grf bump4-%r.grf)
 
-# check_prog_gtst
+  # check_prog_gtst
 
-add_test(NAME gtst COMMAND ${BASH} -c "'$<TARGET_FILE:gtst>' '${dat}/m4x4_b1_ev.grf' gtst_ev.txt && \
-  '$<TARGET_FILE:gtst>' '${dat}/m4x4_b1_elv.grf' gtst_elv.txt && \
-  '${CMAKE_COMMAND}' -E compare_files gtst_ev.txt gtst_elv.txt" )
+  add_test(NAME gtst COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gtst>' '${dat}/m4x4_b1_ev.grf' gtst_ev.txt && \
+    '$<TARGET_FILE:SCOTCH::gtst>' '${dat}/m4x4_b1_elv.grf' gtst_elv.txt && \
+    '${CMAKE_COMMAND}' -E compare_files gtst_ev.txt gtst_elv.txt")
 
-#check_prog_full
+  # check_prog_full
 
-add_test(NAME prg_full_1 COMMAND $<TARGET_FILE:gord> ${dat}/bump.grf bump_f.ord -vt)
+  add_test(NAME prg_full_1 COMMAND $<TARGET_FILE:SCOTCH::gord> ${dat}/bump.grf bump_f.ord -vt)
 
-add_test(NAME prg_full_2 COMMAND $<TARGET_FILE:gpart> 3 ${dat}/bump.grf bump_f.map -vt)
+  add_test(NAME prg_full_2 COMMAND $<TARGET_FILE:SCOTCH::gpart> 3 ${dat}/bump.grf bump_f.map -vt)
 
-add_test(NAME prg_full_3 COMMAND $<TARGET_FILE:gpart> -o 3 ${dat}/bump.grf bump_fo.map -vt)
+  add_test(NAME prg_full_3 COMMAND $<TARGET_FILE:SCOTCH::gpart> -o 3 ${dat}/bump.grf bump_fo.map -vt)
+endif(SCOTCH_BUILD_EXECUTABLES)
 
 ####################################
 #  Tests of the parallel programs  #
 ####################################
 
-if(BUILD_PTSCOTCH)
+if(BUILD_PTSCOTCH AND SCOTCH_BUILD_EXECUTABLES)
   # check_prog_dgord
-  add_test(NAME dgord_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:dgord> ${dat}/bump.grf ${dev_null} -vt)
+  add_test(NAME dgord_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgord> ${dat}/bump.grf ${dev_null} -vt)
 
-  add_test(NAME dgord_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:dgord> ${dat}/bump_b100000.grf ${dev_null} -vt)
+  add_test(NAME dgord_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgord> ${dat}/bump_b100000.grf ${dev_null} -vt)
 
-  add_test(NAME dgord_3 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:dgord> ${dat}/small1-%r.grf small1.ord -vt)
+  add_test(NAME dgord_3 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:SCOTCH::dgord> ${dat}/small1-%r.grf small1.ord -vt)
 
   # check_prog_dgpart
 
-  add_test(NAME dgpart_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:dgpart> 9 ${dat}/bump.grf ${dev_null} -vmt)
+  add_test(NAME dgpart_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgpart> 9 ${dat}/bump.grf ${dev_null} -vmt)
 
-  add_test(NAME dgpart_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:dgpart> 9 ${dat}/bump_b100000.grf ${dev_null} -vmt)
+  add_test(NAME dgpart_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgpart> 9 ${dat}/bump_b100000.grf ${dev_null} -vmt)
 
-  add_test(NAME dgpart_3 COMMAND ${BASH} -c "'${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 4 '$<TARGET_FILE:dgpart>' 50 '${dat}/small1-%r.grf' ${dev_null} -vmt")
+  add_test(NAME dgpart_3 COMMAND ${BASH} -c "'${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 4 '$<TARGET_FILE:SCOTCH::dgpart>' 50 '${dat}/small1-%r.grf' ${dev_null} -vmt")
 
   # check_prog_dgscat-dggath
 
   add_test(NAME test_dgscat COMMAND
     ${BASH} -c "rm -f out_dgscat-*.grf out_dggat.grf && \
-      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dgscat>' \
+      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:SCOTCH::dgscat>' \
       -r1 -c '${dat}/m16x16.grf' out_dgscat-%r.grf && \
-      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dggath>' \
+      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:SCOTCH::dggath>' \
       -r1 -c out_dgscat-%r.grf out_dggat.grf && \
       '${CMAKE_COMMAND}' -E compare_files '${dat}/m16x16.grf' out_dggat.grf")
 
   add_test(NAME test_dgscat_b100000 COMMAND
     ${BASH} -c "rm -f out_b100000_dgscat-*.grf out_b100000_ddgat.grf && \
-      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dgscat>' \
+      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:SCOTCH::dgscat>' \
       -c '${dat}/m16x16_b100000.grf' out_b100000_dgscat-%r.grf && \
-      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dggath>' \
+      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:SCOTCH::dggath>' \
       -c out_b100000_dgscat-%r.grf out_b100000_ddgat.grf && \
       '${CMAKE_COMMAND}' -E compare_files '${dat}/m16x16_b100000.grf' out_b100000_ddgat.grf")
 
   add_test(NAME test_dgscat_b1 COMMAND
     ${BASH} -c "rm -f out_m1elv_dgscat-*.grf out_m1elv_ddgat.grf && \
-      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dgscat>' \
+      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:SCOTCH::dgscat>' \
       -c '${dat}/m4x4_b1_elv.grf' out_m1elv_dgscat-%r.grf && \
-      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:dggath>' \
+      '${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 3 '$<TARGET_FILE:SCOTCH::dggath>' \
       -c out_m1elv_dgscat-%r.grf out_m1elv_ddgat.grf && \
       '${CMAKE_COMMAND}' -E compare_files '${dat}/m4x4_b1_elv.grf' out_m1elv_ddgat.grf")
 
   # check_prog_dgtst
 
-  add_test(NAME dgtst COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:dgtst> ${dat}/small1-%r.grf)
+  add_test(NAME dgtst COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:SCOTCH::dgtst> ${dat}/small1-%r.grf)
 
   # check_prog_dfull
 
-  add_test(NAME dfull_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:dgord> ${dat}/bump.grf bump_f.ord -vt)
+  add_test(NAME dfull_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:SCOTCH::dgord> ${dat}/bump.grf bump_f.ord -vt)
 
-  add_test(NAME dfull_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:dgpart> 3 ${dat}/bump.grf bump_f.map -vmt)
-endif(BUILD_PTSCOTCH)
+  add_test(NAME dfull_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:SCOTCH::dgpart> 3 ${dat}/bump.grf bump_f.map -vmt)
+endif(BUILD_PTSCOTCH AND SCOTCH_BUILD_EXECUTABLES)

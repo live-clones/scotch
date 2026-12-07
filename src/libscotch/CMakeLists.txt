@@ -35,13 +35,14 @@
 ##                Amaury JACQUES                          ##
 ##                Florent PRUVOST                         ##
 ##                Marc FUENTES                            ##
+##                Xavier MULLER                           ##
 ##                                                        ##
 ##   FUNCTION   : Secondary configuration file for CMake  ##
 ##                                                        ##
 ##   DATES      : # Version 6.0  : from : 01 sep 2014     ##
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
-##                                 to     23 dec 2026     ##
+##                                 to     28 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -514,11 +515,38 @@ set(SCOTCH_C_SOURCES
   wgraph_part_zr.h
   wgraph_store.c)
 
+# Effective integer and index sizes, exported for package consumers:
+# the integer size defaults to that of the C int type, and the index
+# size to the integer size, as in common.h
+if(INTSIZE STREQUAL "")
+  include(CheckTypeSize)
+  check_type_size(int SCOTCH_C_INT_BYTES LANGUAGE C)
+  math(EXPR SCOTCH_EXPORT_INTSIZE "${SCOTCH_C_INT_BYTES} * 8")
+else()
+  set(SCOTCH_EXPORT_INTSIZE "${INTSIZE}")
+endif()
+if(IDXSIZE STREQUAL "")
+  set(SCOTCH_EXPORT_IDXSIZE "${SCOTCH_EXPORT_INTSIZE}")
+else()
+  set(SCOTCH_EXPORT_IDXSIZE "${IDXSIZE}")
+endif()
+
 add_library(scotch
   ${SCOTCH_C_SOURCES})
 add_library(SCOTCH::scotch ALIAS scotch)
 set_target_properties(scotch PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
-  SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
+  SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE}
+  # exported properties
+  INTSIZE "${SCOTCH_EXPORT_INTSIZE}"
+  IDXSIZE "${SCOTCH_EXPORT_IDXSIZE}"
+  DETERMINISTIC "${SCOTCH_DETERMINISTIC}"
+  NAME_SUFFIX "${SCOTCH_NAME_SUFFIX}"
+  THREADS "${THREADS}"
+  USE_ZLIB "${ZLIB_FOUND}"
+  USE_LZMA "${LIBLZMA_FOUND}"
+  USE_BZ2  "${BZIP2_FOUND}")
+set_property(TARGET scotch APPEND PROPERTY EXPORT_PROPERTIES
+  INTSIZE IDXSIZE DETERMINISTIC NAME_SUFFIX THREADS USE_ZLIB USE_LZMA USE_BZ2)
 
 # scotcherr lib
 if(NOT "${LIBSCOTCHERR}" STREQUAL "")
@@ -543,19 +571,9 @@ if(OS_IS_FREEBSD)
   target_compile_definitions(scotch PUBLIC cpu_set_t=cpuset_t __BSD_VISIBLE)
 endif()
 
-if(SCOTCH_DETERMINISTIC STREQUAL FULL)
-  target_compile_definitions(scotch PUBLIC COMMON_RANDOM_FIXED_SEED)
-  target_compile_definitions(scotch PUBLIC SCOTCH_DETERMINISTIC)
-  message(STATUS "Determinism: full")
-elseif(SCOTCH_DETERMINISTIC STREQUAL FIXED_SEED)
-  target_compile_definitions(scotch PUBLIC COMMON_RANDOM_FIXED_SEED)
-  message(STATUS "Determinism: fixed random seed")
-else()
-  message(STATUS "Determinism: none")
-endif()
-
 # Link the imported targets, not the raw *_LIBRARIES variables, so the
 # exported static scotch target gets a real per-config library path.
+
 if(ZLIB_FOUND)
   target_compile_definitions(scotch PRIVATE COMMON_FILE_COMPRESS_GZ)
   target_link_libraries(scotch PRIVATE ZLIB::ZLIB)
@@ -829,7 +847,10 @@ if(BUILD_PTSCOTCH)
   set_target_properties(ptscotch PROPERTIES
     VERSION ${SCOTCH_VERSION_LONG}
     SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE}
+    MPI_THREAD_MULTIPLE ${MPI_THREAD_MULTIPLE}
     COMPILE_FLAGS -DSCOTCH_PTSCOTCH)
+  set_property(TARGET ptscotch APPEND PROPERTY EXPORT_PROPERTIES
+    MPI_THREAD_MULTIPLE)
 
   target_link_libraries(ptscotch PUBLIC scotch MPI::MPI_C)
 
@@ -878,36 +899,32 @@ if(BUILD_PTSCOTCH)
   set_target_properties(ptscotch PROPERTIES PUBLIC_HEADER "${GENERATED_INCLUDE_DIR}/ptscotch.h;${GENERATED_INCLUDE_DIR}/ptscotchf.h")
 endif()
 
-set(TARGETS_LIST "scotch;scotcherr;scotcherrexit")
+install(TARGETS scotch scotcherr scotcherrexit
+  COMPONENT libscotch
+  EXPORT scotchTargets
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
-foreach(_target ${TARGETS_LIST})
-  install(EXPORT ${_target}Targets
-    COMPONENT libscotch
-    FILE ${_target}Targets.cmake
-    NAMESPACE SCOTCH::
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
+install(EXPORT scotchTargets
+  COMPONENT libscotch
+  FILE scotchTargets.cmake
+  NAMESPACE SCOTCH::
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
 
-  install(TARGETS ${_target}
-    COMPONENT libscotch
-    EXPORT ${_target}Targets
+if(BUILD_PTSCOTCH)
+  install(TARGETS ptscotch ptscotcherr ptscotcherrexit
+    COMPONENT libptscotch
+    EXPORT ptscotchTargets
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
-  if(BUILD_PTSCOTCH)
-    install(EXPORT pt${_target}Targets
-      COMPONENT libptscotch
-      FILE pt${_target}Targets.cmake
-      NAMESPACE SCOTCH::
-      DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
-
-    install(TARGETS pt${_target}
-      COMPONENT libptscotch
-      EXPORT pt${_target}Targets
-      RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-      ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
-      LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-      PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-  endif()
-endforeach()
+  install(EXPORT ptscotchTargets
+    COMPONENT libptscotch
+    FILE ptscotchTargets.cmake
+    NAMESPACE SCOTCH::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
+endif()

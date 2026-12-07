@@ -42,9 +42,46 @@
 ##   DATES      : # Version 6.0  : from : 01 sep 2014     ##
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
-##                                 to     28 sep 2026     ##
+##                                 to     28 dec 2026     ##
 ##                                                        ##
 ############################################################
+
+# The SCOTCH package configuration file.
+#
+# Available components:
+#   - PTSCOTCH           : PT-Scotch library and its dependencies
+#   - EXECUTABLES        : all executables (Scotch executables + loaded components)
+#   - LIBSCOTCH_METIS    : METIS compatibility library
+#   - LIBSCOTCH_PARMETIS : ParMETIS compatibility library
+#   - LIBESMUMPS         : ESMUMPS wrapper library
+#   - LIBPTESMUMPS       : PT-ESMUMPS wrapper library
+# If no components are specified, all available components are loaded by default.
+#
+# CMake example :
+#
+#   find_package(SCOTCH 7.0.19 COMPONENTS PTSCOTCH REQUIRED)
+#
+#   add_executable(example example.c)
+#   target_link_libraries(example PRIVATE SCOTCH::ptscotch SCOTCH::ptscotcherr)
+#
+# If find_package succeeds then the following variables are provided:
+#
+# Scotch specific variables:
+#   - SCOTCH_AVAILABLE_COMPONENTS : list of components currently available on the system
+#   - SCOTCH_<component>_FOUND    : TRUE if the corresponding component is loaded
+#   - SCOTCH_DETERMINISTIC        : determinism level Scotch was built with (NONE, FIXED_SEED or FULL)
+#   - SCOTCH_INTSIZE              : loaded integer size (32 or 64)
+#   - SCOTCH_IDXSIZE              : loaded index size   (32 or 64)
+#   - SCOTCH_NAME_SUFFIX          : suffix applied to every symbol in the Scotch/PT-Scotch libraries
+#   - SCOTCH_THREADS              : TRUE if the library use multi-threading
+#
+# Standard cmake variables:
+#   - SCOTCH_FOUND                : TRUE if the library was correctly configured
+#   - SCOTCH_CONFIG               : path to the loaded SCOTCHConfig.cmake file
+#   - SCOTCH_INCLUDE_DIR          : include directory for Scotch headers depending on the variant
+#   - SCOTCH_LIBRARY_DIR          : directory containing Scotch libraries
+#   - SCOTCH_VERSION              : full version string
+#   - SCOTCH_VERSION_{COUNT,MAJOR,MINOR,PATCH,TWEAK} : version components
 
 set(SCOTCH_VERSION @SCOTCH_VERSION_LONG@)
 
@@ -54,49 +91,153 @@ set(SCOTCH_VERSION @SCOTCH_VERSION_LONG@)
 set_and_check(@PROJECT_NAME@_INCLUDE_DIR "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@")
 set_and_check(@PROJECT_NAME@_LIBRARY_DIR "@PACKAGE_CMAKE_INSTALL_LIBDIR@")
 
+# Add scotch target file
+include("${CMAKE_CURRENT_LIST_DIR}/scotchTargets.cmake")
+
+get_target_property(SCOTCH_INTSIZE SCOTCH::scotch INTSIZE)
+get_target_property(SCOTCH_IDXSIZE SCOTCH::scotch IDXSIZE)
+get_target_property(SCOTCH_DETERMINISTIC SCOTCH::scotch DETERMINISTIC)
+get_target_property(SCOTCH_NAME_SUFFIX SCOTCH::scotch NAME_SUFFIX)
+get_target_property(SCOTCH_THREADS SCOTCH::scotch THREADS)
+get_target_property(_USE_ZLIB SCOTCH::scotch USE_ZLIB)
+get_target_property(_USE_LZMA SCOTCH::scotch USE_LZMA)
+get_target_property(_USE_BZ2  SCOTCH::scotch USE_BZ2)
+
 # Manage dependencies
 include(CMakeFindDependencyMacro)
 
-find_dependency(Threads)
-if(@ZLIB_FOUND@)
-  find_dependency(ZLIB)
-endif()
-if(@BZIP2_FOUND@)
-  find_dependency(BZip2)
-endif()
-if(@LIBLZMA_FOUND@)
-  find_dependency(LibLZMA)
+if(SCOTCH_THREADS)
+  find_dependency(Threads REQUIRED)
 endif()
 
-if(@BUILD_PTSCOTCH@)
-  find_dependency(MPI REQUIRED)
+if(_USE_ZLIB)
+  find_dependency(ZLIB REQUIRED)
+  unset(_USE_ZLIB)
 endif()
 
-# Add target files
-include("${CMAKE_CURRENT_LIST_DIR}/scotcherrexitTargets.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/scotcherrTargets.cmake")
-include("${CMAKE_CURRENT_LIST_DIR}/scotchTargets.cmake")
-if(@BUILD_PTSCOTCH@)
-  set(@PROJECT_NAME@_PTSCOTCH_FOUND ON)
-  include("${CMAKE_CURRENT_LIST_DIR}/ptscotcherrexitTargets.cmake")
-  include("${CMAKE_CURRENT_LIST_DIR}/ptscotcherrTargets.cmake")
-  include("${CMAKE_CURRENT_LIST_DIR}/ptscotchTargets.cmake")
+if(_USE_LZMA)
+  find_dependency(LibLZMA REQUIRED)
+  unset(_USE_LZMA)
 endif()
-if(@BUILD_LIBESMUMPS@)
-  set(@PROJECT_NAME@_LIBESMUMPS_FOUND ON)
-  include("${CMAKE_CURRENT_LIST_DIR}/esmumpsTargets.cmake")
-  if(@BUILD_PTSCOTCH@)
-    set(@PROJECT_NAME@_LIBPTESMUMPS_FOUND ON)
+
+if(_USE_BZ2)
+  unset(_USE_BZ2)
+  find_dependency(BZip2 REQUIRED)
+endif()
+
+set(_SCOTCH_COMPONENTS_LIST PTSCOTCH EXECUTABLES LIBSCOTCH_METIS LIBSCOTCH_PARMETIS LIBESMUMPS LIBPTESMUMPS)
+set(SCOTCH_AVAILABLE_COMPONENTS ${_SCOTCH_COMPONENTS_LIST})
+
+set(_SCOTCH_PTSCOTCH_AVAILABLE YES)
+if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/ptscotchTargets.cmake")
+  set(_SCOTCH_PTSCOTCH_AVAILABLE NO)
+  list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS PTSCOTCH)
+endif()
+
+set(_SCOTCH_EXECUTABLES_AVAILABLE YES)
+if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/scotchExecutablesTargets.cmake")
+  set(_SCOTCH_EXECUTABLES_AVAILABLE NO)
+  list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS EXECUTABLES)
+endif()
+
+set(_SCOTCH_LIBSCOTCH_METIS_AVAILABLE YES)
+if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/scotchmetisTargets.cmake")
+  set(_SCOTCH_LIBSCOTCH_METIS_AVAILABLE NO)
+  list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS LIBSCOTCH_METIS)
+endif()
+
+set(_SCOTCH_LIBSCOTCH_PARMETIS_AVAILABLE YES)
+if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/ptscotchparmetisTargets.cmake" OR NOT _SCOTCH_PTSCOTCH_AVAILABLE)
+  set(_SCOTCH_LIBSCOTCH_PARMETIS_AVAILABLE NO)
+  list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS LIBSCOTCH_PARMETIS)
+endif()
+
+set(_SCOTCH_LIBESMUMPS_AVAILABLE YES)
+if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/esmumpsTargets.cmake")
+  set(_SCOTCH_LIBESMUMPS_AVAILABLE NO)
+  list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS LIBESMUMPS)
+endif()
+
+set(_SCOTCH_LIBPTESMUMPS_AVAILABLE YES)
+if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/ptesmumpsTargets.cmake" OR NOT _SCOTCH_PTSCOTCH_AVAILABLE)
+  set(_SCOTCH_LIBPTESMUMPS_AVAILABLE NO)
+  list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS LIBPTESMUMPS)
+endif()
+
+# Properly warn the user if a requested component is not available or doesn't exist
+foreach(comp ${SCOTCH_FIND_COMPONENTS})
+  if (NOT comp IN_LIST _SCOTCH_COMPONENTS_LIST)
+    set(SCOTCH_${comp}_FOUND NO)
+    foreach(c ${_SCOTCH_COMPONENTS_LIST})
+      string(APPEND tmp "  ${c}")
+      if(NOT ${_SCOTCH_${c}_AVAILABLE})
+        string(APPEND tmp " (not available)\n")
+      else()
+        string(APPEND tmp "\n")
+      endif()
+    endforeach()
+    set(SCOTCH_NOT_FOUND_MESSAGE "Unsupported component: ${comp}\nPossible SCOTCH components are :\n${tmp}")
+  else()
+    if(NOT ${_SCOTCH_${comp}_AVAILABLE})
+      set(SCOTCH_${comp}_FOUND NO)
+      set(SCOTCH_NOT_FOUND_MESSAGE "Requested ${comp} component is not available.")
+    else()
+      set(SCOTCH_${comp}_FOUND YES)
+    endif()
+  endif()
+endforeach()
+
+check_required_components(SCOTCH)
+
+if(NOT DEFINED SCOTCH_FOUND OR (${SCOTCH_FOUND}))
+  # Populate SCOTCH_<component>_FOUND variables
+  list(LENGTH SCOTCH_FIND_COMPONENTS _SCOTCH_FIND_COMPONENTS_LENGTH)
+  foreach(comp ${_SCOTCH_COMPONENTS_LIST})
+    if(${_SCOTCH_FIND_COMPONENTS_LENGTH} EQUAL 0) # if no components requested
+      set(SCOTCH_${comp}_FOUND ${_SCOTCH_${comp}_AVAILABLE}) # load all available components
+    else()
+      if(NOT DEFINED SCOTCH_${comp}_FOUND)
+        set(SCOTCH_${comp}_FOUND NO) # unloaded components
+      endif()
+    endif()
+  endforeach()
+
+  # Include necessary components
+
+  if(SCOTCH_PTSCOTCH_FOUND OR SCOTCH_LIBSCOTCH_PARMETIS_FOUND OR SCOTCH_LIBPTESMUMPS_FOUND)
+    include("${CMAKE_CURRENT_LIST_DIR}/ptscotchTargets.cmake")
+    find_dependency(MPI REQUIRED)
+  endif()
+
+  if(SCOTCH_EXECUTABLES_FOUND)
+    include("${CMAKE_CURRENT_LIST_DIR}/scotchExecutablesTargets.cmake")
+    if(SCOTCH_PTSCOTCH_FOUND)
+      include("${CMAKE_CURRENT_LIST_DIR}/ptscotchExecutablesTargets.cmake")
+    endif()
+    if(SCOTCH_LIBSCOTCH_PARMETIS_FOUND)
+      include("${CMAKE_CURRENT_LIST_DIR}/ptscotchparmetisExecutablesTargets.cmake")
+    endif()
+  endif()
+
+  if(SCOTCH_LIBSCOTCH_METIS_FOUND)
+    include("${CMAKE_CURRENT_LIST_DIR}/scotchmetisTargets.cmake")
+  endif()
+
+  if(SCOTCH_LIBSCOTCH_PARMETIS_FOUND)
+    include("${CMAKE_CURRENT_LIST_DIR}/ptscotchparmetisTargets.cmake")
+  endif()
+
+  if(SCOTCH_LIBESMUMPS_FOUND)
+    include("${CMAKE_CURRENT_LIST_DIR}/esmumpsTargets.cmake")
+  endif()
+
+  if(SCOTCH_LIBPTESMUMPS_FOUND)
     include("${CMAKE_CURRENT_LIST_DIR}/ptesmumpsTargets.cmake")
   endif()
 endif()
-if(@BUILD_LIBSCOTCHMETIS@)
-  set(@PROJECT_NAME@_LIBSCOTCH_METIS_FOUND ON)
-  include("${CMAKE_CURRENT_LIST_DIR}/scotchmetisTargets.cmake")
-  if(@BUILD_PTSCOTCH@)
-    set(@PROJECT_NAME@_LIBSCOTCH_PARMETIS_FOUND ON)
-    include("${CMAKE_CURRENT_LIST_DIR}/ptscotchparmetisTargets.cmake")
-  endif()
-endif()
 
-check_required_components(@PROJECT_NAME@)
+unset(_SCOTCH_FIND_COMPONENTS_LENGTH)
+foreach(comp in _SCOTCH_COMPONENTS_LIST)
+  unset(_SCOTCH_${comp}_AVAILABLE)
+endforeach()
+unset(_SCOTCH_COMPONENTS_LIST)

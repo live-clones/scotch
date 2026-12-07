@@ -59,15 +59,16 @@ function(add_scotch_exe)
   elseif(ARGC EQUAL 1)
      set(src_exe ${file_we}.c ${file_we}.h)
   endif()
-    add_executable(${file_we}
+  add_executable(${file_we}
     ${src_exe}
     ${LIBSCOTCH_INCLUDE_DIR}/module.h
     ${GENERATED_INCLUDE_DIR}/scotch.h
     ${LIBSCOTCH_INCLUDE_DIR}/common.h)
+  add_executable(SCOTCH::${file_we} ALIAS ${file_we})
   target_include_directories(${file_we} PRIVATE ${GENERATED_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
-  target_compile_definitions(${file_we} PUBLIC "SCOTCH_CODENAME=\"${SCOTCH_CODENAME}\"")
+  target_compile_definitions(${file_we} PRIVATE "SCOTCH_CODENAME=\"${SCOTCH_CODENAME}\"")
   if(Threads_FOUND)
-    target_compile_definitions(${file_we} PUBLIC SCOTCH_PTHREAD COMMON_PTHREAD)
+    target_compile_definitions(${file_we} PRIVATE SCOTCH_PTHREAD COMMON_PTHREAD)
     target_link_libraries(${file_we} PUBLIC Threads::Threads ${THREADS_PTHREADS_WIN32_LIBRARY})
   endif(Threads_FOUND)
   target_link_libraries(${file_we} PUBLIC scotch scotcherrexit)
@@ -119,9 +120,12 @@ add_scotch_exe(gpart gmap.c gmap.h)
 target_compile_definitions(gpart PRIVATE SCOTCH_COMPILE_PART)
 
 # Install all Scotch executables
-foreach(target ${scotch_exe} gout gpart)
-  install(TARGETS ${target} COMPONENT scotch RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-endforeach()
+install(TARGETS ${scotch_exe} gout gpart COMPONENT scotch EXPORT scotchExecutablesTargets RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(EXPORT scotchExecutablesTargets
+  COMPONENT scotch
+  FILE scotchExecutablesTargets.cmake
+  NAMESPACE SCOTCH::
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
 
 # Executables linked against the libPTScotch library
 if(BUILD_PTSCOTCH)
@@ -142,9 +146,10 @@ if(BUILD_PTSCOTCH)
       ${LIBSCOTCH_INCLUDE_DIR}/module.h
       ${LIBSCOTCH_INCLUDE_DIR}/common.h
       ${GENERATED_INCLUDE_DIR}/ptscotch.h)
-    target_compile_definitions(${file_we} PUBLIC "SCOTCH_CODENAME=\"${SCOTCH_CODENAME}\"")
+    add_executable(SCOTCH::${file_we} ALIAS ${file_we})
+    target_compile_definitions(${file_we} PRIVATE "SCOTCH_CODENAME=\"${SCOTCH_CODENAME}\"")
     if(Threads_FOUND)
-      target_compile_definitions(${file_we} PUBLIC SCOTCH_PTHREAD COMMON_PTHREAD)
+      target_compile_definitions(${file_we} PRIVATE SCOTCH_PTHREAD COMMON_PTHREAD)
       target_link_libraries(${file_we} PUBLIC Threads::Threads ${THREADS_PTHREADS_WIN32_LIBRARY})
     endif(Threads_FOUND)
     target_include_directories(${file_we} PRIVATE ${GENERATED_INCLUDE_DIR})
@@ -164,8 +169,12 @@ if(BUILD_PTSCOTCH)
   endforeach()
   add_ptscotch_exe(dgpart dgmap.c dgmap.h)
   target_compile_definitions(dgpart PRIVATE SCOTCH_COMPILE_PART)
+
   # Install all PT-Scotch executables
-  foreach(target ${ptscotch_exe} dgpart)
-    install(TARGETS ${target} COMPONENT ptscotch RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-  endforeach()
+  install(TARGETS ${ptscotch_exe} dgpart COMPONENT ptscotch EXPORT ptscotchExecutablesTargets RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+  install(EXPORT ptscotchExecutablesTargets
+    COMPONENT ptscotch
+    FILE ptscotchExecutablesTargets.cmake
+    NAMESPACE SCOTCH::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
  endif(BUILD_PTSCOTCH)
