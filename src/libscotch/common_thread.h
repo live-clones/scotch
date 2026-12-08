@@ -1,4 +1,4 @@
-/* Copyright 2018,2019,2021,2022,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2018,2019,2021,2022,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -40,7 +40,7 @@
 /**                routines.                               **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 05 jun 2018     **/
-/**                                 to   : 24 oct 2026     **/
+/**                                 to   : 08 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -97,7 +97,6 @@ static void                 threadWaitBarrier1  (ThreadContext * const);
 static void                 threadWaitBarrier2  (ThreadContext * const);
 static void *               threadWait          (ThreadDescriptor * const);
 
-static void                 threadContextExit3  (ThreadContext * const);
 static int                  threadCreate        (ThreadDescriptor * const, const int, const int);
 static int                  threadProcessCoreNbr (ThreadContext * const);
 static int                  threadProcessCoreNum (ThreadContext * const, int);

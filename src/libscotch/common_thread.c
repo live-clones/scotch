@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 04 jul 2012     **/
 /**                                 to   : 27 apr 2015     **/
 /**                # Version 7.0  : from : 03 jun 2018     **/
-/**                                 to   : 24 oct 2026     **/
+/**                                 to   : 08 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -143,7 +143,7 @@ const int * const           coretab)
     if (threadCreate (&desctab[thrdnum], thrdnum, corenum) != 0) {
       errorPrint ("threadContextInit: cannot create thread (%d)", thrdnum);
       contptr->thrdnbr = thrdnum;                 /* Terminate all threads that have been launched to date */
-      threadContextExit3 (contptr);               /* Wait for already launched threads to terminate        */
+      threadContextExit2 (contptr);               /* Wait for already launched threads to terminate        */
       memFree (desctab);
       return  (1);
     }
@@ -161,40 +161,6 @@ const int * const           coretab)
 }
 
 /* This routine frees the given thread context
-** in case of abort of the launch of the thread
-** system.
-** It returns:
-** - void  : in all cases.
-*/
-
-static
-void
-threadContextExit3 (
-ThreadContext * const       contptr)
-{
-  int                 thrdnbr;
-
-  pthread_mutex_lock (&contptr->lockdat);
-  contptr->statval = THREADCONTEXTSTATUSDWN;      /* Request shutdow       */
-  pthread_cond_broadcast (&contptr->conddat);     /* Wake-up slave threads */
-  pthread_mutex_unlock   (&contptr->lockdat);
-
-  thrdnbr = contptr->thrdnbr;
-  if (-- thrdnbr > 0) {                           /* If there exist threads other than ourselves to wait for */
-    int                 barrnbr;
-
-    do {                                          /* Spin-lock until all slave threads have exited critical section */
-      pthread_mutex_lock (&contptr->lockdat);
-      barrnbr = contptr->barrnbr;
-      pthread_mutex_unlock (&contptr->lockdat);
-    } while (barrnbr != thrdnbr);
-  }
-
-  pthread_cond_destroy  (&contptr->conddat);      /* Destroy critical section features */
-  pthread_mutex_destroy (&contptr->lockdat);
-}
-
-/* This routine frees the given thread context
 ** without restoring the thread affinity mask.
 ** It is used to free sub-contexts, such as
 ** those created by splitting an existing
@@ -208,7 +174,6 @@ threadContextExit2 (
 ThreadContext * const       contptr)
 {
   int                 thrdnbr;
-  int                 barrnbr;
 
   thrdnbr = contptr->thrdnbr;
   if (thrdnbr <= 1)                               /* If thread system not started, nothing to do */
@@ -217,14 +182,12 @@ ThreadContext * const       contptr)
   pthread_mutex_lock (&contptr->lockdat);
   contptr->statval = THREADCONTEXTSTATUSDWN;      /* Request shutdow       */
   pthread_cond_broadcast (&contptr->conddat);     /* Wake-up slave threads */
-  pthread_mutex_unlock   (&contptr->lockdat);
 
-  thrdnbr --;                                     /* Do not count ourselves in the spin-lock barrier                */
-  do {                                            /* Spin-lock until all slave threads have exited critical section */
-    pthread_mutex_lock (&contptr->lockdat);
-    barrnbr = contptr->barrnbr;
-    pthread_mutex_unlock (&contptr->lockdat);
-  } while (barrnbr != thrdnbr);
+  contptr->barrnbr ++;                            /* Indicate we have reached the barrier, to be woken up    */
+  do                                              /* Wait for all slave threads to exit the critical section */
+    pthread_cond_wait (&contptr->conddat, &contptr->lockdat);
+  while (contptr->barrnbr < thrdnbr);
+  pthread_mutex_unlock (&contptr->lockdat);
 
   pthread_cond_destroy  (&contptr->conddat);      /* Destroy critical section features */
   pthread_mutex_destroy (&contptr->lockdat);
@@ -420,8 +383,9 @@ ThreadDescriptor * const    thrdptr)              /* Initial thread descriptor; 
     errorPrint ("threadWait: invalid status");
 #endif /* COMMON_DEBUG */
 
-  pthread_mutex_lock (&thrddat.contptr->lockdat); /* Acknowledge termination */
-  thrddat.contptr->barrnbr ++;
+  pthread_mutex_lock (&thrddat.contptr->lockdat);
+  if (++ thrddat.contptr->barrnbr == thrddat.contptr->thrdnbr) /* If we are the last thread to reach the exit gate              */
+    pthread_cond_broadcast (&thrddat.contptr->conddat); /* Wake-up the master thread, which has been waiting for us to complete */
   pthread_mutex_unlock (&thrddat.contptr->lockdat);
 
   return (NULL);
@@ -455,7 +419,7 @@ void * const                paraptr)              /* Function parameters */
   contptr->paraptr = paraptr;
   contptr->statval = THREADCONTEXTSTATUSRUN;      /* Allow other threads to run */
   pthread_cond_broadcast (&contptr->conddat);     /* Wake them up               */
-  pthread_mutex_unlock (&contptr->lockdat);
+  pthread_mutex_unlock   (&contptr->lockdat);
 
   funcptr (&thrddat, paraptr);                    /* Run function along with other threads */
 
