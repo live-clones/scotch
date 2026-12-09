@@ -70,8 +70,13 @@ if(${CMAKE_HOST_SYSTEM_NAME} MATCHES "^.*FreeBSD.*$")
   add_definitions(-Dcpu_set_t=cpuset_t -D__BSD_VISIBLE)
 endif()
 
+# Memory saving mode
+if(SCOTCH_MEMORY)
+  add_definitions(-DSCOTCH_MEMORY)
+endif()
+
 # Manage suffixes
-if (USE_SUFFIX)
+if(USE_SUFFIX)
   add_definitions(-DSCOTCH_RENAME_ALL -DSCOTCH_NAME_SUFFIX=${SCOTCH_NAME_SUFFIX})
 endif()
 

@@ -86,11 +86,15 @@ set(INTSIZE "" CACHE STRING "Integer size: empty string stands for C compiler in
 # Set index size: by default, use compiler int size
 set(IDXSIZE "" CACHE STRING "Index size: empty string stands for C compiler int type size")
 
+# Memory saving mode
+option(SCOTCH_MEMORY "Favor memory saving over speed" OFF)
+
 # Manage suffixes
 set(SCOTCH_NAME_SUFFIX "" CACHE STRING "Suffix to add to every symbol in the Scotch/PT-Scotch libraries")
 if(NOT "${SCOTCH_NAME_SUFFIX}" STREQUAL "")
   set(USE_SUFFIX ON)
 endif()
+
 # Thread support
 option(THREADS "Use multi-threading in Scotch and PT-Scotch" ON)
 
