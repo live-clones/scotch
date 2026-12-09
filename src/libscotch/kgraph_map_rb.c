@@ -69,7 +69,7 @@
 /**                # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 21 jun 2019     **/
 /**                # Version 7.0  : from : 23 aug 2019     **/
-/**                                 to   : 10 nov 2026     **/
+/**                                 to   : 09 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -237,6 +237,10 @@ KgraphMapRbVflo * restrict * restrict const vflotabptr) /*+ Pointer to fixed ver
   Gnum                        hashsiz;            /* Size of hash table                      */
   Gnum                        hashnum;
   Gnum                        hashmsk;            /* Mask for access to hash table           */
+#ifdef SCOTCH_DEBUG_KGRAPH2
+  Gnum                        hashmax;
+  Gnum                        hashnbr;
+#endif /* SCOTCH_DEBUG_KGRAPH2 */
   Gnum                        velomsk;            /* Zero if all fixed vertex loads are zero */
   Anum                        vflonbr;
 
@@ -256,6 +260,10 @@ KgraphMapRbVflo * restrict * restrict const vflotabptr) /*+ Pointer to fixed ver
 
   memSet (hashtab, ~0, hashsiz * sizeof (KgraphMapRbVflo)); /* Set all vertex numbers to ~0 */
 
+#ifdef SCOTCH_DEBUG_KGRAPH2
+  hashmax = hashsiz / 4;
+  hashnbr = 0;
+#endif /* SCOTCH_DEBUG_KGRAPH2 */
   velomsk = 0;                                    /* Assume all fixed vertex loads are zero */
   for (orgvertnum = orggrafptr->baseval; orgvertnum < orggrafptr->vertnnd; orgvertnum ++) {
     Anum                orgpfixval;
@@ -281,6 +289,12 @@ KgraphMapRbVflo * restrict * restrict const vflotabptr) /*+ Pointer to fixed ver
         if (hashtab[hashnum].termnum == ~0) {     /* If hash slot empty */
           hashtab[hashnum].termnum = orgpfixval;  /* Create slot        */
           hashtab[hashnum].veloval = veloval;
+#ifdef SCOTCH_DEBUG_KGRAPH2
+          if (++ hashnbr > hashmax) {             /* If table is overful */
+            errorPrint ("kgraphMapRbVfloBuild: internal error");
+            return (1);
+          }
+#endif /* SCOTCH_DEBUG_KGRAPH2 */
           break;
         }
       }
@@ -406,12 +420,17 @@ const Anum * restrict const pfixtax)              /*+ Array of fixed vertex term
   Gnum                            hashsiz;        /* Size of hash table                    */
   Gnum                            hashnum;
   Gnum                            hashmsk;        /* Mask for access to hash table         */
+#ifdef SCOTCH_DEBUG_KGRAPH2
+  Gnum                            hashmax;
+  Gnum                            hashnbr;
+#endif /* SCOTCH_DEBUG_KGRAPH2 */
 
   const Arch * restrict const archptr = mappptr->archptr;
   Anum * restrict const       parttax = mappptr->parttax;
 
-  for (hashmsk = 1; hashmsk < dfixmax; hashmsk = 2 * hashmsk + 1) ; /* Get upper power of two */
-  hashmsk = hashmsk * 4 + 3;                      /* Fill hash table at 25% maximum capacity  */
+  hashsiz = mappptr->domnnbr + dfixmax;           /* Existing domains plus potentially added ones */
+  for (hashmsk = 1; hashmsk < hashsiz; hashmsk = 2 * hashmsk + 1) ; /* Get upper power of two     */
+  hashmsk = hashmsk * 4 + 3;                      /* Fill hash table at 25% maximum capacity      */
   hashsiz = hashmsk + 1;
 
   if ((hashtab = memAlloc (hashsiz * sizeof (KgraphMapRbVfloHash))) == NULL) { /* Use fixed vertex load slots as hash slots */
@@ -420,6 +439,10 @@ const Anum * restrict const pfixtax)              /*+ Array of fixed vertex term
   }
   memSet (hashtab, ~0, hashsiz * sizeof (KgraphMapRbVfloHash)); /* Set all vertex numbers to ~0 */
 
+#ifdef SCOTCH_DEBUG_KGRAPH2
+  hashmax = hashsiz / 4;
+  hashnbr = 0;
+#endif /* SCOTCH_DEBUG_KGRAPH2 */
   for (domnnum = 0; domnnum < mappptr->domnnbr; domnnum ++) { /* Load all existing domains into hash table */
     Anum                termnum;
 
@@ -430,6 +453,14 @@ const Anum * restrict const pfixtax)              /*+ Array of fixed vertex term
       if (hashtab[hashnum].termnum == ~0) {       /* If empty slot found */
         hashtab[hashnum].termnum = termnum;       /* Fill it             */
         hashtab[hashnum].domnnum = domnnum;
+#ifdef SCOTCH_DEBUG_KGRAPH2
+        if (++ hashnbr > hashmax) {               /* If table is overful */
+          errorPrint ("kgraphMapRbVfloMerge: internal error (1)");
+fail:
+          memFree (hashtab);
+          return  (1);
+        }
+#endif /* SCOTCH_DEBUG_KGRAPH2 */
         break;
       }
     }
@@ -442,8 +473,8 @@ const Anum * restrict const pfixtax)              /*+ Array of fixed vertex term
     if (pfixval < 0) {                            /* If vertex is not a fixed vertex */
 #ifdef SCOTCH_DEBUG_KGRAPH2
       if (mappptr->parttax[vertnum] < 0) {        /* If vertex has not been mapped */
-        errorPrint ("kgraphMapRbVfloMerge: internal error (1)");
-        return (1);
+        errorPrint ("kgraphMapRbVfloMerge: internal error (2)");
+        goto fail;
       }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
       continue;                                   /* Skip to next vertex */
@@ -451,8 +482,8 @@ const Anum * restrict const pfixtax)              /*+ Array of fixed vertex term
 
 #ifdef SCOTCH_DEBUG_KGRAPH2
     if (mappptr->parttax[vertnum] >= 0) {         /* If fixed vertex has been mapped */
-      errorPrint ("kgraphMapRbVfloMerge: internal error (2)");
-      return (1);
+      errorPrint ("kgraphMapRbVfloMerge: internal error (3)");
+      goto fail;
     }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
 
@@ -474,6 +505,12 @@ const Anum * restrict const pfixtax)              /*+ Array of fixed vertex term
         hashtab[hashnum].termnum = pfixval;       /* Create slot */
         hashtab[hashnum].domnnum = domnnum;
         domnnum ++;                               /* One more domain created */
+#ifdef SCOTCH_DEBUG_KGRAPH2
+        if (++ hashnbr > hashmax) {               /* If table is overful */
+          errorPrint ("kgraphMapRbVfloMerge: internal error (4)");
+          return (1);
+        }
+#endif /* SCOTCH_DEBUG_KGRAPH2 */
         break;
       }
     }
@@ -619,7 +656,12 @@ Context * const                         contptr)  /*+ Execution context         
 
                 if (archDomTerm (archptr, &domndat, pfixval) != 0) { /* Get its domain */
                   errorPrint ("kgraphMapRbBgraph: invalid fixed part array");
-                  goto fail;
+#ifdef SCOTCH_DEBUG_KGRAPH2
+fail:
+#endif /* SCOTCH_DEBUG_KGRAPH2 */
+                  bgraphExit (actgrafptr);
+                  memFree    (veextax + actgrafptr->s.baseval);
+                  return (o);
                 }
 
                 commloadextn += (archDomIncl (archptr, &domnsubtab[0], &domndat) != 0)
@@ -692,9 +734,4 @@ Context * const                         contptr)  /*+ Execution context         
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
 
   return (0);
-
-fail:
-  bgraphExit (actgrafptr);
-  memFree (veextax + actgrafptr->s.baseval);
-  return  (o);
 }
