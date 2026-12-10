@@ -85,18 +85,18 @@ FILE * restrict const       stream)
 
   if (vlbltax != NULL) {
     errorPrint ("orderLoad: vertex labels not yet supported");
-    return     (1);
+    return (1);
   }
 
   if ((permtab = memAlloc (ordeptr->vnodnbr * sizeof (Gnum))) == NULL) {
     errorPrint ("orderLoad: out of memory");
-    return     (1);
+    return (1);
   }
 
   if (intLoad (stream, &ordeptr->vnodnbr) != 1) {
     errorPrint ("orderLoad: bad input (1)");
     memFree    (permtab);
-    return     (1);
+    return (1);
   }
 
   if (vlbltax == NULL) {                          /* If ordering does not have label array */
@@ -107,12 +107,12 @@ FILE * restrict const       stream)
           (intLoad (stream, &permtab[vertnum]) != 1)) {
         errorPrint ("orderLoad: bad input (2)");
         memFree    (permtab);
-        return     (1);
+        return (1);
       }
       if (vertval != (vertnum + ordeptr->baseval)) { /* Read item data */
         errorPrint ("orderLoad: bad input (3)");
         memFree    (permtab);
-        return     (1);
+        return (1);
       }
     }
   }
@@ -140,14 +140,14 @@ FILE * restrict const         stream)
 
   if ((permtab = memAlloc (ordeptr->vnodnbr * sizeof (Gnum))) == NULL) {
     errorPrint ("orderSave: out of memory");
-    return     (1);
+    return (1);
   }
 
   if (fprintf (stream, GNUMSTRING "\n",
                (Gnum) ordeptr->vnodnbr) == EOF) {
     errorPrint ("orderSave: bad output (1)");
     memFree    (permtab);
-    return     (1);
+    return (1);
   }
 
   orderPeri (ordeptr->peritab, ordeptr->baseval, ordeptr->vnodnbr, permtab, ordeptr->baseval); /* Compute direct permutation */
@@ -159,7 +159,7 @@ FILE * restrict const         stream)
                    (Gnum) vlbltax[permtab[vertnum]]) == EOF) {
         errorPrint ("orderSave: bad output (2)");
         memFree    (permtab);
-        return     (1);
+        return (1);
       }
     }
   }
@@ -170,7 +170,7 @@ FILE * restrict const         stream)
                    (Gnum) permtab[vertnum]) == EOF) {
         errorPrint ("orderSave: bad output (3)");
         memFree    (permtab);
-        return     (1);
+        return (1);
       }
     }
   }
@@ -203,14 +203,14 @@ FILE * restrict const         stream)
   if (fprintf (stream, GNUMSTRING "\n",
                (Gnum) ordeptr->vnodnbr) == EOF) {
     errorPrint ("orderSaveMap: bad output (1)");
-    return     (1);
+    return (1);
   }
 
   if (memAllocGroup ((void **) (void *)
         &rangtab, (size_t) ((ordeptr->vnodnbr + 1) * sizeof (Gnum)),
         &cblktax, (size_t) ( ordeptr->vnodnbr      * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("orderSaveMap: out of memory");
-    return     (1);
+    return (1);
   }
   cblktax -= ordeptr->baseval;
 
@@ -262,7 +262,7 @@ FILE * restrict const         stream)
   if (fprintf (stream, GNUMSTRING "\n",
                (Gnum) ordeptr->vnodnbr) == EOF) {
     errorPrint ("orderSaveTree: bad output (1)");
-    return     (1);
+    return (1);
   }
 
   if (memAllocGroup ((void **) (void *)
@@ -270,7 +270,7 @@ FILE * restrict const         stream)
         &treetab, (size_t) ( ordeptr->vnodnbr      * sizeof (Gnum)),
         &cblktax, (size_t) ( ordeptr->vnodnbr      * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("orderSaveTree: out of memory");
-    return     (1);
+    return (1);
   }
   cblktax -= ordeptr->baseval;
 
