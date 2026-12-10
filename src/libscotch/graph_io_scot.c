@@ -103,7 +103,7 @@ const char * const          dataptr)              /* No use           */
       (dimnnbr < 1)                         ||
       (dimnnbr > 3)) {
     errorPrint ("graphGeomLoadScot: bad input (1)");
-    return     (1);
+    return (1);
   }
   if ((geomptr->geomtab != NULL) &&               /* If an existing geometry array may be too small for the  */
       (geomptr->dimnnbr != dimnnbr)) {            /* dimension just read, release it so that it is allocated */
@@ -114,7 +114,7 @@ const char * const          dataptr)              /* No use           */
 
   if ((filesrcptr != NULL) && (grafptr->vertnbr != coornbr)) {
     errorPrint ("graphGeomLoadScot: inconsistent number of vertices");
-    return     (1);
+    return (1);
   }
 
   if (grafptr->vertnbr == 0)
@@ -123,7 +123,7 @@ const char * const          dataptr)              /* No use           */
   if ((geomptr->geomtab == NULL) &&               /* Allocate geometry if necessary */
       ((geomptr->geomtab = (double *) memAlloc (grafptr->vertnbr * dimnnbr * sizeof (double))) == NULL)) {
     errorPrint ("graphGeomLoadScot: out of memory (1)");
-    return     (1);
+    return (1);
   }
 
   if (memAllocGroup ((void **)
@@ -131,7 +131,7 @@ const char * const          dataptr)              /* No use           */
                      &coorsorttab, (size_t) (coornbr           * sizeof (GraphGeomScotSort)),
                      &vertsorttab, (size_t) (grafptr->vertnbr  * sizeof (GraphGeomScotSort)), NULL) == NULL) {
     errorPrint ("graphGeomLoadScot: out of memory (2)");
-    return     (1);
+    return (1);
   }
   coorfiletab = coorfileptr;
 
@@ -160,7 +160,7 @@ const char * const          dataptr)              /* No use           */
   if (o != 0) {
     errorPrint ("graphGeomLoadScot: bad input (2)");
     memFree    (coorfiletab);                     /* Free group leader */
-    return     (1);
+    return (1);
   }
 
   if (coorsortflag != 1)                          /* If geometry data not sorted        */
@@ -199,7 +199,7 @@ const char * const          dataptr)              /* No use           */
       errorPrint ("graphGeomLoadScot: vertex geometry data not found (%d)",
                   vertsorttab[vertnum].labl);
       memFree    (coorfiletab);                   /* Free group leader */
-      return     (1);
+      return (1);
     }
     memCpy (&geomptr->geomtab[vertsorttab[vertnum].num * dimnnbr], &coorfiletab[coorsorttab[coornum ++].num * dimnnbr], dimnnbr * sizeof (double));
   }
@@ -266,7 +266,7 @@ const char * const            dataptr)            /* No use           */
 #ifdef SCOTCH_DEBUG_GRAPH2
       default :
         errorPrint ("graphGeomSaveScot: invalid geometry type");
-        return     (1);
+        return (1);
 #endif /* SCOTCH_DEBUG_GRAPH2 */
     }
 
