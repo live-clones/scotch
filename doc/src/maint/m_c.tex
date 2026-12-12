@@ -385,27 +385,80 @@ required a hash table on the send side. The actual merging will be
 performed once, on the receive side, in the next stage of the
 algorithm.
 
-\subsubsection{Building the coarse adjacency with threads}
+\subsubsection{Building the coarse graph adjacency}
 
-When all processes have at least two threads, the coarse adjacency is
-built concurrently by the \texttt{dgraph\lbt Coarsen\lbt Build\lbt
-Thr()} routine, using $\texttt{thrdmin}$ threads per process, where
-\texttt{thrdmin} is the minimum number of threads across all
-processes, so that the thread slots of the data sent by a process
-match those of its receivers. The coarse graph is then not compact.
-Each thread works on its own range of coarse vertices, with its own
-hash table, and records its partial results (vertex load sum, number
-of edges, maximum degree and return value) in its cell of the
-\texttt{thrdtab} array. These cells are combined by a single final
-\texttt{threadReduce()}, which is the only synchronization point of
-the threads. Since each thread only writes to its own cell before
-this reduction, no error can be missed nor masked by another thread.
-The \texttt{thrdtab} array is allocated by
+Once adjacency data have been exchanged, the vertex and edge arrays of
+the coarse graph are built by merging, for each local multinode, the
+adjacency of its first fine vertex, which is always local, with that
+of its second fine vertex, which is either local or read from the
+\texttt{ercvdattab} receive array. Coarse edges that lead to the same
+coarse end vertex are merged by means of a hash table.
+
+This work is performed by the routines generated from the
+\texttt{dgraph\_\lbt coarsen\_\lbt edge.c} template file, which is
+included several times into \texttt{dgraph\_\lbt coarsen.c}, in the
+same way as \texttt{graph\_\lbt quotient\_\lbt edge.c} is included into
+\texttt{graph\_\lbt coarsen.c} and \texttt{graph\_\lbt quotient.c}. The \texttt{dgraph\lbt Coarsen\lbt
+Edge\lbt Ll()} and \texttt{dgraph\lbt Coarsen\lbt Edge\lbt Lu()}
+routines build the coarse vertex and edge arrays from fine graphs with
+and without edge loads, respectively, while the \texttt{dgraph\lbt
+Coarsen\lbt Edge\lbt Ct()} routine only counts the coarse edges that
+will be created, without writing any graph nor multinode data. All of
+these routines process a range of local coarse vertices described by a
+\texttt{Dgraph\lbt Coarsen\lbt Thread} structure, which also holds the
+hash table, the receive indices in \texttt{ercvdattab} for each
+neighbor process, and the start index of the edge sub-array to fill.
+
+When coarsening is not multi-threaded, \texttt{dgraph\lbt Coarsen\lbt
+Build\lbt Seq()} processes all local coarse vertices at once, which
+always yields a compact coarse graph. Else, \texttt{dgraph\lbt
+Coarsen\lbt Build\lbt Thr()} is run by all the threads of each
+process. Since processes may not have the same number of threads, only
+the first \texttt{thrdmin} threads of each process, \texttt{thrdmin}
+being the minimum number of threads across all processes, take care of
+a slice of the local coarse vertices; the other threads only take part
+in the collective scan and reduction operations. To this end, the
+adjacency data sent by each neighbor process are prefixed by an index
+array which gives, for each of these thread slots of the receiver but
+the first one, the position at which its data start. Since the
+number of coarse edges that a thread will create is not known
+beforehand, two methods are available to determine where the edge
+sub-array of each thread starts:
+\begin{itemize}
+\item
+by default, every thread first counts its coarse edges by calling
+\texttt{dgraph\lbt Coarsen\lbt Edge\lbt Ct()} on a copy of its
+receive indices. A scan (prefix sum) operation on these counts
+yields the start index of every edge sub-array, after which the hash
+table is reset and the edge arrays are filled. Edge sub-arrays are
+therefore contiguous, and the coarse graph is compact;
+\item
+when the \texttt{DGRAPH\lbt COARSEN\lbt NO\lbt COMPACT} flag is set,
+the counting pass is skipped. Start indices are derived from upper
+bounds on the numbers of coarse edges, computed from the degrees of
+the fine vertices, both locally (\texttt{edgelocsum}) and by the
+neighbor processes, which send them in the index array, along with
+the thread slot start positions. This is faster, but leaves holes
+between edge sub-arrays: the coarse graph is not compact, and bears
+the \texttt{DGRAPH\lbt HAS\lbt VEND\lbo LOC} flag (see
+Section~\ref{sec-data-dgraph}).
+\end{itemize}
+This mirrors the behavior of \texttt{graph\lbt Coarsen()} with respect
+to its \texttt{GRAPH\lbt COARSEN\lbt NO\lbt COMPACT} flag. As for the
+centralized routine, the flag is discarded when coarsening is not
+multi-threaded, that is, when \texttt{thrdmin} is equal to one, since
+sequential building always yields a compact graph.
+
+Each thread records its partial results (vertex load sum, number of
+edges, maximum degree and return value) in its cell of the
+\texttt{thrdtab} array, and these cells are combined by the final
+\texttt{threadReduce()}. The \texttt{thrdtab} array is allocated by
 \texttt{dgraph\lbt Coarsen\lbt Init()}, with as many cells as there
-are threads on the process, since all of them take part in the
-reduction. When \texttt{thrdmin} is equal to $1$, the adjacency is
-built sequentially by \texttt{dgraph\lbt Coarsen\lbt Build\lbt
-Seq()}, and the coarse graph is compact.
+are threads on the process, since all of them take part in the scan
+and reduction operations. A thread that fails, \eg, because it cannot
+allocate its hash table, still takes part in these operations, with a
+zero edge count, so that the other threads do not wait for it forever;
+its error is carried by the reduction of the return values.
 
 \subsubsection{Handling errors}
 
