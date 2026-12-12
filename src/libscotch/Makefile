@@ -1147,6 +1147,7 @@ dgraph_check$(OBJ)		:	dgraph_check.c				\
 					dgraph_allreduce.h
 
 dgraph_coarsen$(OBJ)		:	dgraph_coarsen.c			\
+					dgraph_coarsen_edge.c			\
 					module.h				\
 					common.h				\
 					comm.h					\

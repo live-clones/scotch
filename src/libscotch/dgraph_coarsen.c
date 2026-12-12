@@ -54,7 +54,7 @@
 /**                # Version 7.0  : from : 14 jan 2020     **/
 /**                                 to   : 24 dec 2026     **/
 /**                # Version 7.1  : from : 02 oct 2026     **/
-/**                                 to   : 03 oct 2026     **/
+/**                                 to   : 24 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -148,11 +148,11 @@ Dgraph * restrict const             coargrafptr)  /*+ Coarse graph to build     
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
   if (memAllocGroup ((void **) (void *)           /* Data used up to edge exchange phase at coarse graph build time */
-                     &coarptr->nrcvidxtab, (size_t) (procngbnbr * sizeof (Cnum)),
+                     &coarptr->nrcvidxtab, (size_t) (procngbnbr       * sizeof (Cnum)),
                      &coarptr->vrcvdsptab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)), /* TRICK: "+1" for size count */
-                     &coarptr->coargsttax, (size_t) (vertgstnbr * sizeof (Gnum)),
-                     &coarptr->procgsttax, (size_t) (vertrcvnbr * sizeof (int)), /* TRICK: Only purely ghost part of array will be used */
-                     &coarptr->vrcvdattab, (size_t) (vertrcvnbr * sizeof (DgraphCoarsenVert)), NULL) == NULL) {
+                     &coarptr->coargsttax, (size_t) (vertgstnbr       * sizeof (Gnum)),
+                     &coarptr->procgsttax, (size_t) (vertrcvnbr       * sizeof (int)), /* TRICK: Only purely ghost part of array will be used */
+                     &coarptr->vrcvdattab, (size_t) (vertrcvnbr       * sizeof (DgraphCoarsenVert)), NULL) == NULL) {
     errorPrint        ("dgraphCoarsenInit: out of memory (3)");
     dgraphCoarsenExit (coarptr);
     return (1);
@@ -419,155 +419,29 @@ DgraphCoarsenData * restrict const  coarptr)
   return (0);
 }
 
-/******************************/
-/*                            */
-/* The coarse graph adjacency */
-/* building routine.          */
-/*                            */
-/******************************/
+/****************************************/
+/*                                      */
+/* The edge array building subroutines. */
+/*                                      */
+/****************************************/
 
-/* This routine merges the adjacency of the two
-** fine vertices of a multinode into a coarse
-** vertex, using a hash table for merging. The
-** first multinode vertex is always local, while
-** the second one can be either local or remote.
-** It returns:
-** - >= 0  : new coaredgenum value.
-*/
+#define DGRAPHCOARSENEDGENAME       dgraphCoarsenEdgeLl
+#define DGRAPHCOARSENEDLOTAB
+#include "dgraph_coarsen_edge.c"
+#undef DGRAPHCOARSENEDGENAME
+#undef DGRAPHCOARSENEDLOTAB
 
-static
-Gnum
-dgraphCoarsenBuildAdj (
-const Dgraph * restrict const       finegrafptr,
-DgraphCoarsenMulti * restrict const multloctax,
-const Gnum                          coarvertlocnum,
-const Gnum                          coarvertglbnum,
-Gnum * restrict const               coarveloloctax,
-Gnum * restrict const               coaredgeloctax,
-Gnum                                coaredgelocnum,
-Gnum * restrict const               coaredloloctax,
-const Gnum                          vertlocadj,   /* Fine vertex local adjustment */
-const Gnum * restrict const         coargsttax,
-Cnum * restrict const               ercvdsptab,
-const Gnum * restrict const         ercvdattab,
-const int * restrict const          procgsttax,
-DgraphCoarsenHash * restrict const  coarhashtab,
-const Gnum                          coarhashmsk)
-{
-  Gnum                coarvelolocval;
-  Gnum                vertlocnum;
-  int                 i;
+#define DGRAPHCOARSENEDGENAME       dgraphCoarsenEdgeLu
+#include "dgraph_coarsen_edge.c"
+#undef DGRAPHCOARSENEDGENAME
 
-  const Gnum * restrict const       vertloctax = finegrafptr->vertloctax;
-  const Gnum * restrict const       vendloctax = finegrafptr->vendloctax;
-  const Gnum * restrict const       veloloctax = finegrafptr->veloloctax;
-  const Gnum * restrict const       edgeloctax = finegrafptr->edgeloctax;
-  const Gnum * restrict const       edgegsttax = finegrafptr->edgegsttax;
-  const Gnum * restrict const       edloloctax = finegrafptr->edloloctax;
-
-  i = 0;
-  coarvelolocval = 0;
-  vertlocnum = multloctax[coarvertlocnum].vertglbnum[0] - vertlocadj;
-  while (1) {                                     /* Pseudo-infinite loop on both vertices of the multinode */
-    Gnum                vertglbnum;
-    Gnum                edgelocnum;
-    Gnum                edgelocnnd;
-    Gnum                degrlocval;
-    int                 procngbnum;
-    Cnum                ercvidxnum;
-
-    coarvelolocval += (veloloctax != NULL) ? veloloctax[vertlocnum] : 1;
-    for (edgelocnum = vertloctax[vertlocnum], edgelocnnd = vendloctax[vertlocnum]; /* Loop on edges of first (and sometimes second) local mate */
-         edgelocnum < edgelocnnd; edgelocnum ++) {
-      Gnum                coarvertglbend;
-      Gnum                edlolocval;
-      Gnum                h;
-
-      coarvertglbend = coargsttax[edgegsttax[edgelocnum]];
-      if (coarvertglbend == coarvertglbnum)       /* If end of collapsed edge */
-        continue;
-
-      edlolocval = (edloloctax != NULL) ? edloloctax[edgelocnum] : 1;
-      for (h = (coarvertglbend * COARHASHPRIME) & coarhashmsk; ; h = (h + 1) & coarhashmsk) {
-        if (coarhashtab[h].vertorgnum != coarvertglbnum) { /* If old slot           */
-          coarhashtab[h].vertorgnum = coarvertglbnum; /* Mark it in reference array */
-          coarhashtab[h].vertendnum = coarvertglbend;
-          coarhashtab[h].edgelocnum = coaredgelocnum;
-          coaredgeloctax[coaredgelocnum] = coarvertglbend; /* One more edge created */
-          coaredloloctax[coaredgelocnum] = edlolocval;
-          coaredgelocnum ++;
-          break;                                  /* Give up hashing */
-        }
-        if (coarhashtab[h].vertendnum == coarvertglbend) { /* If coarse edge already exists */
-          coaredloloctax[coarhashtab[h].edgelocnum] += edlolocval;
-          break;                                  /* Give up hashing */
-        }
-      }
-    }
-
-    if (i ++ > 0)                                 /* If second local vertex has been processed, exit */
-      break;
-
-    vertglbnum = multloctax[coarvertlocnum].vertglbnum[1];
-
-    if (vertglbnum >= 0) {                        /* If second multinode vertex is local */
-      if ((vertglbnum - vertlocadj) == vertlocnum) /* If single multinode                */
-        break;
-      vertlocnum = (vertglbnum - vertlocadj);
-      continue;
-    }
-
-    edgelocnum = -2 - vertglbnum;                 /* Get edge number associated with remote second multinode vertex    */
-    multloctax[coarvertlocnum].vertglbnum[1] = edgeloctax[edgelocnum]; /* Set global number of second multinode vertex */
-    procngbnum = procgsttax[edgegsttax[edgelocnum]]; /* Get number of neighbor process to which owns end vertex        */
-    ercvidxnum = ercvdsptab[procngbnum];          /* Get start index of remote vertex adgacency list                   */
-#ifdef SCOTCH_DEBUG_DGRAPH2
-    if (ercvidxnum < 0) {                         /* If we attempt to read an adjacency that has not been sent */
-      errorPrint ("dgraphCoarsenBuildAdj: internal error (1)");
-      return     (GNUMMAX);
-    }
-    if (ercvdattab[ercvidxnum ++] != edgeloctax[edgelocnum]) { /* If we are not reading the proper adjacency data */
-      errorPrint ("dgraphCoarsenBuildAdj: internal error (2)");
-      return     (GNUMMAX);
-    }
-#endif /* SCOTCH_DEBUG_DGRAPH2 */
-    degrlocval = ercvdattab[ercvidxnum ++];       /* Read vertex degree                                */
-    coarvelolocval += (veloloctax != NULL) ? ercvdattab[ercvidxnum ++] : 1; /* Read vertex load if any */
-
-    while (degrlocval -- > 0) {                   /* For all edges */
-      Gnum                coarvertglbend;
-      Gnum                edlolocval;
-      Gnum                h;
-
-      coarvertglbend = ercvdattab[ercvidxnum ++]; /* Get coarse end vertex number                 */
-      edlolocval = (edloloctax != NULL) ? ercvdattab[ercvidxnum ++] : 1; /* Read edge load if any */
-      if (coarvertglbend == coarvertglbnum)       /* If loop coarse edge, skip it                 */
-        continue;
-
-      for (h = (coarvertglbend * COARHASHPRIME) & coarhashmsk; ; h = (h + 1) & coarhashmsk) {
-        if (coarhashtab[h].vertorgnum != coarvertglbnum) { /* If old slot           */
-          coarhashtab[h].vertorgnum = coarvertglbnum; /* Mark it in reference array */
-          coarhashtab[h].vertendnum = coarvertglbend;
-          coarhashtab[h].edgelocnum = coaredgelocnum;
-          coaredgeloctax[coaredgelocnum] = coarvertglbend; /* One more edge created */
-          coaredloloctax[coaredgelocnum] = edlolocval;
-          coaredgelocnum ++;
-          break;                                  /* Give up hashing */
-        }
-        if (coarhashtab[h].vertendnum == coarvertglbend) { /* If coarse edge already exists */
-          coaredloloctax[coarhashtab[h].edgelocnum] += edlolocval;
-          break;                                  /* Give up hashing */
-        }
-      }
-    }
-
-    ercvdsptab[procngbnum] = ercvidxnum;          /* Write back updated receive index       */
-    break;                                        /* Exit loop after processing remote mate */
-  }
-  coarveloloctax[coarvertlocnum] = coarvelolocval;
-
-  return (coaredgelocnum);
-}
+#if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) /* Only relevant when threads are enabled */
+#define DGRAPHCOARSENEDGENAME       dgraphCoarsenEdgeCt
+#define DGRAPHCOARSENEDGECOUNT                    /* Local coarse edge count routine */
+#include "dgraph_coarsen_edge.c"
+#undef DGRAPHCOARSENEDGENAME
+#undef DGRAPHCOARSENEDGECOUNT
+#endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
 
 /***********************************/
 /*                                 */
@@ -588,68 +462,45 @@ int
 dgraphCoarsenBuildSeq (
 DgraphCoarsenData * restrict const  coarptr)
 {
-  Gnum                          coarvertlocnum;
-  Gnum                          coarvertlocnnd;
-  Gnum                          coarvelolocsum;
-  Gnum                          coardegrlocmax;
-  Gnum                          coaredgelocnum;
+  DgraphCoarsenThread           thrddat;          /* Single data block for all local coarse vertices  */
   DgraphCoarsenHash * restrict  coarhashtab;      /* Table for merging vertex edges to same multinode */
   size_t                        coarhashsiz;      /* Size of hash table                               */
+  int                           o;
 
-  Dgraph * restrict const             finegrafptr    = coarptr->finegrafptr;
-  Dgraph * restrict const             coargrafptr    = coarptr->coargrafptr;
-  const Gnum * restrict const         coargsttax     = coarptr->coargsttax;
-  const Gnum                          vertlocadj     = finegrafptr->procvrttab[finegrafptr->proclocnum] - finegrafptr->baseval;
-  const int * restrict const          procgsttax     = coarptr->procgsttax;
-  const Gnum * restrict const         ercvdattab     = coarptr->ercvdattab;
-  Cnum * restrict const               ercvdsptab     = coarptr->ercvdsptab; /* Use global displacement data */
-  DgraphCoarsenMulti * restrict const multloctax     = coarptr->multloctab - finegrafptr->baseval;
-  const Gnum                          multlocadj     = coargrafptr->procdsptab[finegrafptr->proclocnum] - finegrafptr->baseval;
-  Gnum * restrict const               coarvertloctax = coargrafptr->vertloctax;
-  Gnum * restrict const               coarveloloctax = coargrafptr->veloloctax;
-  Gnum * restrict const               coaredgeloctax = coargrafptr->edgeloctax;
-  Gnum * restrict const               coaredloloctax = coargrafptr->edloloctax;
-  const Gnum                          coarhashmsk    = coarptr->coarhashmsk;
+  const Dgraph * restrict const finegrafptr = coarptr->finegrafptr;
+  Dgraph * restrict const       coargrafptr = coarptr->coargrafptr;
 
-  coarhashsiz = (coarhashmsk + 1) * sizeof (DgraphCoarsenHash); /* TRICK: (coarhashmsk + 1) is power of two */
+  coarhashsiz = (coarptr->coarhashmsk + 1) * sizeof (DgraphCoarsenHash); /* TRICK: (coarhashmsk + 1) is power of two */
   if ((coarhashtab = memAlloc (coarhashsiz)) == NULL) {
     errorPrint ("dgraphCoarsenBuildSeq: out of memory");
     return (1);
   }
   memSet (coarhashtab, ~0, coarhashsiz);
 
-  coarvelolocsum = 0;
-  coardegrlocmax = 0;
-  for (coarvertlocnum = coaredgelocnum = finegrafptr->baseval, coarvertlocnnd = coarvertlocnum + coargrafptr->vertlocnbr;
-       coarvertlocnum < coarvertlocnnd; coarvertlocnum ++) {
-    coarvertloctax[coarvertlocnum] = coaredgelocnum;
+  thrddat.coarhashtab    = coarhashtab;
+  thrddat.ercvdsptab     = coarptr->ercvdsptab;   /* Use global displacement data      */
+  thrddat.coarvertlocbas = finegrafptr->baseval;  /* Process all local coarse vertices */
+  thrddat.coarvertlocnnd = finegrafptr->baseval + coargrafptr->vertlocnbr;
+  thrddat.coaredgelocbas = finegrafptr->baseval;  /* Start from the beginning */
 
-    coaredgelocnum = dgraphCoarsenBuildAdj (finegrafptr, multloctax, coarvertlocnum, coarvertlocnum + multlocadj,
-                                            coarveloloctax, coaredgeloctax, coaredgelocnum, coaredloloctax,
-                                            vertlocadj, coargsttax, ercvdsptab, ercvdattab, procgsttax,
-                                            coarhashtab, coarhashmsk);
-#ifdef SCOTCH_DEBUG_DGRAPH2
-    if (coaredgelocnum > (coargrafptr->edgelocsiz + coargrafptr->baseval)) { /* Number of local edges can be reached, not exceeded */
-      errorPrint ("dgraphCoarsenBuildSeq: internal error");
-      return (1);
-    }
-#endif /* SCOTCH_DEBUG_DGRAPH2 */
-
-    coarvelolocsum += coarveloloctax[coarvertlocnum];
-    if (coardegrlocmax < (coaredgelocnum - coarvertloctax[coarvertlocnum]))
-      coardegrlocmax = (coaredgelocnum - coarvertloctax[coarvertlocnum]);
-  }
-  coarvertloctax[coarvertlocnum] = coaredgelocnum; /* Set end of compact edge array */
-
-  coargrafptr->degrglbmax = coardegrlocmax;       /* Save local maximum degree before subsequent reduction */
-  coargrafptr->velolocsum = coarvelolocsum;
-  coargrafptr->edgelocnbr =
-  coargrafptr->edgelocsiz = coaredgelocnum - coargrafptr->baseval; /* Compact edge array */
+  o = ((finegrafptr->edloloctax != NULL) ? dgraphCoarsenEdgeLl : dgraphCoarsenEdgeLu) (coarptr, &thrddat); /* Build coarse graph vertex and edge arrays */
 
   memFree (coarhashtab);
 
+  if (o != 0)
+    return (1);
+
+  coargrafptr->vertloctax[thrddat.coarvertlocnnd] = thrddat.coaredgelocbas; /* Set end of compact edge array */
+
+  coargrafptr->degrglbmax = thrddat.degrlocmax;   /* Save local maximum degree before subsequent reduction */
+  coargrafptr->velolocsum = thrddat.velolocsum;
+  coargrafptr->edgelocnbr =
+  coargrafptr->edgelocsiz = thrddat.coaredgelocbas - coargrafptr->baseval; /* Compact edge array */
+
   return (0);
 }
+
+#if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
 
 /* This routine aggregates a sum and max
 ** reduction of partial coarse graph
@@ -657,7 +508,6 @@ DgraphCoarsenData * restrict const  coarptr)
 ** threads.
 */
 
-#if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
 static
 void
 dgraphCoarsenBuildThrReduce (
@@ -672,16 +522,42 @@ const void * const                    globptr)    /* Unused                     
   tlocptr->retuval |= tremptr->retuval;           /* Agregate return values */
 }
 
+/* This routine performs a prefix scan
+** sum operation on a single Gnum value,
+** backed by a temporary area.
+*/
+
+static
+void
+dgraphCoarsenBuildThrScan (
+Gnum * restrict const       tlocptr,              /* Pointer to local area   */
+Gnum * restrict const       tremptr,              /* Pointer to remote area  */
+const int                   srcpval,              /* Source phase value      */
+const int                   dstpval,              /* Destination phase value */
+const void * const          globptr)              /* Unused                  */
+{
+  tlocptr[dstpval] = tlocptr[srcpval] + ((tremptr == NULL) ? 0 : tremptr[srcpval]);
+}
+
 /* This routine finalizes the creation of the
 ** distributed coarse graph in a multi-threaded way.
-** The distributed coarse graph is not compact, so
-** coargrafptr->vendloctab must have been allocated.
+** By default, the distributed coarse graph is
+** compact: the exact number of coarse edges to be
+** created by each thread is counted beforehand, so
+** that a scan operation yields the start indices
+** of contiguous edge sub-arrays. When the flag
+** DGRAPHCOARSENNOCOMPACT is set, this counting pass
+** is not performed: edge sub-arrays start at indices
+** derived from upper bounds on the numbers of coarse
+** edges, which results in holes in the edge array.
+** The distributed coarse graph is then not compact,
+** so coargrafptr->vendloctab must have been allocated.
 ** To manage the case where processes may have
 ** different numbers of threads, only thrdmin threads
 ** are used per process, instead of thrdnbr.
 ** It returns:
-** - 0   : if coarse graph was created.
-** - !0  : on error.
+** - void  : in all cases. The return value is
+**           reduced into the block of thread 0.
 */
 
 static
@@ -690,132 +566,127 @@ dgraphCoarsenBuildThr (
 ThreadDescriptor * restrict const   descptr,
 DgraphCoarsenData * restrict const  coarptr)
 {
-  Gnum                          coarvertlocnum;
-  Gnum                          coarvertlocnnd;
-  Gnum                          coarvelolocsum;
   Gnum                          coaredgelocbas;   /* Start index of edge sub-array for current thread */
-  Gnum                          coaredgelocnum;
-  Gnum                          coardegrlocmax;
+  Gnum                          coaredgelocnbr;   /* Counted number of edges for current thread       */
   DgraphCoarsenHash * restrict  coarhashtab;      /* Table for merging vertex edges to same multinode */
   size_t                        coarhashsiz;      /* Size of hash table                               */
-  Cnum * restrict               ercvdsptab;
+  Cnum * restrict               ercvdsptab;       /* Local receive index array for edge building      */
+  Cnum * restrict               ercvdsptmp;       /* Local receive index array for edge counting      */
   int                           procngbnum;
   int                           o;
 
-  const int                           thrdmin        = coarptr->thrdmin; /* All processes must have same number of threads */
-  const int                           thrdnum        = threadNum (descptr);
-  Dgraph * restrict const             finegrafptr    = coarptr->finegrafptr;
-  Dgraph * restrict const             coargrafptr    = coarptr->coargrafptr;
-  const Gnum * restrict const         coargsttax     = coarptr->coargsttax;
-  const Gnum                          vertlocadj     = (Gnum) finegrafptr->procvrttab[finegrafptr->proclocnum] - finegrafptr->baseval;
-  const int * restrict const          procgsttax     = coarptr->procgsttax;
-  const int                           procngbnbr     = finegrafptr->procngbnbr;
-  const Gnum * restrict const         ercvdattab     = coarptr->ercvdattab;
-  DgraphCoarsenMulti * restrict const multloctax     = coarptr->multloctab - finegrafptr->baseval;
-  const Gnum                          multlocadj     = coargrafptr->procdsptab[finegrafptr->proclocnum] - finegrafptr->baseval;
-  Gnum * restrict const               coarvertloctax = coargrafptr->vertloctax;
-  Gnum * restrict const               coarvendloctax = coargrafptr->vendloctax;
-  Gnum * restrict const               coarveloloctax = coargrafptr->veloloctax;
-  Gnum * restrict const               coaredgeloctax = coargrafptr->edgeloctax;
-  Gnum * restrict const               coaredloloctax = coargrafptr->edloloctax;
-  const Gnum                          coarhashmsk    = coarptr->coarhashmsk;
+  const int                           thrdmin     = coarptr->thrdmin; /* All processes must have same number of threads */
+  const int                           thrdnum     = threadNum (descptr);
+  DgraphCoarsenThread * const         thrdptr     = &coarptr->thrdtab[thrdnum];
+  const Dgraph * restrict const       finegrafptr = coarptr->finegrafptr;
+  const Dgraph * restrict const       coargrafptr = coarptr->coargrafptr;
+  const int                           procngbnbr  = finegrafptr->procngbnbr;
+  const Gnum * restrict const         ercvdattab  = coarptr->ercvdattab;
+  const Gnum                          baseval     = finegrafptr->baseval;
 
-  if (thrdnum >= thrdmin) {                       /* If extra, idle thread */
-    coarptr->thrdtab[thrdnum].velolocsum = 0;     /* Nothing to do         */
-    coarptr->thrdtab[thrdnum].edgelocnbr = 0;
-    coarptr->thrdtab[thrdnum].degrlocmax = 0;
-    o = 0;                                        /* Everything went well */
-    goto fail2;                                   /* Skip all work        */
-  }
+  thrdptr->velolocsum = 0;                        /* Assume thread will do nothing */
+  thrdptr->edgelocnbr = 0;
+  thrdptr->degrlocmax = 0;
+  coaredgelocbas = baseval;
+  coaredgelocnbr = 0;
+  coarhashsiz    = (coarptr->coarhashmsk + 1) * sizeof (DgraphCoarsenHash); /* TRICK: (coarhashmsk + 1) is power of two */
+  coarhashtab    = NULL;                          /* No local memory allocated yet                                      */
+  o = 0;                                          /* Assume everything will go well                                     */
 
-  o = 1;                                          /* Assume an error */
-
-  coarhashsiz = (coarhashmsk + 1) * sizeof (DgraphCoarsenHash); /* TRICK: (coarhashmsk + 1) is power of two */
-  if (memAllocGroup ((void **) (void *)
-                     &coarhashtab, (size_t) coarhashsiz,
-                     &ercvdsptab,  (size_t) (procngbnbr * sizeof (Cnum)), NULL) == NULL) {
-    errorPrint ("dgraphCoarsenBuildThr: out of memory");
-    goto fail2;
-  }
-  memSet (coarhashtab, ~0, coarhashsiz);
-
-  coaredgelocbas = finegrafptr->baseval;
-  if (thrdnum == 0) {                             /* First thread does not have a thread adjacency start index */
-    for (procngbnum = 0; procngbnum < procngbnbr; procngbnum ++) {
-#ifdef SCOTCH_DEBUG_DGRAPH2
-      if (coarptr->ercvcnttab[procngbnum] <= 0)   /* If no data received from this neighbor       */
-        ercvdsptab[procngbnum] = -1;              /* Set canary value                             */
-      else                                        /* In the general case, computation is harmless */
-#endif /* SCOTCH_DEBUG_DGRAPH2 */
-        ercvdsptab[procngbnum] = coarptr->ercvdsptab[procngbnum] + 2 * (thrdmin - 1); /* Skip thread index sub-array to reach start of array for thread 0 */
+  if (thrdnum < thrdmin) {                        /* If not an extra, idle thread */
+    if (memAllocGroup ((void **) (void *)
+                       &coarhashtab, (size_t) coarhashsiz,
+                       &ercvdsptab,  (size_t) (procngbnbr * sizeof (Cnum)),
+                       &ercvdsptmp,  (size_t) (procngbnbr * sizeof (Cnum)), NULL) == NULL) {
+      errorPrint ("dgraphCoarsenBuildThr: out of memory");
+      o = 1;
     }
-  }
-  else {                                          /* Other threads have a thread adjacency start index */
-    coaredgelocbas += coarptr->thrdtab[thrdnum].edgelocsum; /* Skip all local edges for this thread    */
-    for (procngbnum = 0; procngbnum < procngbnbr; procngbnum ++) {
-      if (coarptr->ercvcnttab[procngbnum] > 0) {  /* If we have received data from this neighbor */
-        Cnum                ercvdspidx;           /* Start index of neighbor sub-array           */
-
-        ercvdspidx = coarptr->ercvdsptab[procngbnum];
-        ercvdsptab[procngbnum] = ercvdspidx + ercvdattab[ercvdspidx + (2 * thrdnum) - 1]; /* Get start index for thread slot       */
-        coaredgelocbas += ercvdattab[ercvdspidx + (2 * thrdnum) - 2]; /* Skip sum of edges received from all neighbors before slot */
+    else {
+      if (thrdnum == 0) {                         /* First thread does not have a thread adjacency start index */
+        for (procngbnum = 0; procngbnum < procngbnbr; procngbnum ++) {
+#ifdef SCOTCH_DEBUG_DGRAPH2
+          if (coarptr->ercvcnttab[procngbnum] <= 0) /* If no data received from this neighbor     */
+            ercvdsptab[procngbnum] = -1;          /* Set canary value                             */
+          else                                    /* In the general case, computation is harmless */
+#endif /* SCOTCH_DEBUG_DGRAPH2 */
+            ercvdsptab[procngbnum] = coarptr->ercvdsptab[procngbnum] + 2 * (thrdmin - 1); /* Skip thread index sub-array to reach start of array for thread 0 */
+        }
       }
+      else {                                      /* Other threads have a thread adjacency start index */
+        coaredgelocbas += thrdptr->edgelocsum;    /* Skip all local edges for this thread              */
+        for (procngbnum = 0; procngbnum < procngbnbr; procngbnum ++) {
+          if (coarptr->ercvcnttab[procngbnum] > 0) { /* If we have received data from this neighbor */
+            Cnum                ercvdspidx;       /* Start index of neighbor sub-array              */
+
+            ercvdspidx = coarptr->ercvdsptab[procngbnum];
+            ercvdsptab[procngbnum] = ercvdspidx + ercvdattab[ercvdspidx + (2 * thrdnum) - 1]; /* Get start index for thread slot       */
+            coaredgelocbas += ercvdattab[ercvdspidx + (2 * thrdnum) - 2]; /* Skip sum of edges received from all neighbors before slot */
+          }
 #ifdef SCOTCH_DEBUG_DGRAPH2
-      else                                        /* Set canary value */
-        ercvdsptab[procngbnum] = -1;
+          else                                    /* Set canary value */
+            ercvdsptab[procngbnum] = -1;
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
+        }
+      }
+
+      thrdptr->coarhashtab    = coarhashtab;
+      thrdptr->coarvertlocbas = baseval + DATASCAN (coargrafptr->vertlocnbr, thrdmin, thrdnum); /* Set bounds for coarse vertex processing */
+      thrdptr->coarvertlocnnd = baseval + DATASCAN (coargrafptr->vertlocnbr, thrdmin, thrdnum + 1);
+
+      if ((coarptr->flagval & DGRAPHCOARSENNOCOMPACT) == 0) { /* If coarse graph has to be compact                                      */
+        memSet (coarhashtab, ~0, coarhashsiz);    /* Initialize (local) hash table                                                      */
+        memCpy (ercvdsptmp, ercvdsptab, procngbnbr * sizeof (Cnum)); /* TRICK: count on a copy of the receive indices, to preserve them */
+        thrdptr->ercvdsptab     = ercvdsptmp;
+        thrdptr->coaredgelocbas = 0;              /* No coarse edges accounted for yet                                 */
+        o = dgraphCoarsenEdgeCt (coarptr, thrdptr); /* Count number of coarse local edges in thrdptr->coaredgelocbas   */
+        coaredgelocnbr = thrdptr->coaredgelocbas;
+      }
     }
   }
 
-  coarvelolocsum = 0;
-  coardegrlocmax = 0;
-  coarvertlocnum = finegrafptr->baseval + DATASCAN (coargrafptr->vertlocnbr, thrdmin, thrdnum);
-  coarvertlocnnd = finegrafptr->baseval + DATASCAN (coargrafptr->vertlocnbr, thrdmin, thrdnum + 1);
-  for (coaredgelocnum = coaredgelocbas; coarvertlocnum < coarvertlocnnd; coarvertlocnum ++) {
-    coarvertloctax[coarvertlocnum] = coaredgelocnum; /* Set start of vertex adjacency sub-array */
-
-    coaredgelocnum = dgraphCoarsenBuildAdj (finegrafptr, multloctax, coarvertlocnum, coarvertlocnum + multlocadj,
-                                            coarveloloctax, coaredgeloctax, coaredgelocnum, coaredloloctax,
-                                            vertlocadj, coargsttax, ercvdsptab, ercvdattab, procgsttax,
-                                            coarhashtab, coarhashmsk);
+  if ((coarptr->flagval & DGRAPHCOARSENNOCOMPACT) == 0) { /* If coarse graph has to be compact                                                                         */
+    thrdptr->scantab[0] = coaredgelocnbr;         /* All threads, including idle and failed ones, must take part                                                       */
+    threadScan (descptr, &thrdptr->scantab[0], sizeof (DgraphCoarsenThread), (ThreadScanFunc) dgraphCoarsenBuildThrScan, NULL); /* Compute scan on coarse edge indices */
+    coaredgelocbas = thrdptr->scantab[0] - coaredgelocnbr + baseval; /* Adjust value to have real edge start index                                                     */
 #ifdef SCOTCH_DEBUG_DGRAPH2
-    if (coaredgelocnum > (coargrafptr->edgelocsiz + coargrafptr->baseval)) { /* Number of local edges can be reached, not exceeded */
-      errorPrint ("dgraphCoarsenBuildThr: internal error");
-      goto fail1;
+    if (thrdptr->scantab[0] > coargrafptr->edgelocsiz) { /* If edges do not fit in (not yet resized) edge array */
+      errorPrint ("dgraphCoarsenBuildThr: internal error (1)");
+      o = 1;
     }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
-
-    coarvendloctax[coarvertlocnum] = coaredgelocnum; /* Set end of vertex adjacency sub-array */
-    coarvelolocsum += coarveloloctax[coarvertlocnum];
-    if (coardegrlocmax < (coaredgelocnum - coarvertloctax[coarvertlocnum]))
-      coardegrlocmax = (coaredgelocnum - coarvertloctax[coarvertlocnum]);
   }
 
-  o = 0;                                          /* Everything went well */
-  coarptr->thrdtab[thrdnum].velolocsum = coarvelolocsum;
-  coarptr->thrdtab[thrdnum].edgelocnbr = coaredgelocnum - coaredgelocbas;
-  coarptr->thrdtab[thrdnum].degrlocmax = coardegrlocmax;
-  if (thrdnum == (thrdmin - 1))                   /* For non-compact edge array, array size is end of last edge sub-array                              */
-    coargrafptr->edgelocnbr = coaredgelocnum - finegrafptr->baseval; /* TRICK: save in edgelocnbr as edgelocsiz is read by other threads in debug mode */
+  if (coarhashtab != NULL) {                      /* If thread has work to do */
+    if (o == 0) {
+      memSet (coarhashtab, ~0, coarhashsiz);      /* (Re-)initialize (local) hash table */
+      thrdptr->ercvdsptab     = ercvdsptab;
+      thrdptr->coaredgelocbas = coaredgelocbas;
+      o = ((finegrafptr->edloloctax != NULL) ? dgraphCoarsenEdgeLl : dgraphCoarsenEdgeLu) (coarptr, thrdptr); /* Build coarse graph vertex and edge arrays */
 
+      thrdptr->edgelocnbr = thrdptr->coaredgelocbas - coaredgelocbas; /* Compute accurate number of local edges */
 #ifdef SCOTCH_DEBUG_DGRAPH2
-fail1:
+      if ((o == 0) && ((coarptr->flagval & DGRAPHCOARSENNOCOMPACT) == 0) && /* If compact edge sub-array does not match counted size */
+          (thrdptr->edgelocnbr != coaredgelocnbr)) {
+        errorPrint ("dgraphCoarsenBuildThr: internal error (2)");
+        o = 1;
+      }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
-  memFree (coarhashtab);                          /* Free group leader */
-fail2:
-  coarptr->thrdtab[thrdnum].retuval = o;
+    }
 
-  threadReduce (descptr, &coarptr->thrdtab[thrdnum], sizeof (DgraphCoarsenThread), (ThreadReduceFunc) dgraphCoarsenBuildThrReduce, 0, NULL); /* Sum edges and get maximum of degrmax */
+    memFree (coarhashtab);                        /* Free group leader */
+  }
+  thrdptr->retuval = o;
 
-  return;
+  threadReduce (descptr, thrdptr, sizeof (DgraphCoarsenThread), (ThreadReduceFunc) dgraphCoarsenBuildThrReduce, 0, NULL); /* Sum edges and get maximum of degrmax */
 }
+
 #endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
 
 /* This routine performs the coarsening of edges
 ** with respect to the coarmulttax array computed
 ** by dgraphMatch. All data must be available when
 ** running (all receptions done). This function is
-** inspired by src/libscotch/graph_coarsen_edge.c.
+** inspired by src/libscotch/graph_quotient_edge.c.
 */
 
 DGRAPHALLREDUCEMAXSUMOP (5, 1)
@@ -856,9 +727,7 @@ DgraphCoarsenData * restrict const  coarptr)
   Gnum                          edgelocsum;       /* Cumulative number of edges for this thread slot */
   int                           procrcvnbr;       /* Number of neighbors actually sending data to us */
   int                           thrdnum;
-#endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
 
-#if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
   const int                                 thrdmin     = coarptr->thrdmin;
 #endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
   MPI_Comm                                  proccomm    = coarptr->finegrafptr->proccomm;
@@ -899,9 +768,7 @@ DgraphCoarsenData * restrict const  coarptr)
     Gnum                ver1locnum;
 #if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
     Gnum                deg0locval;               /* Degree of first fine multinode vertex */
-#endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
 
-#if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
     while (multlocnum >= coarlocnnd) {            /* If crossed boundary of current thread    */
       coarptr->thrdtab[thrdnum].edgelocsum = edgelocsum; /* Record sum of local edges to date */
       thrdnum ++;
@@ -1066,9 +933,9 @@ DgraphCoarsenData * restrict const  coarptr)
   coarptr->coarprvptr = NULL;                     /* Transfer ownership of private arrays to coarse graph    */
   esndcnttab = NULL;                              /* In case of memory allocation error                      */
 #if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
-  if (thrdmin > 1) {                              /* If more than one thread    */
-    vendlocsiz = coarptr->multlocnbr;             /* Create a non-compact graph */
-    coargrafptr->flagval |= DGRAPHHASVENDLOC;     /* Flag graph as not compact  */
+  if ((coarptr->flagval & DGRAPHCOARSENNOCOMPACT) != 0) { /* If willing to have faster a non-compact graph */
+    vendlocsiz = coarptr->multlocnbr;             /* Create a non-compact graph                            */
+    coargrafptr->flagval |= DGRAPHHASVENDLOC;     /* Flag graph as not compact                             */
   }
   else
 #endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
@@ -1252,7 +1119,7 @@ fail:
   coarptr->coarhashmsk = coarhashnbr * 4 - 1;     /* TRICK: size is power of two */
 
 #if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
-  if (thrdmin > 1) {                              /* If multithreading, coarse graph shall not be compact */
+  if (thrdmin > 1) {                              /* If multithreading, coarse graph may not be compact */
     contextThreadLaunch (coarptr->contptr, (ThreadFunc) dgraphCoarsenBuildThr, (void *) coarptr);
     if (coarptr->thrdtab[0].retuval != 0) {       /* Error is carried by final reduction, to be known by all processes */
       errorPrint ("dgraphCoarsenBuild: could not compute adjacency (1)");
@@ -1260,9 +1127,15 @@ fail:
     }
 
     coargrafptr->velolocsum = coarptr->thrdtab[0].velolocsum; /* Get reduced vertex load sum       */
-    coargrafptr->edgelocsiz = coargrafptr->edgelocnbr; /* TRICK: get value from last thread        */
     coargrafptr->edgelocnbr = coarptr->thrdtab[0].edgelocnbr; /* Get reduced local number of edges */
     coargrafptr->degrglbmax = coarptr->thrdtab[0].degrlocmax; /* Get reduced maximum local degree  */
+
+    if ((coarptr->flagval & DGRAPHCOARSENNOCOMPACT) == 0) { /* If graph is compact                                                 */
+      coargrafptr->edgelocsiz = coargrafptr->edgelocnbr; /* Compact edge array has no holes                                        */
+      coargrafptr->vertloctax[coargrafptr->vertlocnnd] = coargrafptr->edgelocnbr + coargrafptr->baseval; /* Mark end of edge array */
+    }
+    else                                          /* For non-compact edge array, array size is end of last edge sub-array */
+      coargrafptr->edgelocsiz = coarptr->thrdtab[thrdmin - 1].coaredgelocbas - coargrafptr->baseval;
   }
   else
 #endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
@@ -1395,6 +1268,10 @@ Context * restrict const              contptr)    /*+ Execution context         
     return (2);
   }
   matedat.c.thrdmin = thrdglbmin;                 /* Minimum number of threads across all processes */
+#if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
+  if (thrdglbmin <= 1)                            /* If no multithreading, coarse graph will always be compact */
+#endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
+    matedat.c.flagval &= ~DGRAPHCOARSENNOCOMPACT; /* Non-compact graphs always imply more than one thread */
 
   for (passnum = 0; passnum < passnbr; passnum ++) {
     ((passnum == 0) ? dgraphMatchHl : dgraphMatchHy) (&matedat); /* If first pass, process lightest vertices first */

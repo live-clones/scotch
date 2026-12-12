@@ -50,7 +50,7 @@
 /**                # Version 7.0  : from : 14 jan 2020     **/
 /**                                 to   : 31 jul 2024     **/
 /**                # Version 7.1  : from : 02 oct 2026     **/
-/**                                 to   : 02 oct 2026     **/
+/**                                 to   : 10 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -64,6 +64,7 @@
 #define DGRAPHCOARSENNONE           0x0000        /* No options set                 */
 #define DGRAPHCOARSENFOLD           0x0100        /* Do folding without duplication */
 #define DGRAPHCOARSENFOLDDUP        0x0300        /* Do folding with duplication    */
+#define DGRAPHCOARSENNOCOMPACT      0x1000        /* Create a non-compact graph     */
 #define DGRAPHCOARSENNOMERGE        0x4000        /* Do not merge isolated vertices */
 
 /*
@@ -110,17 +111,25 @@ typedef struct DgraphCoarsenHash_ {
 
 
 /*+ The thread-specific data block, which
-    has two uses. Firstly, it helps define
+    has three uses. Firstly, it helps define
     the repartition across threads of the
     adjacency lists received from the
-    different neighbors. Secondly, it
-    allows reduction of graph properties.  +*/
+    different neighbors. Secondly, it holds
+    the parameters of the edge array building
+    and counting routines. Thirdly, it allows
+    scan and reduction of graph properties.   +*/
 
 typedef struct DgraphCoarsenThread_  {
+  DgraphCoarsenHash *       coarhashtab;          /*+ End vertex hash table (may be local)                                +*/
+  int *                     ercvdsptab;           /*+ Receive indices in adjacency exchange receive array (may be local)  +*/
+  Gnum                      coarvertlocbas;       /*+ Minimum local coarse vertex number                                  +*/
+  Gnum                      coarvertlocnnd;       /*+ After-last local coarse vertex number                               +*/
+  Gnum                      coaredgelocbas;       /*+ Minimum local coarse edge number                                    +*/
   Gnum                      edgelocsum;           /*+ Upper bound on sum of local (fine) edges for this thread and below  +*/
   Gnum                      velolocsum;           /*+ Sum of vertex loads for each thread, for final reduce-sum operation +*/
   Gnum                      edgelocnbr;           /*+ Number of edges for each thread, for final reduce-sum operation     +*/
   Gnum                      degrlocmax;           /*+ Maximum degree for each thread, for final reduce-max operation      +*/
+  Gnum                      scantab[2];           /*+ Area for scan-sum operation on numbers of coarse edges              +*/
   int                       retuval;              /*+ Return value                                                        +*/
 } DgraphCoarsenThread;
 
@@ -179,6 +188,11 @@ typedef struct DgraphCoarsenData_ {
 static int                  dgraphCoarsenInit   (DgraphCoarsenData * restrict const, Dgraph * restrict const, Dgraph * restrict const);
 static void                 dgraphCoarsenExit   (DgraphCoarsenData * restrict const);
 static int                  dgraphCoarsenBuild  (DgraphCoarsenData * restrict const);
+#if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
+static int                  dgraphCoarsenEdgeCt (const DgraphCoarsenData * restrict const, DgraphCoarsenThread * restrict const);
+#endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
+static int                  dgraphCoarsenEdgeLl (const DgraphCoarsenData * restrict const, DgraphCoarsenThread * restrict const);
+static int                  dgraphCoarsenEdgeLu (const DgraphCoarsenData * restrict const, DgraphCoarsenThread * restrict const);
 #endif /* SCOTCH_DGRAPH_COARSEN */
 
 int                         dgraphCoarsen       (Dgraph * restrict const, Dgraph * restrict const, DgraphCoarsenMulti * restrict * const, const Gnum, const Gnum, const double, const int, Context * restrict const);

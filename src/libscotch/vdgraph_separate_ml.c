@@ -47,6 +47,8 @@
 /**                                 to   : 28 sep 2014     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
 /**                                 to   : 21 dec 2026     **/
+/**                # Version 7.1  : from : 10 dec 2026     **/
+/**                                 to   : 10 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -111,7 +113,8 @@ const VdgraphSeparateMlParam * const  paraptr)    /*+ Method parameters         
   *coarmultptr = NULL;                            /* Let the routine create the multinode array */
   dgraphInit (&coargrafptr->s, finegrafptr->s.proccomm); /* Re-use fine graph communicator      */
   if (dgraphCoarsen (&finegrafptr->s, &coargrafptr->s, coarmultptr, paraptr->passnbr,
-                     paraptr->coarnbr, paraptr->coarrat, foldval, finegrafptr->contptr) != 0)
+                     paraptr->coarnbr, paraptr->coarrat, foldval | DGRAPHCOARSENNOCOMPACT,
+                     finegrafptr->contptr) != 0)
     return (1);                                   /* Return if coarsening failed */
 
   coargrafptr->fronloctab = NULL;
