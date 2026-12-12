@@ -1,4 +1,4 @@
-/* Copyright 2007-2012,2014,2018-2021,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007-2012,2014,2018-2021,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -52,7 +52,7 @@
 /**                # Version 6.1  : from : 17 jun 2021     **/
 /**                                 to   : 27 dec 2021     **/
 /**                # Version 7.0  : from : 14 jan 2020     **/
-/**                                 to   : 29 sep 2025     **/
+/**                                 to   : 12 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -785,8 +785,8 @@ DgraphCoarsenData * restrict const  coarptr)
   coarptr->thrdtab[thrdnum].velolocsum = coarvelolocsum;
   coarptr->thrdtab[thrdnum].edgelocnbr = coaredgelocnum - coaredgelocbas;
   coarptr->thrdtab[thrdnum].degrlocmax = coardegrlocmax;
-  if (thrdnum == (thrdmin - 1))
-    coargrafptr->edgelocsiz = coaredgelocnum - finegrafptr->baseval; /* For non-compact edge array, array size is end of last edge sub-array */
+  if (thrdnum == (thrdmin - 1))                   /* For non-compact edge array, array size is end of last edge sub-array                              */
+    coargrafptr->edgelocnbr = coaredgelocnum - finegrafptr->baseval; /* TRICK: save in edgelocnbr as edgelocsiz is read by other threads in debug mode */
 
 #ifdef SCOTCH_DEBUG_DGRAPH2
 fail1:
@@ -1254,6 +1254,7 @@ DgraphCoarsenData * restrict const  coarptr)
     }
 
     coargrafptr->velolocsum = coarptr->thrdtab[0].velolocsum; /* Get reduced vertex load sum       */
+    coargrafptr->edgelocsiz = coargrafptr->edgelocnbr;        /* TRICK: get value from last thread */
     coargrafptr->edgelocnbr = coarptr->thrdtab[0].edgelocnbr; /* Get reduced local number of edges */
     coargrafptr->degrglbmax = coarptr->thrdtab[0].degrlocmax; /* Get reduced maximum local degree  */
   }
