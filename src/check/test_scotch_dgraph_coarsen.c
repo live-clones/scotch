@@ -45,6 +45,8 @@
 /**                                 to   : 28 dec 2021     **/
 /**                # Version 7.0  : from : 03 jul 2023     **/
 /**                                 to   : 11 oct 2026     **/
+/**                # Version 7.1  : from : 10 dec 2026     **/
+/**                                 to   : 10 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -179,6 +181,10 @@ char *              argv[])
   finegrafptr = &finegraftab[0];                  /* Point to first graph */
   for (i = 0; i < 6; i ++) {                      /* For all test cases   */
     SCOTCH_Num          coarvertlocmax;
+    SCOTCH_Num *        coarvertloctab;
+    SCOTCH_Num *        coarvendloctab;
+    SCOTCH_Num          coaredgelocnbr;
+    SCOTCH_Num          coaredgelocsiz;
     SCOTCH_Num *        multloctab;
     SCOTCH_Num          foldval;
     char *              foldstr;
@@ -253,12 +259,20 @@ char *              argv[])
       exit (EXIT_FAILURE);
     }
 
-    SCOTCH_dgraphData (&coargrafdat, NULL, &coarvertglbnbr, &coarvertlocnbr, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+    SCOTCH_dgraphData (&coargrafdat, NULL, &coarvertglbnbr, &coarvertlocnbr, NULL, NULL, &coarvertloctab, &coarvendloctab, NULL,
+                       NULL, NULL, &coaredgelocnbr, &coaredgelocsiz, NULL, NULL, NULL, NULL);
 
     if ((o == 0) &&                               /* If coarsening took place             */
         (coarvertglbnbr > 0) &&                   /* And process participated in folding  */
         (SCOTCH_dgraphCheck (&coargrafdat) != 0)) { /* And folded graph is non consistent */
       SCOTCH_errorPrint ("main: invalid coarse graph");
+      exit (EXIT_FAILURE);
+    }
+    if ((o == 0) &&                               /* If coarsening took place            */
+        (coarvertglbnbr > 0) &&                   /* And process participated in folding */
+        ((coarvendloctab != (coarvertloctab + 1)) || /* And coarse graph is not compact  */
+         (coaredgelocsiz != coaredgelocnbr))) {
+      SCOTCH_errorPrint ("main: coarse graph is not compact");
       exit (EXIT_FAILURE);
     }
 
