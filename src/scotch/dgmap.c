@@ -1,4 +1,4 @@
-/* Copyright 2008-2012,2014,2018-2021,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2008-2012,2014,2018-2021,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 17 apr 2019     **/
 /**                # Version 7.0  : from : 03 sep 2020     **/
-/**                                 to   : 07 oct 2025     **/
+/**                                 to   : 13 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -181,8 +181,8 @@ char *                      argv[])
   SCOTCH_randomProc (proclocnum);                 /* Record process number to initialize pseudo-random seed */
 
   grafflag = 0;                                   /* Use vertex and edge weights */
-  SCOTCH_contextInit (&contdat);                  /* Set default context          */
-  SCOTCH_stratInit   (&stradat);
+  SCOTCH_contextInit (&contdat);                  /* Set default context         */
+  SCOTCH_stratInit   (&stradat);                  /* Initialize strategy         */
 
   fileBlockInit (C_fileTab, C_FILENBR);           /* Set default stream pointers */
 
@@ -256,9 +256,9 @@ char *                      argv[])
           return     (EXIT_SUCCESS);
         case 'M' :
         case 'm' :
+          if (straptr != NULL)
+            errorPrint ("main: strategy already provided");
           straptr = &argv[i][2];
-          SCOTCH_stratExit (&stradat);
-          SCOTCH_stratInit (&stradat);
           SCOTCH_stratDgraphMap (&stradat, straptr);
           break;
         case 'Q' :
@@ -388,10 +388,12 @@ char *                      argv[])
   if (((straval != 0) || ((flagval & C_FLAGKBALVAL) != 0)) && (straptr != NULL))
     errorPrint ("main: options '-b' / '-c' and '-m' are exclusive");
 
-  if ((flagval & C_FLAGCLUSTER) != 0)             /* If clustering wanted */
-    SCOTCH_stratDgraphClusterBuild (&stradat, straval, (SCOTCH_Num) procglbnbr, (SCOTCH_Num) C_partNbr, 1.0, kbalval);
-  else
-    SCOTCH_stratDgraphMapBuild (&stradat, straval, (SCOTCH_Num) procglbnbr, (SCOTCH_Num) C_partNbr, kbalval);
+  if (straptr == NULL) {                          /* If no strategy provided by the user, build default one */
+    if ((flagval & C_FLAGCLUSTER) != 0)           /* If clustering wanted                                   */
+      SCOTCH_stratDgraphClusterBuild (&stradat, straval, (SCOTCH_Num) procglbnbr, (SCOTCH_Num) C_partNbr, 1.0, kbalval);
+    else
+      SCOTCH_stratDgraphMapBuild (&stradat, straval, (SCOTCH_Num) procglbnbr, (SCOTCH_Num) C_partNbr, kbalval);
+  }
 
   SCOTCH_contextBindDgraph (&contdat, &grafdat, &cogrdat);
 
