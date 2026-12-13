@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010-2012,2014,2018-2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2010-2012,2014,2018-2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -68,7 +68,7 @@
 /**                # Version 6.0  : from : 29 may 2010     **/
 /**                                 to   : 26 aug 2020     **/
 /**                # Version 7.0  : from : 10 oct 2021     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 13 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -262,6 +262,8 @@ char *                      argv[])
           return     (EXIT_SUCCESS);
         case 'M' :
         case 'm' :
+          if (straptr != NULL)
+            errorPrint ("main: strategy already provided");
           straptr = &argv[i][2];
           break;
         case 'O' :
