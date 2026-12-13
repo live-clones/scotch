@@ -67,6 +67,7 @@
 #include "module.h"
 #include "common.h"
 #include "comm.h"
+#include "context.h"
 #include "dgraph.h"
 #include "dgraph_allreduce.h"
 #include "dgraph_coarsen.h"
@@ -1228,6 +1229,7 @@ Context * restrict const              contptr)    /*+ Execution context         
   Gnum                      coarvertmax;
   Gnum                      passnum;
   int                       procnum;
+  INT                       memoval;              /* Flag for memory saving                                   */
   int                       o;
 
 #ifdef SCOTCH_DEBUG_DGRAPH1
@@ -1247,6 +1249,11 @@ Context * restrict const              contptr)    /*+ Execution context         
   matedat.c.flagval    = flagval;
   matedat.c.multloctab = *multlocptr;             /* Propagate the provided multinode array or NULL if it has to be allocated */
   matedat.c.contptr    = contptr;                 /* Set execution context as it might be needed for initialization           */
+
+  contextValuesGetInt (contptr, CONTEXTOPTIONNUMMEMORY, &memoval); /* Get memory option flag            */
+  if (memoval != 0)                               /* If willing to save memory, request a compact graph */
+    matedat.c.flagval &= ~DGRAPHCOARSENNOCOMPACT;
+
   cheklocval = dgraphCoarsenInit (&matedat.c, finegrafptr, coargrafptr); /* Frees its own data on error                       */
   if (cheklocval == 0) {                          /* Matching data can only be initialized after coarsening data              */
     if (dgraphMatchInit (&matedat, 0.5F) != 0) {
