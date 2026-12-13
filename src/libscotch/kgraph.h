@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2010-2012,2014,2018,2021,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2010-2012,2014,2018,2021,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -56,7 +56,7 @@
 /**                # Version 6.1  : from : 18 jul 2021     **/
 /**                                 to   : 18 jul 2021     **/
 /**                # Version 7.0  : from : 03 aug 2018     **/
-/**                                 to   : 16 aug 2025     **/
+/**                                 to   : 13 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # The comploadavg and comploaddlt       **/
 /**                  should always be allocated together,  **/
@@ -118,7 +118,7 @@ typedef struct Kgraph_ {
     const Gnum *            vmlotax;              /*+ Vertex migration cost array                       +*/
   }                         r;
   Gnum                      vfixnbr;              /*+ Number of fixed vertices                          +*/
-  const Anum *              pfixtax;              /*+ Fixed terminal part array                         +*/
+  Anum *                    pfixtax;              /*+ Fixed terminal part array                         +*/
   Gnum                      fronnbr;              /*+ Number of frontier vertices                       +*/
   Gnum *                    frontab;              /*+ Array of frontier vertex numbers                  +*/
   Gnum *                    comploadavg;          /*+ Array of target average loads                     +*/
@@ -149,7 +149,7 @@ typedef struct KgraphStore_ {
 **  The function prototypes.
 */
 
-int                         kgraphInit          (Kgraph * const, const Graph * const, Arch * restrict const, const ArchDom * restrict, const Gnum, const Anum * restrict const, const Gnum, const Gnum, const Gnum * restrict const);
+int                         kgraphInit          (Kgraph * const, const Graph * const, Arch * restrict const, const ArchDom * restrict, const Gnum, Anum * restrict const, const Gnum, const Gnum, const Gnum * restrict const);
 void                        kgraphExit          (Kgraph * const);
 void                        kgraphFrst          (Kgraph * const);
 int                         kgraphCheck         (const Kgraph * const);

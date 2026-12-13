@@ -50,17 +50,23 @@
 /**                # Version 6.1  : from : 30 jun 2021     **/
 /**                                 to   : 16 jul 2021     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 07 oct 2026     **/
+/**                                 to   : 13 dec 2026     **/
 /**                                                        **/
-/**   NOTES      : # Since only edges from local vertices  **/
-/**                  to local anchors are created in       **/
-/**                  kdgraphBand(), the communication cost **/
-/**                  might be wrong if a local vertex of   **/
-/**                  the last layer is linked to a remote  **/
-/**                  vertex of different part which was    **/
-/**                  not in the band graph. Hence, commun- **/
-/**                  ication costs have to be recomputed   **/
-/**                  from scratch.                         **/
+/**   NOTES      : # Anchor vertices are locked in their   **/
+/**                  parts by a fixed part array created   **/
+/**                  here, since kgraphBand() builds band  **/
+/**                  graphs without any fixed vertex.      **/
+/**                                                        **/
+/**                # Since vertices of the last layer are  **/
+/**                  linked to anchors by edges whose      **/
+/**                  loads do not account for the loads    **/
+/**                  of the edges to the vertices removed  **/
+/**                  from the band graph, the              **/
+/**                  communication cost computed on the    **/
+/**                  band graph might be wrong when such   **/
+/**                  vertices change parts. Hence,         **/
+/**                  communication costs have to be        **/
+/**                  recomputed from scratch.              **/
 /**                                                        **/
 /**                # This code derives from the code of    **/
 /**                  bdgraph_bipart_bd.c in version 5.1    **/
@@ -146,6 +152,7 @@ const KgraphMapBdParam * const      paraptr)      /*+ Method parameters +*/
 
   if ((vertnbrtab = memAlloc (domnnbr * sizeof (Gnum))) == NULL) {
     errorPrint ("kgraphMapBd: out of memory (1)");
+fail:
     memFree    (bndvnumtax + bndgrafdat.s.baseval);
     kgraphExit (&bndgrafdat);
     return (1);
@@ -172,6 +179,18 @@ const KgraphMapBdParam * const      paraptr)      /*+ Method parameters +*/
     return     (kgraphMapSt (orggrafptr, paraptr->stratorg));
   }
 
+  if ((bndgrafdat.pfixtax = memAlloc (bndgrafdat.s.vertnbr * sizeof (Anum))) == NULL) {
+    errorPrint ("kgraphMapBd: out of memory (2)");
+    goto fail;
+  }
+  bndgrafdat.s.flagval |= KGRAPHFREEPFIX;         /* Free fixed part array in kgraphExit()                      */
+  memSet (bndgrafdat.pfixtax, ~0, bndgrafdat.s.vertnbr * sizeof (Anum)); /* Anchors are the only fixed vertices */
+  bndgrafdat.pfixtax -= bndgrafdat.s.baseval;
+
+  for (domnnum = 0; domnnum < domnnbr; domnnum ++) /* Lock anchors in their own parts */
+    bndgrafdat.pfixtax[bndvertancnnd + domnnum] = archDomNum (archptr, &orggrafptr->m.domntab[domnnum]);
+  bndgrafdat.vfixnbr = domnnbr;                   /* Original fixed vertices are loads on anchor edges */
+
   bndgrafdat.m.domntab  = orggrafptr->m.domntab;  /* Transfer mapping domain array to band graph */
   orggrafptr->m.domntab = NULL;
 
@@ -183,17 +202,22 @@ const KgraphMapBdParam * const      paraptr)      /*+ Method parameters +*/
   bndgrafdat.m.domntab  = NULL;
 
   if (o != 0) {
-    errorPrint  ("kgraphMapBd: cannot partition band graph");
-    memFree     (bndvnumtax + bndgrafdat.s.baseval);
-    kgraphExit  (&bndgrafdat);
-    return (1);
+    errorPrint ("kgraphMapBd: cannot partition band graph");
+    goto fail;
   }
   if (bndgrafdat.m.domnnbr != orggrafptr->m.domnnbr) {
-    errorPrint  ("kgraphMapBd: change in band graph number of parts not supported");
-    memFree     (bndvnumtax + bndgrafdat.s.baseval);
-    kgraphExit  (&bndgrafdat);
-    return (1);
+    errorPrint ("kgraphMapBd: change in band graph number of parts not supported");
+    goto fail;
   }
+
+#ifdef SCOTCH_DEBUG_KGRAPH2
+  for (domnnum = 0; domnnum < domnnbr; domnnum ++) { /* Locked anchor vertices must still be in the domain of their fixed terminal */
+    if (archDomNum (archptr, &orggrafptr->m.domntab[bndgrafdat.m.parttax[bndvertancnnd + domnnum]]) != bndgrafdat.pfixtax[bndvertancnnd + domnnum]) {
+      errorPrint ("kgraphMapBd: anchor vertex changed part");
+      goto fail;
+    }
+  }
+#endif /* SCOTCH_DEBUG_KGRAPH2 */
 
   memCpy (orggrafptr->comploaddlt, bndgrafdat.comploaddlt, domnnbr * sizeof (Gnum)); /* Propagate back imbalance information */
 
@@ -266,8 +290,8 @@ const KgraphMapBdParam * const      paraptr)      /*+ Method parameters +*/
   }
 
   if ((orgflagtab = memAlloc (kgraphMapBdFlagSize (orggrafptr->s.vertnnd) * sizeof (unsigned int))) == NULL) {
-    errorPrint ("kgraphMapBd: out of memory (2)");
-    return (1);
+    errorPrint ("kgraphMapBd: out of memory (3)");
+    goto fail;
   }
 
   memSet (orgflagtab, 0, kgraphMapBdFlagSize (orggrafptr->s.vertnnd) * sizeof (unsigned int)); /* Set vertices as not already considered */
