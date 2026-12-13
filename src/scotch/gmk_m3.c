@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010-2012,2014,2018,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2010-2012,2014,2018,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 24 sep 2019     **/
 /**                # Version 7.0  : from : 02 apr 2021     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 13 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # The vertices of the (dX,dY,dZ) mesh   **/
 /**                  are numbered as terminals so that     **/
@@ -55,6 +55,13 @@
 /**                  t(dX - 1, 0, 0) = dX - 1, t(0,1,0) =  **/
 /**                  dX, t (0, 0, 1) = dX * dY - 1,        **/
 /**                  and t(x,y,z) = (z * dY + y) * dX + x. **/
+/**                                                        **/
+/**                # The bit mask array represents the     **/
+/**                  possible neighbors of a vertex as     **/
+/**                  bit (1 << (9 * (dz + 1) + 3 *         **/
+/**                  (dy + 1) + (dx + 1))), with dx, dy,   **/
+/**                  and dz in {-1, 0, 1}; the center bit  **/
+/**                  (1 << 13) is never set.               **/
 /**                                                        **/
 /************************************************************/
 
@@ -80,6 +87,7 @@ static File                 C_fileTab[C_FILENBR] = { /* The file array          
 static const char *         C_usageList[] = {
   "gmk_m3 <dimX> [<dimY> [<dimZ> [<output source file>]]] <options>",
   "  -b<val>   : Set base value for output (0 or 1)",
+  "  -e        : Build a 26-neighbor grid rather than a 6-neighbor one",
   "  -g<file>  : Output the geometry to <file>",
   "  -h        : Display this help",
   "  -t        : Build a torus rather than a grid",
@@ -99,16 +107,21 @@ main (
 int                         argc,
 char *                      argv[])
 {
-  int                 flagval;                    /* Process flags      */
-  SCOTCH_Num          baseval;                    /* Base value         */
-  SCOTCH_Num          d[3] = { 1, 1, 1 };         /* Mesh dimensions    */
-  SCOTCH_Num          c[3];                       /* Vertex coordinates */
+  int                 flagval;                    /* Process flags          */
+  SCOTCH_Num          baseval;                    /* Base value             */
+  SCOTCH_Num          edgenbr;                    /* Number of edges (arcs) */
+  SCOTCH_Num          d[3] = { 1, 1, 1 };         /* Mesh dimensions        */
+  SCOTCH_Num          c[3];                       /* Vertex coordinates     */
+  int                 cbitmsk;                    /* Neighbor bit mask      */
+  int                 cbitval;                    /* Working bit mask       */
   int                 i;
 
   errorProg ("gmk_m3");
 
   flagval = C_FLAGDEFAULT;                        /* Set default flags */
   baseval = 0;
+  cbitmsk = (1 << 4) + (1 << 10) + (1 << 12) + (1 << 14) + /* 6-point mask */
+            (1 << 16) + (1 << 22);
 
   if ((argc >= 2) && (argv[1][0] == '?')) {       /* If need for help */
     usagePrint (stdout, C_usageList);
@@ -134,9 +147,13 @@ char *                      argv[])
         case 'B' :                                /* Set base value */
         case 'b' :
           baseval = (SCOTCH_Num) atol (&argv[i][2]);
-          if ((baseval < 0) || (baseval > 1)) {
+          if ((baseval < 0) || (baseval > 1))
             errorPrint ("main: invalid base value '" SCOTCH_NUMSTRING "'", (SCOTCH_Num) baseval);
-          }
+          break;
+        case 'E' :                                /* Build a 26-neighbor grid */
+        case 'e' :
+          flagval |= C_FLAGELEM;
+          cbitmsk  = ((1 << 27) - 1) - (1 << 13); /* 26-point mask, all cube bits but center */
           break;
         case 'G' :                                /* Output the geometry */
         case 'g' :
@@ -169,80 +186,84 @@ char *                      argv[])
 
   fileBlockOpen (C_fileTab, C_FILENBR);           /* Open all files */
 
-  if (flagval & C_FLAGTORUS) {                    /* Build a torus */
+  if (flagval & C_FLAGTORUS) {                    /* Build a torus           */
+    edgenbr = ((flagval & C_FLAGELEM) != 0)       /* Compute number of edges */
+              ? (d[0] * d[1] * d[2]) * (((d[0] > 2) ? 3 : d[0]) * ((d[1] > 2) ? 3 : d[1]) *
+                                        ((d[2] > 2) ? 3 : d[2]) - 1)
+              : ((6 * d[0] * d[1] * d[2])         -
+                 ((d[0] < 3) ? (2 * d[1] * d[2]) : 0) -
+                 ((d[1] < 3) ? (2 * d[0] * d[2]) : 0) -
+                 ((d[2] < 3) ? (2 * d[0] * d[1]) : 0));
+
     fprintf (C_filepntrsrcout, "0\n" SCOTCH_NUMSTRING "\t" SCOTCH_NUMSTRING "\n" SCOTCH_NUMSTRING "\t000\n",
-             (SCOTCH_Num) (d[0] * d[1] * d[2]),   /* Print number of vertices              */
-             (SCOTCH_Num) ((6 * d[0] * d[1] * d[2])      - /* Print number of edges (arcs) */
-                           ((d[0] < 3) ? (2 * d[1] * d[2]) : 0) -
-                           ((d[1] < 3) ? (2 * d[0] * d[2]) : 0) -
-                           ((d[2] < 3) ? (2 * d[0] * d[1]) : 0)),
+             (SCOTCH_Num) (d[0] * d[1] * d[2]),   /* Print number of vertices     */
+             (SCOTCH_Num) edgenbr,                /* Print number of edges (arcs) */
              (SCOTCH_Num) baseval);
+
+    cbitval = cbitmsk;                            /* All torus vertices share the same mask */
+    if (d[0] <= 2) {                              /* Remove descending arcs if duplicates   */
+      cbitval &= ~((1 << 0) + (1 << 3) + (1 << 6) + (1 << 9) + (1 << 12) +
+                   (1 << 15) + (1 << 18) + (1 << 21) + (1 << 24));
+      if (d[0] <= 1)                              /* Remove ascending arcs if no width */
+        cbitval &= ~((1 << 2) + (1 << 5) + (1 << 8) + (1 << 11) + (1 << 14) +
+                     (1 << 17) + (1 << 20) + (1 << 23) + (1 << 26));
+    }
+    if (d[1] <= 2) {
+      cbitval &= ~((1 << 0) + (1 << 1) + (1 << 2) + (1 << 9) + (1 << 10) +
+                   (1 << 11) + (1 << 18) + (1 << 19) + (1 << 20));
+      if (d[1] <= 1)
+        cbitval &= ~((1 << 6) + (1 << 7) + (1 << 8) + (1 << 15) + (1 << 16) +
+                     (1 << 17) + (1 << 24) + (1 << 25) + (1 << 26));
+    }
+    if (d[2] <= 2) {
+      cbitval &= ~((1 << 0) + (1 << 1) + (1 << 2) + (1 << 3) + (1 << 4) +
+                   (1 << 5) + (1 << 6) + (1 << 7) + (1 << 8));
+      if (d[2] <= 1)
+        cbitval &= ~((1 << 18) + (1 << 19) + (1 << 20) + (1 << 21) + (1 << 22) +
+                     (1 << 23) + (1 << 24) + (1 << 25) + (1 << 26));
+    }
 
     for (c[2] = 0; c[2] < d[2]; c[2] ++) {        /* Output neighbor list */
       for (c[1] = 0; c[1] < d[1]; c[1] ++) {
-        for (c[0] = 0; c[0] < d[0]; c[0] ++) {
-          fprintf (C_filepntrsrcout, SCOTCH_NUMSTRING,
-                   (SCOTCH_Num) (((d[0] > 2) ? 3 : d[0]) + /* Output number of neighbors */
-                                 ((d[1] > 2) ? 3 : d[1]) +
-                                 ((d[2] > 2) ? 3 : d[2]) - 3));
-          if (d[2] > 2)
-            fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING, /* Output the neighbors */
-                     (SCOTCH_Num) ((((c[2] + d[2] - 1) % d[2]) * d[1] + c[1]) * d[0] + c[0] + baseval));
-          if (d[1] > 2)
-            fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING,
-                     (SCOTCH_Num) ((c[2] * d[1] + ((c[1] + d[1] - 1) % d[1])) * d[0] + c[0] + baseval));
-          if (d[0] > 2)
-            fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING,
-                     (SCOTCH_Num) (((c[2] * d[1] + c[1]) * d[0] + (c[0] + d[0] - 1) % d[0])) + baseval);
-          if (d[0] > 1)
-            fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING,
-                     (SCOTCH_Num) ((c[2] * d[1] + c[1]) * d[0] + ((c[0] + 1) % d[0]) + baseval));
-          if (d[1] > 1)
-            fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING,
-                     (SCOTCH_Num) ((c[2] * d[1] + ((c[1] + 1) % d[1])) * d[0] + c[0] + baseval));
-          if (d[2] > 1)
-            fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING,
-                     (SCOTCH_Num) ((((c[2] + 1) % d[2]) * d[1] + c[1]) * d[0] + c[0] + baseval));
-          fprintf (C_filepntrsrcout, "\n");
-        }
+        for (c[0] = 0; c[0] < d[0]; c[0] ++)
+          C_edgeOutput (d, c, baseval, cbitval, C_filepntrsrcout);
       }
     }
   }
-  else {                                          /* Build a mesh */
+  else {                                          /* Build a mesh            */
+    edgenbr = ((flagval & C_FLAGELEM) != 0)       /* Compute number of edges */
+              ? ((3 * d[0] - 2) * (3 * d[1] - 2) * (3 * d[2] - 2)) - (d[0] * d[1] * d[2])
+              : ((d[0] * d[1] * d[2] * 3 - (d[0] * d[1] + d[0] * d[2] + d[1] * d[2])) * 2);
+
     fprintf (C_filepntrsrcout, "0\n" SCOTCH_NUMSTRING "\t" SCOTCH_NUMSTRING "\n" SCOTCH_NUMSTRING "\t000\n",
              (SCOTCH_Num) (d[0] * d[1] * d[2]),
-             (SCOTCH_Num) ((d[0] * d[1] * d[2] * 3 - (d[0] * d[1] + d[0] * d[2] + d[1] * d[2])) * 2),
+             (SCOTCH_Num) edgenbr,
              (SCOTCH_Num) baseval);
 
     for (c[2] = 0; c[2] < d[2]; c[2] ++) {        /* Output neighbor list */
       for (c[1] = 0; c[1] < d[1]; c[1] ++) {
         for (c[0] = 0; c[0] < d[0]; c[0] ++) {
-          fprintf (C_filepntrsrcout, "%d",
-                   ((c[0] == 0)          ? 0 : 1) + /* Output number of neighbors */
-                   ((c[0] == (d[0] - 1)) ? 0 : 1) +
-                   ((c[1] == 0)          ? 0 : 1) +
-                   ((c[1] == (d[1] - 1)) ? 0 : 1) +
-                   ((c[2] == 0)          ? 0 : 1) +
-                   ((c[2] == (d[2] - 1)) ? 0 : 1));
-          if (c[2] != 0)                          /* Output the neighbors */
-            fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING,
-                     (SCOTCH_Num) (((c[2] - 1) * d[1] + c[1]) * d[0] + c[0] + baseval));
-          if (c[1] != 0)
-            fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING,
-                     (SCOTCH_Num) ((c[2] * d[1] + c[1] - 1) * d[0] + c[0] + baseval));
-          if (c[0] != 0)
-            fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING,
-                     (SCOTCH_Num) ((c[2] * d[1] + c[1]) * d[0] + c[0] - 1 + baseval));
-          if (c[0] != (d[0] - 1))
-            fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING,
-                     (SCOTCH_Num) ((c[2] * d[1] + c[1]) * d[0] + c[0] + 1 + baseval));
-          if (c[1] != (d[1] - 1))
-            fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING,
-                     (SCOTCH_Num) ((c[2] * d[1] + c[1] + 1) * d[0] + c[0] + baseval));
-          if (c[2] != (d[2] - 1))
-            fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING,
-                     (SCOTCH_Num) (((c[2] + 1) * d[1] + c[1]) * d[0] + c[0] + baseval));
-          fprintf (C_filepntrsrcout, "\n");
+          cbitval = cbitmsk;
+          if (c[0] <= 0)                          /* Remove out-of-range neighbors */
+            cbitval &= ~((1 << 0) + (1 << 3) + (1 << 6) + (1 << 9) + (1 << 12) +
+                         (1 << 15) + (1 << 18) + (1 << 21) + (1 << 24));
+          if (c[0] >= (d[0] - 1))
+            cbitval &= ~((1 << 2) + (1 << 5) + (1 << 8) + (1 << 11) + (1 << 14) +
+                         (1 << 17) + (1 << 20) + (1 << 23) + (1 << 26));
+          if (c[1] <= 0)
+            cbitval &= ~((1 << 0) + (1 << 1) + (1 << 2) + (1 << 9) + (1 << 10) +
+                         (1 << 11) + (1 << 18) + (1 << 19) + (1 << 20));
+          if (c[1] >= (d[1] - 1))
+            cbitval &= ~((1 << 6) + (1 << 7) + (1 << 8) + (1 << 15) + (1 << 16) +
+                         (1 << 17) + (1 << 24) + (1 << 25) + (1 << 26));
+          if (c[2] <= 0)
+            cbitval &= ~((1 << 0) + (1 << 1) + (1 << 2) + (1 << 3) + (1 << 4) +
+                         (1 << 5) + (1 << 6) + (1 << 7) + (1 << 8));
+          if (c[2] >= (d[2] - 1))
+            cbitval &= ~((1 << 18) + (1 << 19) + (1 << 20) + (1 << 21) + (1 << 22) +
+                         (1 << 23) + (1 << 24) + (1 << 25) + (1 << 26));
+
+          C_edgeOutput (d, c, baseval, cbitval, C_filepntrsrcout);
         }
       }
     }
@@ -254,12 +275,13 @@ char *                      argv[])
 
     for (c[2] = 0; c[2] < d[2]; c[2] ++) {        /* Output mesh coordinates */
       for (c[1] = 0; c[1] < d[1]; c[1] ++) {
-        for (c[0] = 0; c[0] < d[0]; c[0] ++)
+        for (c[0] = 0; c[0] < d[0]; c[0] ++) {
           fprintf (C_filepntrgeoout, SCOTCH_NUMSTRING "\t" SCOTCH_NUMSTRING "\t" SCOTCH_NUMSTRING "\t" SCOTCH_NUMSTRING "\n",
                    (SCOTCH_Num) ((c[2] * d[1] + c[1]) * d[0] + c[0] + baseval),
                    (SCOTCH_Num) c[0],
                    (SCOTCH_Num) ((flagval & C_FLAGGEOINVY) ? (d[1] - 1 - c[1]) : c[1]),
                    (SCOTCH_Num) c[2]);
+        }
       }
     }
   }
@@ -267,4 +289,41 @@ char *                      argv[])
   fileBlockClose (C_fileTab, C_FILENBR);          /* Always close explicitely to end eventual (un)compression tasks */
 
   return (EXIT_SUCCESS);
+}
+
+/* This routine writes the neighbors of a 3D grid vertex.
+** It returns:
+** - void  : in all cases.
+*/
+
+void
+C_edgeOutput (
+const SCOTCH_Num * const    d,
+const SCOTCH_Num * const    c,
+const SCOTCH_Num            baseval,
+const int                   cbitval,
+FILE * const                fileptr)
+{
+  SCOTCH_Num          n[3];                       /* Neighbor loop indices */
+  int                 degrval;
+  int                 cbitnum;
+
+  for (cbitnum = (1 << 26), degrval = 0; cbitnum != 0; cbitnum >>= 1) { /* Count effective number of neighbors */
+    if ((cbitval & cbitnum) != 0)
+      degrval ++;
+  }
+
+  fprintf (fileptr, "%d", degrval);               /* Write number of neighbors */
+
+  for (n[2] = c[2] - 1, cbitnum = 1; n[2] <= c[2] + 1; n[2] ++) { /* Output the effective neighbors */
+    for (n[1] = c[1] - 1; n[1] <= c[1] + 1; n[1] ++) {
+      for (n[0] = c[0] - 1; n[0] <= c[0] + 1; n[0] ++, cbitnum <<= 1) {
+        if ((cbitval & cbitnum) != 0)
+          fprintf (fileptr, "\t" SCOTCH_NUMSTRING,
+                   (SCOTCH_Num) ((((n[2] + d[2]) % d[2]) * d[1] + ((n[1] + d[1]) % d[1])) * d[0] + ((n[0] + d[0]) % d[0]) + baseval));
+      }
+    }
+  }
+
+  fprintf (fileptr, "\n");
 }

@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2014,2021 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2014,2021,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**                # Version 6.0  : from : 12 nov 2014     **/
 /**                                 to   : 12 nov 2014     **/
 /**                # Version 7.0  : from : 02 apr 2021     **/
-/**                                 to   : 02 apr 2021     **/
+/**                                 to   : 13 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -65,8 +65,15 @@
 
 /*+ Process flags. +*/
 
-#define C_FLAGGEOOUT                0x0001        /* Output the geometry graph        */
-#define C_FLAGGEOINVY               0x0002        /* Invert y coordinate in geometry  */
-#define C_FLAGTORUS                 0x0004        /* Build a torus rather than a mesh */
+#define C_FLAGGEOOUT                0x0001        /* Output the geometry graph                             */
+#define C_FLAGGEOINVY               0x0002        /* Invert y coordinate in geometry                       */
+#define C_FLAGTORUS                 0x0004        /* Build a torus rather than a mesh                      */
+#define C_FLAGELEM                  0x0008        /* Build a 26-neighbor grid rather than a 6-neighbor one */
 
 #define C_FLAGDEFAULT               0x0000        /* Default flags */
+
+/*
+**  The function prototypes.
+*/
+
+void                        C_edgeOutput        (const SCOTCH_Num * const, const SCOTCH_Num * const, const SCOTCH_Num, const int, FILE * const);
