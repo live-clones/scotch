@@ -520,8 +520,8 @@ int
 graphCoarsen2 (
 GraphCoarsenData * restrict const     coarptr)
 {
-  Gnum *              finematetab;                /* Pointer to locally allocated mate array  */
-  Gnum                coarhashmsk;                /* Mask for access to hash table            */
+  Gnum *              finematetab;                /* Pointer to locally allocated mate array */
+  Gnum                coarhashmsk;                /* Mask for access to hash table           */
 
   Graph * restrict const        coargrafptr = coarptr->coargrafptr;
   const Graph * restrict const  finegrafptr = coarptr->finegrafptr;
