@@ -321,11 +321,11 @@ const double                kbalval)              /*+ Desired imbalance ratio   
   muceptr = "/(edge<10000000)?q{strat=f};";       /* Multi-centralization */
 
   if ((flagval & SCOTCH_STRATBALANCE) != 0) {
-    exapptr = "x{bal=0}";
+    exapptr = "/(levl=0)?x{bal=0};";
     exasptr = "f{bal=0}";
   }
   else {
-    exapptr = "x{bal=<KBAL>}";                    /* Parallel exactifier  */
+    exapptr = "/(levl=0)?x{bal=<KBAL>};";         /* Parallel exactifier */
     exasptr = "";
   }
 
