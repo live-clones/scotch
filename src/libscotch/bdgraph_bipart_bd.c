@@ -1,4 +1,4 @@
-/* Copyright 2007,2008,2010,2011,2014,2018,2019,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2008,2010,2011,2014,2018,2019,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -48,7 +48,7 @@
 /**                # Version 6.0  : from : 11 sep 2011     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 17 jan 2023     **/
+/**                                 to   : 14 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # Since only edges from local vertices  **/
 /**                  to local anchors are created in       **/
@@ -58,6 +58,27 @@
 /**                  vertex of different part which was    **/
 /**                  not in the band graph. Hence, commun- **/
 /**                  ication costs have to be recomputed   **/
+/**                  from scratch.                         **/
+/**                                                        **/
+/**                # The strategy applied to the band      **/
+/**                  graph may swap all anchors, which is  **/
+/**                  legal since a flip of the partition   **/
+/**                  is valid: all parts of the original   **/
+/**                  vertices are then swapped. When       **/
+/**                  anchors are not all in the same       **/
+/**                  position, e.g. when both are in the   **/
+/**                  same part, or when processes          **/
+/**                  disagree, the anchors that have       **/
+/**                  changed position are counted, and     **/
+/**                  all anchors are put back in the       **/
+/**                  position held by most of them, the    **/
+/**                  original parts being swapped if this  **/
+/**                  position is the swapped one. The      **/
+/**                  loads and sizes of the band graph     **/
+/**                  parts are then recomputed. The band   **/
+/**                  vertices are projected on the         **/
+/**                  original graph, whose frontier and    **/
+/**                  communication costs are recomputed    **/
 /**                  from scratch.                         **/
 /**                                                        **/
 /************************************************************/
@@ -123,6 +144,8 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
   Gnum                    commlocgainextn;
   Gnum                    reduloctab[7];
   Gnum                    reduglbtab[7];
+  Gnum                    bndswannbr;             /* Number of anchors that have changed position */
+  int                     bndswanval;             /* Non-zero if most anchors have swapped parts  */
   DgraphHaloRequest       requdat;
 
   if (orggrafptr->fronglbnbr == 0)                /* If no separator vertices, apply strategy to full (original) graph */
@@ -133,7 +156,7 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
                   &bndgrafdat.s, &bndgrafdat.fronloctab, &bndgrafdat.partgsttax,
                   &bndvertlvlnum, &bndvertlocnbr1, &bndvertlocancadj, orggrafptr->contptr) != 0) {
     errorPrint ("bdgraphBipartBd: cannot create band graph");
-    return     (1);
+    return (1);
   }
   bndvertancnnd = bndgrafdat.s.vertlocnnd - 2;
 
@@ -172,11 +195,11 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
   reduloctab[6] = bndveexlocsum0;
   if (MPI_Allreduce (reduloctab, reduglbtab, 7, GNUM_MPI, MPI_SUM, orggrafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphBipartBd: communication error (1)");
-    return     (1);
+    return (1);
   }
   if (reduglbtab[0] != 0) {
     bdgraphExit (&bndgrafdat);
-    return      (1);
+    return (1);
   }
   if ((reduglbtab[1] == 0) ||                     /* If graph is too small to have any usable anchors */
       (reduglbtab[2] == 0)) {
@@ -220,14 +243,14 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BDGRAPH2
   if (bdgraphCheck (&bndgrafdat) != 0) {
     errorPrint ("bdgraphBipartBd: internal error (1)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BDGRAPH2 */
 
   if (bdgraphBipartSt (&bndgrafdat, paraptr->stratbnd) != 0) { /* Separate distributed band graph */
     errorPrint  ("bdgraphBipartBd: cannot separate band graph");
     bdgraphExit (&bndgrafdat);
-    return      (1);
+    return (1);
   }
 
   reduloctab[0] = (Gnum) bndgrafdat.partgsttax[bndvertancnnd]; /* Check if anchor vertices remain in their parts */
@@ -241,26 +264,59 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
 
   if (MPI_Allreduce (&reduloctab[0], &reduglbtab[0], 4, GNUM_MPI, MPI_SUM, orggrafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphBipartBd: communication error (2)");
-    return     (1);
+    return (1);
   }
 
-  if (((reduglbtab[0] + reduglbtab[1]) != orggrafptr->s.procglbnbr)         || /* If not all anchors of initial same parts in same parts */
-      ((reduglbtab[0] != 0) && (reduglbtab[0] != orggrafptr->s.procglbnbr)) ||
-      (reduglbtab[3] != 0)) {
+  if (reduglbtab[3] != 0) {                       /* If some process could not allocate its flag array */
     if (orgflagloctab != NULL)
       memFree (orgflagloctab);
     bdgraphExit (&bndgrafdat);                    /* Apply original strategy to full graph */
     return      (bdgraphBipartSt (orggrafptr, paraptr->stratorg));
   }
 
+  bndswannbr = reduglbtab[0] + (orggrafptr->s.procglbnbr - reduglbtab[1]); /* Count anchors that have changed position */
+  bndswanval = (bndswannbr > orggrafptr->s.procglbnbr) ? 1 : 0; /* Swap if most anchors have swapped                   */
+
+  if ((bndswannbr != 0) && (bndswannbr != 2 * orggrafptr->s.procglbnbr)) { /* If anchors not all in the same position */
+    Gnum                bndcomplocload0;
+    Gnum                bndcomplocsize0;
+    Gnum                ancloctab[2];
+    Gnum                ancglbtab[2];
+
+    bndgrafdat.partgsttax[bndvertancnnd]     = bndswanval; /* Put anchors in the position of most anchors */
+    bndgrafdat.partgsttax[bndvertancnnd + 1] = bndswanval ^ 1;
+
+    bndcomplocload0 =                             /* Recompute local band graph loads and sizes of part 0, anchors included */
+    bndcomplocsize0 = 0;
+    for (bndvertlocnum = bndgrafdat.s.baseval; bndvertlocnum < bndgrafdat.s.vertlocnnd; bndvertlocnum ++) {
+      if (bndgrafdat.partgsttax[bndvertlocnum] == 0) {
+        bndcomplocload0 += (bndgrafdat.s.veloloctax != NULL) ? bndgrafdat.s.veloloctax[bndvertlocnum] : 1;
+        bndcomplocsize0 ++;
+      }
+    }
+    ancloctab[0] = bndcomplocload0;
+    ancloctab[1] = bndcomplocsize0;
+    if (MPI_Allreduce (ancloctab, ancglbtab, 2, GNUM_MPI, MPI_SUM, orggrafptr->s.proccomm) != MPI_SUCCESS) {
+      errorPrint  ("bdgraphBipartBd: communication error (4)");
+      memFree     (orgflagloctab);
+      bdgraphExit (&bndgrafdat);
+      return (1);
+    }
+    bndgrafdat.complocload0    = bndcomplocload0;
+    bndgrafdat.complocsize0    = bndcomplocsize0;
+    bndgrafdat.compglbload0    = ancglbtab[0];
+    bndgrafdat.compglbsize0    = ancglbtab[1];
+    bndgrafdat.compglbload0dlt = bndgrafdat.compglbload0 - bndgrafdat.compglbload0avg;
+  }
+
   if (dgraphGhst (&bndgrafdat.s) != 0) {          /* Compute ghost edge array if not already present */
     errorPrint  ("bdgraphBipartBd: cannot compute ghost edge array");
     memFree     (orgflagloctab);
     bdgraphExit (&bndgrafdat);
-    return      (1);
+    return (1);
   }
 
-  if (reduglbtab[0] == orggrafptr->s.procglbnbr) { /* If all anchors swapped parts, swap all parts of original vertices */
+  if (bndswanval != 0) {                          /* If all anchors swapped parts, swap all parts of original vertices */
     Gnum                orgvertnum;
 
     orggrafptr->complocsize0 = orggrafptr->s.vertlocnbr - reduloctab[2] - bndgrafdat.s.vertlocnbr + bndgrafdat.complocsize0;
@@ -347,7 +403,7 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
 
   if (dgraphHaloWait (&requdat) != 0) {
     errorPrint ("bdgraphBipartBd: cannot complete asynchronous halo exchange");
-    return     (1);
+    return (1);
   }
 
   orgedlolocval    = 1;                           /* Assume no edge loads */
@@ -435,7 +491,7 @@ loop_exit :
   reduloctab[3] = orgfronlocnum;
   if (MPI_Allreduce (&reduloctab[0], &reduglbtab[0], 4, GNUM_MPI, MPI_SUM, orggrafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphBipartBd: communication error (3)");
-    return     (1);
+    return (1);
   }
   orggrafptr->fronlocnbr      = orgfronlocnum;
   orggrafptr->fronglbnbr      = reduglbtab[3];
@@ -446,7 +502,7 @@ loop_exit :
 #ifdef SCOTCH_DEBUG_BDGRAPH2
   if (bdgraphCheck (orggrafptr) != 0) {
     errorPrint ("bdgraphBipartBd: internal error (2)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BDGRAPH2 */
 
