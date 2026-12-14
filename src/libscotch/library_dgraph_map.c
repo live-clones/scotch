@@ -44,7 +44,7 @@
 /**                # Version 6.0  : from : 14 nov 2012     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 17 nov 2026     **/
+/**                                 to   : 14 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -318,10 +318,7 @@ const double                kbalval)              /*+ Desired imbalance ratio   
   stringSubst (bufftab, "<BIPA>", ((flagval & SCOTCH_STRATSPEED) != 0) ? ""
                : "m{vert=80,low=h{pass=10}f{bal=<BBAL>,move=80},asc=b{bnd=<DIFS>f{bal=<BBAL>,move=80},org=f{bal=<BBAL>,move=80}}}|");
 
-  if ((flagval & SCOTCH_STRATSCALABILITY) != 0)
-    muceptr = "/(edge<10000000)?q{strat=f};";     /* Multi-centralization */
-  else
-    muceptr = "q{strat=f}";
+  muceptr = "/(edge<10000000)?q{strat=f};";       /* Multi-centralization */
 
   if ((flagval & SCOTCH_STRATBALANCE) != 0) {
     exapptr = "x{bal=0}";
@@ -398,10 +395,7 @@ const double                bbalval)              /*+ Maximum imbalance ratio   
   stringSubst (bufftab, "<BIPA>", ((flagval & SCOTCH_STRATSPEED) != 0) ? ""
                : "m{vert=80,low=h{pass=10}f{bal=<BBAL>,move=80},asc=b{bnd=<DIFS>f{bal=<BBAL>,move=80},org=f{bal=<BBAL>,move=80}}}|");
 
-  if ((flagval & SCOTCH_STRATSCALABILITY) != 0)
-    muceptr = "/(edge<10000000)?q{strat=f};";     /* Multi-centralization */
-  else
-    muceptr = "q{strat=f}";
+  muceptr = "/(edge<10000000)?q{strat=f};";       /* Multi-centralization */
 
   if ((flagval & SCOTCH_STRATBALANCE) != 0) {
     exapptr = "x{bal=0}";
