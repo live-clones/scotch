@@ -128,6 +128,172 @@ from terminal domains to all domains, which is performed by calling the
 \texttt{arch\lbt Deco\lbt Arch\lbt Build2()} routine, which is
 also used by \texttt{archDeco\lbt Arch\lbt Load()}.
 
+\subsection{\texttt{bdgraphBipartBd()}}
+
+The \texttt{bdgraphBipartBd()} routine implements the ``\texttt{b}''
+band method for the bipartitioning of distributed graphs of type
+\texttt{Bdgraph}. Instead of applying a bipartitioning strategy to the
+whole distributed graph, it applies it to a much smaller distributed
+band graph, made of the vertices that are located within a given
+distance of the current frontier, and prolongs the result back onto
+the original graph. It is the distributed-memory counterpart of
+\texttt{bgraphBipartBd()}, and the ancestor of \texttt{kgraphMapBd()},
+which handles the case of $k$-way mappings. Its parameters are:
+\begin{itemize}
+\iteme[\texttt{distmax}]
+  Width of the band graph, that is, the maximum distance, from the
+  vertices of the frontier, of the vertices that are kept in the band
+  graph.
+\iteme[\texttt{stratbnd}]
+  Strategy to be applied to the band graph.
+\iteme[\texttt{stratorg}]
+  Strategy to be applied to the original graph, whenever the band
+  graph cannot be used.
+\end{itemize}
+
+When the original graph has no frontier vertex, or when the band graph
+cannot be used (see below), the routine simply applies
+\texttt{stratorg} to the original graph.
+
+\subsubsection{Creating the band graph}
+
+The band graph is created by \texttt{dgraphBand()}, from the local
+frontier array of the original graph. It contains all of the vertices
+that are at distance at most \texttt{distmax} from a frontier vertex.
+The vertices that are farther are not kept, but are represented by two
+anchor vertices, one per part. Each process holds its own pair of
+local anchor vertices, stored at the end of its local vertex array, in
+positions \texttt{bnd\lbt vert\lbt anc\lbt nnd} and
+$\mathtt{bndvertancnnd} + 1$. The local anchors of the same part on
+all processes are linked together into a clique, so that they behave
+as a single vertex. The vertices of the last layer of the band graph,
+that is, those that are at distance exactly \texttt{distmax} from the
+frontier, are linked to the anchor of their part, in place of their
+edges to the removed vertices. The \texttt{vnumloctax} array of the
+band graph provides, for each band vertex, its index in the original
+graph.
+
+The load of a local anchor vertex is the load of the local removed
+vertices of its part. Since an anchor of null load would hamper the
+computations on the band graph, the loads of both anchors are
+increased by one when at least one of them is null; the
+\texttt{bnd\lbt vert\lbt loc\lbt anc\lbt adj} flag records this
+adjustment, which will be reverted at the end of the routine. When the
+original graph bears external gains, the external gains of band
+vertices are copied, and those of the anchors are computed in such a
+way that the global sums of external gains are preserved.
+
+The part loads of the band graph, and their bounds, are derived from
+those of the original graph, shifted by the load adjustment of the
+anchors, and the number of vertices of part~$0$ in the band graph is
+summed globally. This first reduction operation also computes the
+degrees of the two anchors, without counting the clique edges. If
+either of the anchors is not linked to any band vertex, the graph is
+too small to have usable anchors, and the original strategy is applied
+to the full graph.
+
+\subsubsection{Partitioning the band graph and checking the anchors}
+
+The strategy \texttt{stratbnd} is then applied to the band graph.
+Since anchors are ordinary vertices of the band graph, the strategy
+may move them. A bipartition of a graph is equivalent to the one that
+is obtained by exchanging the two parts, and a bipartitioning method
+may indeed return a swapped partition, which is legal, and even
+encouraged by the \texttt{bgraph\lbt Bipart\lbt Fm()} method. The
+anchors define which of the two orientations is meaningful for the
+original vertices that have been removed from the band graph: removed
+vertices of part $0$ are represented by anchor~$0$, and removed
+vertices of part $1$ by anchor~$1$.
+
+The part of the two local anchors of every process is summed globally,
+to count the anchors that have changed position. Anchor~$0$ has
+changed position if it is in part~$1$, and anchor~$1$ if it is in
+part~$0$. The resulting number \texttt{bndswannbr} ranges from $0$ to
+$2 \times \mathtt{procglbnbr}$. If more than half of the anchors have
+changed position, the swap value \texttt{bndswanval} is set to $1$,
+meaning that the partition of the band graph is a swapped version of
+the original one, and to $0$ else. Ties are broken in favor of the
+original orientation.
+
+When all anchors are in the same position, nothing more is required.
+Else, which may happen for instance when the two anchors of a process
+end up in the same part, or when processes disagree, all anchors are
+put back in the position that is held by most of them, on all
+processes. Since the part loads and sizes of the band graph were
+computed by the strategy with anchors in other positions, they are
+recomputed by a local sweep over all band vertices, anchors included,
+followed by a global reduction. Earlier versions applied the original
+strategy to the full graph in such a case, which discarded the work
+performed on the band graph.
+
+Before any prolongation takes place, a flag array \texttt{org\lbt
+flag\lbt loc\lbt tab} is allocated on every process, and the success
+of all allocations is checked by the same reduction operation as the
+anchors, so that all processes take the same decision.
+
+\subsubsection{Prolonging the partition onto the original graph}
+
+The ghost edge array of the band graph is computed, if it does not
+already exist, so that the parts of neighbors of band vertices that
+are located on other processes can be accessed.
+
+If \texttt{bndswanval} is set, the parts of all vertices of the
+original graph are swapped, and the number of vertices of part~$0$ of
+the original graph is computed accordingly, since the removed vertices
+are accounted for by the anchors. Then, the parts of all band vertices
+except anchors are copied into the part array of the original graph,
+by way of \texttt{vnum\lbt loc\lbt tax}. The part array of the
+original graph is then exchanged with neighbor processes through an
+asynchronous halo exchange, which is overlapped with the computations
+that only need the band graph.
+
+The loads of the original graph are derived from those of the band
+graph by reverting the load adjustment of the anchors, since the
+anchor loads stand for the loads of the removed vertices, which keep
+their parts, or exchange them all together.
+
+\subsubsection{Recomputing the frontier and communication costs}
+
+Since only the edges from the vertices of the last layer to local
+anchors are present in the band graph, the communication cost of the
+band graph does not reflect that of the edges to removed vertices,
+which may now link vertices of different parts. Hence, the frontier
+and the communication costs of the original graph are recomputed from
+scratch, from the band graph and from the original edges of the
+vertices of the last layer. Internal loads are accounted for twice,
+once from each end of each edge, so as to be summed globally before
+being halved.
+
+For each vertex of the band graph except those of the last layer, all
+the edges of the band graph are original edges. Their internal loads
+are accumulated, as well as the external gains. For the vertices of
+the last layer, the internal loads of the edges to other band vertices
+(anchor edges excluded) are removed once, because the original edges
+of these vertices will be scanned afterwards and added twice, which
+leads, for the edges that link last layer vertices to each other, to a
+total of two instances, as for all other edges.
+
+The frontier is built at the same time. The frontier vertices of the
+band graph that do not belong to the last layer are prolonged as is,
+since all of their neighbors are in the band graph. Vertices of the
+last layer are examined in the original graph: when one of their
+neighbors is in another part, they are added to the frontier, as well
+as the said neighbor, if it is local. The flag array \texttt{org\lbt
+flag\lbt loc\lbt tab} prevents the same vertex from being added twice.
+Finally, the local vertices that have neighbors on other processes, as
+listed in the \texttt{proc\lbt sid\lbt tab} array of the original
+graph, and that have not yet been considered, are examined in their
+turn, by comparing their parts with those of their ghost neighbors,
+which have just been refreshed by the halo exchange.
+
+A last reduction computes the global communication load, which is
+equal to half of the global sum of internal loads, multiplied by the
+distance between the two domains, plus the global external load, as
+well as the global external gain and the global number of frontier
+vertices. The balance of the bipartition is recomputed from the new
+load of part~$0$. In debug mode, the consistency of the resulting
+graph is checked by \texttt{bdgraph\lbt Check()}.
+
 \subsection{\texttt{dgraphCoarsenBuild()}}
 
 The \texttt{dgraphCoarsenBuild()} routine creates a coarse distributed
