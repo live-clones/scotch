@@ -27,10 +27,10 @@ DESCRIPTION
   the target architecture file tfile describes either algorithmically-coded
   topologies such as meshes and hypercubes, or decomposition-defined
   architectures created by means of the amk_grf(1) program. The resulting
-  mapping is stored in file mfile. Eventual logging information (such
+  mapping is stored in file mfile. Optional logging information (such
   as the one produced by option -v) is sent to file lfile. When file
   names are not specified, data is read from standard input and
-  written to standard output. Standard streams can also be explicitely
+  written to standard output. Standard streams can also be explicitly
   represented by a dash '-'.
 
   When the proper libraries have been included at compile time, gmap
@@ -48,19 +48,39 @@ OPTIONS
 	      ratio for recursive bipartitions. Exclusive with
               the -m option.
 
+  -Copt     Choose execution context options according to one or
+              several options among:
+              d  deterministic behavior (even across multiple
+                 threads; implies 'f').
+              f  fixed random seed.
+              r  variable random seed.
+              u  non-deterministic behavior (may be faster with
+                 several threads).
+
+              Default behavior depends on compilation flags.
+
   -copt     Choose default mapping strategy according to one or
               several options among:
               b  enforce load balance as much as possible.
               q  privilege quality over speed (default).
+              r  use only recursive bipartitioning.
               s  privilege speed over quality.
               t  enforce safety.
 
               It is exclusive with the -m option.
 
+  -fffile   Read the list of fixed vertices from file ffile.
+
   -h          Display some help.
 
   -mstrat   Use sequential mapping strategy strat (see
               Scotch user's manual for more information).
+
+  -o          Use partitioning with overlap, that is, compute
+              vertex-based partitions rather than edge-based
+              partitions. This option is only valid for graph
+              partitioning. It is exclusive with the -f, -q and -ro
+              options.
 
   -q          (for gpart)
   -qpwght   (for gmap)
@@ -70,9 +90,22 @@ OPTIONS
               weight. For gmap, this number pwght has to be passed
               after the option.
 
+  -roofile  Read the old mapping from file ofile (for remapping).
+
+  -rrval    Set edge migration ratio to val (for remapping; default
+              value is 1). It requires the -ro option.
+
+  -rvvfile  Read vertex migration costs from file vfile (for
+              remapping). It requires the -ro option.
+
+  -sobj     Force unit weights on obj, which is a set of one or more
+              characters which can be:
+              e  edges.
+              v  vertices.
+
   -V          Display program version and copyright.
 
-  -vverb    Set verbose mode to verb. It is a set of one of more
+  -vverb    Set verbose mode to verb. It is a set of one or more
               characters which can be:
               m  mapping information.
               s  strategy information.
@@ -89,7 +122,7 @@ TARGET ARCHITECTURES
   cmplt dim                    unweighted complete graph of size dim.
 
   cmpltw dim w0 w1 ... wdim-1  weighted complete graph of size
-                               size and of respective loads
+                               dim and of respective loads
                                w0, w1, ..., wdim-1.
 
   hcub dim                     hypercube of dimension dim.
@@ -101,7 +134,7 @@ TARGET ARCHITECTURES
 
   mesh2D dimX dimY             2D mesh of dimX times dimY nodes.
 
-  mesh3D dimX dimY dimZ        23 mesh of dimX times dimY times dimZ nodes.
+  mesh3D dimX dimY dimZ        3D mesh of dimX times dimY times dimZ nodes.
 
   torus2D dimX dimY            2D torus of dimX times dimY nodes.
 
@@ -126,7 +159,7 @@ MAPPINGS
 
 EXAMPLES
   Run gpart to compute a partition into 7 parts of graph 'brol.grf' and
-  save the resulting ordering to file 'brol.map'.
+  save the resulting partition to file 'brol.map'.
 
     $ gpart 7 brol.grf brol.map
 
@@ -144,4 +177,4 @@ SEE ALSO
   Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

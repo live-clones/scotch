@@ -13,13 +13,13 @@ DESCRIPTION
   with it.
 
   Source mesh file mfile can only be a centralized mesh file. The
-  resulting ordering is stored in file ofile. Eventual logging
+  resulting ordering is stored in file ofile. Optional logging
   information (such as the one produced by option -v) is sent to file
   lfile. When file names are not specified, data is read from standard
   input and written to standard output. Standard streams can also be
-  explicitely represented by a dash '-'.
+  explicitly represented by a dash '-'.
 
-  When the proper libraries have been included at compile time, gord
+  When the proper libraries have been included at compile time, mord
   can directly handle compressed meshes, both as input and output. A
   stream is treated as compressed whenever its name is postfixed with
   a compressed file extension, such as in 'brol.msh.bz2' or '-.gz'. The
@@ -43,7 +43,7 @@ OPTIONS
   -ostrat   Use sequential mesh ordering strategy strat (see
               Scotch user's manual for more information).
 
-  -ttfile   Save partitioning tree data to file tfile. Partitioning
+  -tfile    Save partitioning tree data to file tfile. Partitioning
               tree data specifies, for each node vertex, the index of the
               first node vertex of the parent block of the block to which
               the node vertex belongs. Altogether with the mapping data
@@ -52,7 +52,7 @@ OPTIONS
 
   -V          Display program version and copyright.
 
-  -vverb    Set verbose mode to verb. It is a set of one of more
+  -vverb    Set verbose mode to verb. It is a set of one or more
               characters which can be:
               s  strategy information.
               t  timing information.
@@ -69,4 +69,4 @@ SEE ALSO
   Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

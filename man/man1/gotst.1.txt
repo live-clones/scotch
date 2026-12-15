@@ -1,5 +1,5 @@
 NAME
-  gomtst - compute statistics on sparse matrix orderings
+  gotst - compute statistics on sparse matrix orderings
 
 SYNOPSIS
   gotst [options] [gfile] [ofile] [lfile]
@@ -17,7 +17,7 @@ DESCRIPTION
   read from standard input and written to standard output. Standard
   streams can also be explicitly represented by a dash '-'.
 
-  When the proper libraries have been included at compile time, gtst
+  When the proper libraries have been included at compile time, gotst
   can directly handle compressed graphs, both as input and output. A
   stream is treated as compressed whenever its name is postfixed with
   a compressed file extension, such as in 'brol.grf.bz2' or '-.gz'. The
@@ -32,7 +32,8 @@ DESCRIPTION
 OPTIONS
   -h          Display some help.
 
-  -v          Do not account for vertex weights when computing factorization costs.
+  -v          Do not account for vertex weights when computing
+              factorization costs.
 
   -V          Display program version and copyright.
 
@@ -47,4 +48,4 @@ SEE ALSO
   Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

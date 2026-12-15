@@ -40,4 +40,4 @@ SEE ALSO
   Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

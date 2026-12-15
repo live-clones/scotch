@@ -4,11 +4,11 @@ NAME
 SYNOPSIS
   gmk_hy [options] dim [ofile]
 
-  gmk_m2 [options] [-gcfile] dimX dimY [ofile]
+  gmk_m2 [options] [-gcfile] dimX [dimY [ofile]]
 
-  gmk_m3 [options] [-gcfile] dimX dimY dimZ [ofile]
+  gmk_m3 [options] [-gcfile] dimX [dimY [dimZ [ofile]]]
 
-  gmk_ub2 [options] dim
+  gmk_ub2 [options] dim [ofile]
 
 DESCRIPTION
   The gmk_* programs create source graph files for some common,
@@ -26,7 +26,7 @@ OPTIONS
   -b base     For gmk_m2 and gmk_m3 only. Output graphs with base
               value set to base. Default value is 0.
 
-  -e          For gmk_m2 only. Build a 8-neighbor grid rather than a
+  -e          For gmk_m2 only. Build an 8-neighbor grid rather than a
               4-neighbor grid.
 
   -gcfile   For gmk_m2 and gmk_m3 only. Output graph vertex
@@ -41,6 +41,9 @@ OPTIONS
 
   -V          Display program version and copyright.
 
+  -y          For gmk_m2 and gmk_m3 only. Invert the y coordinate in the
+              produced geometry.
+
 EXAMPLE
   Create a 5x7 grid along with its geometry:
 
@@ -52,4 +55,4 @@ SEE ALSO
   Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

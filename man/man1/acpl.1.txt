@@ -1,5 +1,5 @@
 NAME
-  acpl - compile a target architectures
+  acpl - compile a target architecture
 
 SYNOPSIS
   acpl [options] [itfile] [otfile]
@@ -53,4 +53,4 @@ SEE ALSO
   Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

@@ -29,10 +29,10 @@ DESCRIPTION
   topologies such as meshes and hypercubes, or decomposition-defined
   architectures created by means of the amk_grf(1) program. See
   gmap(1) for a description of target architectures. The resulting
-  mapping is stored in file mfile. Eventual logging information (such
+  mapping is stored in file mfile. Optional logging information (such
   as the one produced by option -v) is sent to file lfile. When file
   names are not specified, data is read from standard input and
-  written to standard output. Standard streams can also be explicitely
+  written to standard output. Standard streams can also be explicitly
   represented by a dash '-'.
 
   When the proper libraries have been included at compile time, dgmap
@@ -43,7 +43,7 @@ DESCRIPTION
   supported are the bzip2 format ('.bz2'), the gzip format ('.gz'),
   and the lzma format ('.lzma').
 
-  dgmap and dgpart base on implementations of the MPI interface to
+  dgmap and dgpart are based on implementations of the MPI interface to
   spread work across the processing elements. They are therefore not
   likely to be run directly, but instead through some launcher command
   such as mpirun.
@@ -54,6 +54,17 @@ OPTIONS
 	      tools, this parameter sets the maximum load imbalance
 	      ratio for recursive bipartitions. Exclusive with
               the -m option.
+
+  -Copt     Choose execution context options according to one or
+              several options among:
+              d  deterministic behavior (even across multiple
+                 threads; implies 'f').
+              f  fixed random seed.
+              r  variable random seed.
+              u  non-deterministic behavior (may be faster with
+                 several threads).
+
+              Default behavior depends on compilation flags.
 
   -copt     Choose default mapping strategy according to one or
               several options among:
@@ -81,16 +92,22 @@ OPTIONS
 
   -rpnum    Set root process for centralized files (default is 0).
 
+  -sobj     Force unit weights on obj, which is a set of one or more
+              characters which can be:
+              e  edges.
+              v  vertices.
+
   -V          Display program version and copyright.
 
-  -vverb    Set verbose mode to verb. It is a set of one of more
+  -vverb    Set verbose mode to verb. It is a set of one or more
               characters which can be:
+              a  memory allocation information.
               m  mapping information.
               s  strategy information.
               t  timing information.
 
 NOTE
-  At the time being (version 5.1), dgmap cannot compute full static
+  At the time being (version 7.0), dgmap cannot compute full static
   mappings as gmap(1) does, but only partitions (that is, mappings
   onto unweighted or weighted complete graphs). Target architectures
   other than the 'cmplt' and 'wcmplt' ones will lead to an error
@@ -98,7 +115,7 @@ NOTE
 
 EXAMPLES
   Run dgpart on 5 processing elements to compute a partition into 7
-  parts of graph brol.grf and save the resulting ordering to file brol.map.
+  parts of graph brol.grf and save the resulting mapping to file brol.map.
 
     $ mpirun -np 5 dgpart 7 brol.grf brol.map
 
@@ -116,4 +133,4 @@ SEE ALSO
   PT-Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

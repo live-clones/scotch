@@ -27,18 +27,21 @@ OPTIONS
   -h          Display some help.
   -iifmt    Set format of input graph file, which can be:
               bnum  Boeing-Harwell format. This is a matrix format.
-                      Only square matrices are supported. Square matrices
-                      with unsymmetric pattern are symmetrized. In
+                      Only assembled square matrices are supported. Square
+                      matrices with unsymmetric pattern are symmetrized. In
                       case the file contains several matrices, the num
-                      parameter allow the user to provide the index of
+                      parameter allows the user to provide the index of
                       the matrix to convert, starting from 0. When the num
-                      parameter is not set, it is assumed to be 0.
+                      parameter is not set, it is assumed to be 0. This is
+                      the default input format.
               c       Chaco format. This is an adjacency graph
                       format, also used by MeTiS.
-              m       Matrix Market format. This is a matrix format
-                      describing individual edges. Matrix pattern is
-                      symmetrized, such that rectangular matrices are
-                      eventually squared.
+              mbase  Matrix Market format. This is a matrix format
+                      describing individual edges. Only square matrices
+                      are supported. Matrix pattern is symmetrized. The
+                      base parameter allows the user to provide the base
+                      value of the indices in the file. When the base
+                      parameter is not set, it is assumed to be 1.
               s       Scotch graph format. This is an adjacency graph format.
   -oofmt    Set format of output graph file, which can be:
               c  Chaco format.
@@ -59,4 +62,4 @@ SEE ALSO
   Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

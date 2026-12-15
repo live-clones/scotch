@@ -27,7 +27,7 @@ DESCRIPTION
   compression formats which can be supported are the bzip2 format
   ('.bz2'), the gzip format ('.gz'), and the lzma format ('.lzma').
 
-  dgtst bases on implementations of the MPI interface to spread work
+  dgtst is based on implementations of the MPI interface to spread work
   across the processing elements. It is therefore not likely to be run
   directly, but instead through some launcher command such as mpirun.
 
@@ -43,13 +43,12 @@ EXAMPLE
 
     $ mpirun -np 5 dgtst brol.grf
 
-  Run dgord on 5 processing elements to test the consistency of a
+  Run dgtst on 5 processing elements to test the consistency of a
   distributed graph stored on graph fragment files brol5-0.dgr to
-  brol5-4.dgr, and save the resulting ordering to file brol.ord (see
-  dgscat(1) for an explanation of the '%p' and '%r' sequences in names
-  of distributed graph fragments).
+  brol5-4.dgr (see dgscat(1) for an explanation of the '%p' and '%r'
+  sequences in names of distributed graph fragments).
 
-    $ mpirun -np 5 dgtst brol%p-%r.dgr brol.ord
+    $ mpirun -np 5 dgtst brol%p-%r.dgr
 
 SEE ALSO
   dgscat(1), gtst(1), dgord(1).
@@ -57,4 +56,4 @@ SEE ALSO
   PT-Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

@@ -4,13 +4,13 @@ NAME
 SYNOPSIS
   amk_ccc [options] dim [tfile]
 
-  amk_fft2 [options] dim [tfile]
+  amk_fft2 [options] [dim [tfile]]
 
   amk_hy [options] dim [tfile]
 
-  amk_m2 [options] dimX [dimY] [tfile]
+  amk_m2 [options] dimX [dimY [tfile]]
 
-  amk_p2 [options] [wght0] [wght1] [tfile]
+  amk_p2 [options] wght0 [wght1 [tfile]]
 
 DESCRIPTION
   The amk_* programs create target architecture files for some common,
@@ -45,7 +45,7 @@ DESCRIPTION
 
   amk_p2 creates a weighted path graph topology comprising only two
   vertices of weights wght0 and wght1. This is just a helper program,
-  which builds a 'wcmplt' algorithmically-defined complete graph with
+  which builds a 'cmpltw' algorithmically-defined complete graph with
   two vertices. It may be used to compute weighted bisections of a
   graph.
 
@@ -58,12 +58,12 @@ DESCRIPTION
   and the lzma format ('.lzma').
 
 OPTIONS
+  -h          Display some help.
+
   -mmeth    For amk_m2 only. Perform either recursive dissection or
               one-way dissection, according to the given method flag:
               n  perform nested dissection (default).
               o  perform one-way dissection (cut across Y, then X).
-
-  -h          Display some help.
 
   -V          Display program version and copyright.
 
@@ -87,4 +87,4 @@ SEE ALSO
   Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

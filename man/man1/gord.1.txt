@@ -10,11 +10,11 @@ DESCRIPTION
   sparse matrix.
 
   Source graph file gfile can only be a centralized graph file. The
-  resulting ordering is stored in file ofile. Eventual logging
+  resulting ordering is stored in file ofile. Optional logging
   information (such as the one produced by option -v) is sent to file
   lfile. When file names are not specified, data is read from standard
   input and written to standard output. Standard streams can also be
-  explicitely represented by a dash '-'.
+  explicitly represented by a dash '-'.
 
   When the proper libraries have been included at compile time, gord
   can directly handle compressed graphs, both as input and output. A
@@ -24,6 +24,17 @@ DESCRIPTION
   ('.bz2'), the gzip format ('.gz'), and the lzma format ('.lzma').
 
 OPTIONS
+  -Copt     Choose execution context options according to one or
+              several options among:
+              d  deterministic behavior (even across multiple
+                 threads; implies 'f').
+              f  fixed random seed.
+              r  variable random seed.
+              u  non-deterministic behavior (may be faster with
+                 several threads).
+
+              Default behavior depends on compilation flags.
+
   -copt     Choose default ordering strategy according to one or
               several options among:
               b  enforce load balance as much as possible.
@@ -50,7 +61,7 @@ OPTIONS
 
   -V          Display program version and copyright.
 
-  -vverb    Set verbose mode to verb. It is a set of one of more
+  -vverb    Set verbose mode to verb. It is a set of one or more
               characters which can be:
               s  strategy information.
               t  timing information.
@@ -67,4 +78,4 @@ SEE ALSO
   Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

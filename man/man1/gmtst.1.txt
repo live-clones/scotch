@@ -21,7 +21,7 @@ DESCRIPTION
   input and written to standard output. Standard streams can also be
   explicitly represented by a dash '-'.
 
-  When the proper libraries have been included at compile time, gtst
+  When the proper libraries have been included at compile time, gmtst
   can directly handle compressed graphs, both as input and output. A
   stream is treated as compressed whenever its name is postfixed with
   a compressed file extension, such as in 'brol.grf.bz2' or '-.gz'. The
@@ -30,6 +30,9 @@ DESCRIPTION
 
 OPTIONS
   -h          Display some help.
+
+  -o          Consider it is a partitioning with overlap (from gpart).
+              The target architecture must then be a complete graph.
 
   -V          Display program version and copyright.
 
@@ -53,4 +56,4 @@ SEE ALSO
   Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

@@ -12,7 +12,12 @@ DESCRIPTION
   element in the mesh which comprises the two associated nodes.
 
 OPTIONS
+  -dnoconbr  Build a dual graph instead of a primal graph. Elements
+              are linked whenever they share at least noconbr nodes
+              (default value is 1).
+
   -h          Display some help.
+
   -V          Display program version and copyright.
 
 EXAMPLE
@@ -21,10 +26,10 @@ EXAMPLE
     $ gmk_msh brol.msh brol.grf
 
 SEE ALSO
-  dgmap (1), dgord(1), gbase(1), gmap(1), gord(1), gtst(1), mmk_m2(1),
+  dgmap(1), dgord(1), gbase(1), gmap(1), gord(1), gtst(1), mmk_m2(1),
   mord(1), mcv(1), mtst(1).
 
   Scotch user's manual.
 
 AUTHOR
-  Francois Pellegrini <francois.pellegrini@labri.fr>
+  Francois Pellegrini <francois.pellegrini@u-bordeaux.fr>

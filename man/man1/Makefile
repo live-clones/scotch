@@ -90,13 +90,13 @@ atst.1		:	atst.1.txt
 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t atst < $(<) > $(@)
 
 dgmap.1		:	dgmap.1.txt
-			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgmap -Bmpirun -Iopt -Ipnum -Ipwght -Istrat -Ival -Iverb < $(<) > $(@)
+			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgmap -Bmpirun -Iobj -Iopt -Ipnum -Ipwght -Istrat -Ival -Iverb < $(<) > $(@)
 
 dgord.1		:	dgord.1.txt
-			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgord -Bmpirun -Imfile -Ipnum -Istrat -Itfile -Iverb < $(<) > $(@)
+			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgord -Bmpirun -Imfile -Iopt -Ipnum -Istrat -Itfile -Iverb < $(<) > $(@)
 
 dgscat.1	:	dgscat.1.txt
-			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgscat '-B%r' -Bmpirun -Ipnum < $(<) > $(@)
+			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgscat '-B%r' -Bmpirun -Inbr -Inparts -Ipnum < $(<) > $(@)
 
 dgtst.1		:	dgtst.1.txt
 			$(TXT2MAN) -v "PT-Scotch user's manual" -s 1 -t dgtst '-B%r' -Bmpirun -Ipnum < $(<) > $(@)
@@ -105,13 +105,13 @@ gbase.1		:	gbase.1.txt
 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gbase < $(<) > $(@)
 
 gcv.1		:	gcv.1.txt
-			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gcv -Iifmt -Inum -Iofmt < $(<) > $(@)
+			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gcv -Ibase -Iifmt -Inum -Iofmt < $(<) > $(@)
 
 gdump.1		:	gdump.1.txt
-			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gdump -Iprefix -Isuffix -Ibase < $(<) > $(@)
+			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gdump -Iprefix -Isuffix < $(<) > $(@)
 
 gmap.1		:	gmap.1.txt
-			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmap -Bdeco -Idim -IdimX -IdimY -IdimZ -Ihgt -In0 -In1 -Inhgt-1 -Iopt -Ipwght -Istrat -Ival -Iverb -Iw0 -Iw1 -Iwdim-1 -Iwhgt-1 < $(<) > $(@)
+			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmap -Bdeco -Idim -IdimX -IdimY -IdimZ -Iffile -Ihgt -In0 -In1 -Inhgt-1 -Iobj -Iofile -Iopt -Ipwght -Istrat -Ival -Ivfile -Iverb -Iw0 -Iw1 -Iwdim-1 -Iwhgt-1 < $(<) > $(@)
 
 gmk_hy.1	:	gmk_hy.1.txt
 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmk_hy -B gmk_ -Icfile < $(<) > $(@)
@@ -120,13 +120,13 @@ gmk_m2.1	:	gmk_m2.1.txt
 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmk_m2 -B gmk_ -Icfile < $(<) > $(@)
 
 gmk_msh.1	:	gmk_msh.1.txt
-			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmk_msh -Igfile -Imfile < $(<) > $(@)
+			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmk_msh -Igfile -Imfile -Inoconbr < $(<) > $(@)
 
 gmtst.1		:	gmtst.1.txt
 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gmtst -Bcmplt -Inum < $(<) > $(@)
 
 gord.1		:	gord.1.txt
-			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gord -Imfile -Istrat -Itfile -Iverb < $(<) > $(@)
+			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gord -Imfile -Iopt -Istrat -Itfile -Iverb < $(<) > $(@)
 
 gotst.1		:	gotst.1.txt
 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t gotst < $(<) > $(@)
@@ -144,7 +144,7 @@ mmk_m2.1	:	mmk_m2.1.txt
 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t mmk_m2 -B mmk_ -Icfile < $(<) > $(@)
 
 mord.1		:	mord.1.txt
-			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t mord -Imfile -Istrat -Itfile -Iverb < $(<) > $(@)
+			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t mord -Imfile -Istrat -Iverb < $(<) > $(@)
 
 mtst.1		:	mtst.1.txt
 			$(TXT2MAN) -v "Scotch user's manual" -s 1 -t mtst < $(<) > $(@)
