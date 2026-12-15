@@ -572,7 +572,7 @@ foreach(mmk_msh m2_5_1 m2_5_4 m3_5_4_3)
   set_tests_properties(mord_${mmk_msh} PROPERTIES FIXTURES_REQUIRED MMK_MESHES)
 endforeach()
 
-add_test(NAME mord_ship001 COMMAND ${BASH} -c "'$<TARGET_FILE:mord>' ${dat}/ship001.msh | '$<TARGET_FILE:gotst>' ${CMAKE_CURRENT_BINARY_DIR}/ship001.grf")
+add_test(NAME mord_ship001 COMMAND ${BASH} -c "'$<TARGET_FILE:mord>' ${dat}/ship001.msh -t${CMAKE_CURRENT_BINARY_DIR}/ship001.tre | '$<TARGET_FILE:gotst>' ${CMAKE_CURRENT_BINARY_DIR}/ship001.grf")
 set_tests_properties(mord_ship001 PROPERTIES FIXTURES_REQUIRED GMK_GRAPHS)
 
 # check_prog_gmap
@@ -585,7 +585,7 @@ add_test(NAME gmap_small COMMAND $<TARGET_FILE:gmap> ${dat}/small1.grf ${tgt}/m1
 
 # check_prog_gord
 
-add_test(NAME gord_bump COMMAND $<TARGET_FILE:gord> ${dat}/bump.grf ${CMAKE_CURRENT_BINARY_DIR}/bump.ord -Cu -vt)
+add_test(NAME gord_bump COMMAND $<TARGET_FILE:gord> ${dat}/bump.grf ${CMAKE_CURRENT_BINARY_DIR}/bump.ord -t${CMAKE_CURRENT_BINARY_DIR}/bump.tre -Cu -vt)
 
 add_test(NAME gord_bump_b1 COMMAND ${BASH} -c "'$<TARGET_FILE:gord>' '${dat}/bump_b1.grf' '-On{sep=(/((vert)>(240))?(e{strat=g}|g|h);),ole=d{cmin=15,cmax=100000,frat=0},ose=g{pass=3}}' ${CMAKE_CURRENT_BINARY_DIR}/bump_b1.ord -Cr -vt")
 
