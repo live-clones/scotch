@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 13 mar 2015     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 27 oct 2026     **/
+/**                                 to   : 15 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -88,8 +88,11 @@ FILE * restrict const       stream)
   }
 #endif /* SCOTCH_DEBUG_ARCH1 */
 
+  subarchptr->archptr = NULL;                     /* Make sure archSubArchFree() will work on error */
+  subarchptr->termtab = NULL;
+
   if ((intLoad (stream, &termnbr) != 1) ||
-      (termnbr < 0)) {
+      (termnbr < 1)) {
     errorPrint ("archSubArchLoad: bad input (1)");
     return (1);
   }
@@ -114,12 +117,13 @@ fail:
     goto fail;
   }
 
+  archInit (orgarchptr);                          /* Prepare architecture to be freed in case of error */
   if (archLoad (orgarchptr, stream) != 0) {
     memFree (orgarchptr);
     goto fail;
   }
 
-  o = archSubArchBuild (subarchptr, orgarchptr, termnbr, termtab); /* Build sob-architecture from original architecture */
+  o = archSubArchBuild (subarchptr, orgarchptr, termnbr, termtab); /* Build sub-architecture from original architecture */
 
   memFree (termtab);
 
@@ -381,6 +385,7 @@ const Anum * const          vnumtab)              /*+ Ordered list of remaining 
   const char *            messptr;                /* Pointer to error message              */
 
   subarchptr->archptr = orgarchptr;               /* Make sure original architecture is freed in case of error */
+  subarchptr->termtab = NULL;                     /* Make sure archSubArchFree() will not crash on error       */
 
   if ((orgarchptr->clasptr->flagval & ARCHVAR) != 0) {
     errorPrint ("archSubArchBuild: variable-sized architectures not supported");
@@ -393,7 +398,7 @@ const Anum * const          vnumtab)              /*+ Ordered list of remaining 
 
   archDomFrst (orgarchptr, &orgdomndat);          /* Get number of terminal domains in original architecture */
   orgtermnbr = archDomSize (orgarchptr, &orgdomndat);
-  if ((vnumnbr < 0) || (vnumnbr > orgtermnbr)) {
+  if ((vnumnbr < 1) || (vnumnbr > orgtermnbr)) {
     errorPrint ("archSubArchBuild: invalid parameters");
     return (2);
   }
@@ -421,11 +426,6 @@ const Anum * const          vnumtab)              /*+ Ordered list of remaining 
 
   treetab ++;                                     /* TRICK: Hide first slot */
 
-  subarchptr->termnbr = vnumnbr;
-  subarchptr->termtab = termtab;
-  subarchptr->domnnbr = domnnbr;
-  subarchptr->domntab = domntab;
-
   for (orgtermnum = 0; orgtermnum < orgtermnbr; orgtermnum ++) { /* Initialize values for all vertices of original architecture */
     treetab[orgtermnum].domnsiz =
     treetab[orgtermnum].domnwgt = 0;
@@ -447,6 +447,7 @@ const Anum * const          vnumtab)              /*+ Ordered list of remaining 
       errorPrint (messptr);
 fail1:
       orgarchptr->clasptr->matchExit (&matcdat);  /* Free matching structure */
+fail2:
       memFree (treetab - 1);
       memFree (termtab);
       return  (2);
@@ -469,18 +470,22 @@ fail1:
 
   if (rootptr == NULL) {
     errorPrint ("archSubArchBuild: cannot create sub-architecture (1)");
-fail2:
-    memFree (treetab - 1);
-    return  (2);
+    goto fail2;                                   /* archSubArchBuild2() has freed all tree blocks but the first */
   }
   if (rootptr->domnsiz != vnumnbr) {
     errorPrint ("archSubArchBuild: internal error (2)");
-    goto fail2;
+fail3:
+    for (treetab --; treetab != NULL; treetab = treetmp) { /* Free all tree blocks  */
+      treetmp = treetab[0].sonstab[0];            /* Get pointer to next tree block */
+      memFree (treetab);
+    }
+    memFree (termtab);
+    return  (2);
   }
 
   if (archSubArchBuild3 (domntab, termtab, rootptr, 1, 0) != domnnbr) {
     errorPrint ("archSubArchBuild: cannot create sub-architecture (2)");
-    goto fail2;
+    goto fail3;
   }
   domntab[0].dfatidx = -1;                        /* Set index of root father as -1 */
 
@@ -488,6 +493,11 @@ fail2:
     treetmp = treetab[0].sonstab[0];              /* Get pointer to next tree block */
     memFree (treetab);
   }
+
+  subarchptr->termnbr = vnumnbr;                  /* Finalize sub-architecture */
+  subarchptr->termtab = termtab;
+  subarchptr->domnnbr = domnnbr;
+  subarchptr->domntab = domntab;
 
   return (0);
 }
