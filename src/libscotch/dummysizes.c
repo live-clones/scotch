@@ -1,4 +1,4 @@
-/* Copyright 2004,2007-2010,2012,2014,2018,2019,2021,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007-2010,2012,2014,2018,2019,2021,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -56,7 +56,7 @@
 /**                # Version 6.1  : from : 09 feb 2021     **/
 /**                                 to   : 22 jun 2021     **/
 /**                # Version 7.0  : from : 25 aug 2019     **/
-/**                                 to   : 13 aug 2025     **/
+/**                                 to   : 15 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -228,7 +228,7 @@ char *                      argv[])
   }
 
   for (i = 0; i < C_FILENBR; i ++) {              /* For all file names     */
-    if ((C_fileTab[i].nameptr[0] != '-') &&       /* If not standard stream */
+    if ((C_fileTab[i].nameptr[0] != '-') ||       /* If not standard stream */
         (C_fileTab[i].nameptr[1] != '\0')) {
       if ((C_fileTab[i].fileptr = fopen (C_fileTab[i].nameptr, ((C_fileTab[i].flagval & FILEMODE) == FILEMODER) ? "r" : "w")) == NULL) { /* Open the file */
           fprintf (stderr, "dummysizes: ERROR: main: cannot open file (%d)\n", i);
@@ -407,9 +407,9 @@ char *                      argv[])
 
 #ifdef SCOTCH_DEBUG_MAIN1
   for (i = 0; i < C_FILENBR; i ++) {              /* For all file names     */
-    if ((C_fileTab[i].name[0] != '-') ||          /* If not standard stream */
-        (C_fileTab[i].name[1] != '\0')) {
-      fclose (C_fileTab[i].pntr);                 /* Close the stream */
+    if ((C_fileTab[i].nameptr[0] != '-') ||       /* If not standard stream */
+        (C_fileTab[i].nameptr[1] != '\0')) {
+      fclose (C_fileTab[i].fileptr);              /* Close the stream */
     }
   }
 #endif /* SCOTCH_DEBUG_MAIN1 */
