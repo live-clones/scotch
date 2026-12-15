@@ -12,7 +12,7 @@
 \label{sec-file}
 
 User-manageable file formats are described in the \scotch user's
-guide. This section contains information that are relevant only to
+guide. This section contains information that is relevant only to
 developers and maintainers.
 
 For the sake of portability, readability, and reduction of storage space,
@@ -22,7 +22,7 @@ Although one may speak of ``lines'' when describing file formats,
 text-formatting characters such as newlines or tabulations are not
 mandatory, and are not taken into account when files are read.
 They are only used to provide better readability and understanding.
-Whenever numbers are used to label objects, and unless explicitely
+Whenever numbers are used to label objects, and unless explicitly
 stated, \textbf{numberings always start from zero}, not one.
 
 \subsection{Decomposition-defined architecture files}
@@ -42,7 +42,7 @@ The ``\texttt{deco 1}'' file format results from an $O(p^2)$
 preprocessing of the ``\texttt{deco 0}'' target architecture
 format. While the ``\texttt{deco 0}'' format contains a distance
 matrix between all pairs of terminal domains, which is consequently in
-in $\Theta(p^2/2)$, the ``\texttt{deco 1}'' format contains the
+$\Theta(p^2/2)$, the ``\texttt{deco 1}'' format contains the
 distance matrix between any pair of domains, whether they are terminal
 or not. Since there are roughly $2p$ non-terminal domains in a
 target architecture with $p$ terminal domains, because all domains

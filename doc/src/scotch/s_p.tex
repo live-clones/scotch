@@ -14,14 +14,14 @@
 The programs of the \scotch\ project belong to five distinct classes.
 \begin{itemize}
 \item
-Graph handling programs, the names of which begin in ``\texttt{g}'',
+Graph handling programs, the names of which begin with ``\texttt{g}'',
 that serve to build and test source graphs.
 \item
-Mesh handling programs, the names of which begin in ``\texttt{m}'',
+Mesh handling programs, the names of which begin with ``\texttt{m}'',
 that serve to build and test source meshes.
 \item
 Target architecture handling programs, the names of which begin
-in ``\texttt{a}'', that allow the user to build and test decomposition-defined
+with ``\texttt{a}'', that allow the user to build and test decomposition-defined
 target files, and especially to turn a source graph file into a target file.
 \item
 The mapping and ordering programs themselves.
@@ -85,7 +85,7 @@ compiled with the flag ``\texttt{-DSCOTCH\_\lbt PTHREAD}'' set.
 The behavior of the \libscotch\ and all the executables that rely on
 it (including the \scotch\ standalone programs themselves) can be
 modified dynamically by way of environment variables, which take
-precedence over the compilation flags with same purpose.
+precedence over the compilation flags with the same purpose.
 \begin{itemize}
 \item
 \texttt{SCOTCH\_PTHREAD\_NUMBER}: this environment variable sets the
@@ -112,7 +112,7 @@ in case only deterministic algorithms are used; when set to
 
 Starting from version {\sc 5.0.6}, \scotch\ allows users to provide
 and retrieve data in compressed form. Since this feature requires that
-the compression and decompression tasks run in the same time as data
+the compression and decompression tasks run at the same time as data
 is read or written, it can only be done on systems which support
 multi-threading (Posix threads) or multi-processing (by means of
 \texttt{fork} system calls).
@@ -138,8 +138,8 @@ When the compressed format allows it, several files can be provided on
 the same stream, and be uncompressed on the fly. For instance, the
 command ``\texttt{cat brol.grf.gz brol.xyz.gz | gout -.gz -.gz -Mn -
 brol.iv}'' concatenates the topology and geometry data of some graph
-\texttt{brol} and feed them as a single compressed stream to the standard
-input of program \texttt{gout}, hence the ''\texttt{-.gz}'' to indicate a
+\texttt{brol} and feeds them as a single compressed stream to the standard
+input of program \texttt{gout}, hence the ``\texttt{-.gz}'' to indicate a
 compressed standard stream.
 
 \subsection{Description}
@@ -212,7 +212,7 @@ Vertex $(l,m)$ of $\CCC(dim)$, with $0 \leq l < dim$ and $0 \leq m < 2^{dim}$,
 is linked to vertices $((l-1) \bmod dim, m)$, $((l+1) \bmod dim,m)$, and
 $(l, m \oplus 2^l)$, and is labeled $l\times 2^{dim} + m$. $\oplus$ denotes
 the bitwise exclusive-or binary operator, and $a \bmod b$ the integer
-remainder of the euclidian division of $a$ by $b$.
+remainder of the Euclidean division of $a$ by $b$.
 \\
 
 \noi
@@ -220,7 +220,7 @@ Program \texttt{amk\_fft2} outputs the target architecture file of a
 binary Fast-Fourier-Transform graph of dimension {\it dim}.
 Vertex $(l,m)$ of $\FFT(dim)$, with $0 \leq l \leq dim$ and
 $0 \leq m < 2^{dim}$, is linked to vertices
-$(l-1, m)$, $(l-1, m \bmod 2^{l-1})$, $(l+1, m)$, and $(l+1, m \oplus 2^l)$,
+$(l-1, m)$, $(l-1, m \oplus 2^{l-1})$, $(l+1, m)$, and $(l+1, m \oplus 2^l)$,
 if they exist, and is labeled $l\times 2^{dim} + m$.
 \\
 
@@ -257,7 +257,7 @@ possible (see Figure~\ref{fig-biparch}).
 \includegraphics[scale=0.25]{s_f_do1.ps}
 \hfill\ \\
 {\bf a.} Construction of a partition with $13$ vertices (in black)
-on a $8\times 8$ bidimensional mesh architecture.
+on an $8\times 8$ bidimensional mesh architecture.
 }\ \hfill\
 \parbox[t]{5.8cm}{
 \hfill
@@ -285,9 +285,9 @@ Nested dissection.
 Dimension-per-dimension one-way dissection. This is less efficient
 than nested dissection, and this feature exists only for benchmarking
 purposes.
+\end{itemize}
 \iteme[\texttt{-V}]
 Print the program version and copyright.
-\end{itemize}
 \end{itemize}
 \end{itemize}
 
@@ -389,10 +389,10 @@ The program \texttt{gcv} is the source graph converter. It takes on input a grap
 file of the format specified with the \texttt{-i} option, and outputs its
 equivalent in the format specified with the \texttt{-o} option, along with its
 associated geometry file whenever geometry data is available.
-At the time being, it accepts four input formats: the Matrix Market
+For the time being, it accepts four input formats: the Matrix Market
 format~\cite{bopore96}, the Harwell-Boeing collection
 format~\cite{dugrle92}, the \textsc{Chaco}/\metis\ graph
-format~\cite{hele93c}, and the \scotch\ format.  Three output format
+format~\cite{hele93c}, and the \scotch\ format.  Three output formats
 are available: the Matrix Market format, the {\sc Chaco}/\metis\ graph
 format and the \scotch\ source graph and geometry data format.
 \progopt
@@ -458,7 +458,7 @@ communication cost function $f_C$ is minimized.
 
 The program \texttt{gpart} is the graph partitioner. It uses a
 partitioning strategy to split a source graph into the prescribed
-number of parts, using vertex or edge separators, depending whether
+number of parts, using vertex or edge separators, depending on whether
 the \texttt{-o} option is set or not.
 
 The implemented mapping methods mainly derive from graph theory.  In
@@ -527,7 +527,7 @@ single-threaded context.
 \iteme[\texttt{r}]
 Use a variable random seed for each run. Opposite of '\texttt{f}'.
 \iteme[\texttt{u}]
-Allow for undeterministic behavior across multiple runs. May result in
+Allow for non-deterministic behavior across multiple runs. May result in
 faster execution in a multi-threaded context. Opposite of '\texttt{d}'.
 \end{itemize}
 \iteme[\texttt{-c}{\it flags}]
@@ -551,6 +551,12 @@ This option can be used in conjunction with option \texttt{-b}, but is
 incompatible with option \texttt{-m}.
 The resulting strategy string can be displayed by means
 of the \texttt{-vs} option.
+\iteme[\texttt{-f}{\it input\_fixed\_vertex\_file}]
+Read from {\it input\_fixed\_vertex\_file\/} the list of fixed
+vertices. This file has the structure of a mapping file: it associates
+with every fixed vertex the index of the part, or of the terminal
+domain, to which it is assigned. This option is incompatible with
+option \texttt{-o}.
 \iteme[\texttt{-h}]
 Display the program synopsis.
 \iteme[\texttt{-m}{\it strat\/}]
@@ -566,7 +572,8 @@ This option is incompatible with options \texttt{-b} and
 Compute vertex-based partitions rather than static mappings or
 edge-based partitions. This option is only valid for \texttt{gpart}, or
 when \texttt{gmap} is called with a target architecture which is an
-unweighted complete graph.
+unweighted complete graph. It is incompatible with options
+\texttt{-f}, \texttt{-q} and \texttt{-ro}.
 \iteme[\texttt{-q}] (for \texttt{gpart})
 \iteme[\texttt{-q}{\it pwght}] (for \texttt{gmap})
 Perform clustering instead of partitioning or mapping. Clustering is
@@ -575,6 +582,18 @@ recursive bipartitioning until the size of the parts is smaller than
 some threshold value. For \texttt{gpart}, this value replaces the desired
 number of parts as the first argument passed to the program. For
 \texttt{gmap}, the threshold must be given just after the \texttt{-q} option.
+\iteme[\texttt{-ro}{\it input\_old\_mapping\_file}]
+Perform remapping (or repartitioning) rather than mapping, starting
+from the old mapping read from {\it input\_old\_mapping\_file}.
+This option is incompatible with option \texttt{-o}.
+\iteme[\texttt{-rr}{\it rat}]
+Set the edge migration ratio to \textit{rat}, which must be a
+strictly positive value. Set to $1$ by default. This option requires
+option \texttt{-ro}.
+\iteme[\texttt{-rv}{\it input\_migration\_cost\_file}]
+Read from {\it input\_migration\_cost\_file\/} the migration costs of
+the vertices, in the form of a mapping file which associates a cost
+with every vertex. This option requires option \texttt{-ro}.
 \iteme[\texttt{-s}{\it obj}]
 Mask source edge and vertex weights. This option allows the user to
 ``unweight'' weighted source graphs by removing weights from edges and
@@ -594,7 +613,7 @@ switches. For a detailed description of the data displayed, please
 refer to the manual page of \texttt{gmtst} below.
 \begin{itemize}
 \iteme[\texttt{m}]
-Mapping or partitioning information, depending whether the \texttt{-o}
+Mapping or partitioning information, depending on whether the \texttt{-o}
 option has been set or not.
 \iteme[\texttt{s}]
 Strategy information. This parameter displays the mapping
@@ -602,8 +621,6 @@ strategy which will be used by \texttt{gmap} or \texttt{gpart}.
 \iteme[\texttt{t}]
 Timing information.
 \end{itemize}
-\iteme[\texttt{-V}]
-Print the program version and copyright.
 \end{itemize}
 \end{itemize}
 
@@ -621,7 +638,7 @@ Print the program version and copyright.
 
 \progdes
 The \texttt{gmk\_}* programs make source graphs.
-Each of them is devoted to a specific topology, for which it builds target
+Each of them is devoted to a specific topology, for which it builds source
 graphs of any dimension.
 \\
 The \texttt{gmk\_}* programs are mainly used in conjunction with \texttt{amk\_grf}.
@@ -652,7 +669,7 @@ Program \texttt{gmk\_m3} outputs the source file of a tridimensional grid
 with {\it dimZ} layers of {\it dimY\/} rows by {\it dimX\/}
 columns. If the \texttt{-t} option is set, tori are built instead of
 grids. The vertex of coordinates $(\mbox{\it posX},\mbox{\it
-posY\/})$ is labeled $(\mbox{\it posZ} \times \mbox{\it dimY} +
+posY},\mbox{\it posZ\/})$ is labeled $(\mbox{\it posZ} \times \mbox{\it dimY} +
 \mbox{\it posY}) \times \mbox{\it dimX} + \mbox{\it posX}$.
 \\
 
@@ -666,7 +683,7 @@ the decimal value of their binary representation.
 \iteme[\texttt{-b}{\it base\_value}]
 Set the base value of the produced graph.
 \iteme[\texttt{-e}]
-Build a 8-neighbor grid rather than a 4-neighbor grid (for
+Build an 8-neighbor grid rather than a 4-neighbor grid (for
 \texttt{gmk\_m2}), or build a 26-neighbor grid rather than a
 6-neighbor grid (for \texttt{gmk\_m3}).
 \iteme[\texttt{-g}{\it output\_geometry\_file}]
@@ -699,10 +716,17 @@ is oriented downwards.
 The \texttt{gmk\_msh} program builds a graph file from a mesh file. All
 of the nodes of the mesh are turned into graph vertices, and edges
 are created between all pairs of vertices that share an element (that
-is, elements are turned into cliques).
+is, elements are turned into cliques). When option \texttt{-d} is set,
+the dual graph is built instead: all of the elements of the mesh are
+turned into graph vertices, and edges are created between all pairs of
+elements that share at least a given number of nodes.
 
 \progopt
 \begin{itemize}
+\iteme[\texttt{-d}{\it num}]
+Build a dual graph rather than a primal graph, in which two elements
+are linked whenever they have at least \textit{num} nodes in
+common. When \textit{num} is not provided, it is set to $1$.
 \iteme[\texttt{-h}]
 Display the program synopsis.
 \iteme[\texttt{-V}]
@@ -747,7 +771,7 @@ have the same weight.
 The remaining lines form a distance histogram, which shows the amount of
 communication load that involves processors located at increasing distances.
 
-\texttt{gmtst} allows the testing of cross-architecture mappings. By inputing it
+\texttt{gmtst} allows the testing of cross-architecture mappings. By inputting it
 a target architecture different from the one that has been used to compute the
 mapping, but with compatible vertex labels, one can see what the mapping
 would yield on this new target architecture.
@@ -756,6 +780,11 @@ would yield on this new target architecture.
 \begin{itemize}
 \iteme[\texttt{-h}]
 Display the program synopsis.
+\iteme[\texttt{-o}]
+Consider the mapping file as a vertex-based partition, such as the
+ones produced by option \texttt{-o} of \texttt{gpart}, and display
+statistics on partitions with overlap. This option is only valid when
+the target architecture is an unweighted complete graph.
 \iteme[\texttt{-V}]
 Print the program version and copyright.
 \end{itemize}
@@ -820,7 +849,7 @@ single-threaded context.
 \iteme[\texttt{r}]
 Use a variable random seed for each run. Opposite of '\texttt{f}'.
 \iteme[\texttt{u}]
-Allow for undeterministic behavior across multiple runs. May result in
+Allow for non-deterministic behavior across multiple runs. May result in
 faster execution in a multi-threaded context. Opposite of '\texttt{d}'.
 \end{itemize}
 \iteme[\texttt{-c}{\it flags}]
@@ -938,7 +967,7 @@ Print the program version and copyright.
 The \texttt{gout} program is the graph, matrix, and mapping viewer program. It
 takes on input a source graph, its geometry file, and optionally a mapping
 result file, and produces a file suitable for display.
-At the time being, \texttt{gout} can generate plain and encapsulated PostScript
+For the time being, \texttt{gout} can generate plain and encapsulated PostScript
 files for the display of adjacency matrix patterns and the
 display of planar graphs (although tridimensional objects
 can be displayed by means of isometric projection, the display of
@@ -985,7 +1014,7 @@ can be restricted to a subgraph of the original graph.
 \hfill\ \\
 {\bf c.} Mapping result displayed on another subgraph of $\MD(4,4)$.
 }\hfill\
-\caption{PostScript diplay of a single mapping file with different
+\caption{PostScript display of a single mapping file with different
          subgraphs of the same source graph. Vertices covered with disks
          of the same color are mapped onto the same processor.}
 \label{fig-out-ps}
@@ -1009,6 +1038,9 @@ file argument count is correct. In this case, use the ``\texttt{-}''
 parameter to take standard input as a dummy geometry input stream.  In
 practice, the \texttt{-om} and \texttt{-gn} options always imply the
 \texttt{-mn} option.
+\iteme[\texttt{p}]
+For tridimensional geometry only, permute the Y and Z dimensions of
+geometry data.
 \iteme[\texttt{r}]
 For bidimensional geometry only, rotate geometry data by $90$ degrees,
 counter-clockwise.
@@ -1177,7 +1209,7 @@ The program \texttt{mcv} is the source mesh converter. It takes on input a mesh
 file of the format specified with the \texttt{-i} option, and outputs its
 equivalent in the format specified with the \texttt{-o} option, along with its
 associated geometry file whenever geometrical data is available.
-At the time being, it only accepts one external input format: the
+For the time being, it only accepts one external input format: the
 Harwell-Boeing format~\cite{dugrle92}, for square elemental matrices only.
 The only output format to date is the \scotch\ source mesh and
 geometry data format.
@@ -1200,10 +1232,10 @@ from $0$, indicates which mesh of the file is considered for conversion.
 \scotch\ source mesh format.
 \end{itemize}
 \iteme[\texttt{-o}{\it format}]
-Specify the output graph format. The available output formats are listed below.
+Specify the output mesh format. The available output formats are listed below.
 \begin{itemize}
 \iteme[\texttt{s}]
-\scotch\ source graph format.
+\scotch\ source mesh format.
 \end{itemize}
 \iteme[\texttt{-V}]
 Print the program version and copyright.
@@ -1242,8 +1274,7 @@ with $\mbox{{\it dimX\/}} \times \mbox{{\it dimY\/}} \times
 \progopt
 \begin{itemize}
 \iteme[\texttt{-g}{\it output\_geometry\_file}]
-Output mesh geometry to file {\it output\_geometry\_file}
-(for \texttt{mmk\_m2} only).
+Output mesh geometry to file {\it output\_geometry\_file}.
 As for all other file names, ``\texttt{-}''
 may be used to indicate standard output.
 \iteme[\texttt{-h}]

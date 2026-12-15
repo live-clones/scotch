@@ -47,7 +47,7 @@ in the \libscotch\ distribution.
 
 A \metis\ compatibility library, called {\tt lib\lbo scotch\lbo metis.a},
 is also available. It allows users who were previously using
-\metis\ in their software to take advantage of the efficieny of
+\metis\ in their software to take advantage of the efficiency of
 \scotch\ without having to modify their code. The
 services provided by this library are described in
 Section~\ref{sec-lib-metis}.
@@ -124,7 +124,7 @@ necessary.
 
 For routines which read or write data using a {\tt FILE~*} stream
 in C, the Fortran counterpart uses an {\tt INTEGER} parameter which
-is the numer of the Unix file descriptor corresponding to the logical
+is the number of the Unix file descriptor corresponding to the logical
 unit from which to read or write. In most Unix implementations of
 Fortran, standard descriptors 0 for standard input (logical unit 5),
 1 for standard output (logical unit 6) and 2 for standard error are
@@ -559,7 +559,7 @@ and vertex base values have been updated accordingly. Node adjacency
 lists that could not fit in place have been added at the end of the edge
 array, and some of the freed space has been re-used for new adjacency
 lists. Element adjacency lists do not require moving in this case, as
-all of the elements have the name number of nodes.}
+all of the elements have the same number of nodes.}
 \label{fig-lib-mesh-three}
 \end{figure}
 
@@ -579,7 +579,7 @@ $2$, or $3$.
 Array of coordinates. This is an array of double precision values
 organized as an array of $(x)$, or $(x,y)$, or $(x,y,z)$ tuples,
 according to $\mathtt{dimnnbr}$. Coordinates that are not used
-(e.g. the $z$ coordinates for a bidimentional object) are not
+(e.g. the $z$ coordinates for a bidimensional object) are not
 allocated. Therefore, the $x$ coordinate of some graph vertex $i$ is
 located at $\mathtt{geomtab}\mbox{\tt [}(i - \mathtt{baseval}) *
 \mathtt{dimnnbr}  + \mathtt{baseval}\mbox{\tt ]}$, its $y$ coordinate
@@ -633,8 +633,8 @@ Number of column blocks (that is, supervariables) in the block ordering.
 Array of ranges for the column blocks. Column block $c$, with
 $\mathtt{baseval} \leq c < (\mathtt{cblknbr} + \mathtt{baseval})$,
 contains columns with indices ranging from
-$\mathtt{rangtab}\mbox{\tt [}\mathit{i}\mbox{\tt ]}$ to
-$\mathtt{rangtab}\mbox{\tt [}\mathit{i} + 1\mbox{\tt ]}$, exclusive,
+$\mathtt{rangtab}\mbox{\tt [}\mathit{c}\mbox{\tt ]}$ to
+$\mathtt{rangtab}\mbox{\tt [}\mathit{c} + 1\mbox{\tt ]}$, exclusive,
 in the reordered matrix. Indices in $\mathtt{rangtab}$ are
 based. Therefore,
 $\mathtt{rangtab}\mbox{\tt [}\mathtt{baseval}\mbox{\tt ]}$ is always
@@ -664,7 +664,7 @@ a complete example.
 \centering\includegraphics[scale=0.47]{s_f_orb.eps}
 \caption{Arrays resulting from the ordering by complete nested
 dissection of a 4 by 3 grid based from $1$. Leftmost grid is the
-original grid, and righmost grid is the reordered grid, with
+original grid, and rightmost grid is the reordered grid, with
 separators shown and column block indices written in bold.}
 % using strategy  n{sep=hf{bal=0},ole=s,ose=s}
 \label{fig-lib-ord-block}
@@ -764,7 +764,7 @@ Order nested dissection separators as cheaply as possible.
 \subsubsection{Mapping strategy strings}
 \label{sec-lib-format-strat-map}
 
-At the time being, mapping methods only apply to graphs, as there is
+For the time being, mapping methods only apply to graphs, as there is
 not yet a mesh mapping tool in the \scotch\ package.
 
 Mapping strategies are made of methods, with optional parameters enclosed
@@ -875,7 +875,7 @@ Set the strategy that is used to compute the mapping of the
 coarsest graph, at the lowest level of the coarsening process.
 \iteme[{\tt rat=}{\it rat}]
 Set the threshold maximum coarsening ratio over which graphs are no longer
-coarsened. The ratio of any given coarsening cannot be less that $0.5$
+coarsened. The ratio of any given coarsening cannot be less than $0.5$
 (case of a perfect matching), and cannot be greater than $1.0$.
 Coarsening stops when either the coarsening ratio is above the maximum
 coarsening ratio, or the graph has fewer vertices than the minimum number of
@@ -1145,7 +1145,7 @@ Set the strategy that is used to compute the partition of the
 coarsest graph, at the lowest level of the coarsening process.
 \iteme[{\tt rat=}{\it rat}]
 Set the threshold maximum coarsening ratio over which graphs are no longer
-coarsened. The ratio of any given coarsening cannot be less that $0.5$
+coarsened. The ratio of any given coarsening cannot be less than $0.5$
 (case of a perfect matching), and cannot be greater than $1.0$.
 Coarsening stops when either the coarsening ratio is above the maximum
 coarsening ratio, or the graph has fewer vertices than the minimum number of
@@ -1181,11 +1181,11 @@ is accounted for several times, in each of the parts it separates.
 Vertex partitioning strategies are made of methods, with optional
 parameters enclosed between curly braces, and separated by commas, in
 the form of {\it method\/}{[{\tt \{}{\it parameters\/}{\tt \}}]}\enspace.
-The currently available mapping methods are the following.
+The currently available partitioning methods are the following.
 
 \begin{itemize}
 \iteme[{\tt e}]
-K-way edge partitioning method. The parameters of the Fiduccia-Mattheyses method
+K-way edge partitioning method. The parameters of the k-way edge partitioning method
 are listed below.
 \begin{itemize}
 \iteme[{\tt strat=}{\it strat}]
@@ -1225,7 +1225,7 @@ Greedy-graph-growing method. This is a $k$-way version of the
 original algorithm, in which parts are grown one after the
 other. Consequently, depending on graph topology, this method is
 likely to yield disconnected parts, with higher probability as the
-number of part increases. This method has only one parameter.
+number of parts increases. This method has only one parameter.
 \begin{itemize}
 \iteme[{\tt pass=}{\it nbr}]
 Set the number of runs performed by the algorithm.
@@ -1244,7 +1244,7 @@ Set the strategy that is used to compute the partition of the
 coarsest graph, at the lowest level of the coarsening process.
 \iteme[{\tt rat=}{\it rat}]
 Set the threshold maximum coarsening ratio over which graphs are no longer
-coarsened. The ratio of any given coarsening cannot be less that $0.5$
+coarsened. The ratio of any given coarsening cannot be less than $0.5$
 (case of a perfect matching), and cannot be greater than $1.0$.
 Coarsening stops when either the coarsening ratio is above the maximum
 coarsening ratio, or the graph has fewer vertices than the minimum number of
@@ -1345,7 +1345,7 @@ The parameters of the blocking method are described below.
 Set the minimum span of the resulting sub-blocks, in terms of column
 weights. When the graph has no vertex weights (that is, all columns
 have weight $1$), \texttt{cmin} represents the minimum number of
-colums to be included within each sub-block.
+columns to be included within each sub-block.
 For unweighted graphs, blocks larger than twice this minimum weight
 are cut into sub-blocks of equal sizes (within one), having a number
 of columns comprised between {\it wght} and $2${\it wght}. For
@@ -1396,7 +1396,7 @@ constraint.
 Maximum weight over which a column block will not amalgamate one of
 its descendents in the elimination tree. This parameter is mainly
 designed to provide an upper bound for block size in the context of
-BLAS3 computations~; else, a huge value should be provided.
+BLAS3 computations; else, a huge value should be provided.
 \iteme[{\tt frat=}{\it rat}]
 Fill-in ratio over which some column block will not amalgamate
 one of its descendents in the elimination tree. Typical values
@@ -1416,7 +1416,7 @@ constraint.
 Maximum weight over which a column block will not amalgamate one of
 its descendents in the elimination tree. This parameter is mainly
 designed to provide an upper bound for block size in the context of
-BLAS3 computations~; else, a huge value should be provided.
+BLAS3 computations; else, a huge value should be provided.
 \iteme[{\tt frat=}{\it rat}]
 Fill-in ratio over which some column block will not amalgamate
 one of its descendents in the elimination tree. Typical values
@@ -1457,7 +1457,7 @@ Ordering strategy to apply to each of the connected components.
 \iteme[{\tt s}]
 Simple method. Vertices are ordered in their natural order. This
 method is fast, and should be used to order separators if the number
-of extra-diagonal blocks is not relevant~; else, the {\tt g} method
+of extra-diagonal blocks is not relevant; else, the {\tt g} method
 should be preferred.
 \iteme[{\tt v}]
 Mesh-to-graph method. Available only for mesh ordering strategies.
@@ -1580,7 +1580,7 @@ This method builds vertex separators from edge separators, by the
 method proposed by Pothen and Fang~\cite{pofa90}, which uses a variant
 of the Hopcroft and Karp algorithm due to Duff~\cite{duff81}. This
 method is expensive and most often yields poorer results than direct
-vertex-oriented methods such as the vertex vertex Greedy-graph-growing
+vertex-oriented methods such as the vertex Greedy-graph-growing
 and the vertex Fiduccia-Mattheyses algorithms. The parameters of the
 edge-separation method are listed below.
 \begin{itemize}
@@ -1651,7 +1651,7 @@ coarsest graph or mesh, at the lowest level of the coarsening process.
 \iteme[{\tt rat=}{\it rat}]
 Set the threshold maximum coarsening ratio over which graphs or meshes
 are no longer coarsened. The ratio of any given coarsening cannot be
-less that $0.5$ (case of a perfect matching), and cannot be greater
+less than $0.5$ (case of a perfect matching), and cannot be greater
 than $1.0$. Coarsening stops when either the coarsening ratio is
 above the maximum coarsening ratio, or the graph or mesh has fewer
 node vertices than the minimum number of vertices allowed.
@@ -1802,7 +1802,7 @@ scotchfarchload ( & doubleprecision (*) & archdat, \\
 
 The {\tt SCOTCH\_archLoad} routine fills the {\tt
 SCOTCH\_\lbt Arch} structure pointed to by {\tt archptr} with the
-source graph description available from stream {\tt stream} in the
+target architecture description available from stream {\tt stream} in the
 \scotch\ target architecture format (see
 Section~\ref{sec-file-target}).
 
@@ -1879,7 +1879,7 @@ with the logical unit of the architecture file.
 
 \progret
 
-{\tt SCOTCH\_archSave} returns $0$ if the graph structure has been
+{\tt SCOTCH\_archSave} returns $0$ if the architecture structure has been
 successfully written to {\tt stream}, and $1$ else.
 \end{itemize}
 
@@ -1983,7 +1983,7 @@ architecture computed by applying the graph bipartitioning strategy
 pointed to by {\tt straptr} to the architecture graph pointed to by
 {\tt grafptr}.
 
-When {\tt listptr} is not {\tt NULL} and {\tt listnbr} is greater than
+When {\tt listtab} is not {\tt NULL} and {\tt listnbr} is greater than
 zero, the decomposition-defined architecture is restricted to the
 {\tt listnbr} vertices whose indices are given in the array pointed to
 by {\tt listtab}, from {\tt listtab\lbt [0]} to {\tt listtab\lbt
@@ -1995,14 +1995,14 @@ $0$, and from $1$ to $\mathtt{vertnbr}$ if the graph base is $1$.
 Graph bipartitioning strategies are declared by means of the
 {\tt SCOTCH\_\lbt strat\lbt Graph\lbt Bipart} function, described in
 page~\pageref{sec-lib-strat-graph-bipart}. The syntax of bipartitioning
-strategy strings is defined in section~\ref{sec-lib-format-strat-map},
-page~\pageref{sec-lib-format-strat-map}.
+strategy strings is defined in section~\ref{sec-lib-format-strat-bipart},
+page~\pageref{sec-lib-format-strat-bipart}.
 Additional information may be obtained from the manual page of
 {\tt amk\_\lbt grf}, the stand-alone executable that builds
 decomposition-defined target architecture files from source graph
 files, available at page~\pageref{sec-prog-amkgrf}.
 
-At the time being, {\tt SCOTCH\_arch\lbt Build} is equivalent to {\tt
+For the time being, {\tt SCOTCH\_arch\lbt Build} is equivalent to {\tt
 SCOTCH\_\lbt arch\lbt Build0}. In future releases, it is planned that
 {\tt SCOTCH\_\lbt arch\lbt Build} will either behave as
 {\tt SCOTCH\_\lbt arch\lbt Build0} or {\tt SCOTCH\_\lbt arch\lbt
@@ -2047,7 +2047,7 @@ decomposition is performed by means of graph coarsening,
 unlike {\tt SCOTCH\_\lbt arch\lbt Build}, no bipartitioning strategy
 has to be provided.
 
-When {\tt listptr} is not {\tt NULL} and {\tt listnbr} is greater than
+When {\tt listtab} is not {\tt NULL} and {\tt listnbr} is greater than
 zero, the decomposition-defined architecture is restricted to the
 {\tt listnbr} vertices whose indices are given in the array pointed to
 by {\tt listtab}, from {\tt listtab\lbt [0]} to {\tt listtab\lbt
@@ -2063,7 +2063,7 @@ files, available at page~\pageref{sec-prog-amkgrf}.
 
 \progret
 
-{\tt SCOTCH\_archBuild} returns $0$ if the decomposition-defined
+{\tt SCOTCH\_archBuild2} returns $0$ if the decomposition-defined
 architecture has been successfully computed, and $1$ else.
 \end{itemize}
 
@@ -2111,7 +2111,7 @@ int SCOTCH\_archCmpltw ( & SCOTCH\_Arch *    & archptr, \\
 \end{tabular}}
 
 {\tt\begin{tabular}{l@{}ll}
-scotchfarchcmplt ( & doubleprecision (*)   & archdat, \\
+scotchfarchcmpltw ( & doubleprecision (*)   & archdat, \\
                    & integer*{\it num}     & vertnbr, \\
                    & integer*{\it num} (*) & velotab, \\
                    & integer               & ierr)
@@ -2193,7 +2193,7 @@ labeled, tree-shaped, hierarchical graph architecture with
 $\sum_{i=0}^{\mathtt{levlnbr}-1}\mathtt{sizetab}\mbox{\tt [}i\mbox{\tt ]}$
 processors. Level $0$ is the root of the tree. For each level $i$,
 with $0 \leq i < \mathtt{levlnbr}$, $\mathtt{sizetab}\mbox{\tt [}i\mbox{\tt
-]}$ is the number of childs at level $(i+1)$ of each node at level $i$,
+]}$ is the number of children at level $(i+1)$ of each node at level $i$,
 and {\tt linktab[}$i${\tt ]} is the cost of communication between
 processors the first common ancestor of which belongs to this
 level. See Section~\ref{sec-file-target-algo},
@@ -2329,7 +2329,7 @@ scotchfarchsub ( & doubleprecision (*) & subarchdat, \\
 The \texttt{SCOTCH\_archSub} routine fills the
 \texttt{SCOTCH\_\lbt Arch} structure pointed to by \texttt{subarchptr}
 with the description of a subset of the \texttt{orgarchptr}
-architecture, restricted to \texttt{vertnbr} processors which are
+architecture, restricted to \texttt{vnumnbr} processors which are
 listed in the \texttt{vnumtab} array. The order in which the
 processor indices in the original architecture are stored in the
 \texttt{vnumtab} array defines the rank of these processors in the
@@ -2373,7 +2373,7 @@ tree-shaped, hierarchical graph architecture with
 $\sum_{i=0}^{\mathtt{levlnbr}-1}\mathtt{sizetab}{\tt [}i{\tt ]}$
 processors. Level $0$ is the root of the tree. For each level $i$,
 with $0 \leq i < \mathtt{levlnbr}$, {\tt sizetab[}$i${\tt
-]} is the number of childs at level $(i+1)$ of each node at level $i$,
+]} is the number of children at level $(i+1)$ of each node at level $i$,
 and {\tt linktab[}$i${\tt ]} is the cost of communication between
 processors the first common ancestor of which belongs to this
 level. See Section~\ref{sec-file-target-algo},
@@ -2480,7 +2480,7 @@ of dimensions is defined at compile-time.
 \progret
 
 \texttt{SCOTCH\_archTorusX} returns $0$ if the
-\texttt{dimnnbr}-dimension mesh target architecture has been
+\texttt{dimnnbr}-dimension torus target architecture has been
 successfully built, and $1$ else.
 \end{itemize}
 
@@ -2553,7 +2553,7 @@ respect to the variable-sized complete graph architecture is that the
 cost of previously cut edges increases with the dimension of the
 hypercube. Hence, when some vertices whose edges have been cut
 previously, are placed in some part, their cut neighbors will tend to
-be put in a same part as well, on the other branch of the recursive
+be put in the same part as well, on the other branch of the recursive
 bipartitioning tree, therefore increasing cluster locality.
 
 \progret
@@ -2612,7 +2612,7 @@ scotchfarchdombipart ( & doubleprecision (*) & archdat, \\
 The {\tt SCOTCH\_archDomBipart} function tries to split the domain
 referred to by {\tt domnptr} into two disjoint subdomains referred to
 by {\tt dom0ptr} and {\tt dom1ptr}, in the target architecture
-referred to {\tt archptr}.
+referred to by {\tt archptr}.
 
 \progret
 
@@ -2641,7 +2641,7 @@ scotchfarchdomfrst ( & doubleprecision (*) & archdat, \\
 
 The {\tt SCOTCH\_archDomFrst} function initializes the domain
 structure referred to by {\tt domnptr} with the biggest domain
-of the target architecture referred to {\tt archptr}, that is, the
+of the target architecture referred to by {\tt archptr}, that is, the
 domain that contains all terminal domains.
 
 \progret
@@ -2725,7 +2725,7 @@ scotchfarchdomterm ( & doubleprecision (*) & archdat, \\
 The {\tt SCOTCH\_archDomTerm} function initializes the domain
 structure referred to by {\tt domnptr} to correspond to the
 terminal domain of index {\tt domnnum} in the target architecture
-referred to {\tt archptr}.
+referred to by {\tt archptr}.
 
 Applying the {\tt arch\lbt Dom\lbt Num} function to this domain
 yields back {\tt domnnum}.
@@ -2780,7 +2780,7 @@ SCOTCH\_Num SCOTCH\_archDomDist ( & SCOTCH\_Arch *          & archptr, \\
 \end{tabular}}
 
 {\tt\begin{tabular}{l@{}ll}
-scotchfarchdomwght ( & doubleprecision (*) & archdat, \\
+scotchfarchdomdist ( & doubleprecision (*) & archdat, \\
                      & doubleprecision (*) & dom0dat, \\
                      & doubleprecision (*) & dom1dat, \\
                      & integer*{\it num}   & distval)
@@ -2887,7 +2887,7 @@ according to the given base value, and returns the old base value.
 This routine is a helper for applications that do not handle base
 values properly.
 
-In Fortan, the old base value is returned in the third parameter of
+In Fortran, the old base value is returned in the third parameter of
 the function call.
 
 \progret
@@ -2965,7 +2965,7 @@ SCOTCH\_\lbt Graph} structure. Therefore, great care should be taken
 not to modify the contents of the arrays passed to {\tt SCOTCH\_\lbt
 graph\lbo Build} as long as the graph structure is in use. Every
 update of the arrays should be preceded by a call to {\tt SCOTCH\_\lbt
-graph\lbo Free}, to free internal graph structures, and eventually
+graph\lbo Free}, to free internal graph structures, and possibly
 followed by a new call to {\tt SCOTCH\_\lbt graph\lbo Build} to
 re-build these internal structures so as to be able to use the new
 graph.
@@ -3001,7 +3001,7 @@ scotchfgraphcheck ( & doubleprecision (*) & grafdat, \\
 The {\tt SCOTCH\_graphCheck} routine checks the consistency of the
 given {\tt SCOTCH\_\lbt Graph} structure. It can be used in client
 applications to determine if a graph that has been created from
-used-generated data by means of the {\tt SCOTCH\_\lbt graph\lbt Build}
+user-generated data by means of the {\tt SCOTCH\_\lbt graph\lbt Build}
 routine is consistent, prior to calling any other routines of the
 \libscotch\ library.
 
@@ -3228,8 +3228,8 @@ int SCOTCH\_graphColor ( & const SCOTCH\_Graph * & grafptr, \\
 {\tt\begin{tabular}{l@{}ll}
 scotchfgraphcolor ( & doubleprecision (*)   & grafdat, \\
                     & integer*{\it num} (*) & colotab, \\
-                    & integer{\it num}      & colonbr, \\
-                    & integer{\it num}      & flagval, \\
+                    & integer*{\it num}    & colonbr, \\
+                    & integer*{\it num}    & flagval, \\
                     & integer               & ierr)
 
 \end{tabular}}
@@ -3250,7 +3250,7 @@ Like for partition arrays, color values are \textit{not} based: color
 values range from $0$ to $(\mathtt{colonbr} - 1)$.
 
 The flag value {\tt flagval} is currently not used. It may be used in
-the future to select a coloring method. At the time being, a value of
+the future to select a coloring method. For the time being, a value of
 $0$ should be provided.
 
 \progret
@@ -3360,7 +3360,7 @@ SCOTCH\_Num SCOTCH\_graphDiamPV ( & const SCOTCH\_Graph * & grafptr)
 
 {\tt\begin{tabular}{l@{}ll}
 scotchfgraphdiampv ( & doubleprecision (*) & grafdat, \\
-                     & integer{\it num}    & diamval)
+                     & integer*{\it num}  & diamval)
 
 \end{tabular}}
 
@@ -3479,7 +3479,7 @@ int SCOTCH\_graphInduceList ( & const SCOTCH\_Graph * & orggrafptr, \\
 {\tt\begin{tabular}{l@{}ll}
 scotchfgraphinducelist ( & doubleprecision (*)   & orggrafdat, \\
                          & integer*{\it num}     & vnumnbr,    \\
-                         & integer{\it num} (*)  & vnumtab,    \\
+                         & integer*{\it num} (*) & vnumtab,    \\
                          & doubleprecision (*)   & indgrafdat, \\
                          & integer               & ierr)
 
@@ -3844,7 +3844,7 @@ some ratio, etc. If graph mapping is performed using a variable-sized
 architecture and a classical mapping strategy, recursive
 bipartitioning will halt only when the load imbalance criterion allows
 for one of the bipartitioned parts to be empty (that is, most often,
-parts contains a single vertex).
+parts contain a single vertex).
 
 \progret
 
@@ -3935,7 +3935,7 @@ scotchfgraphpart ( & doubleprecision (*)   & grafdat, \\
 The {\tt SCOTCH\_graphPart} routine computes an edge-separated
 partition, into {\tt partnbr} parts, of the source graph structure
 pointed to by {\tt grafptr}, using the graph edge partitioning
-strategy pointed to by {\tt stratptr} (as defined in
+strategy pointed to by {\tt straptr} (as defined in
 Section~\ref{sec-lib-format-strat-map}), and returns the partition
 data in the array pointed to by {\tt parttab}.
 
@@ -3984,7 +3984,7 @@ scotchfgraphpartfixed ( & doubleprecision (*)   & grafdat, \\
 The {\tt SCOTCH\_graphPartFixed} routine computes an edge-separated
 partition, into {\tt partnbr} parts, of the source graph structure
 pointed to by {\tt grafptr}, using the graph edge partitioning
-strategy pointed to by {\tt stratptr} (as defined in
+strategy pointed to by {\tt straptr} (as defined in
 Section~\ref{sec-lib-format-strat-map}), and fills the array pointed
 to by {\tt parttab} with the partitioning data regarding vertices
 which have not been pre-assigned by the user.
@@ -4040,7 +4040,7 @@ scotchfgraphpartovl ( & doubleprecision (*)   & grafdat, \\
 The {\tt SCOTCH\_graphPartOvl} routine computes an overlapped
 vertex-separated partition, into {\tt partnbr} parts, of the source
 graph structure pointed to by {\tt grafptr}, using the graph vertex
-partitioning with overlap strategy pointed to by {\tt stratptr} (as
+partitioning with overlap strategy pointed to by {\tt straptr} (as
 defined in Section~\ref{sec-lib-format-strat-part-ovl}), and returns
 the partition data in the array pointed to by {\tt parttab}.
 
@@ -4080,7 +4080,7 @@ filled, but its contents are not significant.
 int SCOTCH\_graphPartOvlView ( & const SCOTCH\_Graph * & grafptr, \\
                                & SCOTCH\_Num           & partnbr, \\
                                & SCOTCH\_Num *         & parttab, \\
-                               & FILE *                & stream
+                               & FILE *                & stream)
 \end{tabular}}
 
 {\tt\begin{tabular}{l@{}ll}
@@ -4098,7 +4098,7 @@ The \texttt{SCOTCH\_graphPartOvlView} routine writes to
 partition of the source graph \texttt{grafptr} into \texttt{partnbr}
 parts, as passed in \texttt{parttab}.
 See also \texttt{SCOTCH\_graphPartOvl},
-Section~\label{sec-lib-func-graphpartovl}.
+Section~\ref{sec-lib-func-graphpartovl}.
 
 Fortran users must use the \texttt{PXFFILENO} or \texttt{FNUM}
 functions to obtain the number of the Unix file descriptor
@@ -4398,7 +4398,7 @@ such as MPI, in which process ranks start from $0$.
 \progret
 
 {\tt SCOTCH\_graphRepartFixed} returns $0$ if the graph partition has
-has been successfully computed, and $1$ else. In this last case, the
+been successfully computed, and $1$ else. In this last case, the
 {\tt parttab} array may however have been partially or completely
 filled, with some $-1$'s removed, but its contents are not
 significant.
@@ -4434,7 +4434,7 @@ scotchfgraphmapcompute ( & doubleprecision (*) & grafdat, \\
 The {\tt SCOTCH\_graphMapCompute} routine computes a mapping
 on the given {\tt SCOTCH\_\lbt Mapping} structure pointed
 to by {\tt mappptr} using the mapping strategy pointed to
-by {\tt stratptr}.
+by {\tt straptr}.
 
 On return, every cell of the mapping array defined by
 {\tt SCOTCH\_\lbt map\lbt Init} holds the number of the target
@@ -4498,7 +4498,7 @@ scotchfgraphmapfixedcompute ( & doubleprecision (*) & grafdat, \\
 The {\tt SCOTCH\_graphMapFixedCompute} routine computes a mapping on
 the given {\tt SCOTCH\_\lbt Mapping} structure pointed to by
 {\tt mappptr} using the mapping strategy pointed to by
-{\tt stratptr}. The mapping must have been built so that its partition
+{\tt straptr}. The mapping must have been built so that its partition
 array has been filled in advance by the user, with data indicating
 whether vertices have been already pre-assigned to a fixed position or
 are to be processed by the routine. In each cell of the {\tt parttab}
@@ -4545,7 +4545,7 @@ scotchfgraphmapinit ( & doubleprecision (*)   & grafdat, \\
 
 The {\tt SCOTCH\_graphMapInit} routine fills the mapping structure
 pointed to by {\tt mappptr} with all of the data that is passed to it.
-Thus, all subsequent calls to ordering routines such as {\tt
+Thus, all subsequent calls to mapping routines such as {\tt
 SCOTCH\_\lbt graph\lbt Map\lbt Compute}, using this mapping structure
 as parameter, will place mapping results in field {\tt parttab}.
 
@@ -4713,10 +4713,10 @@ scotchfgraphremapcompute ( & doubleprecision (*)   & grafdat, \\
 The {\tt SCOTCH\_graphRemapCompute} routine computes a mapping
 on the given {\tt SCOTCH\_\lbt Mapping} structure pointed
 to by {\tt mappptr}, using the mapping strategy pointed to
-by {\tt stratptr}, and accounting for migration costs computed
+by {\tt straptr}, and accounting for migration costs computed
 based on the already computed partition pointed to by
 {\tt mapoptr}. This partition should have been created from the same
-graph and target architecture as the one pointer to by {\tt mappptr}.
+graph and target architecture as the one pointed to by {\tt mappptr}.
 
 With every source graph vertex is associated an individual integer
 migration cost, stored in the {\tt vmlotab} array. These costs are
@@ -4769,10 +4769,10 @@ scotchfgraphremapfixedcompute ( & doubleprecision (*)   & grafdat, \\
 The {\tt SCOTCH\_graphRemapFixedCompute} routine computes a mapping
 on the given {\tt SCOTCH\_\lbt Mapping} structure pointed
 to by {\tt mappptr}, using the mapping strategy pointed to
-by {\tt stratptr}, and accounting for migration costs computed
+by {\tt straptr}, and accounting for migration costs computed
 based on the already computed partition pointed to by
 {\tt mapoptr}. This partition should have been created from the same
-graph and target architecture as the one pointer to by {\tt mappptr}.
+graph and target architecture as the one pointed to by {\tt mappptr}.
 
 The partition array of the mapping pointed to by {\tt mappptr} must
 have been filled in advance by the user, with data indicating whether
@@ -4884,7 +4884,7 @@ This routine allows users to save plain partition arrays rather than
 opaque mapping structures, as routine \texttt{SCOTCH\_\lbt graph\lbt
 Map\lbt Save} does.
 
-Upon completion, the produced mapping file contain the indices of the
+Upon completion, the produced mapping file contains the indices of the
 parts to which vertices belong according to the given part array. If
 the source graph has vertex labels attached to its vertices, mapping
 indices in the output stream are replaced by the vertex labels.
@@ -4936,7 +4936,7 @@ scotchfgraphorder ( & doubleprecision (*)   & grafdat, \\
 The {\tt SCOTCH\_graphOrder} routine computes a block ordering of the
 unknowns of the symmetric sparse matrix the adjacency structure of
 which is represented by the source graph structure pointed to by {\tt
-grafptr}, using the ordering strategy pointed to by {\tt stratptr},
+grafptr}, using the ordering strategy pointed to by {\tt straptr},
 and returns ordering data in the scalar pointed to by {\tt cblkptr}
 and the four arrays {\tt permtab}, {\tt peritab}, {\tt rangtab} and
 {\tt treetab}.
@@ -4953,7 +4953,7 @@ have the same effect.
 On return, {\tt permtab} holds the direct permutation of the unknowns,
 that is, vertex $i$ of the original graph has index {\tt permtab[$i$]}
 in the reordered graph, while {\tt peritab} holds the inverse
-permutation, that is, vertex $i$ in the reordered graph had index {\tt
+permutation, that is, vertex $i$ in the reordered graph has index {\tt
 peritab[$i$]} in the original graph. All of these indices are numbered
 according to the base value of the source graph: permutation indices
 are numbered from {\tt baseval} to
@@ -5038,7 +5038,7 @@ scotchfgraphordercompute ( & doubleprecision (*) & grafdat, \\
 
 The {\tt SCOTCH\_graphOrderCompute} routine computes a block ordering
 of the graph structure pointed to by {\tt grafptr}, using the ordering
-strategy pointed to by {\tt stratptr}, and stores its result in the
+strategy pointed to by {\tt straptr}, and stores its result in the
 ordering structure pointed to by {\tt ordeptr}.
 
 On return, the ordering structure holds a block ordering of the
@@ -5080,7 +5080,7 @@ scotchfgraphordercomputelist ( & doubleprecision (*)   & grafdat, \\
 
 The {\tt SCOTCH\_graphOrderComputeList} routine computes a block
 ordering of a subgraph of the graph structure pointed to by {\tt
-grafptr}, using the ordering strategy pointed to by {\tt stratptr},
+grafptr}, using the ordering strategy pointed to by {\tt straptr},
 and stores its result in the ordering structure pointed to by {\tt
 ordeptr}. The induced subgraph is described by means of a vertex
 list: {\tt listnbr} holds the number of vertices to keep in the
@@ -5091,7 +5091,7 @@ On return, the ordering structure holds a block ordering of the
 induced subgraph (see section~\ref{sec-lib-type-ordering} for a
 description of the ordering fields). To compute this ordering, graph
 ordering methods such as the minimum degree and minimum fill methods
-will base on the original degree of the induced graph vertices, their
+will be based on the original degree of the induced graph vertices, their
 non-induced neighbors being considered as halo vertices (see
 Section~\ref{sec-algo-nested-hybrid} for more information on halo
 vertices).
@@ -5100,7 +5100,7 @@ Because an ordering always refers to the full graph, the ordering
 computed by {\tt SCOTCH\_\lbt graph\lbt Order\lbt Compute\lbt List} is
 divided into two distinct parts: the induced graph vertices are ordered
 by applying to the induced graph the strategy provided by the {\tt
-stratptr} parameter, while non-induced vertex are ordered
+straptr} parameter, while non-induced vertices are ordered
 consecutively with the highest available indices. Consequently, the
 permuted indices of induced vertices range from {\tt baseval} to
 $(\mathtt{listnbr} + \mathtt{baseval} - 1)$, while the permuted
@@ -5200,7 +5200,7 @@ The {\tt SCOTCH\_\lbt graph\lbt Order\lbt Init} routine should be the
 first function to be called upon a {\tt SCOTCH\_\lbt Ordering}
 structure for ordering graphs. When the ordering structure is no
 longer of use, the {\tt SCOTCH\_\lbt graph\lbt Order\lbt Exit}
-function must be called, in order to to free its internal structures.
+function must be called, in order to free its internal structures.
 
 \progret
 
@@ -5421,7 +5421,7 @@ scotchfmeshbuild ( & doubleprecision (*)   & meshdat, \\
                    & integer*{\it num} (*) & vlbltab, \\
                    & integer*{\it num}     & edgenbr, \\
                    & integer*{\it num} (*) & edgetab, \\
-                   & integer*{\it num}     & ierr)
+                   & integer               & ierr)
 \end{tabular}}
 
 \progdes
@@ -5433,8 +5433,8 @@ pointed to by {\tt meshptr} with all of the data that is passed to it.
 and node vertices, respectively.
 {\tt velmnbr} and {\tt vnodnbr} are the number of element and node
 vertices, respectively, such that either $\mathtt{velmbas}
-+\mathtt{velmnbr}=\mathtt{vnodnbr}$ or $\mathtt{vnodbas}
-+\mathtt{vnodnbr}=\mathtt{velmnbr}$ holds, and typically
++\mathtt{velmnbr}=\mathtt{vnodbas}$ or $\mathtt{vnodbas}
++\mathtt{vnodnbr}=\mathtt{velmbas}$ holds, and typically
 $\min(\mathtt{velmbas}, \mathtt{vnodbas})$ is $0$ for
 structures built from C and $1$ for structures built from Fortran.
 {\tt verttab} is the adjacency index array, of size $({\tt velmnbr} +
@@ -5469,7 +5469,7 @@ SCOTCH\_\lbt Mesh} structure. Therefore, great care should be taken
 not to modify the contents of the arrays passed to {\tt SCOTCH\_\lbt
 mesh\lbo Build} as long as the mesh structure is in use. Every
 update of the arrays should be preceded by a call to {\tt SCOTCH\_\lbt
-mesh\lbo Exit}, to free internal mesh structures, and eventually
+mesh\lbo Exit}, to free internal mesh structures, and possibly
 followed by a new call to {\tt SCOTCH\_\lbt mesh\lbo Build} to
 re-build these internal structures so as to be able to use the new
 mesh.
@@ -5519,7 +5519,7 @@ scotchfmeshbuildelem ( & doubleprecision (*)   & meshdat, \\
                        & integer*{\it num} (*) & vlbltab, \\
                        & integer*{\it num}     & edgenbr, \\
                        & integer*{\it num} (*) & edgetab, \\
-                       & integer*{\it num}     & ierr)
+                       & integer               & ierr)
 \end{tabular}}
 
 \progdes
@@ -5571,7 +5571,7 @@ taken not to modify the contents of the arrays passed to
 \texttt{SCOTCH\_\lbt mesh\lbo Build\lbt Elem} as long as the mesh
 structure is in use. Every update of the arrays should be preceded by
 a call to \texttt{SCOTCH\_\lbt mesh\lbo Exit}, to free internal mesh
-structures, and eventually followed by a new call to
+structures, and possibly followed by a new call to
 \texttt{SCOTCH\_\lbt mesh\lbo Build\lbt Elem} to re-build these
 internal structures so as to be able to use the new mesh.
 
@@ -5607,7 +5607,7 @@ scotchfmeshcheck ( & doubleprecision (*) & meshdat, \\
 The {\tt SCOTCH\_meshCheck} routine checks the consistency of the
 given {\tt SCOTCH\_\lbt Mesh} structure. It can be used in client
 applications to determine if a mesh that has been created from
-used-generated data by means of the {\tt SCOTCH\_\lbt mesh\lbt Build}
+user-generated data by means of the {\tt SCOTCH\_\lbt mesh\lbt Build}
 routine is consistent, prior to calling any other routines of the
 \libscotch\ library.
 
@@ -5874,7 +5874,7 @@ source mesh description available from stream {\tt stream} in the
 \scotch\ mesh format (see section~\ref{sec-file-smesh}).
 
 To ease the handling of source mesh files by programs written in C as
-well as in Fortran, The base value of the mesh to read can be set
+well as in Fortran, the base value of the mesh to read can be set
 to {\tt 0} or {\tt 1}, by setting the {\tt baseval} parameter to the
 proper value. A value of {\tt -1} indicates that the mesh base should
 be the same as the one provided in the mesh description that is read
@@ -6077,7 +6077,7 @@ The {\tt SCOTCH\_meshOrder} routine computes a block ordering of the
 unknowns of the symmetric sparse matrix the adjacency structure of
 which is represented by the elements that connect the nodes of the
 source mesh structure pointed to by {\tt meshptr}, using the ordering
-strategy pointed to by {\tt stratptr}, and returns ordering data in
+strategy pointed to by {\tt straptr}, and returns ordering data in
 the scalar pointed to by {\tt cblkptr} and the four arrays
 {\tt permtab}, {\tt peritab}, {\tt rangtab} and {\tt treetab}.
 
@@ -6183,8 +6183,8 @@ scotchfmeshordercompute ( & doubleprecision (*) & meshdat, \\
 \progdes
 
 The {\tt SCOTCH\_meshOrderCompute} routine computes a block ordering
-of the mesh structure pointed to by {\tt grafptr}, using the mapping
-strategy pointed to by {\tt stratptr}, and stores its result in the
+of the mesh structure pointed to by {\tt meshptr}, using the ordering
+strategy pointed to by {\tt straptr}, and stores its result in the
 ordering structure pointed to by {\tt ordeptr}.
 
 On return, the ordering structure holds a block ordering of the
@@ -6277,7 +6277,7 @@ The {\tt SCOTCH\_\lbt mesh\lbt Order\lbt Init} routine should be the
 first function to be called upon a {\tt SCOTCH\_\lbt Ordering}
 structure for ordering meshes. When the ordering structure is no
 longer of use, the {\tt SCOTCH\_\lbt mesh\lbt Order\lbt Exit}
-function must be called, in order to to free its internal structures.
+function must be called, in order to free its internal structures.
 
 \progret
 
@@ -6922,7 +6922,7 @@ description of the available flags.
 
 \progret
 
-{\tt SCOTCH\_stratMesdOrderBuild} returns $0$ if the strategy string
+{\tt SCOTCH\_stratMeshOrderBuild} returns $0$ if the strategy string
 has been successfully set, and $1$ else.
 \end{itemize}
 
@@ -7631,7 +7631,7 @@ DETERMINISTIC} set, this random number generator is initialized with
 a prescribed, default seed. In this case, any two runs of the same
 sequence of \libscotch\ routines will yield the same result. The
 first flag will be sufficient when \scotch\ is run on a single thread,
-while he second one is necessary when \scotch\ is run on several
+while the second one is necessary when \scotch\ is run on several
 threads, because multi-threaded versions of the \libscotch\ routines
 may rely by default on non-deterministic algorithms that are not only
 sensitive to the pseudo-random sequence but also to system artifacts
@@ -7643,7 +7643,7 @@ different solution spaces. The \texttt{SCOTCH\_\lbt random\lbt Proc}
 routine allows the user to set an instance (processor) number that
 will be used to parametrize the random seed, hence providing different
 pseudo-random sequences for each instance number. However, when any of
-the two aforementioned compilation flags have been set, these sequence
+the two aforementioned compilation flags have been set, these sequences
 will still be deterministic: two runs of a sequence of
 \libscotch\ routines taking place after a call to \texttt{SCOTCH\_\lbt
 random\lbt Reset} will always yield the same results.
@@ -7653,7 +7653,7 @@ In the case where the user wants to run concurrently
 determinism cannot be ensured using the global pseudo-random
 generator, because of the non-determinism in the way concurrent
 routines retrieve the values of the pseudo-random sequence. Moreover,
-because the global pseudo-number generator is not protected against
+because the global pseudo-random number generator is not protected against
 race conditions, calling it concurrently from several threads may
 yield unpredictable results. Hence, in this case, users should use a
 different \texttt{SCOTCH\_\lbt Context} for each master thread, that
@@ -7744,8 +7744,8 @@ The {\tt SCOTCH\_randomSeed} routine sets to {\tt seedval} the
 seed of the global pseudo-random generator used by default by
 some \scotch\ algorithms. All subsequent calls to {\tt SCOTCH\_\lbt
 random\lbt Reset} will use this value to reset the pseudo-random
-generator. In he case when no random seed is defined by the user, then
-depending whether \scotch\ has been compiled with any of the flags
+generator. In the case when no random seed is defined by the user, then
+depending on whether \scotch\ has been compiled with any of the flags
 {\tt COMMON\_\lbt RANDOM\_\lbt FIXED\_\lbt SEED} or {\tt SCOTCH\_\lbt
 DETERMINISTIC} set or not, either the same pseudo-random seed will be
 always used, or a situation-dependent seed will be used,
@@ -7786,7 +7786,7 @@ graph or mesh at the same time, by calling concurrently
 \texttt{SCOTCH\_\lbt Context} objects are necessary.
 
 A \texttt{SCOTCH\_\lbt Context} is a data structure that encapsulates
-an environment execution for the routines of the
+an execution environment for the routines of the
 \libscotch\ library. Essentially, it contains the set of threads that
 will be used for performing computations, a private, independent
 pseudo-random number generator, and a set of flags and option values
@@ -7880,7 +7880,7 @@ destroyed; if they were captured from an outside pool of threads (see
 
 {\tt\begin{tabular}{l@{}ll}
 int SCOTCH\_contextOptionGetNum ( & SCOTCH\_Context * & contptr, \\
-                                  & int               & optinum) \\
+                                  & int               & optinum), \\
                                   & SCOTCH\_Num *     & optivalptr)
 \end{tabular}}
 
@@ -7918,7 +7918,7 @@ index.
 
 {\tt\begin{tabular}{l@{}ll}
 int SCOTCH\_contextOptionSetNum ( & SCOTCH\_Context * & contptr, \\
-                                  & int               & optinum) \\
+                                  & int               & optinum), \\
                                   & SCOTCH\_Num       & optival)
 \end{tabular}}
 
@@ -7981,7 +7981,7 @@ scotchfcontextrandomclone ( & doubleprecision (*) & contdat, \\
 The \texttt{SCOTCH\_contextRandomClone} routine clones into the given
 context the current state of the global pseudo-random generator. It
 allows the user to run concurrently several routines of the
-\libscotch\ library in a reproducibile way, since the cloned
+\libscotch\ library in a reproducible way, since the cloned
 generators within two different contexts can be parametrized
 independently.
 
@@ -8166,7 +8166,7 @@ the master thread has completed setting-up the context structure.
 
 Each thread provides \texttt{thrdnum}, its rank within the thread
 pool; it must be $0$ for the master thread. On success, only the
-master thread returns immediatly from the routine; all slave threads
+master thread returns immediately from the routine; all slave threads
 are captured within the context and put to sleep. The master thread
 can then bind the context to a \scotch\ object (see
 \texttt{SCOTCH\_\lbt context\lbt Bind\lbt Graph} and
@@ -8227,7 +8227,7 @@ detrimental to memory locality if threads are not always executed on
 the same core). The conversion from logical core numbers to physical
 core numbers depends on the platform features selected at compile
 time, e.g., ``\texttt{-DCOMMON\_\lbt PTHREAD\_\lbt AFFINITY\_\lbt
-LINUX}'' (which binds theads to logical cores without accounting
+LINUX}'' (which binds threads to logical cores without accounting
 for hardware locality) or ``\texttt{-DCOMMON\_\lbt PTHREAD\_\lbt
 AFFINITY\_\lbt HWLOC}''. When no affinity module is defined at compile
 time, threads are left unbound.
@@ -8295,7 +8295,7 @@ container object \texttt{cnt\lbt graf}, with a type compatible with a
 \texttt{SCOTCH\_\lbt Graph} structure, to make it reference both the
 given genuine \texttt{SCOTCH\_\lbt Graph} structure
 \texttt{org\lbt graf} and the \texttt{SCOTCH\_\lbt Context} structure
-\texttt{cont}. The context container can then be used by routines of
+\texttt{contptr}. The context container can then be used by routines of
 the \libscotch\ library that expect a \texttt{SCOTCH\_\lbt Graph},
 which will take advantage of all the features offered by the given
 context.
@@ -8323,7 +8323,7 @@ int SCOTCH\_contextBindMesh ( & SCOTCH\_Context * & contptr,    \\
 \end{tabular}}
 
 {\tt\begin{tabular}{l@{}ll}
-scotchfcontextBindMesh ( & doubleprecision (*) & contdat,    \\
+scotchfcontextbindmesh ( & doubleprecision (*) & contdat,    \\
                          & doubleprecision (*) & orgmeshdat, \\
                          & doubleprecision (*) & cntmeshdat, \\
                          & integer             & ierr)
@@ -8336,20 +8336,20 @@ container object \texttt{cnt\lbt mesh}, with a type compatible with a
 \texttt{SCOTCH\_\lbt Mesh} structure, to make it reference both the
 given genuine \texttt{SCOTCH\_\lbt Mesh} structure
 \texttt{org\lbt mesh} and the \texttt{SCOTCH\_\lbt Context} structure
-\texttt{cont}. The context container can then be used by routines of
+\texttt{contptr}. The context container can then be used by routines of
 the \libscotch\ library that expect a \texttt{SCOTCH\_\lbt Mesh},
 which will take advantage of all the features offered by the given
 context.
 
 When the context container is no longer of use, call function
-\texttt{SCOTCH\_\lbt graph\lbt Exit} to free its internal
-structures. The original graph and the context can then also be freed
+\texttt{SCOTCH\_\lbt mesh\lbt Exit} to free its internal
+structures. The original mesh and the context can then also be freed
 by using the adequate routines.
 
 \progret
 
 \texttt{SCOTCH\_contextBindMesh} returns $0$ if the context container
-graph structure has been successfully initialized, and $1$ else.
+mesh structure has been successfully initialized, and $1$ else.
 \end{itemize}
 
 \subsection{Memory management}
@@ -8374,7 +8374,7 @@ scotchfmemcur ( & integer*{\it idx} & memcur) \\
 When \scotch\ is compiled with the {\tt COMMON\_\lbt MEMORY\_\lbt
 TRACE} flag set, the {\tt SCOTCH\_memCur} routine returns the amount
 of memory, in bytes, that is currently allocated by \scotch\ on the
-current processing element, either by itself or on the behalf of the
+current processing element, either by itself or on behalf of the
 user. Else, the routine returns {\tt -1}.
 
 The returned figure does not account for the memory that has been
@@ -8422,7 +8422,7 @@ considered as properly released by memory accounting routines
 and segmentation errors would happen when the
 {\tt COMMON\_\lbt MEMORY\_\lbt CHECK} compile flag is set.
 
-On the opposite, if the user has allocated memory by himself according
+Conversely, if the user has allocated memory by himself according
 to the size information provided by the {\tt SCOTCH\_\lbt *\lbt
 Sizeof} routines, it is his responsibility to free this memory using
 the corresponding memory freeing routine of his environment.
@@ -8438,7 +8438,7 @@ SCOTCH\_Idx SCOTCH\_memMax ( & void)
 \end{tabular}}
 
 {\tt\begin{tabular}{l@{}ll}
-scotchfmemmax ( & integer*{\it idx} & memcur) \\
+scotchfmemmax ( & integer*{\it idx} & memmax) \\
 
 \end{tabular}}
 
@@ -8447,7 +8447,7 @@ scotchfmemmax ( & integer*{\it idx} & memcur) \\
 When \scotch\ is compiled with the {\tt COMMON\_\lbt MEMORY\_\lbt
 TRACE} flag set, the {\tt SCOTCH\_memMax} routine returns the maximum
 amount of memory, in bytes, ever allocated by \scotch\ on the current
-processing element, either by itself or on the behalf of the
+processing element, either by itself or on behalf of the
 user. Else, the routine returns {\tt -1}.
 
 The returned figure does not account for the memory that has been
@@ -8530,7 +8530,7 @@ The \metis\ compatibility library provides stubs which redirect some
 calls to \metis\ routines to the corresponding \scotch\ counterparts.
 In order to use this feature, the only thing to do is to re-link the
 existing software with the {\tt lib\lbo scotch\lbo metis} library, and
-eventually with the original \metis\ library if the software uses
+possibly with the original \metis\ library if the software uses
 \metis\ routines which do not need to have \scotch\ equivalents, such
 as graph transformation routines.
 In that latter case, the ``{\tt -lscotch\lbt metis}'' argument must be
@@ -8885,11 +8885,11 @@ NUMBERING]}. It is the only option supported by \scotch.
 The {\tt part} array has the same meaning as the {\tt parttab} array
 of \scotch.
 
-Since \scotch\ does not have methods for explicitely reducing the
+Since \scotch\ does not have methods for explicitly reducing the
 communication volume according to the metric of {\tt METIS\_\lbo
 Part\lbo Graph\lbo VKway}, this routine creates a temporary
 edge weight array such that each edge $(u,v)$ receives a weight
-equal to $mbox{\tt vsize}(u) + mbox{\tt vsize}(v)$. Consequently,
+equal to $\mbox{\tt vsize}(u) + \mbox{\tt vsize}(v)$. Consequently,
 edges which are incident to highly communicating vertices will be
 less likely to be cut. However, the communication volume value
 returned by this routine is exactly the one which would be returned
@@ -8928,19 +8928,19 @@ int METIS\_PartMeshDual ( & const SCOTCH\_Num * const & ne,      \\
 \end{tabular}}
 
 {\tt\begin{tabular}{l@{}ll}
-metis\_metistodual ( & integer*{\it num}     & ne,      \\
-                     & integer*{\it num}     & nn,      \\
-                     & integer*{\it num} (*) & eptr,    \\
-                     & integer*{\it num} (*) & eind,    \\
-                     & integer*{\it num} (*) & vwgt,    \\
-                     & integer*{\it num} (*) & vsize,   \\
-                     & integer*{\it num}     & ncommon, \\
-                     & integer*{\it num}     & nparts,  \\
-                     & doubleprecision* (*)  & tpwgts,  \\
-                     & integer*{\it num} (*) & options, \\
-                     & integer*{\it num}     & objval,  \\
-                     & integer*{\it num} (*) & epart,   \\
-                     & integer*{\it num} (*) & npart)
+metis\_partmeshdual ( & integer*{\it num}     & ne,      \\
+                      & integer*{\it num}     & nn,      \\
+                      & integer*{\it num} (*) & eptr,    \\
+                      & integer*{\it num} (*) & eind,    \\
+                      & integer*{\it num} (*) & vwgt,    \\
+                      & integer*{\it num} (*) & vsize,   \\
+                      & integer*{\it num}     & ncommon, \\
+                      & integer*{\it num}     & nparts,  \\
+                      & doubleprecision* (*)  & tpwgts,  \\
+                      & integer*{\it num} (*) & options, \\
+                      & integer*{\it num}     & objval,  \\
+                      & integer*{\it num} (*) & epart,   \\
+                      & integer*{\it num} (*) & npart)
 \end{tabular}}
 
 \progdes

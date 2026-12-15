@@ -89,7 +89,7 @@ option, note the presence of the dummy input mapping file name
 file name after it.
 \item
 Given the topology and geometry files \texttt{brol.grf} and
-\texttt{brol.xyz} of a source graph, map the graph on a 8 by 8
+\texttt{brol.xyz} of a source graph, map the graph on an 8 by 8
 bidimensional mesh and display the mapping result on a color screen by
 means of the public-domain \texttt{ghostview} PostScript previewer.
 \\
@@ -135,7 +135,7 @@ gmap brol.grf - /tmp/brol.map}
 
 \noi
 Note how the two input streams of program \texttt{amk\_grf} (that is, the
-de~Bruijn source graph and the five-elements vertex label list) are
+de~Bruijn source graph and the five-element vertex label list) are
 concatenated into a single stream to be read from the standard input.
 %% \item
 %% Output the pattern of the adjacency matrix associated with graph
@@ -180,7 +180,7 @@ Recompile a program that used \metis\ so that it uses \scotch\ instead.
 \noi
 Note that the ``\texttt{-lscotch\lbt metis}'' option must be placed before the
 ``\texttt{-lmetis}'' one, so that routines that are redefined by \scotch\ are
-selected instead of their \metis\ counterpart. When no other
+selected instead of their \metis\ counterparts. When no other
 \metis\ routines than the ones redefined by \scotch\ are used, the
 ``\texttt{-lmetis}'' option can be omitted. The ``\texttt{-I\$\{metisdir\}}''
 option may be necessary to provide the path to the original \texttt{metis.h}

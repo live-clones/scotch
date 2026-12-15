@@ -18,7 +18,7 @@ describing file formats, text-formatting characters such as newlines
 or tabulations are not mandatory, and are not taken into account when
 files are read.  They are only used to provide better readability and
 understanding.  Whenever numbers are used to label objects, and unless
-explicitely stated, {\bf numberings always start from zero}, not one.
+explicitly stated, {\bf numberings always start from zero}, not one.
 
 \subsection{Distributed graph files}
 \label{sec-file-dsgraph}
@@ -100,7 +100,7 @@ neighbor list. If vertex labels are provided, vertices can also be
 stored in any order in the file.
 
 Figure~\ref{fig-file-dsgraph} shows the contents of two complementary
-distributed graph files modeling a cube with unity vertex and edge
+distributed graph files modeling a cube with unit vertex and edge
 weights and base $0$, distributed across two processors.
 
 \begin{figure}[hbt]
@@ -148,7 +148,7 @@ a cube distributed across two processors.}
 The auxiliary distributed mesh file format has been created to support
 the implementation of the prototype \texttt{Dmesh} class representing
 distributed meshes. The main use of these files, which usually end
-in``{\tt \@.adm}'', is as input of the \texttt{dmesh\lbt Load\,()}
+in ``{\tt \@.adm}'', is as input of the \texttt{dmesh\lbt Load\,()}
 routine. Unlike the \scotch\ mesh data structures and file formats,
 which are symmetric, this mesh format only provides adjacency lists
 for elements: the list of nodes connected to a given element is

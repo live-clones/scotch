@@ -33,7 +33,7 @@ domain, comprising all wanted graph vertices, is numbered as $1$, and
 the bipartition of some domain of number $i$ yields two subdomains
 numbered $2i$ and $(2i+1)$. These domain numbers, borne by the graph
 vertices (as ``terminal'' domains, that is, domains of size $1$),
-allows one to reconstruct the sequence of bipartitions applied to the
+allow one to reconstruct the sequence of bipartitions applied to the
 initial graph, as shown in Figure~\ref{fig-file-targetdeco-zero},
 page~\pageref{fig-file-targetdeco-zero}.
 
@@ -66,7 +66,7 @@ The \texttt{archDecoArchBuild()} routine also takes a vertex list
 created from a subset of vertices of the given graph. When this list
 is present, an induced graph is created from the initial graph
 \texttt{tgtgrafptr} in the initial job graph field. This has the
-current inconvenient of depriving the graph bipartitioning algorithm
+current drawback of depriving the graph bipartitioning algorithm
 of the locality information between disconnected subparts, and will be
 changed in future versions.
 
@@ -77,11 +77,11 @@ active bipartitioning \texttt{Bgraph} structure \texttt{actgrafdat},
 which is completed by a call to \texttt{bgraph\lbt Init2()}. The graph
 is then bipartitioned by calling \texttt{bgraph\lbt Bipart\lbt St()}.
 If no partition is created (that is, all graph vertices are placed in
-the same part), an error is raised, because else the bipartitioning
+the same part), an error is raised, because otherwise the bipartitioning
 process would loop infinitely.
 
 The result of each bipartitioning is accumulated in the
-\texttt{mappdat} structure. the \texttt{parttax} of this
+\texttt{mappdat} structure. The \texttt{parttax} of this
 \texttt{Mapping} yields, for each vertex of the initial graph, onto
 which domain it is currently mapped. Once a bipartitioning has been
 computed, vertices in the first part point to the same domain, which
@@ -96,7 +96,7 @@ holds the complete mapping of the graph vertices (or just those
 belonging to \texttt{tgtlisttab}): the \texttt{parttax} cells index
 the cells of the \texttt{domntab} array, which contain the
 ``\texttt{vcmplt}'' terminal domain numbers. Graph vertices that do
-not belong to the vertex list keep their initial \texttt{partax} value
+not belong to the vertex list keep their initial \texttt{parttax} value
 of \texttt{0}, thus pointing to invalid mapping data; however, this
 information will never be used. When a vertex list is provided, an
 induced graph is created, which possesses a \texttt{vnumtab}; this
@@ -333,12 +333,12 @@ of the remote vertex is forged, in the \texttt{vsnddattab} array,
 indexed by the current index \texttt{coarsndidx} extracted from the
 neighbor process send index table \texttt{nsndidxtab}. Each request
 comprises two numbers: the global fine number of the remote vertex for
-which the coarse number is seeked, and the global number of the
+which the coarse number is sought, and the global number of the
 coarse multinode vertex into which it will be merged.
 
 Then, an all-to-all-v data exchange by communication takes place,
 using either the \texttt{dgraph\lbt Coarsen\lbt Build\lbt Ptop()} or
-\texttt{dgraph\texttt Coarsen\lbt Build\lbt Coll()} routines.  Apart
+\texttt{dgraph\lbt Coarsen\lbt Build\lbt Coll()} routines. Apart
 from the type of communication they implement (either point-to-point
 or collective), these routines do the same task: they process the
 pairs of values sent from the \texttt{vsnddattab} array. For each pair
@@ -347,7 +347,7 @@ of the receiving process is filled-in with the global multinode value
 of the remotely mated vertex. Hence, at the end of this phase, all
 processes have a fully valid local part of the \texttt{coargsttax}
 array; no value should remain negative (as set by default). Also, the
-\texttt{nrcvidxtab} array is filled, for each neighbor process, of the
+\texttt{nrcvidxtab} array is filled, for each neighbor process, with the
 number of data it has sent. This number is preserved, as it will serve
 to determine the number of adjacency data to be sent back to each
 neighbor process.
@@ -366,7 +366,7 @@ edges, as well as \texttt{ercvdatsiz} and \texttt{esnddatsiz}, the
 edge receive and send array sizes, respectively.
 
 Then, all data arrays for the coarse graph are allocated, plus the
-main adjacency send array \texttt{esnddsptab}, its receive counterpart
+main adjacency send array \texttt{esnddattab}, its receive counterpart
 \texttt{ercvdattab}, and the index send arrays \texttt{esnddsptab} and
 \texttt{esndcnttab}, among others.
 
@@ -374,9 +374,9 @@ Then, adjacency send arrays are filled-in. This is done by performing
 a loop on all processes, within which only neighbor processes are
 actually considered, while index data in \texttt{esnddsptab} and
 \texttt{esndcnttab} is set to $0$ for non-neighbor processes. For each
-neighbor process, and for each vertex local which was remotely mated
+neighbor process, and for each local vertex which was remotely mated
 by this neighbor process, the vertex degree is written in the
-\texttt{esnddsptab} array, plus optionally its load, plus the edge
+\texttt{esnddattab} array, plus optionally its load, plus the edge
 data for each of its neighbor vertices: the coarse number of its end,
 obtained through the \texttt{coargsttax} array, plus optionally the
 edge load. At this stage, two edges linking to the same coarse
@@ -395,7 +395,7 @@ purpose of this folding operation is to preserve a minimum average
 number of vertices per processing element, so that communication cost
 is not dominated by message start-up time. In case of an odd number
 of input processing elements, the first half of them is always bigger
-that the second.
+than the second.
 
 The \texttt{dgraph\lbt Fold\lbt Dup()} routine creates two folded
 graphs: one for each half. Hence, each processing element hosting the
@@ -450,7 +450,7 @@ that is, a process belonging to the receiving part yet is
 overloaded so that it has to off-load some of its data to other
 receivers.
 
-The first phase of the algorithm set the data structures. Firstly, it
+The first phase of the algorithm sets the data structures. Firstly, it
 computes compact graph data from the input graph, if needed, since the
 routine expects the adjacency sub-arrays to be contiguous. Then,
 \texttt{dgraph\lbt Fold\lbt Comm()} is called (see
@@ -475,7 +475,7 @@ process, are:
 \iteme[\texttt{fldedgeidxtab}]
   Array of edge buffer start indices for edge data send/receive
   operations. For pure senders and pure receivers, the first index
-  value in this array is always be $0$. For receiver-senders, it is
+  value in this array is always $0$. For receiver-senders, it is
   the number of edge arcs kept on the processing element. This array
   is created locally by sender and receiver-sender processes; for pure
   receivers, it is created from the data received in their
@@ -501,7 +501,7 @@ process, are:
   times the number of categories of requests, that is,
   \texttt{DGRAPH\lbt FOLD\lbt TAGNBR}.
   The first slot indices are used incrementally for communications
-  that do not require to wait for further processing: all sends for
+  that do not require waiting for further processing: all sends for
   senders and receiver-senders, and two kinds of data for pure
   receivers: \texttt{vnum\lbt loctab} and \texttt{data\lbt loctab},
   because these two are not needed to check the consistency of the
@@ -528,7 +528,7 @@ which will subsequently be used for edge data reception.
 For senders, the \texttt{requtab} array is filled incrementally, using
 the \texttt{requnbr} index, with all their send requests. For pure
 receivers, only the beginning of the \texttt{requtab} array will be
-used incrementally, for data that does not require to wait before
+used incrementally, for data that does not require waiting before
 further processing: \texttt{vnumloctab} and
 \texttt{data\lbt loctab}. For all other kinds of data, requests are
 placed in specific blocks of the \texttt{requtab} array, of size
@@ -576,9 +576,9 @@ weighted graph representing a computation, where some vertices bear a
 higher load than others, the user may want to balance the load of its
 computations, even if it results in some processing elements having
 less vertices than others, provided the sums of the loads of these
-vertices are balanced across processing elements. On the opposite, the
+vertices are balanced across processing elements. In contrast, the
 algorithms implemented in \scotch\ operate on the vertices themselves,
-irrespective of the load values that is attached to them (save for
+irrespective of the load values that are attached to them (save for
 taking them into account for computing balanced partitions). Hence,
 what matters to \scotch\ is that the number of vertices is balanced
 across processing elements. Whenever \scotch\ is provided with an
@@ -595,7 +595,7 @@ receivers, that will take care of the vertices sent to them by
 processing elements of the other half. However, when a processing
 element in the first half is overloaded, it may behave as a
 sender rather than a receiver, to dispose of its extra vertices and
-send it to an underloaded peer.
+send them to an underloaded peer.
 
 The essential data that is produced by the \texttt{dgraph\lbt Fold\lbt
 Comm()} routine for the calling processing element is the following:
@@ -642,8 +642,8 @@ Comm()} routine for the calling processing element is the following:
   For receiver processes only, the number of elements in the dichotomy
   array \texttt{vert\lbt adj\lbt tab};
 \iteme[\texttt{vertadjtab}]
-  A sorted array of global vertex indices. Each value represent the
-  global start index of a graph chunk that will been exchanged (or
+  A sorted array of global vertex indices. Each value represents the
+  global start index of a graph chunk that will be exchanged (or
   which will remain in place on a receiver processing element);
 \iteme[\texttt{vertdlttab}]
   The value which has to be added to the indices of the vertices in
@@ -702,7 +702,7 @@ only a single receive communication. By interleaving a small
 communication on each of the receivers involved, the latter will only
 have to perform one more communication (\ie, two communications only),
 and the interleaved small senders will be removed off the list,
-reducing the probability that afterwards many small messages will sent
+reducing the probability that afterwards many small messages will be sent
 to the same (possibly eventually underloaded) receiver.
 \\
 
@@ -735,7 +735,7 @@ vertex global index update arrays are the following:
   vertices whose global indices are comprised between
   \texttt{vertadjtab[i]} and \texttt{vertadjtab[i+1]}.
 \iteme[\texttt{slotsndtab}]
-  This array only has cells for receiver-slide slots, hence a size of
+  This array only has cells for receiver-side slots, hence a size of
   $((\mbox{\texttt{commmax}} + 1) * \mbox{\texttt{procfldnbr}})$
   items. During the second stage of the algorithm, it is filled so
   that, for any non-empty communication slot \texttt{i} in
@@ -797,7 +797,7 @@ the \texttt{meshGraphDual()} routine. An edge will be created between
 two elements only if these elements have at least \texttt{noconbr}
 nodes in common.
 
-At the time being, the \texttt{Dmesh} data structure only stores the
+For the time being, the \texttt{Dmesh} data structure only stores the
 adjacency from local element vertices to node vertices, using their
 global, based, numbering. Consequently, building the
 element-to-element connectivity operates in three phases:
@@ -805,7 +805,7 @@ firstly, to redistribute element-to-node edge information so as to
 build the node-to-element adjacency of each node; secondly, to provide
 relevant node adjacencies to processes requiring them (possibly
 duplicating the same adjacency on multiple processes); this will
-allow, in a third phase, to build the element-to-element adjacency of
+allow one, in a third phase, to build the element-to-element adjacency of
 each local element.
 
 \subsubsection{Determining the node vertex range}
@@ -817,7 +817,7 @@ maximum global node index \texttt{vnodglbmax} is obtained. If the node
 global indices are all used, then the global number of vertex nodes,
 \texttt{vnodglbnbr}, is equal to $\mbox{\texttt{vnodglbmax}} -
 \mbox{\texttt{baseval}} + 1$, as valid node vertex global indices
-range from \texttt{baseval} to \texttt{vnodglbmax}, included.
+range from \texttt{baseval} to \texttt{vnodglbmax}, inclusive.
 
 In debug mode, the local minimum global node index \texttt{vnodlocmin} is
 also computed, and all-reduced-min into \texttt{vnodglbmin}, which
@@ -857,7 +857,7 @@ based array''), of size $(2 * \texttt{eelm\lbt loc\lbt nbr})$ since
 each of the local element-to-node edges has to be chained to (only)
 one list, to be sent to the relevant process, and each chaining will
 require two data: the global element number (which could not be
-retrieved in $O(1)$ time else), and the edge index of the next edge in
+retrieved in $O(1)$ time otherwise), and the edge index of the next edge in
 the chaining (which will be the sentinel value \texttt{-1} at the end
 of the list).
 
@@ -868,7 +868,7 @@ will be used to count the number of edges to send to each process.
 
 Then, the adjacencies of all local element vertices are traversed. For
 each element-to-node edge of index $e$, the index $p$ of the process
-which will holds the node vertex is computed in $O(1)$ time, using the
+which will hold the node vertex is computed in $O(1)$ time, using the
 \texttt{dmesh\lbo Dgraph\lbt Dual\lbt Proc\lbo Num\,()} routine.
 The edge data is then chained at the head of the linked list for this
 process: $\texttt{prfr\lbt loc\lbt tab[}p\texttt{]}$ stores the index
@@ -876,7 +876,7 @@ of the edge, while $\texttt{eene\lbt loc\lbt tax[}2 * e\texttt{]}$
 stores the element global index, and $\texttt{eene\lbt loc\lbt tax[}2
 * e + 1 \texttt{]}$ receives the old value of
 $\texttt{prfr\lbt loc\lbt tab[}p\texttt{]}$, to maintain the forward
-chaining. Also, $\texttt{esnd\lbt loc\lbt tab[}p\texttt{]}$ is
+chaining. Also, $\texttt{esnd\lbt cnt\lbt tab[}p\texttt{]}$ is
 increased by $2$, since two more data will be sent to $p$ in the
 upcoming all-to-all exchange.
 
@@ -906,7 +906,7 @@ Then, the received edge array is traversed, to count in
 vertex. Once this counting is done, the
 \texttt{vnod\lbt loc\lbt tax} is turned into a displacement array,
 which will be used to place node-to-element edges at their proper
-place in \texttt{enod\lbt loc\lbt tax}. After this, the the received
+place in \texttt{enod\lbt loc\lbt tax}. After this, the received
 edge array is traversed again to record the node-to-element edges in
 \texttt{enod\lbt loc\lbt tax}, and the contents of
 \texttt{vnod\lbt loc\lbt tax} are restored.
@@ -1102,7 +1102,7 @@ $(\mathtt{proc\lbt loc\lbt num} + r) \% \mathtt{proc\lbt glb\lbt nbr}$.
 This message contains all the permutation pairs that the sender
 process holds and which are in the range managed by the receiver
 process in its \texttt{flag\lbt loc\lbt tab} array. Message contents
-are in fact sub-arrays of the senders local
+are in fact sub-arrays of the sender's local
 \texttt{sort\lbt snd\lbt tab} arrays, the lower and upper bounds of
 which are computed by dichotomy, thanks to the arrays being
 sorted.

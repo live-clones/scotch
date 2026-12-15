@@ -32,9 +32,9 @@ In order to compile \scotch, one needs:
 \scotch\ libraries can typically be found in 32~bit or 64~bit
 implementations. It is possible to use both, but this requires a bit
 of tweaking (using the \texttt{SCOTCH\_\lbt NAME\_\lbt SUFFIX} flag),
-because two coexisting versions cannot simultaneously expose routines
-with the same names, especially when these routines expect integer
-types of different sizes. In most cases, however, only one version will
+because two coexisting versions cannot expose simultaneously routines
+with the same names, all the more when they expect integer types of
+different sizes. In most of the cases, however, only one version will
 be linked against the user's program, which requires no specific
 action.
 
@@ -83,11 +83,11 @@ be that of an address, which is nowadays 64~bits.
 
 \subsubsection{Integer size issues in \ptscotch}
 
-The fact that \texttt{SCOTCH\_\lbt Num}s are bigger than \texttt{int}s
-may cause integer overflow issues in \ptscotch. Indeed, in the
+Setting \texttt{SCOTCH\_\lbt Num}s bigger than \texttt{int}s may cause
+integer overflow issues in \ptscotch. Indeed, in the
 prototypes of most communication routines of the MPI interface, counts
 and array indices are declared as \texttt{int}s. Consequently, for big
-graphs comprising more that $2$~billion vertices and/or edges, that
+graphs comprising more than $2$~billion vertices and/or edges, that
 can only be represented with 64-bit \texttt{SCOTCH\_\lbt Num}s, it may
 happen that message counts and displacement values go beyond the
 $2$~billion boundary, inevitably resulting in a communication
@@ -157,13 +157,13 @@ to rule out this issue.
 \label{sec-c-scotcherr}
 
 When a \scotch\ routine encounters an error, it generates an error
-message by calling the \texttt{SCOTCH\_\lbt error\lbt Print()}
+message, by calling the \texttt{SCOTCH\_\lbt error\lbt Print()}
 routine, and tries to return an error value. By design, this routine
 is not part of the standard \scotch\ libraries, to allow developers of
 third-party software to funnel \scotch\ error messages to their own
 error logging system, by providing their own implementation of
 \texttt{SCOTCH\_\lbt error\lbt Print()}. \scotch\ users who do not
-want to undertake this task just have to link their software with one
+want to undertake this task have just to link their software with one
 of the default error handling libraries that are part of the
 \scotch\ distribution.
 \begin{itemize}
@@ -194,7 +194,7 @@ you do not use MPI within your program.
 
 \noi
 \textbf{ADVICE}: Link with a \Verb+libptscotcherr*+ library when
-using \ptscotch\ routines within a MPI program.
+using \ptscotch\ routines within an MPI program.
 \end{minipage}}
 \end{center}
 
@@ -213,13 +213,12 @@ level (\eg, I/O compression-decompression).
 \texttt{COMMON\_\lbt PTHREAD\_\lbt AFFINITY\_\lbt LINUX}: use
 the Linux API for thread affinity management. Indeed, to enhance
 memory locality and efficiency, it is better for each thread to be
-assigned to a given processing element. Since the API for this feature
-is not standardized, the Linux API, which is a de facto standard, is
-used. No other thread affinity API is used in \scotch\ at the time
-being.
+assigned to a given processing element. While the API for this feature
+is not normalized, the Linux API is quite standard. No other thread
+affinity API is used in \scotch\ for the time being.
 \item
 \texttt{SCOTCH\_PTHREAD}: activate threads for the shared-memory
-algorithms of \scotch\ and \ptscotch\ (which do not require
+algorithms of \scotch\ and \ptscotch\ (which do not require having
 a thread-safe implementation of MPI);
 \item
 \texttt{SCOTCH\_PTHREAD\_MPI}: activate threads for the
@@ -248,7 +247,7 @@ file of your version of \scotch.
 \\
 
 Additionally, environment variables may be set to dynamically
-change the behavior of \libscotch\ and of all the executables
+change the behavior of the \libscotch\ and all the executables
 that rely on it (including the \scotch\ standalone programs
 themselves). These variables take precedence over the compilation
 flags with the same purpose.

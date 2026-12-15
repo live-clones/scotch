@@ -137,7 +137,7 @@ APIs, the type of these error values is a standard \texttt{int}, not a
   IERR = 0
   ...
   CALL SCOTCHFGRAPHLOAD (GRAFDAT (1), 42, -1, 0, IERR)
-  IF IERR .NEQ. 0 THEN
+  IF (IERR .NE. 0) THEN
     PRINT *, "Could not read graph"
     CALL CLOSE  (42)
     CALL EXIT_C (EXIT_FAILURE)

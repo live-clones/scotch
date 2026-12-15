@@ -21,7 +21,7 @@ Character ``{\tt\bf \%}'' in bold represents the shell prompt.
 \item
 Create a distributed source graph file of $7$ fragments from the
 centralized source graph file {\tt brol.grf} stored in the current
-directory of process $0$ of the MPI environment, and stores the
+directory of process $0$ of the MPI environment, and store the
 resulting fragments in files labeled with the proper number of
 processors and processor ranks.
 \\
@@ -39,7 +39,7 @@ MPI environment.
 
 \noi
 {\tt
-{\bf\%} mpirun -np 7 dgord brol.grf brol.ord
+{\bf\%} mpirun -np 3 dgord brol.grf brol.ord
 }
 
 \item
@@ -56,7 +56,7 @@ of graph {\tt brol.grf}, and create an {\sc Open Inventor} file called
 }
 \item
 Compute on $4$ processors an ordering of the compressed graph {\tt
-brol.\lbt grf.\lbt gz}, and output the resulting ordering on
+brol.\lbt grf.\lbt gz}, and output the resulting ordering in
 compressed form.
 \\
 
@@ -78,7 +78,7 @@ Note that the ``{\tt -lptscotch\lbt parmetis}'' option must be placed before the
 ``{\tt -lparmetis}'' one, so that routines that are redefined by \ptscotch\ are
 selected instead of their \parmetis\ counterpart. When no other
 \parmetis\ routines than the ones redefined by \ptscotch\ are used, the
-``{\tt -lparmetis -lmetis}'' options can be omitted. The ``{\tt -I\$\{parmetisdir\}}
+``{\tt -lparmetis -lmetis}'' options can be omitted. The ``{\tt -I\$\{parmetisdir\}}''
 option may be necessary to provide the path to the original {\tt parmetis.h}
 include file, which contains the prototypes of all of the \parmetis\ routines.
 

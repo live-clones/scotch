@@ -49,7 +49,7 @@ information attached to it;
 {\tt Hmesh}, in file {\tt hmesh.h}: mesh with halo information
 attached to it, for computing graph orderings;
 \item
-{\tt Vmesh}, in file {\tt vmesh.h}: graph with vertex bipartition
+{\tt Vmesh}, in file {\tt vmesh.h}: mesh with vertex bipartition
 information attached to it.
 \end{itemize}
 As version {\sc 4.0} of the \libscotch\ does not provide mesh
@@ -73,14 +73,14 @@ Please proceed as explained below.
 Write the code of the method itself. First, choose a free two-letter
 code to describe your method, say ``xy''. In the {\tt libscotch}
 source directory, create files {\tt vgraph\_\lbt separate\_\lbt xy.c}
-and {\tt vgraph\_\lbt separate\_\lbt xy.h}, basing on existing
+and {\tt vgraph\_\lbt separate\_\lbt xy.h}, based on existing
 files such as {\tt vgraph\_\lbt separate\_\lbt gg.c} and {\tt
 vgraph\_\lbt separate\_\lbt gg.h}, for instance.
 
 If the method is complex, it can be split across several other files,
 which will be named {\tt vgraph\_\lbt separate\_\lbt xy\_\lbt first\lbt
 module\lbt name.c}, {\tt vgraph\_\lbt separate\_\lbt xy\_\lbt second\lbt
-module\lbt name.c}, eventually with matching header files.
+module\lbt name.c}, possibly with matching header files.
 
 If the method has parameters, create a structure called {\tt
 Vgraph\lbt Separate\lbt Xy\lbt Param}, which contains types that
@@ -95,7 +95,7 @@ what all of its parameters mean.
 
 At the end of your method, always call, when the {\tt SCOTCH\_\lbt
 DEBUG\_\lbt VGRAPH2} debug flag is set, the {\tt vgraph\lbt Check}
-routine, to avoid the spreading of eventual bugs to other parts of
+routine, to avoid the spreading of possible bugs to other parts of
 the \libscotch\ library.
 \item
 Add the method to the parser tables. The files to update are
@@ -112,7 +112,7 @@ In the top of the file, add a {\tt \#include} directive to include
 {\tt vgraph\_\lbt separate\_\lbt xy.h}.
 
 If the method has parameters, create a {\tt vgraph\lbt separate\lbt
-default\lbt xy} C union, basing on an existing one, and fill it with
+default\lbt xy} C union, based on an existing one, and fill it with
 the default values of your method parameters.
 
 In the {\tt vgraph\lbt separate\lbt st\lbt meth\lbt tab} method array,
@@ -158,7 +158,7 @@ DOUBLE} and {\tt STRAT\lbt PARAM\lbt INT} parameters, points to the
 string of available case letters for {\tt STRAT\lbt PARAM\lbt CASE}
 parameters, points to the target string buffer for {\tt STRAT\lbt
 PARAM\lbt STRING} parameters, and points to the relevant method
-parsing table for for {\tt STRAT\lbt PARAM\lbt STRAT} parameters.
+parsing table for {\tt STRAT\lbt PARAM\lbt STRAT} parameters.
 \item
 Edit the makefile of the \libscotch\ source directory to enable the
 compilation and linking of the method. Depending on \libscotch\

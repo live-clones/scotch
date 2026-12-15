@@ -44,7 +44,7 @@ Section~\ref{sec-lib-func-error}.
 
 A \parmetis\ compatibility library, called {\tt lib\lbo ptscotch\lbo
 parmetis.a}, is also available. It allows users who were previously
-using \parmetis\ in their software to take advantage of the efficieny
+using \parmetis\ in their software to take advantage of the efficiency
 of \ptscotch\ without having to modify their code. The services
 provided by this library are described in
 Section~\ref{sec-lib-func-parmetis}.
@@ -53,7 +53,7 @@ Section~\ref{sec-lib-func-parmetis}.
 \label{sec-lib-thread}
 
 \scotch\ and \ptscotch\ comprise several multi-threaded algorithms,
-which can significally reduce overall computation time. Also, thread
+which can significantly reduce overall computation time. Also, thread
 management in \scotch\ is now dynamic, and is controlled by
 \texttt{SCOTCH\_\lbt Context} objects. These objects define
 user-configurable execution contexts, in which \libptscotch\ library
@@ -212,7 +212,7 @@ necessary.
 
 For routines that read or write data using a {\tt FILE~*} stream
 in C, the Fortran counterpart uses an {\tt INTEGER} parameter which
-is the numer of the Unix file descriptor corresponding to the logical
+is the number of the Unix file descriptor corresponding to the logical
 unit from which to read or write. In most Unix implementations of
 Fortran, standard descriptors 0 for standard input (logical unit 5),
 1 for standard output (logical unit 6) and 2 for standard error are
@@ -274,7 +274,7 @@ files, such that prototypes of the parallel \libscotch\ routines are
 properly defined.
 
 The parallel routines of the \libscotch\ library, along with
-taylored versions of the sequential routines, are grouped in a
+tailored versions of the sequential routines, are grouped in a
 library file called {\tt libptscotch.a}. Default error routines that
 print an error message and exit are provided in the classical
 \scotch\ library file {\tt libptscotcherr.a}.
@@ -479,7 +479,7 @@ for {\tt vend\lbt loc\lbt tab}. In this case, illustrated in
 Figure~\ref{fig-lib-dgraf-one}, {\tt vert\lbt loc\lbt tab} is of size
 $\mbox{\tt vert\lbt loc\lbt nbr} + 1$ and {\tt vend\lbt loc\lbt tab}
 points to $\mbox{\tt vert\lbt loc\lbt tab} + 1$.
-For these graphs , called ``compact edge array graphs'', or ``compact
+For these graphs, called ``compact edge array graphs'', or ``compact
 graphs'' for short, {\tt vert\lbt loc\lbt tab} is sorted in
 ascending order, $\mbox{\tt vert\lbt loc\lbt tab[}\lbt\mbox{\tt
 baseval]} = \mbox{\tt baseval}$ and $\mbox{\tt vert\lbt loc\lbt
@@ -527,7 +527,7 @@ numbered in global vertex order, from $(\mbox{\tt baseval} +
 
 Only {\tt edgeloctab} has to be provided by the user. {\tt edge\lbt
 gst\lbt tab} is internally computed by \ptscotch\ whenever needed,
-or can be explicitey asked for by the user by calling function
+or can be explicitly asked for by the user by calling function
 {\tt SCOTCH\_\lbt dgraph\lbt Ghst}.
 This array can serve to index user-defined arrays of quantities borne
 by graph vertices, which can be exchanged between neighboring
@@ -554,7 +554,7 @@ vertloctab} + 1$. {\tt edgeloctab} edge arrays hold global indices
 of end vertices, while optional {\tt edgegsttab} edge arrays hold
 local and ghost indices. {\tt edgelocnbr} is the local number of arcs
 (that is, twice the number of edges), including arcs to local vertices
-as well as to ghost vertices {\tt veloloctab} and {\tt edloloctab} are
+as well as to ghost vertices. {\tt veloloctab} and {\tt edloloctab} are
 not represented.}
 \label{fig-lib-dgraf-one}
 \end{figure}
@@ -577,7 +577,7 @@ process, and to allocate
 {\tt vert\lbt loc\lbt tab}, {\tt vend\lbt loc\lbt tab} and
 {\tt edge\lbt loc\lbt tab} arrays that are large
 enough to contain all of the expected new vertex and edge
-data. This can be done by passing {\tt SCOTCH\_\lbt graph\lbo Build} a
+data. This can be done by passing {\tt SCOTCH\_\lbt dgraph\lbo Build} a
 maximum number of local vertices, {\tt vert\lbt loc\lbt max}, greater
 than the current number of local vertices, {\tt vert\lbt loc\lbt nbr}.
 
@@ -604,7 +604,7 @@ the older version of the graph, else these data would be lost, which
 would result in memory leakage.
 
 To add a new vertex, one has to fill {\tt vert\lbt loc\lbt tab\lbt
-[vertnbr\lbt -1]} and {\tt vend\lbt loc\lbt tab\lbt [vertnbr\lbt -1]}
+[vert\lbt loc\lbt nbr\lbt -1]} and {\tt vend\lbt loc\lbt tab\lbt [vert\lbt loc\lbt nbr\lbt -1]}
 with the starting and end indices of the adjacency sub-array of the
 new vertex. Then, the adjacencies of its neighbor vertices must also
 be updated to account for it. If free space had been reserved at the
@@ -628,7 +628,7 @@ graph. Unlike other \scotch\ and \ptscotch\ data structures, such as
 the \texttt{SCOTCH\_\lbt Mesh} centralized data structure, which are
 symmetric, this mesh data type only provides adjacency lists for
 elements: the list of nodes connected to a given element is available,
-while the node-to-element adjacency is currently not. Hence, at the
+while the node-to-element adjacency is currently not. Hence, for the
 time being, there is no possibility to provide node weights, since
 node vertices have no existence. Element weights are not handled to
 date either, but that may change in the future if the need arises. Due
@@ -690,10 +690,10 @@ Number of local element-to-node arcs borne by the given process.
 \iteme[{\tt velmloctab}]
 Array of start indices in {\tt eelmloctab} of
 vertex adjacency sub-arrays. Since distributed mesh numbering is
-compact, this array possesses and extra slot, to record the after-last
+compact, this array possesses an extra slot, to record the after-last
 based number of local element-to-node arcs, that is,
 $\mbox{\tt velm\lbt loc\lbt tab[velm\lbt loc\lbt nbr]} =
-(\mbox{\tt eelm\lbt loc\lbt nbr[} +
+(\mbox{\tt eelm\lbt loc\lbt nbr} +
 \mbox{\tt base\lbt val})$ holds.
 \iteme[{\tt eelmloctab}]
 Array, of a size equal to \texttt{eelm\lbt loc\lbt nbr}, holding
@@ -752,7 +752,7 @@ Number of column blocks (that is, supervariables) in the block ordering.
 Array of ranges for the column blocks. Column block $c$, with
 $\mbox{\tt baseval} \leq c < (\mbox{\tt cblknbr} + \mbox{\tt
 baseval})$, contains columns with indices ranging from {\tt
-rangtab[$i$]} to {\tt rangtab[$i + 1$]}, exclusive, in the reordered
+rangtab[$c$]} to {\tt rangtab[$c + 1$]}, exclusive, in the reordered
 matrix. Therefore,
 {\tt rangtab[baseval]} is always equal to {\tt baseval}, and
 {\tt rangtab[cblknbr + baseval]} is always equal to
@@ -780,7 +780,7 @@ a complete example.
 \centering\includegraphics[scale=0.47]{p_f_orb.eps}
 \caption{Arrays resulting from the ordering by complete nested
 dissection of a 4 by 3 grid based from $1$. Leftmost grid is the
-original grid, and righmost grid is the reordered grid, with
+original grid, and rightmost grid is the reordered grid, with
 separators shown and column block indices written in bold.}
 % using strategy  n{sep=hf{bal=0},ole=s,ose=s}
 \label{fig-lib-ord-block}
@@ -802,7 +802,7 @@ given in the next sections, users who do not have specific needs can
 take advantage of default strategies already implemented in the
 \libscotch, which will yield very good results in most cases. By
 doing so, they will spare themselves the hassle of updating their
-strategies to comply to subsequent syntactic changes, and they will
+strategies to comply with subsequent syntactic changes, and they will
 benefit from the availability of new partitioning or ordering methods
 as soon as they are made available.
 
@@ -1043,7 +1043,7 @@ The currently available parallel vertex separation methods are the
 following.
 \begin{itemize}
 \iteme[{\tt b}]
-Band method. Basing on the current distributed graph and on its
+Band method. Based on the current distributed graph and on its
 partition, this method creates a new distributed graph reduced to the
 vertices which are at most at a given distance from the current
 frontier, runs a parallel graph bipartitioning strategy on this graph,
@@ -1122,7 +1122,7 @@ at the lowest level of the coarsening process.
 Set the threshold maximum coarsening ratio over which graphs
 % or meshes
 are no longer coarsened. The ratio of any given coarsening cannot be
-less that $0.5$ (case of a perfect matching), and cannot be greater
+less than $0.5$ (case of a perfect matching), and cannot be greater
 than $1.0$. Coarsening stops when either the coarsening ratio is
 above the maximum coarsening ratio, or the graph
 % or mesh
@@ -1273,7 +1273,7 @@ sequential ordering methods, please refer to the
 \iteme[{\tt s}]
 Simple method. Vertices are ordered in their natural order. This
 method is fast, and should be used to order separators if the number
-of extra-diagonal blocks is not relevant
+of extra-diagonal blocks is not relevant.
 \end{itemize}
 
 \subsubsection{Parallel node separation strategy strings}
@@ -1351,7 +1351,7 @@ The currently available parallel vertex separation methods are the
 following.
 \begin{itemize}
 \iteme[{\tt b}]
-Band method. Basing on the current distributed graph and on its
+Band method. Based on the current distributed graph and on its
 partition, this method creates a new distributed graph reduced to the
 vertices which are at most at a given distance from the current
 separator, runs a parallel vertex separation strategy on this graph,
@@ -1397,7 +1397,7 @@ at the lowest level of the coarsening process.
 Set the threshold maximum coarsening ratio over which graphs
 % or meshes
 are no longer coarsened. The ratio of any given coarsening cannot be
-less that $0.5$ (case of a perfect matching), and cannot be greater
+less than $0.5$ (case of a perfect matching), and cannot be greater
 than $1.0$. Coarsening stops when either the coarsening ratio is
 above the maximum coarsening ratio, or the graph
 % or mesh
@@ -1543,7 +1543,7 @@ int SCOTCH\_dgraphBuild ( & SCOTCH\_Dgraph *    & grafptr,    \\
                           & const SCOTCH\_Num * & vertloctab, \\
                           & const SCOTCH\_Num * & vendloctab, \\
                           & const SCOTCH\_Num * & veloloctab, \\
-                          & const SCOTCH\_Num * & vlblocltab, \\
+                          & const SCOTCH\_Num * & vlblloctab, \\
                           & const SCOTCH\_Num   & edgelocnbr, \\
                           & const SCOTCH\_Num   & edgelocsiz, \\
                           & const SCOTCH\_Num * & edgeloctab, \\
@@ -1581,7 +1581,7 @@ process, used to create the {\tt proccnttab} array.
 {\tt vertlocmax} is the maximum number of local vertices to be created
 on the calling process, used to create the {\tt proc\lbt vrt\lbt tab}
 array of global indices, and which must be set to {\tt vert\lbt
-loc\lbt nbr} for graphs wihout holes in their global numbering.
+loc\lbt nbr} for graphs without holes in their global numbering.
 {\tt vertloctab} is the local adjacency index array, of size $({\tt
 vertlocnbr} + 1)$ if the edge array is compact (that is, if {\tt
 vendloctab} equals $\mbox{\tt vertloctab}+1$ or {\tt NULL}), or of
@@ -1652,7 +1652,7 @@ SCOTCH\_\lbt Dgraph} structure. Therefore, great care should be taken
 not to modify the contents of the arrays passed to {\tt SCOTCH\_\lbt
 dgraph\lbo Build} as long as the graph structure is in use. Every
 update of the arrays should be preceded by a call to {\tt SCOTCH\_\lbt
-dgraph\lbo Free}, to free internal graph structures, and eventually
+dgraph\lbo Free}, to free internal graph structures, and possibly
 followed by a new call to {\tt SCOTCH\_\lbt dgraph\lbo Build} to
 re-build these internal structures so as to be able to use the new
 distributed graph.
@@ -1799,7 +1799,7 @@ The {\tt SCOTCH\_dgraphCoarsen} routine creates in the
 {\tt SCOTCH\_\lbt Dgraph} structure pointed to by {\tt coargrafptr}
 a distributed coarsened graph from the {\tt SCOTCH\_\lbt Dgraph}
 pointed to by {\tt finegrafptr}. The coarsened graph is created only
-if it is comprises more than {\tt coarnbr} vertices, or if the
+if it comprises more than {\tt coarnbr} vertices, or if the
 coarsening ratio is lower than {\tt coarrat}. Valid coarsening ratio
 values range from $0.5$ (in the case of a perfect matching) to $1.0$
 (if no vertex could be coarsened). Classical threshold values range
@@ -1834,7 +1834,7 @@ located on the local process, which has to be doubled to obtain an
 upper bound on the number of \texttt{SCOTCH\_\lbt Num}s contained in
 \texttt{multloctab}. Note that, in case of folding, a redistribution
 of vertices is performed, so that the number of local coarse vertices
-may be greater that the number of local fine vertices.
+may be greater than the number of local fine vertices.
 
 {\tt coargrafptr} must have been initialized with the
 {\tt SCOTCH\_\lbt dgraph\lbt Init} routine before
@@ -2020,7 +2020,7 @@ vert\lbt loc\lbt tab} will be accessible as {\tt myarray\lbt
 In order for this feature to behave properly, the {\tt indxtab}
 array must be word-aligned with the graph arrays. This is
 automatically enforced on most systems, but some care should be
-taken on systems that allow to access data that is not
+taken on systems that allow one to access data that is not
 word-aligned. On such systems, declaring the array after a
 dummy {\tt double\lbt precision} array can coerce the compiler
 into enforcing the proper alignment. The integer value returned in
@@ -2164,7 +2164,7 @@ are in turn inserted into the queue.
 The \texttt{seedloctab} array, which must be of a size at least equal
 to \texttt{vertlocnbr} as it will serve as the local vertex queue,
 holds the \texttt{seedlocnbr} local vertex indices of the local
-seeds. This represent the initial state of the vertex queue.
+seeds. This represents the initial state of the vertex queue.
 
 Colors are represented as positive or zero integer values. The
 \texttt{partgsttab} array, which must be of a size at least equal to
@@ -2236,7 +2236,7 @@ that have their associated {\tt org\lbt part\lbt loc\lbt tab} cell
 value equal to {\tt indpartval}. This value is necessary to internal
 array allocations. While it could have been easily computed by
 \scotch, by traversing the {\tt orgpart\lbt gsttab} array, making it
-used-provided spares such a traversal if the user already knows the
+user-provided spares such a traversal if the user already knows the
 value. If it is not the case, setting this value to {\tt -1} will make
 \scotch\ compute it automatically.
 
@@ -2250,7 +2250,7 @@ for the induced subgraph allows subsequent library routines to be
 called in parallel on the two graphs after the induced graph is
 created.
 
-Induced band graphs have vertex labels attached to each of their
+Induced graphs have vertex labels attached to each of their
 vertices, in the {\tt vlbl\lbt loc\lbt tab} array. If the original
 graph had vertex labels attached to it, induced graph vertex labels
 are the labels of the corresponding vertices in the original
@@ -2343,7 +2343,7 @@ scotchfdgraphredist ( & doubleprecision (*)   & orggrafdat, \\
                       & integer*{\it num} (*) & permgsttab, \\
                       & integer*{\it num}     & vertlocdlt, \\
                       & integer*{\it num}     & edgelocdlt, \\
-                      & doubleprecision (*)   & redgrafptr)
+                      & doubleprecision (*)   & redgrafdat)
 \end{tabular}}
 
 \progdes
@@ -2435,7 +2435,7 @@ $\left\lceil\frac{\mbox{vertglbnbr}}{\mbox{procglbnbr}}\right\rceil$
 or
 $\left\lfloor\frac{\mbox{vertglbnbr}}{\mbox{procglbnbr}}\right\rfloor$
 vertices, according to its rank: processes of lower ranks are filled
-first, eventually with one more vertex than processes of higher ranks.
+first, possibly with one more vertex than processes of higher ranks.
 
 \progret
 
@@ -2514,21 +2514,21 @@ without access to the ``{\tt scotch.h}'' include file.
 \progsyn
 
 {\tt\begin{tabular}{l@{}ll}
-int SCOTCH\_dgraphStat ( & const SCOTCH\_Graph * & grafptr,    \\
-                         & SCOTCH\_Num *         & velominptr, \\
-                         & SCOTCH\_Num *         & velomaxptr, \\
-                         & SCOTCH\_Num *         & velosumptr, \\
-                         & double *              & veloavgptr, \\
-                         & double *              & velodltptr, \\
-                         & SCOTCH\_Num *         & degrminptr, \\
-                         & SCOTCH\_Num *         & degrmaxptr, \\
-                         & double *              & degravgptr, \\
-                         & double *              & degrdltptr, \\
-                         & SCOTCH\_Num *         & edlominptr, \\
-                         & SCOTCH\_Num *         & edlomaxptr, \\
-                         & SCOTCH\_Num *         & edlosumptr, \\
-                         & double *              & edloavgptr, \\
-                         & double *              & edlodltptr)
+int SCOTCH\_dgraphStat ( & const SCOTCH\_Dgraph * & grafptr,    \\
+                         & SCOTCH\_Num *          & velominptr, \\
+                         & SCOTCH\_Num *          & velomaxptr, \\
+                         & SCOTCH\_Num *          & velosumptr, \\
+                         & double *               & veloavgptr, \\
+                         & double *               & velodltptr, \\
+                         & SCOTCH\_Num *          & degrminptr, \\
+                         & SCOTCH\_Num *          & degrmaxptr, \\
+                         & double *               & degravgptr, \\
+                         & double *               & degrdltptr, \\
+                         & SCOTCH\_Num *          & edlominptr, \\
+                         & SCOTCH\_Num *          & edlomaxptr, \\
+                         & SCOTCH\_Num *          & edlosumptr, \\
+                         & double *               & edloavgptr, \\
+                         & double *               & edlodltptr)
 \end{tabular}}
 
 {\tt\begin{tabular}{l@{}ll}
@@ -2928,7 +2928,7 @@ target vertex to which the corresponding source vertex is mapped.
 The numbering of target values is {\em not\/} based: target vertices
 are numbered from $0$ to the number of target vertices minus $1$.
 
-{\bf Attention}: version {\sc 6.0} of \scotch\ does not allow yet to
+{\bf Attention}: version {\sc 6.0} of \scotch\ does not yet allow one to
 map distributed graphs onto target architectures which are not
 complete graphs. This restriction will be removed in the next release.
 
@@ -2971,7 +2971,7 @@ vertex to which the corresponding source vertex is mapped. The
 numbering of target values is {\em not\/} based: target vertices are
 numbered from $0$ to the number of target vertices, minus $1$.
 
-{\bf Attention}: version {\sc 6.0} of \scotch\ does not allow yet to
+{\bf Attention}: version {\sc 6.0} of \scotch\ does not yet allow one to
 map distributed graphs onto target architectures which are not
 complete graphs. This restriction will be removed in the next release.
 
@@ -3033,7 +3033,7 @@ scotchfdgraphmapinit ( & doubleprecision (*)   & grafdat,    \\
 
 The {\tt SCOTCH\_dgraphMapInit} routine fills the distributed mapping
 structure pointed to by {\tt mappptr} with all of the data that is
-passed to it. Thus, all subsequent calls to ordering routines such as
+passed to it. Thus, all subsequent calls to mapping routines such as
 {\tt SCOTCH\_\lbt dgraph\lbt Map\lbt Compute}, using this mapping
 structure as parameter, will place mapping results in field {\tt
 part\lbt loc\lbt tab}.
@@ -3125,8 +3125,8 @@ scotchfdgraphmapstat ( & doubleprecision (*)   & grafdat, \\
                        & doubleprecision (*)   & mappdat, \\
                        & integer*{\it num}     & tgtnbr,  \\
                        & integer*{\it num}     & mapnbr,  \\
-                       & integer*{\it num}     & mapmax,  \\
                        & integer*{\it num}     & mapmin,  \\
+                       & integer*{\it num}     & mapmax,  \\
                        & doubleprecision       & mapavg,  \\
                        & doubleprecision       & mapdlt,  \\
                        & integer*{\it num}     & ngbsum,  \\
@@ -3144,8 +3144,8 @@ scotchfdgraphmapstat ( & doubleprecision (*)   & grafdat, \\
 
 The \texttt{SCOTCH\_dgraphMapStat} routine computes a set of
 statistics on the distributed mapping structure pointed to by
-\texttt{mappptr}, resuting from the mapping of the distributed graph
-pointed to by \texttt{grafdat}.
+\texttt{mappptr}, resulting from the mapping of the distributed graph
+pointed to by \texttt{grafptr}.
 
 A subdomain of a mapping is the set of all the source graph vertices
 mapped onto the same target vertex. Source graph vertices that are not
@@ -3383,7 +3383,7 @@ is described by means of local vertex lists, one for each process:
 \texttt{listnbr} holds the number of local vertices to keep in the
 induced subgraph, the local indices of which are given, in any order, in
 the \texttt{listtab} array. Note that \texttt{listtab} must contain local
-vertex numbers, i.e ranging from \texttt{baseval} to $\mathtt{vertlocnbr}
+vertex numbers, i.e., ranging from \texttt{baseval} to $\mathtt{vertlocnbr}
 + \mathtt{baseval}$.
 
 Because an ordering always refers to the full graph, the ordering
@@ -3421,7 +3421,7 @@ void SCOTCH\_dgraphOrderExit ( & const SCOTCH\_Dgraph * & grafptr, \\
 \end{tabular}}
 
 {\tt\begin{tabular}{l@{}ll}
-scotchfgraphdorderexit ( & doubleprecision (*) & grafdat, \\
+scotchfdgraphorderexit ( & doubleprecision (*) & grafdat, \\
                          & doubleprecision (*) & ordedat)
 \end{tabular}}
 
@@ -3464,7 +3464,7 @@ The {\tt SCOTCH\_\lbt dgraph\lbt Order\lbt Init} routine should be the
 first function to be called upon a {\tt SCOTCH\_\lbt Dordering}
 structure for ordering distributed graphs. When the ordering structure
 is no longer of use, the {\tt SCOTCH\_\lbt dgraph\lbt Order\lbt Exit}
-function must be called, in order to to free its internal structures.
+function must be called, in order to free its internal structures.
 
 \progret
 
@@ -3526,7 +3526,7 @@ int SCOTCH\_dgraphOrderSaveMap ( & const SCOTCH\_Dgraph *    & grafptr, \\
 \end{tabular}}
 
 {\tt\begin{tabular}{l@{}ll}
-scotchfgraphdordersavemap ( & doubleprecision (*) & grafdat, \\
+scotchfdgraphordersavemap ( & doubleprecision (*) & grafdat, \\
                             & doubleprecision (*) & ordedat, \\
                             & integer             & fildes,  \\
                             & integer             & ierr)
@@ -3645,9 +3645,9 @@ permutation has been successfully computed, and $1$ else.
 \progsyn
 
 {\tt\begin{tabular}{l@{}ll}
-int SCOTCH\_dgraphOrderTreeDist ( & const SCOTCH\_Dgraph * & grafptr,   \\
-                                  & SCOTCH\_Dordering *    & ordeptr,   \\
-                                  & SCOTCH\_Num *          & treeglbtab \\
+int SCOTCH\_dgraphOrderTreeDist ( & const SCOTCH\_Dgraph * & grafptr,    \\
+                                  & SCOTCH\_Dordering *    & ordeptr,    \\
+                                  & SCOTCH\_Num *          & treeglbtab, \\
                                   & SCOTCH\_Num *          & sizeglbtab)
 \end{tabular}}
 
@@ -3800,7 +3800,7 @@ the first function to be called upon a {\tt SCOTCH\_\lbt Ordering}
 structure to be used for gathering distributed ordering data. When the
 centralized ordering structure is no longer of use, the {\tt
 SCOTCH\_\lbt dgraph\lbt Corder\lbt Exit} function must be called, in
-order to to free its internal structures.
+order to free its internal structures.
 
 \progret
 
@@ -3938,7 +3938,7 @@ contents of the arrays passed to
 \texttt{SCOTCH\_\lbt dmesh\lbt Build\lbo Adm} as long as the mesh
 structure is in use. Every update of the arrays should be preceded by
 a call to \texttt{SCOTCH\_\lbt dmesh\lbo Free}, to free internal mesh
-structures, and eventually followed by a new call to
+structures, and possibly followed by a new call to
 \texttt{SCOTCH\_\lbt dmesh\lbo Build\lbo Adm} to
 re-build these internal structures so as to be able to use the new
 distributed mesh.
@@ -4002,10 +4002,10 @@ and $1$ for structures built from Fortran).
 global number of element vertices.
 \texttt{velmlocptr} is the pointer to a location that will hold the
 number of local element vertices.
-\texttt{vertloctab} is the pointer to a location that will hold the
+\texttt{velmloctab} is the pointer to a location that will hold the
 reference to the adjacency index array, of size
 $\mbox{\tt *velmlocptr} + 1$.
-\texttt{eelmglbptr} is the pointer to a location that will hold the
+\texttt{eelmglbnbr} is the pointer to a location that will hold the
 global number of element-to-node arcs, which is also the global number
 of node-to-element arcs.
 \texttt{eelmlocptr} is the pointer to a location that will hold the
@@ -4037,7 +4037,7 @@ passed as parameter \texttt{indxtab}, then the first cell of array
 In order for this feature to behave properly, the {\tt indxtab}
 array must be word-aligned with the mesh arrays. This is
 automatically enforced on most systems, but some care should be
-taken on systems that allow to access data that is not
+taken on systems that allow one to access data that is not
 word-aligned. On such systems, declaring the array after a
 dummy {\tt double\lbt precision} array can coerce the compiler
 into enforcing the proper alignment. The integer value returned in
@@ -4104,7 +4104,7 @@ scotchfdmeshexit ( & doubleprecision (*) & meshdat)
 The \texttt{SCOTCH\_dmeshExit} function frees the contents of a
 \texttt{SCOTCH\_\lbt Dmesh} structure previously initialized by
 \texttt{SCOTCH\_\lbt dmeshInit}. All subsequent calls to
-\texttt{SCOTCH\_\lbt mesh} routines other than
+\texttt{SCOTCH\_\lbt dmesh} routines other than
 \texttt{SCOTCH\_\lbt dmesh\lbo Init}, using this structure as
 parameter, may yield unpredictable results.
 
@@ -4193,7 +4193,7 @@ all meshes that use it have been freed by means of the
 
 \progret
 
-{\tt SCOTCH\_dmeshInit} returns $0$ if the gmesh structure has been
+{\tt SCOTCH\_dmeshInit} returns $0$ if the distributed mesh structure has been
 successfully initialized, and $1$ else.
 \end{itemize}
 
@@ -4224,7 +4224,7 @@ scotchfdmeshsize ( & doubleprecision (*) & meshdat,    \\
 
 The \texttt{SCOTCH\_dmeshSize} routine fills the five areas of type
 \texttt{SCOTCH\_\lbt Num} pointed to by \texttt{velmglbptr},
-\texttt{velmlocptr}, \texttt{eelmglbptr}, \texttt{eelmlocptr} and
+\texttt{velmlocptr}, \texttt{eelmglbnbr}, \texttt{eelmlocptr} and
 \texttt{vnodglbptr} with the number of global element vertices and
 element-to-node arcs of the given mesh pointed to by {\tt meshptr}, as
 well as with the number of local element vertices and element-to-node
@@ -4332,7 +4332,7 @@ routine which is specific to the \ptscotch\ library.
 \progsyn
 
 {\tt\begin{tabular}{l@{}ll}
-void SCOTCH\_stratExit ( & SCOTCH\_Strat * & archptr)
+void SCOTCH\_stratExit ( & SCOTCH\_Strat * & straptr)
 \end{tabular}}
 
 {\tt\begin{tabular}{l@{}ll}
@@ -4819,7 +4819,7 @@ DETERMINISTIC} set, this random number generator is initialized with
 a prescribed, default seed. In this case, any two runs of the same
 sequence of \libscotch\ routines will yield the same result. The
 first flag will be sufficient when \scotch\ is run on a single thread,
-while he second one is necessary when \scotch\ is run on several
+while the second one is necessary when \scotch\ is run on several
 threads, because multi-threaded versions of the \libscotch\ routines
 may rely by default on non-deterministic algorithms that are not only
 sensitive to the pseudo-random sequence but also to system artifacts
@@ -4831,7 +4831,7 @@ different solution spaces. The \texttt{SCOTCH\_\lbt random\lbt Proc}
 routine allows the user to set an instance (processor) number that
 will be used to parametrize the random seed, hence providing different
 pseudo-random sequences for each instance number. However, when any of
-the two aforementioned compilation flags have been set, these sequence
+the two aforementioned compilation flags have been set, these sequences
 will still be deterministic: two runs of a sequence of
 \libscotch\ routines taking place after a call to \texttt{SCOTCH\_\lbt
 random\lbt Reset} will always yield the same results.
@@ -4841,7 +4841,7 @@ In the case where the user wants to run concurrently
 determinism cannot be ensured using the global pseudo-random
 generator, because of the non-determinism in the way concurrent
 routines retrieve the values of the pseudo-random sequence. Moreover,
-because the global pseudo-number generator is not protected against
+because the global pseudo-random number generator is not protected against
 race conditions, calling it concurrently from several threads may
 yield unpredictable results. Hence, in this case, users should use a
 different \texttt{SCOTCH\_\lbt Context} for each master thread, that
@@ -4932,8 +4932,8 @@ The {\tt SCOTCH\_randomSeed} routine sets to {\tt seedval} the
 seed of the global pseudo-random generator used by default by
 some \scotch\ algorithms. All subsequent calls to {\tt SCOTCH\_\lbt
 random\lbt Reset} will use this value to reset the pseudo-random
-generator. In he case when no random seed is defined by the user, then
-depending whether \scotch\ has been compiled with any of the flags
+generator. In the case when no random seed is defined by the user, then
+depending on whether \scotch\ has been compiled with any of the flags
 {\tt COMMON\_\lbt RANDOM\_\lbt FIXED\_\lbt SEED} or {\tt SCOTCH\_\lbt
 DETERMINISTIC} set or not, either the same pseudo-random seed will be
 always used, or a situation-dependent seed will be used,
@@ -4958,7 +4958,7 @@ scotchfrandomval ( & integer*{\it num} & randmax, \\
 
 The {\tt SCOTCH\_randomVal} routine returns a positive integer random
 value from the global pseudo-random generator, in the range
-$[0;\mbox{textsc{randmax}}[$.
+$[0;\mbox{\textsc{randmax}}[$.
 \end{itemize}
 
 \subsection{Context handling routines}
@@ -4974,7 +4974,7 @@ of threads. This is when \texttt{SCOTCH\_\lbt Context} objects are
 necessary.
 
 A \texttt{SCOTCH\_\lbt Context} is a data structure that encapsulates
-an environment execution for the routines of the
+an execution environment for the routines of the
 \libscotch\ library. Essentially, it contains the set of threads that
 will be used for performing computations, and a private, independent
 pseudo-random number generator.
@@ -4989,8 +4989,8 @@ please refer to the {\it\scotch\ User's Guide}~\scotchcitesuser.
 
 {\tt\begin{tabular}{l@{}ll}
 int SCOTCH\_contextBindDgraph ( & SCOTCH\_Context * & contptr,    \\
-                                & SCOTCH\_Graph *   & orggrafptr, \\
-                                & SCOTCH\_Graph *   & cntgrafptr)
+                                & SCOTCH\_Dgraph *  & orggrafptr, \\
+                                & SCOTCH\_Dgraph *  & cntgrafptr)
 \end{tabular}}
 
 {\tt\begin{tabular}{l@{}ll}
@@ -5045,7 +5045,7 @@ scotchfmemcur ( & integer*{\it idx} & memcur) \\
 When \scotch\ is compiled with the {\tt COMMON\_\lbt MEMORY\_\lbt
 TRACE} flag set, the {\tt SCOTCH\_memCur} routine returns the amount
 of memory, in bytes, that is currently allocated by \scotch\ on the
-current processing element, either by itself or on the behalf of the
+current processing element, either by itself or on behalf of the
 user. Else, the routine returns {\tt -1}.
 
 The returned figure does not account for the memory that has been
@@ -5080,7 +5080,7 @@ SCOTCH\_Idx SCOTCH\_memMax ( & void)
 \end{tabular}}
 
 {\tt\begin{tabular}{l@{}ll}
-scotchfmemmax ( & integer*{\it idx} & memcur) \\
+scotchfmemmax ( & integer*{\it idx} & memmax) \\
 
 \end{tabular}}
 
@@ -5089,7 +5089,7 @@ scotchfmemmax ( & integer*{\it idx} & memcur) \\
 When \scotch\ is compiled with the {\tt COMMON\_\lbt MEMORY\_\lbt
 TRACE} flag set, the {\tt SCOTCH\_memMax} routine returns the maximum
 amount of memory, in bytes, ever allocated by \scotch\ on the current
-processing element, either by itself or on the behalf of the
+processing element, either by itself or on behalf of the
 user. Else, the routine returns {\tt -1}.
 
 The returned figure does not account for the memory that has been
@@ -5121,7 +5121,7 @@ The \parmetis\ compatibility library provides stubs which redirect some
 calls to \parmetis\ routines to the corresponding \ptscotch\ counterparts.
 In order to use this feature, the only thing to do is to re-link the
 existing software with the {\tt lib\lbo ptscotch\lbo parmetis} library, and
-eventually with the original \parmetis\ library if the software uses
+possibly with the original \parmetis\ library if the software uses
 \parmetis\ routines which do not need to have \ptscotch\ equivalents, such
 as graph transformation routines.
 In that latter case, the ``{\tt -lptscotch\lbt parmetis}'' argument must be
@@ -5147,7 +5147,7 @@ void ParMETIS\_V3\_Mesh2Dual ( & const SCOTCH\_Num * const & elmdist, \\
                                & const SCOTCH\_Num * const & numflag, \\
                                & const SCOTCH\_Num * const & ncommonnodes, \\
                                & SCOTCH\_Num ** const      & xadj, \\
-                               & SCOTCH\_Num ** const      & adjncy \\
+                               & SCOTCH\_Num ** const      & adjncy, \\
                                & MPI\_Comm *               & comm)
 \end{tabular}}
 
@@ -5214,7 +5214,7 @@ equivalent to the one returned by the original {\tt ParMETIS\_V3\_NodeND}
 routine, else it is filled with $-1$ values.
 
 Users willing to get the tree structure of orderings computed on
-numbers of processors which are not power of two should use the native
+numbers of processors which are not a power of two should use the native
 \ptscotch\ ordering routine, and extract the relevant information from
 the distributed ordering with the {\tt SCOTCH\_\lbt dgraph\lbt
 Order\lbt Cblk\lbt Dist} and {\tt SCOTCH\_\lbt dgraph\lbt Order\lbt

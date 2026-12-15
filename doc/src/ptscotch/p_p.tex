@@ -84,7 +84,7 @@ process in the global communicator. Leads to parallel opening.
 \iteme[{\tt \%-}]
 Discarded, but leads to parallel opening. This sequence is mainly used to
 instruct programs to open on every processor a file of identical
-name. The opened files can be, according whether the given path leads
+name. The opened files can be, according to whether the given path leads
 to a shared directory or to directories that are local to each
 processor, either to the opening of multiple instances of the same
 file, or to the opening of distinct files which may each have a
@@ -101,7 +101,7 @@ opening of file ``{\tt brol}'' on the root processor only, filename
 parallel opening of files called ``{\tt brol}'' on every processor,
 and filename ``{\tt brol\%p-\%r}'' will lead to the opening of files
 ``{\tt brol2-0}'' and ``{\tt brol2-1}'', respectively, on each of the
-two processors on which which would run a program of the
+two processors on which would run a program of the
 \ptscotch\ distribution.
 
 \subsection{Using multi-threading}
@@ -118,7 +118,7 @@ compiled with the flag ``\texttt{-DSCOTCH\_\lbt PTHREAD}'' set.
 The behavior of the \libscotch\ and all the executables that rely on
 it (including the \scotch\ standalone programs themselves) can be
 modified dynamically by way of environment variables, which take
-precedence over the compilation flags with same purpose.
+precedence over the compilation flags with the same purpose.
 \begin{itemize}
 \item
 \texttt{SCOTCH\_PTHREAD\_NUMBER}: this environment variable sets the
@@ -145,7 +145,7 @@ in case only deterministic algorithms are used; when set to
 
 Starting from version 5.0.6, \scotch\ allows users to provide and
 retrieve data in compressed form. Since this feature requires that
-the compression and decompression tasks run in the same time as data
+the compression and decompression tasks run at the same time as data
 is read or written, it can only be done on systems which support
 multi-threading (Posix threads) or multi-processing (by means of
 {\tt fork} system calls).
@@ -171,8 +171,8 @@ When the compressed format allows it, several files can be provided on
 the same stream, and be uncompressed on the fly. For instance, the
 command ``{\tt cat brol.grf.gz brol.xyz.gz | gout -.gz -.gz -Mn -
 brol.iv}'' concatenates the topology and geometry data of some graph
-{\tt brol} and feed them as a single compressed stream to the standard
-input of program {\tt gout}, hence the ''{\tt -.gz}'' to indicate a
+{\tt brol} and feeds them as a single compressed stream to the standard
+input of program {\tt gout}, hence the ``{\tt -.gz}'' to indicate a
 compressed standard stream.
 
 \subsection{Description}
@@ -190,7 +190,7 @@ graph\_\lbt file}]] {\it options}
 The \texttt{adm2dgr} program is not a standard \scotch\ program. It is
 part of the \libscotchmetis\ module, and is only available when the
 latter is installed. Its main use is to test the
-\texttt{ParMETIS\_\lbt V3\_\lbt Mesh2dual$\,$()} routine of the
+\texttt{ParMETIS\_\lbt V3\_\lbt Mesh2Dual$\,$()} routine of the
 \libscotchmetis\ library (see
 Section~\ref{sec-lib-func-parmetis-meshtodual}).
 
@@ -232,7 +232,7 @@ Print the program version and copyright.
 \progsyn
 {\tt dgmap} [{\it input\_graph\_file} [{\it input\_\lbt target\_\lbt file} [{\it output\_\lbt mapping\_\lbt file} [{\it output\_\lbt log\_\lbt file}]]]] {\it options}\\
 ~\\
-{\tt dgpart} {\it number\_\lbt of\_\lbt parts} [{\it input\_graph\_file} [{\it output\_\lbt mapping\_\lbt file} [{\it output\_\lbt log\_\lbt file}]]] {\it options}
+{\tt dgpart} [{\it number\_\lbt of\_\lbt parts} [{\it input\_graph\_file} [{\it output\_\lbt mapping\_\lbt file} [{\it output\_\lbt log\_\lbt file}]]]] {\it options}
 
 \progdes
 
@@ -277,6 +277,26 @@ Set the maximum load imbalance ratio to \textit{rat}, which should
 be a value comprised between $0$ and $1$. This option can be used in
 conjunction with option \texttt{-c}, but is incompatible with option
 \texttt{-m}.
+\iteme[{\tt -C}{\it flags}]
+Tune execution context options according to the given flags. Some of
+these flags are antagonistic, while others can be combined. Default
+values depend on compilation flags {\tt COMMON\_\lbt RANDOM\_\lbt
+FIXED\_\lbt SEED} and {\tt SCOTCH\_\lbt DETERMINISTIC}.
+\begin{itemize}
+\iteme[{\tt d}]
+Enforce a deterministic behavior across multiple runs, even in a
+multi-threaded context. Determinism may slow down execution for some
+multi-threaded algorithms, as determinism requires more
+synchronization across threads. Implies '{\tt f}'.
+\iteme[{\tt f}]
+Use a fixed random seed. Suffices to enforce determinism in a
+single-threaded context.
+\iteme[{\tt r}]
+Use a variable random seed for each run. Opposite of '{\tt f}'.
+\iteme[{\tt u}]
+Allow for non-deterministic behavior across multiple runs. May result in
+faster execution in a multi-threaded context. Opposite of '{\tt d}'.
+\end{itemize}
 \iteme[{\tt -c}{\it flags}]
 Tune the default mapping strategy according to the given preference
 flags. Some of these flags are antagonistic, while others can be
@@ -305,6 +325,14 @@ Apply parallel static mapping strategy {\it strat}. The format of parallel
 mapping strategies is defined in section~\ref{sec-lib-format-strat-pmap}.
 This option is incompatible with options \texttt{-b} and
 \texttt{-c}.
+\iteme[{\tt -q}] (for {\tt dgpart})
+\iteme[{\tt -q}{\it pwght}] (for {\tt dgmap})
+Perform clustering instead of partitioning or mapping. Clustering is
+achieved by means of a specific strategy string that performs
+recursive bipartitioning until the size of the parts is smaller than
+some threshold value. For {\tt dgpart}, this value replaces the desired
+number of parts as the first argument passed to the program. For
+{\tt dgmap}, the threshold must be given just after the {\tt -q} option.
 \iteme[{\tt -r}{\it num}]
 Set the number of the root process which will be used for centralized
 file accesses. Set to $0$ by default.
@@ -334,7 +362,7 @@ Mapping information, similar to the one displayed by the {\tt gmtst}
 program of the sequential \scotch\ distribution.
 \iteme[{\tt s}]
 Strategy information. This parameter displays the default mapping
-strategy used by {\tt gmap}.
+strategy used by {\tt dgmap}.
 \iteme[{\tt t}]
 Timing information.
 \end{itemize}
@@ -379,6 +407,28 @@ Since the program is devoted to experimental studies, it has many
 optional parameters, used to test various execution modes. Values
 set by default will give best results in most cases.
 \begin{itemize}
+\iteme[{\tt -b}]
+Output block ordering data instead of plain ordering data.
+\iteme[{\tt -C}{\it flags}]
+Tune execution context options according to the given flags. Some of
+these flags are antagonistic, while others can be combined. Default
+values depend on compilation flags {\tt COMMON\_\lbt RANDOM\_\lbt
+FIXED\_\lbt SEED} and {\tt SCOTCH\_\lbt DETERMINISTIC}.
+\begin{itemize}
+\iteme[{\tt d}]
+Enforce a deterministic behavior across multiple runs, even in a
+multi-threaded context. Determinism may slow down execution for some
+multi-threaded algorithms, as determinism requires more
+synchronization across threads. Implies '{\tt f}'.
+\iteme[{\tt f}]
+Use a fixed random seed. Suffices to enforce determinism in a
+single-threaded context.
+\iteme[{\tt r}]
+Use a variable random seed for each run. Opposite of '{\tt f}'.
+\iteme[{\tt u}]
+Allow for non-deterministic behavior across multiple runs. May result in
+faster execution in a multi-threaded context. Opposite of '{\tt d}'.
+\end{itemize}
 \iteme[{\tt -c}{\it flags}]
 Tune the default ordering strategy according to the given preference
 flags. Some of these flags are antagonistic, while others can be
@@ -431,7 +481,7 @@ which the vertex belongs, or $-1$ if the column block to which the
 vertex belongs is a root of the separator tree (there can be several
 roots, if the graph is disconnected).
 
-Combined to the column block mapping data produced by option {\tt -m},
+Combined with the column block mapping data produced by option {\tt -m},
 the tree structure allows one to rebuild the separator tree.
 \iteme[{\tt -V}]
 Print the program version and copyright.
@@ -462,7 +512,7 @@ Timing information.
 
 The {\tt dgpart} program is the parallel graph partitioner. It is
 in fact a shortcut for the {\tt dgmap} program, where the number of
-parts is turned into a complete graph with same number of vertices
+parts is turned into a complete graph with the same number of vertices
 which is passed to the static mapping routine.
 
 Save for the {\it number\_of\_parts} parameter which replaces the {\it
@@ -476,7 +526,9 @@ available options.
 
 \begin{itemize}
 \progsyn
-{\tt dgscat} [{\it input\_graph\_file} [{\it output\_graph\_file}]] {\it options}
+{\tt dgscat} [{\it input\_graph\_file} [{\it output\_graph\_file}]] {\it options}\\
+~\\
+{\tt gscat} {\it number\_\lbt of\_\lbt parts} [{\it input\_graph\_file} [{\it output\_graph\_file}]] {\it options}
 
 \progdes
 
@@ -492,21 +544,23 @@ Section~\ref{sec-prog-filename}.
 {\tt dgscat} has a sequential counterpart, called {\tt gscat}. The
 latter operates by processing the source graph file on the fly, and
 does not perform any consistency checking on the output it produces.
+Since it is not run in a parallel environment, the number of graph
+fragment files to create must be provided as its first parameter.
 
 \progopt\\[-1em]
 \begin{itemize}
 \iteme[{\tt -c}]
-Check the consistency of the distributed graph at the end of the
-graph loading phase.
+For {\tt dgscat} only. Check the consistency of the distributed graph
+at the end of the graph loading phase.
 \iteme[{\tt -h}]
 Display the program synopsis.
 \iteme[{\tt -i}{\it nbr}]
-For gscat only. Create an imbalanced distributed graph, in which the
+For {\tt gscat} only. Create an imbalanced distributed graph, in which the
 distributed graph files for all processes will receive \textit{nbr}
 vertices of the graph, save for the file for the last process, which
 will receive all the remaining vertices.
 \iteme[{\tt -r}{\it num}]
-Set the number of the root process which will be used for centralized
+For {\tt dgscat} only. Set the number of the root process which will be used for centralized
 file accesses. Set to $0$ by default.
 \iteme[{\tt -V}]
 Print the program version and copyright.

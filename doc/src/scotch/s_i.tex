@@ -281,7 +281,7 @@ as\\[-1.3em]
 $\dexp \eqdef {\mexp \over \mdil}$ is smaller than $1$ when the mapper
 succeeds in putting heavily intercommunicating processes closer to each other
 than it does for lightly communicating processes; they are equal if all edges
-have same weight.
+have the same weight.
 
 \subsection{The Dual Recursive Bipartitioning algorithm}
 \label{sec-algo-drb}
@@ -324,11 +324,11 @@ Set_Of_Processes   P;
 \noi
 The association of a subdomain with every process defines a \emph{partial
 mapping\/} of the process graph. As bipartitionings are performed,
-the subdomain sizes decrease, up to give a complete mapping when all
+the subdomain sizes decrease, until they give a complete mapping when all
 subdomains are of size~one.
 \\
 
-The above algorithm lies on the ability to define five main objects:
+The above algorithm relies on the ability to define five main objects:
 \begin{itemize}
 \item
 a \emph{domain structure}, which represents a set of processors in the target
@@ -526,8 +526,8 @@ optimization methods to refine the projected partitions at every
 level, usually leads to a significant improvement in quality with
 respect to methods operating only on the finest graph. By coarsening
 the graphs, the multilevel algorithm broadens the scope of local
-optimization algorithms: it makes possible for them to account for
-topological structures of the original graph that would else be of a
+optimization algorithms: it makes it possible for them to account for
+topological structures of the original graph that would otherwise be of a
 too high level for them to be encompassed in their local optimization
 process.
 \iteme[\textbf{Band}]\label{sec-algo-band}
@@ -545,13 +545,13 @@ orders of magnitude. However, it was found that, in a multilevel
 context, it also improves partition quality, by coercing partitions in
 a problem space that derives from the one which was globally defined
 at the coarsest level, thus preventing local optimization refinement
-algorithms to be trapped in local optima of the finer
+algorithms from being trapped in local optima of the finer
 graphs~\cite{chpe06a}.
 \iteme[\textbf{Fiduccia-Mattheyses}]
 This is a direct $k$-way version of the traditional Fiduccia-Mattheyses
 heuristics used for computing bipartitions, that will be presented in
 the next section. By default, boundary vertices can only be moved to
-parts to which at least one of their neighbors belong.
+parts to which at least one of their neighbors belongs.
 \iteme[\textbf{Diffusion}]
 This is also a $k$-way version of an algorithm that has been first used
 in the context of bipartitioning, and which will be presented in the
@@ -621,7 +621,7 @@ imbalance as much as possible, while keeping the value of the communication
 cost function as small as possible.
 The vertex set is scanned in order of decreasing vertex weights, and vertices
 are moved from one subdomain to the other if doing so reduces load imbalance.
-When several vertices have same weight, the vertex whose swap
+When several vertices have the same weight, the vertex whose swap
 decreases most the communication cost function is selected first.
 This method is used in post-processing of other methods when load balance is
 mandatory. For weighted graphs, the strict enforcement of load balance may
@@ -868,13 +868,13 @@ The currently implemented graph separation methods are listed below.
 \begin{itemize}
 \iteme[\textbf{Fiduccia-Mattheyses}]
 This is a vertex-oriented version of the original, edge-oriented,
-Fiduccia-Mattheyses heuristics described in page~\pageref{sec-algo-fme}.
+Fiduccia-Mattheyses heuristics described on page~\pageref{sec-algo-fme}.
 \iteme[\textbf{Greedy graph growing}]
 This is a vertex-oriented version of the edge-oriented
-greedy graph growing algorithm described in page~\pageref{sec-algo-ggge}.
+greedy graph growing algorithm described on page~\pageref{sec-algo-ggge}.
 \iteme[\textbf{Multilevel}]
 This is a vertex-oriented version of the edge-oriented
-multilevel algorithm described in page~\pageref{sec-algo-mle}.
+multilevel algorithm described on page~\pageref{sec-algo-mle}.
 \iteme[\textbf{Thinner}]
 This greedy algorithm refines the current separator by removing all of
 the exceeding vertices, that is, vertices that do not have neighbors

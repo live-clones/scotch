@@ -30,7 +30,7 @@ allocated just after the \texttt{vert\lbt loc\lbt tab} array, in the
 same memory group. In order to eliminate such an ambiguity, the
 \texttt{flagval} field of the \texttt{Dgraph} structure possesses a
 \texttt{DGRAPH\lbt HAS\lbt VEND\lbo LOC} flag which, when set,
-indicates that the distributed flag is not compact. Only in the case
+indicates that the distributed graph is not compact. Only in the case
 when this flag is not set can it be considered that the distributed
 graph is compact.
 
@@ -59,7 +59,7 @@ meanders of the \texttt{Dorder} data type and its ancillary data
 types. The main difference between the two is that, since graphs are
 distributed across multiple processing elements, column block
 information has to be duplicated on all the processing elements
-which contain a piece of a given graph. In order to reconciliate this
+which contain a piece of a given graph. In order to reconcile this
 information, to provide a centralized block column ordering, all
 distributed column block tree node structures are identified by a
 \texttt{Dorder\lbt Index} data structure.
@@ -72,7 +72,7 @@ happens, a purely sequential graph ordering process can take place on
 each of them. This leads to the creation of a leaf
 \texttt{Dorder\lbt Cblk} node, into which the resulting
 locally-computed, centralized column block sub-tree is compacted as an
-array of \texttt{Dorder\lbt Node} data structures. From the above, at
+array of \texttt{Dorder\lbt Node} data structures. From the above, for
 the time being, the distributed column block tree structure contains
 either nested dissection nodes, of type \texttt{DORDER\lbt CBLK\lbt NEDI},
 leaf nodes, of type \texttt{DORDER\lbt CBLK\lbt LEAF}, or disconnected
@@ -227,7 +227,7 @@ smallest rank among the involved processing elements within the
 communicator used to manage the distributed ordering, and an index
 incrementally generated on this processing element. Unlike for the
 \texttt{Order} data type, there are no pointers from a tree node to
-its child nodes; on the opposite, the \texttt{Dorder\lbt Cblk} node
+its child nodes; in contrast, the \texttt{Dorder\lbt Cblk} node
 contains a \texttt{Dorder\lbt Index} referring to its father node. The
 only information a tree node will hold about its children is their
 number.
@@ -242,7 +242,7 @@ The fields of the \texttt{DorderCblk} data type are the following:
   Pointer to the distributed ordering to which the given distributed
   column block tree node belongs.
 \iteme[\texttt{typeval}]
-  Type of tree node; at the time being, it is either
+  Type of tree node; for the time being, it is either
   \texttt{DORDER\lbt CBLK\lbt NEDI} for a nested dissection node,
   \texttt{DORDER\lbt CBLK\lbt LEAF} for a leaf node, or
   \texttt{DORDER\lbt CBLK\lbt DICO} for disconnected components.
@@ -519,7 +519,7 @@ Consequently, it contains a \texttt{Graph}, defined as field
 \texttt{s}, and a reference to an \texttt{Arch}, through the field
 \texttt{m.archptr}, as well as two \texttt{Mapping} structures: one
 for the current mapping to compute, and one to store the old mapping
-from which to remap. Additional information comprise data to model the
+from which to remap. Additional information comprises data to model the
 cost of remapping, and data associated with the state and cost of the
 current mapping: list of frontier vertices, load of each partition
 domain, plus the execution context for multi-threading execution.
@@ -531,7 +531,7 @@ accessed by reference because it is constant data which can be shared
 by many \texttt{Kgraph}s. For the sake of consistency, the
 \texttt{grafptr} fields of each mapping \texttt{m} and \texttt{r.m}
 must point to \texttt{\&s}, while their two \texttt{archptr} fields
-must point to the same target architecture. This redundency is the
+must point to the same target architecture. This redundancy is the
 price to pay for lighter memory management.
 
 \subsubsection{Mappings}
@@ -590,7 +590,7 @@ vertices are assigned to terminal target domains, \ie, individual
 vertices of the target architecture, or \textit{partial} if at least
 one of the source graph vertices is assigned to a target domain that
 comprises more than one vertex. In the course of the graph mapping
-process, the destination of source vertices are progressively refined,
+process, the destinations of source vertices are progressively refined,
 from an initial target domain that usually describes the whole of the
 target architecture, to terminal domains.
 
@@ -634,11 +634,11 @@ There is no obligation for the \texttt{domntab} array to contain only
 one instance of some target domain. On the contrary, as described
 above, the same domain may appear at least twice: once for fixed
 vertices, and once for non-fixed vertices on which mapping algorithms
-are applied. However, for efficiency reasons (\eg, avoiding to compute
+are applied. However, for efficiency reasons (\eg, avoiding the computation of
 vertex distances that are equal to zero), it is preferable that
 duplicate domains are avoided in the \texttt{domntab} array. This is
 the case by nature with recursive bipartitioning, as the domains
-associated with branches of the biparitioning tree are all distinct.
+associated with branches of the bipartitioning tree are all distinct.
 
 Making the distinction between fixed and non-fixed vertices, which is
 relevant to mapping algorithms, is not in the scope of the
@@ -649,7 +649,7 @@ present in the mapping itself (it may be found, \eg, in the
 However, for handling fixed vertices in an efficient way, the
 semantics of the \texttt{Mapping} data structure is that all domains
 that are associated with fixed vertices must be placed first in the
-\texttt{domntab} array. The purpose of this separation is because,
+\texttt{domntab} array. The purpose of this separation is that,
 when the imbalance of a mapping is computed, the loads of non-fixed
 vertices that belong to some (partial) domain and of fixed vertices
 that belong to domains that are subdomains of this domain have to be
@@ -713,7 +713,7 @@ The main fields of the \texttt{Mapping} data structure are the following:
 \iteme[\texttt{domnmax}]
   Size of the \texttt{domntab} array.
 \iteme[\texttt{mutedat}]
-  When multi-threading is activated, allows to create critical
+  When multi-threading is activated, allows one to create critical
   sections to update the mapping data in a thread-safe manner.
 \end{itemize}
 
@@ -725,7 +725,7 @@ fill-minimizing block orderings of adjacency matrices represented as
 graphs. A block ordering, contained in the \texttt{Order} data
 structure, is defined by an inverse permutation, which provides the
 old indices of the reordered vertices, and a column block
-decomposition of the reordered matrix, to help performing more
+decomposition of the reordered matrix, to help perform more
 efficient block computations at the solving stage.
 
 Inverse permutations are used, instead of direct permutations, because
@@ -779,7 +779,7 @@ of sub-column blocks, \eg, in the case of nested dissection.
 \iteme[\texttt{peritab}]
 Pointer to the inverse permutation array.
 \iteme[\texttt{mutedat}]
-Mutual exclusion lock. When multi-threading is activated, it allows to
+Mutual exclusion lock. When multi-threading is activated, it allows one to
 create critical sections to update the ordering data in a thread-safe
 manner.
 \end{itemize}
@@ -852,7 +852,7 @@ following:
   Number of sub-column blocks. If the column block is a leaf,
   $\texttt{cblknbr} = 0$ and $\texttt{cblktab} = \texttt{NULL}$.
 \iteme[\texttt{cblktab}]
-  Array of \texttt{cblknbr} structures of type \texttt{DorderCblk},
+  Array of \texttt{cblknbr} structures of type \texttt{OrderCblk},
   which hold the data about the sub-column blocks if the column block
   is not a leaf. \texttt{cblktab} has to be freed on exit.
 \end{itemize}
@@ -919,7 +919,7 @@ memory writes while preserving cache locality.
 
 For instance, in the case of graph coarsening discussed above, a hash
 table cell may have the structure described below: \texttt{vertnum} is
-the pass number (\ie,the index of the current coarse vertex the
+the pass number (\ie, the index of the current coarse vertex the
 adjacency of which is being built), \texttt{vertend} is the hash index
 (the number of the coarse vertex neighbor for which an edge must be
 maintained), and \texttt{edgenum} is the index of the edge to be
@@ -942,12 +942,12 @@ maximum number of items, and its contents must be initialized with
 
 \begin{lstlisting}[style=language-c]
   itemmax = ...;                                  /* Plausible maximum number of items     */
-  for (hashmax = 2; hashmax > itemmax; hashmax *= 2) ; /* Find upper power of two          */
+  for (hashmax = 2; hashmax < itemmax; hashmax *= 2) ; /* Find upper power of two          */
   hashsiz = hashmax * 4;                          /* Array size guarantees 25% load factor */
   hashmsk = hashsiz - 1;                          /* Bit mask is range of 1's              */
 
-  hashtab = (Hash *) memAlloc (hashsiz * sizeof (HashCell)); /* Allocate hash table array */
-  memSet (hashtab, ~0, hashsiz * sizeof (HashCell)); /* Fill-in array with `-1' values    */
+  hashtab = (HashCell *) memAlloc (hashsiz * sizeof (HashCell)); /* Allocate hash table array */
+  memSet (hashtab, ~0, hashsiz * sizeof (HashCell)); /* Fill-in array with `-1' values        */
 \end{lstlisting}
 
 In the above, \texttt{hashtab} is the pointer to the hash table array,
@@ -970,7 +970,7 @@ discards the unwanted low-order bits.
 Once the hash table is set-up, it can be used efficiently with only a
 few lines of code. To prevent data clustering in the array, the
 initial index is computed by way of a multiplication by a number which
-is prime with the size (hence, an odd number). For instance, from a
+is coprime with the size (hence, an odd number). For instance, from a
 vertex number \texttt{vertnum}: $\mbox{\texttt{hashnum}} =
 \mbox{\texttt{vertnum}} \times \mbox{HASHPRIME}$. Typically, the prime
 number is $17$ or $31$, that is, a number such that multiplying by it
@@ -1111,7 +1111,7 @@ been explicitly set to `\texttt{\~{}0}'.
 When resizing takes place within a search loop, it may happen that the
 location of the empty slot changes when the mask changes. Hence,
 writing data to some empty slot after resizing may result in data
-loss. To prevent such case, either resizing must happen before the
+loss. To prevent such a case, either resizing must happen before the
 hash table index is computed, or the computation must be restarted by
 jumping back to the beginning of the loop, as exemplified below.
 

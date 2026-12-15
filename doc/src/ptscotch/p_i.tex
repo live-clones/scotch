@@ -54,7 +54,7 @@ machine usually leads to worse running times, because simple cut
 minimization can induce more expensive long-distance
 communication~\cite{hamm92,wacrevjo95}; the static mapping problem is
 gaining popularity as most of the newer massively parallel machines
-have a strongly NUMA architecture
+have a strongly NUMA architecture.
 
 \subsection{Sparse matrix ordering}
 
@@ -224,7 +224,7 @@ it is easy to compute, allows incremental updates performed by
 iterative algorithms, and
 its minimization favors the mapping of intensively intercommunicating
 processes onto nearby processors;
-regardless of the type of routage implemented on the target machine
+regardless of the type of routing implemented on the target machine
 (store-and-forward or cut-through), it models the traffic on the
 interconnection network and thus the risk of congestion.
 
@@ -277,7 +277,7 @@ as\\[-1.3em]
 $\dexp \eqdef {\mexp \over \mdil}$ is smaller than $1$ when the mapper
 succeeds in putting heavily intercommunicating processes closer to each other
 than it does for lightly communicating processes; they are equal if all edges
-have same weight.
+have the same weight.
 
 \subsubsection{The Dual Recursive Bipartitioning algorithm}
 \label{sec-algo-drb}
@@ -320,11 +320,11 @@ Set_Of_Processes   P;
 \noi
 The association of a subdomain with every process defines a partial
 mapping of the process graph. As bipartitionings are performed,
-the subdomain sizes decrease, up to give a complete mapping when all
+the subdomain sizes decrease, until they give a complete mapping when all
 subdomains are of size~one.
 \\
 
-The above algorithm lies on the ability to define five main objects:
+The above algorithm relies on the ability to define five main objects:
 \begin{itemize}
 \item
 a domain structure, which represents a set of processors in the target
@@ -671,12 +671,12 @@ machine is not thread-safe.
 
 At the end of the folding process, every processor has a folded
 subgraph fragment of one of the two folded subgraphs, and the nested
-dissection process car recursively proceed independently on each
+dissection process can recursively proceed independently on each
 subgroup of $\frac{p}{2}$ (then $\frac{p}{4}$, $\frac{p}{8}$,
 etc\@.) processors, until each subgroup is reduced to a single
 processor. From then on, the nested dissection process will go on
 sequentially on every processor, using the nested dissection routines
-of the \scotch\ library, eventually ending in a coupling with minimum
+of the \scotch\ library, possibly ending in a coupling with minimum
 degree methods~\cite{peroam00a}, as described in the previous section.
 
 \begin{figure}
@@ -718,7 +718,7 @@ parametrized so as to allow one to choose between two options. Either
 all coarsened vertices are kept on their local processors (that is,
 processors that hold at least one of the ends of the coarsened edges),
 as shown in the first steps of Figure~\ref{fig-sepa}, which decreases
-the number of vertices owned by every processor and speeds-up future
+the number of vertices owned by every processor and speeds up future
 computations, or else coarsened graphs are folded and duplicated, as
 shown in the next steps of Figure~\ref{fig-sepa}, which increases the
 number of working copies of the graph and can thus reduce
@@ -820,7 +820,7 @@ distributed graph.
 \label{fig-band}
 \end{figure}
 
-Basing on these band graphs, we have implemented a multi-sequential
+Based on these band graphs, we have implemented a multi-sequential
 refinement algorithm, outlined in Figure~\ref{fig-multi}. At every
 distributed uncoarsening step, a distributed band graph is
 created. Centralized copies of this band graph are then gathered on

@@ -69,7 +69,7 @@ thus will be stored in files called \texttt{vgraph\_\lbt separate\_
 xy\lbt .[ch]}, where \texttt{xy} is a two-letter reminder of the name
 of your algorithm. Look into the \libscotch\ source directory for
 already used codenames, and pick a free one.
-In case you have more that one single source file, use extended names,
+In case you have more than one single source file, use extended names,
 such as \texttt{vgraph\_\lbt separate\_\lbt xy\_\lbt subname\lbt
 .[ch]}\enspace .
 
@@ -104,13 +104,13 @@ strategy to compute its vertex separators.
 
 Once the new method has been coded, its interface must be known to the
 parser, so that it can be used in strategy strings. All of this is
-done in the module strategy method files, the name of which always end
+done in the module strategy method files, the name of which always ends
 in \texttt{\_st.[ch]}, that is, \texttt{vgraph\_\lbt separate\_\lbt st.[ch]}
 for the \texttt{vgraph} module. Both files are to be updated.
 
 In the header file {*\_st.h}, a new identifier must be created for the
 new method in the \texttt{St\lbt Method\lbt Type} enumeration type,
-preferrably placed in alphabetical order.
+preferably placed in alphabetical order.
 
 In file {*\_st.c}, there are several places to update.
 First, in the beginning of the module file, the header file of the new
@@ -137,8 +137,8 @@ structures. If your new parameter structure is larger, you will have
 to update the size of the \texttt{Strat\lbt Node\lbt Method\lbt Data}
 type in file \texttt{parser.h}\enspace. The size of the \texttt{Strat\lbt
 Node\lbt Method\lbt Data} type does not depend directly on the size of
-the parameter structures (as could have been done by making it an union
-of all of them) so as to to reduce the dependencies between the files
+the parameter structures (as could have been done by making it a union
+of all of them) so as to reduce the dependencies between the files
 of the library. In most cases, the default size is sufficient, and a
 test is added in the beginning of all method routines to ensure it is
 the case in practice.
@@ -167,20 +167,20 @@ point).
 \subsubsection{Adding the new method to the \textsc{Make} compilation environment}
 
 In order to be compiled with the \textsc{Make} environment, the new
-method must files be added to the \texttt{Makefile} of the
+method files must be added to the \texttt{Makefile} of the
 \texttt{src/\lbt libscotch} source directory. There are several places
 to update.
 
 First, you have to create the entry for the new method source files
 themselves. The best way to proceed is to search for the one of an
 already existing method, such as \texttt{vgraph\_\lbt separate\_\lbt fm},
-and copy it to the right neighboring place, preferrably following the
+and copy it to the right neighboring place, preferably following the
 alphabetical order.
 
 Then, you have to add the new header file to the dependency list of
 the module strategy method, that is, \texttt{vgraph\_\lbt separate\_\lbt
 st} for graph separation methods. Here again, search for the
-occurences of string \texttt{vgraph\_\lbt separate\_\lbt fm} to see where
+occurrences of string \texttt{vgraph\_\lbt separate\_\lbt fm} to see where
 it is done.
 
 Finally, add the new object file to the component list of the
@@ -188,7 +188,7 @@ Finally, add the new object file to the component list of the
 
 \subsubsection{Adding the new method to the \textsc{CMake} compilation environment}
 
-In order to be compiled with the \textsc{Make} environment, the new
+In order to be compiled with the \textsc{CMake} environment, the new
 method files must be added to the \texttt{CMakeLists.txt} of the
 \texttt{src/\lbt libscotch} source directory.
 \\
@@ -210,7 +210,7 @@ Implement the C interface of the routine in a
 file must include \texttt{src/\lbt libscotch/\lbt module.h}\enspace,
 so that function renaming can take place whenever necessary;
 \item
-Whether appropriate, implement the Fortran interface of the routine
+Where appropriate, implement the Fortran interface of the routine
 within a \texttt{src/\lbt libscotch/\lbt library\_*\_f.c} source
 file. The routines in this file will call the former ones. This source
 file must include \texttt{src/\lbt libscotch/\lbt module.h} as well,
@@ -344,7 +344,7 @@ Check that the continuous integration went well.
 
 \noi
 In \texttt{fpellegr/scotch}, on the left, in tab ``Merge request'',
-clich on ``New merge request'', to \texttt{scotch/scotch}. Put version
+click on ``New merge request'', to \texttt{scotch/scotch}. Put version
 number as title (e.g.: ``v7.0.7''), and, in the message, a summary and
 itemized list of the improvements brought by the release. Then, click
 to generate the merge request.
