@@ -66,7 +66,7 @@
 /**                # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 03 may 2019     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 25 oct 2026     **/
+/**                                 to   : 15 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # The ltleaf architecture was proposed  **/
 /**                  by Emmanuel Jeannot and Francois      **/
@@ -112,19 +112,22 @@ FILE * restrict const       stream)
   }
 #endif /* SCOTCH_DEBUG_ARCH1 */
 
+  archptr->sizetab = NULL;                        /* Make sure archTleafArchFree() will work on error */
+  archptr->permtab = NULL;
+
   if ((intLoad (stream, &archptr->levlnbr) != 1) ||
-      (archptr->levlnbr < 1)) {
+      (archptr->levlnbr < 1)                     ||
+      (archptr->levlnbr > (Anum) ((sizeof (Anum) << 3) - 2))) { /* Check against maximum admissible number of levels */
     errorPrint ("archTleafArchLoad: bad input (1)");
     return (1);
   }
 
-  if ((archptr->sizetab = memAlloc ((archptr->levlnbr * 2 + 1) * sizeof (Anum))) == NULL) { /* TRICK: One more slot for linktab[-1] */
+  if ((archptr->sizetab = memAlloc ((size_t) (archptr->levlnbr * 2 + 1) * sizeof (Anum))) == NULL) { /* TRICK: One more slot for linktab[-1] */
     errorPrint ("archTleafArchLoad: out of memory");
     return (1);
   }
   archptr->linktab     = archptr->sizetab + archptr->levlnbr + 1; /* TRICK: One more slot     */
   archptr->linktab[-1] = 0;                       /* Dummy slot for for level-0 communication */
-  archptr->permtab     = NULL;                    /* Assume no permutation array              */
 
   for (levlnum = 0; levlnum < archptr->levlnbr; levlnum ++) {
     if ((intLoad (stream, &archptr->sizetab[levlnum]) != 1) ||
@@ -132,15 +135,13 @@ FILE * restrict const       stream)
         (archptr->sizetab[levlnum] < 2)                     ||
         (archptr->linktab[levlnum] < 1)) {
       errorPrint ("archTleafArchLoad: bad input (2)");
-      memFree    (archptr->sizetab);
-      return (1);
+      return (1);                                 /* archTleafArchFree() will be called by archLoad() */
     }
   }
 
   for (levlnum = 0, archsiz = 1; levlnum < archptr->levlnbr; levlnum ++) {
-    if ((archsiz * archptr->sizetab[levlnum]) < archsiz) {
+    if (archptr->sizetab[levlnum] > (ANUMMAX / archsiz)) { /* Test overflow without overflowing */
       errorPrint ("archTleafArchLoad: invalid architecture size");
-      memFree    (archptr->sizetab);
       return (1);
     }
     archsiz *= archptr->sizetab[levlnum];
@@ -696,9 +697,7 @@ FILE * restrict const       stream)
   if ((intLoad (stream, &archptr->permnbr) != 1) ||
       (archptr->permnbr < 1)) {
     errorPrint ("archLtleafArchLoad: bad input (1)");
-fail:
-    memFree (archptr->sizetab);
-    return  (1);
+    return (1);                                   /* archLtleafArchFree() will be called by archLoad() */
   }
 
   if (archptr->permnbr != 1) {                    /* Valid empty permutation is of size 1 */
@@ -706,17 +705,18 @@ fail:
     Anum                sizeval;
 
     for (levlnum = archptr->levlnbr - 1, sizeval = archptr->sizetab[levlnum];
-         sizeval != archptr->permnbr; levlnum --, sizeval *= archptr->sizetab[levlnum]) {
-      if (levlnum < 0) {
+         sizeval != archptr->permnbr; ) {         /* Permutation size must match a level boundary */
+      if (-- levlnum < 0) {                       /* If passed beyond minimum level               */
         errorPrint ("archLtleafArchLoad: permutation size does not match level boundaries");
-        goto fail;
+        return (1);
       }
+      sizeval *= archptr->sizetab[levlnum];       /* Cannot overflow since product of all sizes has been checked */
     }
   }
 
-  if ((archptr->permtab = memAlloc (archptr->permnbr * 2 * sizeof (Anum))) == NULL) { /* TRICK: space for peritab too */
+  if ((archptr->permtab = memAlloc ((size_t) archptr->permnbr * 2 * sizeof (Anum))) == NULL) { /* TRICK: space for peritab too */
     errorPrint ("archLtleafArchLoad: out of memory");
-    goto fail;
+    return (1);
   }
   archptr->peritab = archptr->permtab + archptr->permnbr;
 
@@ -726,12 +726,12 @@ fail:
         (archptr->permtab[permnum] < 0)                     ||
         (archptr->permtab[permnum] >= archptr->permnbr)) {
       errorPrint ("archLtleafArchLoad: bad input (2)");
-      goto fail;
+      return (1);
     }
 
     if (archptr->peritab[archptr->permtab[permnum]] != ~0) { /* Check and build inverse permutation */
       errorPrint ("archLtleafArchLoad: duplicate permutation index");
-      goto fail;
+      return (1);
     }
     archptr->peritab[archptr->permtab[permnum]] = permnum;
   }
