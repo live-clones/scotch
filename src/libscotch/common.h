@@ -58,7 +58,7 @@
 /**                # Version 6.1  : from : 02 apr 2021     **/
 /**                                 to   : 24 jun 2021     **/
 /**                # Version 7.0  : from : 03 jun 2018     **/
-/**                                 to   : 11 oct 2026     **/
+/**                                 to   : 16 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -501,7 +501,6 @@ int                         contextValuesSetInt (Context * const, const int, con
 #define clockVal(clk)               ((clk)->time[1])
 
 #define fileBlockFile(b,i)          ((b)[i].fileptr)
-#define fileBlockMode(b,i)          ((b)[i].modeptr)
 #define fileBlockName(b,i)          ((b)[i].nameptr)
 
 #define threadBarrier(t)            threadContextBarrier ((t)->contptr)
