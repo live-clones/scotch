@@ -55,7 +55,7 @@
 /**                # Version 6.1  : from : 24 aug 2020     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 13 oct 2026     **/
+/**                                 to   : 15 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -169,6 +169,7 @@
 #define SCOTCH_DEBUG_KDMAP2
 #define SCOTCH_DEBUG_KGRAPH2
 #define SCOTCH_DEBUG_LIBRARY2
+#define SCOTCH_DEBUG_MAIN2
 #define SCOTCH_DEBUG_MAP2
 #define SCOTCH_DEBUG_MESH2
 #define SCOTCH_DEBUG_ORDER2
@@ -200,6 +201,7 @@
 #define SCOTCH_DEBUG_KDMAP1
 #define SCOTCH_DEBUG_KGRAPH1
 #define SCOTCH_DEBUG_LIBRARY1
+#define SCOTCH_DEBUG_MAIN1
 #define SCOTCH_DEBUG_MAP1
 #define SCOTCH_DEBUG_MESH1
 #define SCOTCH_DEBUG_ORDER1
