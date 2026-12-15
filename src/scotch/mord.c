@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010-2012,2014,2018,2019,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2010-2012,2014,2018,2019,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -49,7 +49,7 @@
 /**                # Version 6.1  : from : 30 oct 2019     **/
 /**                                 to   : 30 oct 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 06 aug 2024     **/
+/**                                 to   : 15 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -69,6 +69,7 @@
 static int                  C_fileNum = 0;        /* Number of file in arg list */
 static File                 C_fileTab[C_FILENBR] = { /* File array              */
                               { FILEMODER },
+                              { FILEMODEW },
                               { FILEMODEW },
                               { FILEMODEW },
                               { FILEMODEW } };
@@ -179,6 +180,12 @@ char *                      argv[])
           if ((SCOTCH_stratMeshOrder (&stradat, straptr)) != 0)
             errorPrint ("main: invalid ordering strategy");
           break;
+        case 'T' :                                /* Output separator tree */
+        case 't' :
+          flagval |= C_FLAGTREOUT;
+          if (argv[i][2] != '\0')
+            C_filenametreout = &argv[i][2];
+          break;
         case 'V' :
           fprintf (stderr, "mord, version " SCOTCH_VERSION_STRING "\n");
           fprintf (stderr, SCOTCH_COPYRIGHT_STRING "\n");
@@ -243,6 +250,8 @@ char *                      argv[])
   SCOTCH_meshOrderSave (&meshdat, &ordedat, C_filepntrordout); /* Write ordering     */
   if (flagval & C_FLAGMAPOUT)                     /* If mapping wanted               */
     SCOTCH_meshOrderSaveMap (&meshdat, &ordedat, C_filepntrmapout); /* Write mapping */
+  if (flagval & C_FLAGTREOUT)                     /* If separator tree wanted        */
+    SCOTCH_meshOrderSaveTree (&meshdat, &ordedat, C_filepntrtreout); /* Write tree   */
 
   clockStop  (&runtime[0]);                       /* Get output time */
 

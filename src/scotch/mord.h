@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2014 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2014,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,6 +43,8 @@
 /**                                 to   : 22 oct 2003     **/
 /**                # Version 6.0  : from : 12 nov 2014     **/
 /**                                 to   : 12 nov 2014     **/
+/**                # Version 7.0  : from : 15 dec 2026     **/
+/**                                 to   : 15 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -52,22 +54,25 @@
 
 /*+ File name aliases. +*/
 
-#define C_FILENBR                   4             /* Number of files in list                */
+#define C_FILENBR                   5             /* Number of files in list                */
 #define C_FILEARGNBR                3             /* Number of files which can be arguments */
 
 #define C_filenamesrcinp            fileBlockName (C_fileTab, 0) /* Source graph input file name */
 #define C_filenameordout            fileBlockName (C_fileTab, 1) /* Ordering output file name    */
 #define C_filenamelogout            fileBlockName (C_fileTab, 2) /* Log file name                */
 #define C_filenamemapout            fileBlockName (C_fileTab, 3) /* Separator mapping file name  */
+#define C_filenametreout            fileBlockName (C_fileTab, 4) /* Separator tree file name     */
 
 #define C_filepntrsrcinp            fileBlockFile (C_fileTab, 0) /* Source graph input file */
 #define C_filepntrordout            fileBlockFile (C_fileTab, 1) /* Ordering output file    */
 #define C_filepntrlogout            fileBlockFile (C_fileTab, 2) /* Log file                */
 #define C_filepntrmapout            fileBlockFile (C_fileTab, 3) /* Separator mapping file  */
+#define C_filepntrtreout            fileBlockFile (C_fileTab, 4) /* Separator tree file     */
 
 /*+ Process flags. +*/
 
-#define C_FLAGNONE                  0x0000        /* No flags                  */
-#define C_FLAGMAPOUT                0x0001        /* Output mapping data       */
-#define C_FLAGVERBSTR               0x0002        /* Output strategy string    */
-#define C_FLAGVERBTIM               0x0004        /* Output timing information */
+#define C_FLAGNONE                  0x0000        /* No flags                   */
+#define C_FLAGMAPOUT                0x0001        /* Output mapping data        */
+#define C_FLAGTREOUT                0x0002        /* Output separator tree data */
+#define C_FLAGVERBSTR               0x0004        /* Output strategy string     */
+#define C_FLAGVERBTIM               0x0008        /* Output timing information  */
