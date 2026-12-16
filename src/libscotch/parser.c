@@ -54,7 +54,7 @@
 /**                # Version 6.0  : from : 01 jun 2012     **/
 /**                                 to   : 30 dec 2016     **/
 /**                # Version 7.0  : from : 02 mar 2018     **/
-/**                                 to   : 24 oct 2026     **/
+/**                                 to   : 16 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -553,14 +553,25 @@ StratTest * const           testptr)
   return  (o);
 }
 
-/* This routine displays the
-** given strategy condition.
+/* This routine displays the given strategy condition.
+** The ordering of operators mirrors the priority
+** levels of the test grammar: TESTOR (0: "|"),
+** TESTAND (1: "&"), TESTNOT (2: "!"), TESTREL
+** (3: "=", ">" and "<"), TESTEXPR1 (4: "+" and "-"),
+** TESTEXPR2 (5: "*"), TESTEXPR3 (6: "%") and
+** TESTEXPR4 (7: values and variables).
+** As all binary operators are left associative, a son
+** is parenthesized when it binds less tightly than its
+** father, and the right son also when the two bind
+** equally tightly; else "a-(b-c)" would be saved as
+** "a-b-c", which reads back as "(a-b)-c".
 ** It returns:
 ** - 0   : on success.
 ** - !0  : on error.
 */
 
 static char                 strattestsaveop[STRATTESTNBR] = "|&!=><+-*%##";
+static int                  strattestsavepr[STRATTESTNBR] = { 0, 1, 2, 3, 3, 3, 4, 4, 5, 6, 7, 7 };
 static char *               strattestsavepa[2][2] = { { "", "" }, { "(", ")" } };
 
 int
@@ -568,6 +579,8 @@ stratTestSave (
 const StratTest * const     testptr,
 FILE * const                stream)
 {
+  int               prioval;                      /* Priority of operator to save   */
+  int               pareval;                      /* Flag set if parentheses needed */
   int               i;
   int               o;
 
@@ -595,16 +608,17 @@ FILE * const                stream)
     case STRATTESTSUB :                           /* Subtraction operator    */
     case STRATTESTMUL :                           /* Multiplication operator */
     case STRATTESTMOD :                           /* Modulus operator        */
-      i  = (testptr->data.testtab[0]->testval < testptr->testval) ? 1 : 0;
-      o  = (fprintf (stream, "%s", strattestsavepa[i][0]) == EOF);
+      prioval = strattestsavepr[testptr->testval]; /* Priority of operator   */
+      pareval = (strattestsavepr[testptr->data.testtab[0]->testval] <  prioval) ? 1 : 0; /* Test priority of left son */
+      o  = (fprintf (stream, "%s", strattestsavepa[pareval][0]) == EOF);
       o |= stratTestSave (testptr->data.testtab[0], stream);
-      o |= (fprintf (stream, "%s", strattestsavepa[i][1]) == EOF);
+      o |= (fprintf (stream, "%s", strattestsavepa[pareval][1]) == EOF);
       if (o == 0) {
+        pareval = (strattestsavepr[testptr->data.testtab[1]->testval] <= prioval) ? 1 : 0; /* Test priority of right son */
         o  = (fprintf (stream, "%c", strattestsaveop[testptr->testval]) == EOF);
-        i  = (testptr->data.testtab[1]->testval < testptr->testval) ? 1 : 0;
-        o |= (fprintf (stream, "%s", strattestsavepa[i][0]) == EOF);
+        o |= (fprintf (stream, "%s", strattestsavepa[pareval][0]) == EOF);
         o |= stratTestSave (testptr->data.testtab[1], stream);
-        o |= (fprintf (stream, "%s", strattestsavepa[i][1]) == EOF);
+        o |= (fprintf (stream, "%s", strattestsavepa[pareval][1]) == EOF);
       }
       break;
     case STRATTESTVAL :                           /* Constant value */
