@@ -196,6 +196,206 @@ method files must be added to the \texttt{CMakeLists.txt} of the
 Once all of the above is done, you can recompile \scotch\ and be able
 to use your new method in strategy strings.
 
+\subsection{Checking a contribution}
+
+Before a contribution is submitted, every file that it creates or
+modifies is compiled with ``\texttt{-Wall -Wextra}''. Beside the usual
+warnings, these options report unused labels, which are the common
+trace of an error handling path that has been rewritten.
+
+As stated in Section~\ref{sec-compilation}, the compilation options
+must also set ``\texttt{\_FORTIFY\_SOURCE}'' to level~$2$ at most,
+which some distributions require to be done explicitly.
+
+The test suite is run with ``\texttt{make check}'' and, for the
+parallel code, ``\texttt{make ptcheck}''. A contribution that modifies
+a data structure is also tested with ``\texttt{make check\_full}'',
+which rebuilds with ``\texttt{-DSCOTCH\_DEBUG\_FULL}'' so as to
+activate the \texttt{Check} methods and the internal assertions.
+
+The spacing rules of Section~\ref{sec-style} are checked by the scripts
+of Section~\ref{sec-linter}.
+
+Tests are declared twice, in ``\texttt{src/\lbt check/\lbt Makefile}''
+and in ``\texttt{src/\lbt check/\lbt CMakeLists.txt}''. Both files must
+stay consistent: the same tests, with the same options and the same
+output file names, must exist in both. The simplest way to add a test
+is to copy an existing line in each of the two files.
+
+\subsection{The style linter}
+\label{sec-linter}
+
+The scripts of the ``\texttt{tools/\lbt linter/}'' directory check, and
+where possible correct, those of the rules of Section~\ref{sec-style}
+that can be decided mechanically. They are meant to be used while
+working, before committing, so that contributors correct their own
+code as they go.
+
+By default, a script only reports what it finds, and returns a non-zero
+status when it reports something, so that it can serve as a continuous
+integration check. With ``\texttt{-f}'', it corrects the files
+instead. With no argument, a script works upon the ``\texttt{src}''
+sub-tree of the distribution, whatever the current directory;
+directories can also be given as arguments, so as to check only what has
+just been modified:
+\begin{lstlisting}
+tools/linter/linter.sh                  # Report everything
+tools/linter/linter.sh -f               # Correct it
+tools/linter/linter.sh src/libscotch    # Report on one directory only
+\end{lstlisting}
+
+\noi
+Only ``\texttt{.c}'' and ``\texttt{.h}'' files are considered by the
+rules of the C code. The build files, that is, the Makefiles and the
+CMake files, are only checked for their blanks and tabulations, by
+``\texttt{linter\_\lbt build.sh}''. The ``\texttt{.y}'' and
+``\texttt{.l}'' grammar files are left aside, until the rules that
+suit them have been settled.
+
+The scripts that ``\texttt{linter.sh}'' runs, in the order in which it
+runs them, are the following. Each of them takes ``\texttt{-f}'' unless
+said otherwise.
+\begin{itemize}
+\item
+  \texttt{linter\_\lbt tabs.sh}: replace tabulations by blanks, up to
+  the next multiple of eight columns, which is what an editor shows by
+  default and therefore preserves the layout of the line.
+\item
+  \texttt{linter\_\lbt spaces.sh}: remove the blanks that precede the
+  end of a line.
+\item
+  \texttt{linter\_\lbt build.sh}: remove the blanks that precede the
+  end of a line in the build files, that is, in the Makefiles, including
+  the ``\texttt{Make.inc}'' templates, and in the CMake files
+  (``\texttt{CMake\lbt Lists.txt}'', ``\texttt{*.cmake}'' and
+  ``\texttt{*.cmake.in}''), and replace the tabulations of the CMake
+  files as ``\texttt{linter\_\lbt tabs.sh}'' does. The tabulations of
+  the Makefiles are left alone, since they are part of their syntax. As
+  build files are found all over the distribution, the whole
+  distribution is looked at when no directory is given.
+\item
+  \texttt{linter\_\lbt indent.sh}: report the lines that start a
+  statement and are indented by an odd number of blanks, every nesting
+  level adding two of them. Only a line whose first non-blank character
+  is that of a name is considered, and only when the statement above it
+  is finished, so that the clauses of a ``\texttt{for}'' header and the
+  arguments of a call, which are aligned by hand on any column at all,
+  are left alone. This script only reports, and takes no
+  ``\texttt{-f}'', which it refuses: the rule bears on the parity of the
+  column, not on its value, so a line may have to move one column either
+  way, and moving one drags the continuation lines aligned under it.
+  ``\texttt{linter.sh}'' therefore does not pass ``\texttt{-f}'' on to
+  it.
+\item
+  \texttt{linter\_\lbt parentheses.sh}: check the padding of the
+  ``\texttt{return}'' statements, and correct the over-padded ones by
+  removing the blanks in excess. A missing padding is reported and left
+  alone.
+\item
+  \texttt{linter\_\lbt comment\_\lbt begin.sh}: move to its proper
+  column every code line comment that does not start at it, in either
+  direction and however far out it is. Its ``\texttt{-m}'' option gives
+  the column before which a comment that follows the code after a
+  single blank is held to be glued to it, and left alone; it is $32$ by
+  default.
+\item
+  \texttt{linter\_\lbt comment\_\lbt end.sh}: check, and correct, the
+  alignment of the terminators of the blocks of touching code line
+  comments. Its ``\texttt{-m}'' option, which is a different one, leaves
+  alone the blocks that would reach beyond the given column, so as to
+  review the widest ones separately.
+\item
+  \texttt{linter\_\lbt backslash.sh}: align on a single column the
+  trailing backslashes of a continuation block, that is, of a maximal
+  run of consecutive lines that all end with a backslash. A block is
+  widened, never narrowed, so that the grouping of several blocks on a
+  shared column, which is done by hand, is preserved.
+\item
+  \texttt{linter\_\lbt copyright.sh}: tie the years of the
+  ``\texttt{Copyright}'' line to the dates of the header cartouche.
+  Every year of the copyright line has to belong to some
+  ``\texttt{from~:}''~--~``\texttt{to~:}'' span, and both bounds of
+  every span have to appear in the copyright line; the years between
+  them need not, the file not being touched every year. The script
+  reports, and with ``\texttt{-f}'' inserts, the missing bounds. Its
+  ``\texttt{-m}'' option gives the date to check the cartouche against,
+  which is the date of the day by default, and
+  ``\texttt{-x}'' purges the years that belong to no span at all, which
+  is a one-off clean-up and is refused on any file whose cartouche is
+  itself faulty.
+\item
+  \texttt{linter\_\lbt symbol.sh}: report every name that a built
+  library exports and that no renaming macro of
+  ``\texttt{module.h}'' protects. It reads libraries and not sources,
+  so it has nothing to say until they have been built, and it covers
+  exported data as well as routines. The
+  ``\texttt{SCOTCH\_\lbt LINTER\_\lbt LIBDIR}'' environment variable
+  gives the directory to read them from. It only reports, no name being
+  correctable without knowing the section of ``\texttt{module.h}'' it
+  belongs to, but it accepts ``\texttt{-f}'' and ignores it, so that
+  ``\texttt{linter.sh}'' may pass it on without a special case.
+\end{itemize}
+
+\noi
+The order is the order in which the rules have to be applied.
+Tabulations and trailing blanks come first, since they make every
+column computation meaningless. The start column of the comments comes
+after the parentheses, which shift a trailing comment to the left along
+with the padding that they remove, and before the terminators, which
+are aligned once the comments start where they should. The trailing
+backslashes come after both, since a continuation line may end with a
+comment that they have just moved. The copyright notice has nothing to
+do with columns and is checked last, before the symbols, which need the
+libraries rather than the sources.
+
+Three more scripts are not called by ``\texttt{linter.sh}'':
+\begin{itemize}
+\item
+  \texttt{linter\_\lbt commit.sh}: commit the files that the scripts
+  above have modified, one commit per file. It is kept apart so that
+  the corrections can be reviewed before they are committed. As a
+  safety net, a file is only committed when the change it carries is
+  exactly the change that the linter itself makes: the version held in
+  the last commit is linted in a scratch directory, and committed only
+  if the outcome is the file as it now stands. Work in progress
+  therefore cannot be swept into a style commit, whatever rule the
+  correction comes from; such a file is reported and left alone, and
+  ``\texttt{-a}'' commits those as well. ``\texttt{-m}'' gives the
+  commit message.
+\item
+  \texttt{linter\_\lbt copyright\_\lbt rebase.sh}: apply the copyright
+  pass to the files of the commit that is checked out, and amend that
+  commit with the outcome. It is meant to be given to
+  ``\texttt{git rebase -{}-exec}'', so as to put the whole history of a
+  branch in the shape that the linter gives, one commit at a time,
+  which spares most of the merge work when a branch whose copyright
+  lines were never settled is rebased upon one where they were. The
+  path it is given must be absolute, and must lie outside the branch
+  being rebased.
+\item
+  \texttt{linter\_\lbt exec.sh}: the same idea for the whole linter
+  rather than the copyright pass alone: all of the passes are applied,
+  with ``\texttt{-f}'', to the files of the commit that is checked out,
+  and the commit is amended with the outcome, even when a report is
+  left to a human, so that the rebase is not stopped. It takes no
+  argument, and the same constraint holds on its path, which must be
+  absolute and lie outside the branch being rebased.
+\end{itemize}
+
+\noi
+Some reports are not corrected, because the correction is a matter of
+judgement. These are marked with a ``\texttt{?}'' and counted apart. A
+``\texttt{return}'' reported as lacking
+a padding should be padded so as to align with the statement above, which
+may call for the comment of the line to be moved as well, and sometimes
+for the statement above to be padded first. A comment reported as
+``\texttt{glued to the code}'' follows it after a single blank and starts
+well short of column~$50$, which denotes a marker or a ``\texttt{TODO}''
+note stuck to the code on purpose. Since such a comment is left
+where it is, the block that holds it keeps its terminators as well,
+which ``\texttt{linter\_\lbt comment\_\lbt end.sh}'' may in turn
+report.
+
 \subsection{Adding routines to the public API}
 \label{sec-routine}
 
