@@ -1,13 +1,14 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                                         %
-% Title   : m_d.tex                       %
+% Title   : m_n.tex                       %
 % Subject : Maintenance manual of Scotch  %
 %           Style and naming conventions  %
 % Author  : Francois Pellegrini           %
 %                                         %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\section{Coding style}
+\section{Coding style and rules}
+\label{sec-style}
 
 The \scotch\ coding style is now well established. Hence, potential
 contributors are requested to abide by it, to provide a global ease of
@@ -16,6 +17,13 @@ followers.
 
 In this section, the numbering of the characters of each line is
 assumed to start from zero.
+
+Several of the rules that follow bear on blanks only, and can therefore
+be checked, and most often corrected, mechanically. The scripts of the
+``\texttt{tools/\lbt linter/}'' directory are meant for this; see
+Section~\ref{sec-linter}. They relieve contributors from counting
+columns, but they know nothing of the rules that call for judgement,
+which remain their own concern.
 
 \subsection{Typing}
 
@@ -70,8 +78,67 @@ expressions. This is a matter of style and opportunity.
 For instance, when consecutive lines contain function calls where
 opening parentheses are close to each other and their arguments
 overlap, open parentheses have to be aligned. However, when arguments
-do not overlap, alignment is not required (e.g., for \texttt{return}
+do not overlap, alignment is not performed (\eg, for \texttt{return}
 statements with small parameters).
+
+Two parenthesized parts overlap when the closing parenthesis of the
+shorter one would reach the column of the opening parenthesis of the
+longer one. Hence, a \texttt{return} statement is padded only when its
+own closing parenthesis falls at or after the opening parenthesis of
+the statement above. Note that this criterion depends on that
+statement, so the same statement can be padded in one place and not in
+another:
+\begin{lstlisting}
+  errorPrint ("orderLoad: bad input (2)");
+  return (1);                                     /* Ends before "errorPrint (" */
+
+  memFree (permtab);
+  return  (1);                                    /* Here, the parts do overlap */
+
+  errorPrint ("archDeco2ArchBuild: out of memory (2)");
+  memFree    (termtab);                           /* Aligned on the line above */
+  return (1);                                     /* Hence no overlap any more */
+\end{lstlisting}
+
+\noi
+The statement above is the one that belongs to the same paragraph. A
+blank line starts a new paragraph, and a change of indentation level a
+new block, so either of them breaks the alignment. Preprocessor
+directives, on the other hand, are transparent: the code below a
+``\texttt{\#else}'' or an ``\texttt{\#endif}'' carries on the
+paragraph that the code above it started, and aligns with it.
+
+\noi
+Some lines have no opening parenthesis of their own for a
+\texttt{return} statement to align with, and are consequently not
+considered.
+
+\noi
+The first case is a line whose first opening parenthesis is preceded
+by something other than the characters of a name, that is, by
+something outside \texttt{[A-Za-z0-9\_]} and blanks:
+\begin{lstlisting}
+  termtab[(*termptr) ++] = *domnptr;              /* Not a function call */
+  return (0);                                     /* No alignment is due */
+\end{lstlisting}
+
+\noi
+The second case is a line whose call is only a part of a larger
+expression; the parenthesis that closes the call is not followed by
+the semicolon that would end the statement:
+\begin{lstlisting}
+  archArch (archptr)->clasptr = archClass2 ("deco", 1);
+  return (archDeco2ArchLoad2 ((ArchDeco2 *) archptr, stream));
+\end{lstlisting}
+
+\noi
+Parentheses within a string or a character literal are of course not
+counted when looking for the one that closes a call, as in
+``\texttt{fprintf (fileptr, ")");}''.
+
+\noi
+When padding is added to or removed from a line, any line comment that
+it bears must be moved back to its proper column.
 
 \subsubsection{The \texttt{goto} keyword}
 
@@ -123,6 +190,13 @@ When several labels of the same kind are present in the same function,
 they are numbered consecutively with an integer suffix, \eg:
 ``\texttt{fail1}'', ``\texttt{fail2}''. Labels are numbered by order
 of definition in the code, and not by order of first occurrence of use.
+
+A label is placed at the first occurrence of the error of its kind, so
+that the reader has already met the error handling code when reaching
+the first ``\texttt{goto}'' that jumps to it, and not at the end of the
+routine. Consequently, when a ``\texttt{goto}'' would only jump to a
+single ``\texttt{return}'' statement, which takes just as many lines,
+the ``\texttt{return}'' is written in place instead.
 
 \subsubsection{The \texttt{return} keyword}
 
@@ -188,9 +262,19 @@ following rules:
 \begin{itemize}
 \item
   File comments are standard header blocks that must be copied as
-  is. Hence, there is little to say about them. On top of each file
-  should be placed a license header, which depends on the origin of
-  the file.
+  is. On top of each file should be placed a license header, which
+  depends on the origin of the file.
+
+  Two fields of the header block are not copied, but maintained. When a
+  file is modified, the year of its copyright line is updated if need
+  be, and the closing date of the current version in its
+  ``\texttt{DATES}'' field is set to the date of the working session.
+  Since a working day may run past midnight, the date to use is that of
+  the session, which is not always that of the calendar day. The
+  closing ``\texttt{**/}'' markers of the header block are preceded by
+  at least two space characters. This two-space rule is specific to
+  header blocks; the terminators of code line comments obey the rules
+  given below.
 \item
   Block comments start with ``\texttt{/*}'' and end with
   ``\texttt{*/}'' on a separate subsequent line. Intermediate lines
@@ -209,12 +293,27 @@ following rules:
   comments start classically with ``\texttt{/*}'' and end with
   ``\texttt{*/}''.
 
-  All these comments start at least at character~$50$. If the C code
-  line is longer, comment lines start one character after the end of
-  the line, after a single space. End comment markers are placed at
-  least one character after the end of the comment text. When several
-  line comments are present on consecutive lines, comment terminators
-  are aligned to the farthest comment terminator.
+  All these comments start at character~$50$. If the C code line is
+  longer, comment lines start one character after the end of the line,
+  after a single space. End comment markers are placed at
+  least one character after the end of the comment text.
+
+  As for parentheses, two line comments on consecutive lines touch
+  when the closing slash of the one that starts first lies at least
+  two columns beyond the opening slash of the other. As long as the
+  two markers merely share the two columns that they occupy, they do
+  not touch, as extending the comments in that case would add far too
+  many spaces. Comments that touch form a block, the terminators of
+  which are all aligned on the farthest column that their texts
+  require, so that a comment padded out beyond its neighbours is
+  brought back in. A block the terminators of which already agree is
+  left as it is, however wide it may be. Comments that do not touch
+  have independent terminators.
+
+  A comment that starts before its proper column is itself at fault, and
+  is to be moved rather than have its neighbours padded out to meet it. A
+  comment that starts after that column is at fault just the same, and is
+  brought back to it, however far out it is.
 
   Comment text always starts with an uppercase letter, and has no
   terminating punctuation sign. They are written in the imperative
@@ -227,6 +326,131 @@ following rules:
   lines bear the same keyword (\textit{i.e.}, a ``\texttt{\#endif}''
   statement).
 \end{itemize}
+
+\subsection{Error handling}
+
+Routines usually return \texttt{0} on success and a non-zero value on
+error. When callers have to tell error cases apart, the meaning of each
+value is given in the block comment of the routine.
+
+Errors are reported by the \texttt{error\lbt Print()} routine, the
+message of which starts with the name of the reporting routine,
+followed by a colon and a short description in lowercase, \eg:
+``\texttt{errorPrint ("orderLoad: out of memory");}''. When the same
+description occurs several times in a routine, occurrences are numbered
+in order of appearance, \eg: ``\texttt{bad input (1)}'',
+``\texttt{bad input (2)}'', so that a user report identifies the test
+that failed.
+
+Tests that guard against arithmetic overflow are written as divisions,
+and never as multiplications, since signed overflow is an undefined
+behavior in C and may be optimized away:
+\begin{lstlisting}
+  if (sizetab[levlnum] > (ANUMMAX / archsiz)) {   /* Right */
+  if ((archsiz * sizetab[levlnum]) < archsiz) {   /* Wrong */
+\end{lstlisting}
+
+\subsection{Memory handling}
+
+Memory is allocated by the \texttt{mem\lbt Alloc()} and
+\texttt{mem\lbt Alloc\lbt Group()} macros, reallocated by
+\texttt{mem\lbt Realloc()}, and released by
+\texttt{mem\lbt Free()}. \texttt{mem\lbt Alloca()} may also be
+available if it is supported by the system.
+
+Since some platforms return \texttt{NULL} for a zero-sized allocation,
+\texttt{mem\lbt Alloc()} performs a bitwise ``or'' of the requested
+size with~$8$. Consequently, it never returns \texttt{NULL} because of
+a zero size, and a test on the size of an allocation expresses a
+constraint of the algorithm, not a protection against such a case.
+
+\texttt{mem\lbt Alloc\lbt Group()} allocates a single memory block, the
+first member of which is the group leader. Only the group leader is
+passed to \texttt{mem\lbt Free()}.
+
+On an error path, a structure is released by whoever owns it at that
+point, which is defined by the class of the structure. For instance,
+the \texttt{arch\lbt Load()} routine calls the \texttt{Free} method of
+the architecture class after a class loader has failed. Hence, a class
+loader sets its freeable pointers to \texttt{NULL} on entry, and never
+releases them itself, else they would be released twice. For the same
+reason, a partially built structure is published to its owner only once
+it is complete.
+
+\subsection{Distributed-memory programming}
+\label{sec-distributed}
+
+In \ptscotch, error handling is performed on a ``best effort'' basis.
+Nothing can be expected from a catastrophic error, such as an
+out-of-memory condition, after which the computation cannot be
+resumed. Hence, the purpose of the error handling code is to report the
+error, and to terminate locally, as cleanly as possible and at the
+least possible cost. In particular, no collective communication is
+added to the production code for the sole purpose of telling the other
+processes that an error occurred. A process which fails returns after
+having released what it holds, and the other processes may remain
+blocked in the next collective communication, until the whole parallel
+program is aborted.
+
+When an existing collective communication can carry the error flag at
+no extra cost, for instance as an additional value of a reduction that
+the algorithm performs anyway, it is used to that effect, so that all
+processes fail together. The arrays the failure of which is to be
+propagated are then allocated before this communication. This
+``\texttt{TRICK}'' is stated in the comment of the line that sets the
+flag.
+
+Otherwise, the synchronizing collective communication is only compiled
+in debug mode, so that the processes of a program being debugged do not
+get out of step, and report the error consistently. The local error
+flag is \texttt{cheklocval}, and the global one is
+\texttt{chekglbval}, which is set to \texttt{cheklocval} when
+not in debug mode:
+\begin{lstlisting}
+#ifdef SCOTCH_DEBUG_DGRAPH1
+  if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, grafptr->proccomm) != MPI_SUCCESS) {
+    errorPrint ("dgraphBand: communication error (1)");
+    chekglbval = 1;
+  }
+#else /* SCOTCH_DEBUG_DGRAPH1 */
+  chekglbval = cheklocval;
+#endif /* SCOTCH_DEBUG_DGRAPH1 */
+  if (chekglbval != 0) {
+    if (bandvnumgsttax != NULL)
+      memFree (bandvnumgsttax + grafptr->baseval);
+    return (1);
+  }
+\end{lstlisting}
+In the code, the comment of the conditional block states that the
+communication cannot be merged with a useful one, and that of the
+non-debug assignment that the other processes will block in the next
+collective communication.
+The debug level used is the first one of the module, \eg\
+``\texttt{SCOTCH\_\lbt DEBUG\_\lbt DGRAPH1}'', which
+``\texttt{SCOTCH\_\lbt DEBUG}'' enables for all modules. The test of
+\texttt{chekglbval} is the same in both modes, so that the code
+which releases the arrays is shared. In debug mode, a process which has
+failed still takes part in the synchronizing communication, but never
+in a collective communication that requires data it could not
+allocate.
+
+\subsection{Compilation constraints}
+\label{sec-compilation}
+
+Strictly speaking, when $\mathtt{baseval}$ is not null, a
+``\texttt{tax}'' reference, as defined in Section~\ref{sec-basing},
+points outside of its memory block, which the C~standard does not
+allow. The code is correct, because such references are only ever
+dereferenced with based indices, but tools that compute the size of an
+object from the pointer that designates it may be misled.
+
+Consequently, \scotch\ must not be compiled with
+``\texttt{\_FORTIFY\_SOURCE}'' at level~$3$, which aborts on the
+``\texttt{tax}'' arrays of every graph the base value of which is not
+null. Since some distributions now enable this level by default, pass
+``\texttt{-U\_FORTIFY\_SOURCE -D\_FORTIFY\_SOURCE=2}'' when
+compiling with optimization. An abort of this kind denotes an improper
+compilation option, and not a defect of the code.
 
 \section{Naming conventions}
 \label{sec-naming}
@@ -465,7 +689,10 @@ $\mathtt{*tax} = \mathtt{*tab} - \mathtt{baseval}$.
 Consequently $\mathtt{*tax[baseval]}$ always represents the first
 cell in the array, whatever the base value is.
 Of course, memory allocation and freeing operations must always
-operate on $\mathtt{*tab}$ pointers only.
+operate on $\mathtt{*tab}$ pointers only. Since a $\mathtt{*tax}$
+reference formally points outside of its memory block, it also places a
+constraint on compilation options; see
+Section~\ref{sec-compilation}.
 
 In terms of indices, if the size of the array is \texttt{xxxxnbr},
 then
