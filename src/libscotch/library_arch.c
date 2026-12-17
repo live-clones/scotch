@@ -57,7 +57,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 25 oct 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -396,7 +396,7 @@ const SCOTCH_Num            dimyval)
     return (1);
   }
 
-  if (archsiz = tgtarchdatptr->c[0], (archsiz * tgtarchdatptr->c[1]) < archsiz) {
+  if (archsiz = tgtarchdatptr->c[0], tgtarchdatptr->c[1] > (ANUMMAX / archsiz)) { /* Test overflow without overflowing */
     errorPrint (STRINGIFY (SCOTCH_archMesh2) ": invalid architecture size");
     return (1);
   }
@@ -441,8 +441,8 @@ const SCOTCH_Num            dimzval)
     return (1);
   }
 
-  if ((archsiz  = tgtarchdatptr->c[0], (archsiz * tgtarchdatptr->c[1]) < archsiz) ||
-      (archsiz *= tgtarchdatptr->c[1], (archsiz * tgtarchdatptr->c[2]) < archsiz)) {
+  if ((archsiz  = tgtarchdatptr->c[0], tgtarchdatptr->c[1] > (ANUMMAX / archsiz)) || /* Test overflow without overflowing */
+      (archsiz *= tgtarchdatptr->c[1], tgtarchdatptr->c[2] > (ANUMMAX / archsiz))) {
     errorPrint (STRINGIFY (SCOTCH_archMesh3) ": invalid architecture size");
     return (1);
   }
@@ -491,7 +491,7 @@ const SCOTCH_Num * const    dimntab)              /*+ Array of dimensions       
       errorPrint (STRINGIFY (SCOTCH_archMeshX) ": invalid parameters (2)");
       return (1);
     }
-    if ((archsiz * tgtarchdatptr->c[dimnnum]) < archsiz) {
+    if (tgtarchdatptr->c[dimnnum] > (ANUMMAX / archsiz)) { /* Test overflow without overflowing */
       errorPrint (STRINGIFY (SCOTCH_archMeshX) ": invalid architecture size");
       return (1);
     }
@@ -578,7 +578,7 @@ const SCOTCH_Num * const    linktab)              /*+ Link cost array, by increa
       memFree    (tgtarchdatptr->sizetab);
       return (1);
     }
-    if ((archsiz * tgtarchdatptr->sizetab[levlnum]) < archsiz) {
+    if (tgtarchdatptr->sizetab[levlnum] > (ANUMMAX / archsiz)) { /* Test overflow without overflowing */
       errorPrint (STRINGIFY (SCOTCH_archTleaf) ": invalid architecture size");
       memFree    (tgtarchdatptr->sizetab);
       return (1);
@@ -671,7 +671,7 @@ const SCOTCH_Num            dimyval)
   tgtarchdatptr->c[0]    = (Anum) dimxval;
   tgtarchdatptr->c[1]    = (Anum) dimyval;
 
-  if (archsiz = tgtarchdatptr->c[0], (archsiz * tgtarchdatptr->c[1]) < archsiz) {
+  if (archsiz = tgtarchdatptr->c[0], tgtarchdatptr->c[1] > (ANUMMAX / archsiz)) { /* Test overflow without overflowing */
     errorPrint (STRINGIFY (SCOTCH_archTorus2) ": invalid torus size");
     return (1);
   }
@@ -709,8 +709,8 @@ const SCOTCH_Num            dimzval)
   tgtarchdatptr->c[1]    = (Anum) dimyval;
   tgtarchdatptr->c[2]    = (Anum) dimzval;
 
-  if ((archsiz  = tgtarchdatptr->c[0], (archsiz * tgtarchdatptr->c[1]) < archsiz) ||
-      (archsiz *= tgtarchdatptr->c[1], (archsiz * tgtarchdatptr->c[2]) < archsiz)) {
+  if ((archsiz  = tgtarchdatptr->c[0], tgtarchdatptr->c[1] > (ANUMMAX / archsiz)) || /* Test overflow without overflowing */
+      (archsiz *= tgtarchdatptr->c[1], tgtarchdatptr->c[2] > (ANUMMAX / archsiz))) {
     errorPrint (STRINGIFY (SCOTCH_archTorus3) ": invalid torus size");
     return (1);
   }
@@ -751,7 +751,7 @@ const SCOTCH_Num * const    dimntab)              /*+ Array of dimensions       
   memCpy (tgtarchdatptr->c, dimntab, dimnnbr * sizeof (SCOTCH_Num)); /* Copy dimension array */
 
   for (dimnnum = 1, archsiz = tgtarchdatptr->c[0]; dimnnum < tgtarchdatptr->dimnnbr; dimnnum ++) {
-    if ((archsiz * tgtarchdatptr->c[dimnnum]) < archsiz) {
+    if (tgtarchdatptr->c[dimnnum] > (ANUMMAX / archsiz)) { /* Test overflow without overflowing */
       errorPrint (STRINGIFY (SCOTCH_archTorusX) ": invalid torus size");
       return (1);
     }
