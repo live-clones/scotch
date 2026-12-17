@@ -44,7 +44,7 @@
 /**                # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 12 apr 2015     **/
 /**                # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 11 jul 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -170,6 +170,11 @@ const Anum * restrict const velotab)
     return (1);
   }
 
+  if (vertnbr > (ANUMMAX / (Anum) sizeof (ArchCmpltwLoad))) { /* Test overflow without overflowing */
+    errorPrint ("archCmpltwArchLoad2: invalid architecture size (1)");
+    return (1);
+  }
+
   if ((vecwtab = (ArchCmpltwLoad *) memAlloc (vertnbr * sizeof (ArchCmpltwLoad))) == NULL) {
     errorPrint ("archCmpltwArchBuild2: out of memory");
     return (1);
@@ -182,6 +187,12 @@ const Anum * restrict const velotab)
     if (veloval <= 0) {                           /* Target weights cannot be negative nor null */
       errorPrint ("archCmpltwArchBuild2: invalid parameters (2)");
       memFree    (velotab);
+      return (1);
+    }
+
+    if (veloval > (ANUMMAX - velosum)) {          /* Test overflow without overflowing */
+      errorPrint ("archCmpltwArchLoad2: invalid architecture size (2)");
+      memFree    (vecwtab);
       return (1);
     }
 
@@ -241,6 +252,11 @@ FILE * restrict const       stream)
     return (1);
   }
 
+  if (vertnbr > (ANUMMAX / (Anum) sizeof (ArchCmpltwLoad))) { /* Test overflow without overflowing */
+    errorPrint ("archCmpltwArchLoad2: invalid architecture size (1)");
+    return (1);
+  }
+
   if ((vecwtab = (ArchCmpltwLoad *) memAlloc (vertnbr * sizeof (ArchCmpltwLoad))) == NULL) {
     errorPrint ("archCmpltwArchLoad2: out of memory");
     return (1);
@@ -252,6 +268,12 @@ FILE * restrict const       stream)
     if ((intLoad (stream, &veloval) != 1) ||
         (veloval <= 0)) {                         /* Target weights cannot be negative nor null */
       errorPrint ("archCmpltwArchLoad2: bad input (2)");
+      memFree    (vecwtab);
+      return (1);
+    }
+
+    if (veloval > (ANUMMAX - velosum)) {          /* Test overflow without overflowing */
+      errorPrint ("archCmpltwArchLoad2: invalid architecture size (2)");
       memFree    (vecwtab);
       return (1);
     }
