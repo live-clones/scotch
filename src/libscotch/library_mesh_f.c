@@ -48,7 +48,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 01 apr 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -303,4 +303,33 @@ SCOTCH_Num * const          degrnbr),                  \
   *vnloidx = (vnlotab != NULL) ? (SCOTCH_Idx) (vnlotab - indxptr) + 1 : *vertidx;
   *vlblidx = (vlbltab != NULL) ? (SCOTCH_Idx) (vlbltab - indxptr) + 1 : *vertidx;
   *edgeidx = (SCOTCH_Idx) (edgetab - indxptr) + 1;
+}
+
+/*
+**
+*/
+
+SCOTCH_FORTRAN (                         \
+MESHSTAT, meshstat, (                    \
+const SCOTCH_Mesh * const   meshptr,     \
+SCOTCH_Num * const          vnlominptr,  \
+SCOTCH_Num * const          vnlomaxptr,  \
+SCOTCH_Num * const          vnlosumptr,  \
+double * const              vnloavgptr,  \
+double * const              vnlodltptr,  \
+SCOTCH_Num * const          edegminptr,  \
+SCOTCH_Num * const          edegmaxptr,  \
+double * const              edegavgptr,  \
+double * const              edegdltptr,  \
+SCOTCH_Num * const          ndegminptr,  \
+SCOTCH_Num * const          ndegmaxptr,  \
+double * const              ndegavgptr,  \
+double * const              ndegdltptr), \
+(meshptr, vnlominptr, vnlomaxptr, vnlosumptr, vnloavgptr, vnlodltptr, \
+ edegminptr, edegmaxptr, edegavgptr, edegdltptr,                      \
+ ndegminptr, ndegmaxptr, ndegavgptr, ndegdltptr))
+{
+  SCOTCH_meshStat (meshptr, vnlominptr, vnlomaxptr, vnlosumptr, vnloavgptr, vnlodltptr,
+                   edegminptr, edegmaxptr, edegavgptr, edegdltptr,
+                   ndegminptr, ndegmaxptr, ndegavgptr, ndegdltptr);
 }
