@@ -127,7 +127,7 @@
 /**                # Version 6.0  : from : 30 sep 2014     **/
 /**                                 to   : 27 apr 2018     **/
 /**                # Version 7.0  : from : 02 mar 2018     **/
-/**                                 to   : 25 sep 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -650,13 +650,13 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   148,   148,   154,   172,   175,   177,   192,   210,   214,
-     218,   214,   242,   245,   250,   255,   259,   263,   262,   326,
-     330,   326,   334,   337,   338,   342,   341,   381,   415,   429,
-     443,   459,   459,   482,   491,   494,   512,   515,   533,   536,
-     552,   556,   559,   578,   582,   586,   592,   608,   611,   615,
-     621,   637,   640,   646,   662,   665,   671,   675,   676,   679,
-     694,   711,   752,   756,   759,   763
+       0,   152,   152,   158,   176,   179,   181,   196,   214,   218,
+     222,   218,   246,   249,   254,   259,   263,   267,   266,   330,
+     334,   330,   338,   341,   342,   346,   345,   385,   419,   433,
+     447,   463,   463,   497,   507,   510,   528,   531,   549,   552,
+     568,   572,   575,   594,   598,   602,   608,   624,   627,   631,
+     637,   653,   656,   662,   678,   681,   687,   691,   692,   695,
+     710,   727,   768,   772,   775,   779
 };
 #endif
 
@@ -1114,7 +1114,125 @@ yydestruct (const char *yymsg,
   YY_SYMBOL_PRINT (yymsg, yykind, yyvaluep, yylocationp);
 
   YY_IGNORE_MAYBE_UNINITIALIZED_BEGIN
-  YY_USE (yykind);
+  switch (yykind)
+    {
+    case YYSYMBOL_STRATSELECT: /* STRATSELECT  */
+#line 140 "parser_yy.y"
+            { stratExit (((*yyvaluep).STRAT)); }
+#line 1123 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_STRATEMPTY: /* STRATEMPTY  */
+#line 140 "parser_yy.y"
+            { stratExit (((*yyvaluep).STRAT)); }
+#line 1129 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_STRATCONCAT: /* STRATCONCAT  */
+#line 140 "parser_yy.y"
+            { stratExit (((*yyvaluep).STRAT)); }
+#line 1135 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_STRATTEST: /* STRATTEST  */
+#line 140 "parser_yy.y"
+            { stratExit (((*yyvaluep).STRAT)); }
+#line 1141 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_STRATTESTELSE: /* STRATTESTELSE  */
+#line 140 "parser_yy.y"
+            { stratExit (((*yyvaluep).STRAT)); }
+#line 1147 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_STRATGROUP: /* STRATGROUP  */
+#line 140 "parser_yy.y"
+            { stratExit (((*yyvaluep).STRAT)); }
+#line 1153 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_STRATMETHOD: /* STRATMETHOD  */
+#line 140 "parser_yy.y"
+            { stratExit (((*yyvaluep).STRAT)); }
+#line 1159 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_50_7: /* @7  */
+#line 142 "parser_yy.y"
+            { stratExit (((*yyvaluep).SAVE).strat); }
+#line 1165 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_TEST: /* TEST  */
+#line 141 "parser_yy.y"
+            { stratTestExit (((*yyvaluep).TEST)); }
+#line 1171 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_TESTOR: /* TESTOR  */
+#line 141 "parser_yy.y"
+            { stratTestExit (((*yyvaluep).TEST)); }
+#line 1177 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_TESTAND: /* TESTAND  */
+#line 141 "parser_yy.y"
+            { stratTestExit (((*yyvaluep).TEST)); }
+#line 1183 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_TESTNOT: /* TESTNOT  */
+#line 141 "parser_yy.y"
+            { stratTestExit (((*yyvaluep).TEST)); }
+#line 1189 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_TESTREL: /* TESTREL  */
+#line 141 "parser_yy.y"
+            { stratTestExit (((*yyvaluep).TEST)); }
+#line 1195 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_TESTEXPR1: /* TESTEXPR1  */
+#line 141 "parser_yy.y"
+            { stratTestExit (((*yyvaluep).TEST)); }
+#line 1201 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_TESTEXPR2: /* TESTEXPR2  */
+#line 141 "parser_yy.y"
+            { stratTestExit (((*yyvaluep).TEST)); }
+#line 1207 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_TESTEXPR3: /* TESTEXPR3  */
+#line 141 "parser_yy.y"
+            { stratTestExit (((*yyvaluep).TEST)); }
+#line 1213 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_TESTEXPR4: /* TESTEXPR4  */
+#line 141 "parser_yy.y"
+            { stratTestExit (((*yyvaluep).TEST)); }
+#line 1219 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_TESTVAL: /* TESTVAL  */
+#line 141 "parser_yy.y"
+            { stratTestExit (((*yyvaluep).TEST)); }
+#line 1225 "parser_yy.c"
+        break;
+
+    case YYSYMBOL_TESTVAR: /* TESTVAR  */
+#line 141 "parser_yy.y"
+            { stratTestExit (((*yyvaluep).TEST)); }
+#line 1231 "parser_yy.c"
+        break;
+
+      default:
+        break;
+    }
   YY_IGNORE_MAYBE_UNINITIALIZED_END
 }
 
@@ -1213,7 +1331,7 @@ YYLTYPE yylloc = yyloc_default;
   yylloc.teenptr = penvptr->textptr;
 }
 
-#line 1217 "parser_yy.c"
+#line 1335 "parser_yy.c"
 
   yylsp[0] = yylloc;
   goto yysetstate;
@@ -1424,15 +1542,15 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* STRAT: STRATSELECT  */
-#line 149 "parser_yy.y"
+#line 153 "parser_yy.y"
               {
                 penvptr->straptr = ((yyvsp[0].STRAT));          /* Save pointer to root of tree */
               }
-#line 1432 "parser_yy.c"
+#line 1550 "parser_yy.c"
     break;
 
   case 3: /* STRATSELECT: STRATSELECT '|' STRATEMPTY  */
-#line 155 "parser_yy.y"
+#line 159 "parser_yy.y"
               {
                 Strat *             straptr;
 
@@ -1450,11 +1568,11 @@ yyreduce:
 
                 ((yyval.STRAT)) = straptr;
               }
-#line 1454 "parser_yy.c"
+#line 1572 "parser_yy.c"
     break;
 
   case 6: /* STRATEMPTY: %empty  */
-#line 177 "parser_yy.y"
+#line 181 "parser_yy.y"
               {
                 Strat *             straptr;
 
@@ -1468,11 +1586,11 @@ yyreduce:
 
                 ((yyval.STRAT)) = straptr;
               }
-#line 1472 "parser_yy.c"
+#line 1590 "parser_yy.c"
     break;
 
   case 7: /* STRATCONCAT: STRATCONCAT STRATTEST  */
-#line 193 "parser_yy.y"
+#line 197 "parser_yy.y"
               {
                 Strat *             straptr;
 
@@ -1490,27 +1608,27 @@ yyreduce:
 
                 ((yyval.STRAT)) = straptr;
               }
-#line 1494 "parser_yy.c"
+#line 1612 "parser_yy.c"
     break;
 
   case 9: /* $@1: %empty  */
-#line 214 "parser_yy.y"
+#line 218 "parser_yy.y"
               {
                 PARSERLLBEGIN (VALTEST);          /* Parse parameter tokens */
               }
-#line 1502 "parser_yy.c"
+#line 1620 "parser_yy.c"
     break;
 
   case 10: /* $@2: %empty  */
-#line 218 "parser_yy.y"
+#line 222 "parser_yy.y"
               {
                 PARSERLLBEGIN (VALSTRAT);         /* Parse strategy tokens */
               }
-#line 1510 "parser_yy.c"
+#line 1628 "parser_yy.c"
     break;
 
   case 11: /* STRATTEST: $@1 '/' TEST $@2 '?' STRATSELECT STRATTESTELSE ';'  */
-#line 222 "parser_yy.y"
+#line 226 "parser_yy.y"
               {
                 Strat *             straptr;
 
@@ -1531,35 +1649,35 @@ yyreduce:
 
                 ((yyval.STRAT)) = straptr;
               }
-#line 1535 "parser_yy.c"
+#line 1653 "parser_yy.c"
     break;
 
   case 13: /* STRATTESTELSE: ':' STRATSELECT  */
-#line 246 "parser_yy.y"
+#line 250 "parser_yy.y"
               {
                 ((yyval.STRAT)) = ((yyvsp[0].STRAT));
               }
-#line 1543 "parser_yy.c"
+#line 1661 "parser_yy.c"
     break;
 
   case 14: /* STRATTESTELSE: %empty  */
-#line 250 "parser_yy.y"
+#line 254 "parser_yy.y"
               {
                 ((yyval.STRAT)) = NULL;
               }
-#line 1551 "parser_yy.c"
+#line 1669 "parser_yy.c"
     break;
 
   case 15: /* STRATGROUP: '(' STRATSELECT ')'  */
-#line 256 "parser_yy.y"
+#line 260 "parser_yy.y"
               {
                 ((yyval.STRAT)) = ((yyvsp[-1].STRAT));
               }
-#line 1559 "parser_yy.c"
+#line 1677 "parser_yy.c"
     break;
 
   case 17: /* $@3: %empty  */
-#line 263 "parser_yy.y"
+#line 267 "parser_yy.y"
               {
                 Strat *             straptr;
                 int                 methnum;
@@ -1600,11 +1718,11 @@ yyreduce:
 
                 penvptr->straptr = straptr;       /* Structure available for parameter processing */
               }
-#line 1604 "parser_yy.c"
+#line 1722 "parser_yy.c"
     break;
 
   case 18: /* STRATMETHOD: METHODNAME $@3 METHODPARAM  */
-#line 304 "parser_yy.y"
+#line 308 "parser_yy.y"
               {
                 StratParamTab *     paratab;
                 int                 paraidx;
@@ -1624,27 +1742,27 @@ yyreduce:
                 ((yyval.STRAT)) = penvptr->straptr;          /* Return current structure */
                 penvptr->straptr = NULL;          /* No current structure     */
               }
-#line 1628 "parser_yy.c"
+#line 1746 "parser_yy.c"
     break;
 
   case 19: /* $@4: %empty  */
-#line 326 "parser_yy.y"
+#line 330 "parser_yy.y"
               {
                 PARSERLLBEGIN (VALPARAM);         /* Parse parameter tokens */
               }
-#line 1636 "parser_yy.c"
+#line 1754 "parser_yy.c"
     break;
 
   case 20: /* $@5: %empty  */
-#line 330 "parser_yy.y"
+#line 334 "parser_yy.y"
               {
                 PARSERLLBEGIN (VALSTRAT);         /* Parse strategy tokens */
               }
-#line 1644 "parser_yy.c"
+#line 1762 "parser_yy.c"
     break;
 
   case 25: /* @6: %empty  */
-#line 342 "parser_yy.y"
+#line 346 "parser_yy.y"
               {
                 int               paraidx;
                 size_t            paralen;
@@ -1677,20 +1795,20 @@ yyreduce:
                 if (penvptr->paraptr->typeval == STRATPARAMSTRAT) /* If parameter is a strategy                                  */
                   penvptr->stratab = (StratTab *) penvptr->paraptr->dselptr; /* Use new strategy tables                          */
               }
-#line 1681 "parser_yy.c"
+#line 1799 "parser_yy.c"
     break;
 
   case 26: /* PARAMPARAM: PARAMNAME @6 '=' PARAMVAL  */
-#line 375 "parser_yy.y"
+#line 379 "parser_yy.y"
               {
                 PARSERLLBEGIN (VALPARAM);         /* Go-on reading parameters          */
                 penvptr->stratab = ((yyvsp[-2].SAVE)).tabl; /* Restore current strategy tables */
               }
-#line 1690 "parser_yy.c"
+#line 1808 "parser_yy.c"
     break;
 
   case 27: /* PARAMVAL: VALCASE  */
-#line 382 "parser_yy.y"
+#line 386 "parser_yy.y"
               {
                 char              c;              /* Character read             */
                 char *            p;              /* Pointer to selector string */
@@ -1724,11 +1842,11 @@ yyreduce:
                              (penvptr->paraptr->doffptr - penvptr->paraptr->dbasptr))) = i;
                 }
               }
-#line 1728 "parser_yy.c"
+#line 1846 "parser_yy.c"
     break;
 
   case 28: /* PARAMVAL: VALSDOUBLE  */
-#line 416 "parser_yy.y"
+#line 420 "parser_yy.y"
               {
                 if ((penvptr->paraptr->typeval & STRATPARAMDEPRECATED) == 0) { /* If parameter is not deprecated */
 #ifdef SCOTCH_DEBUG_PARSER2
@@ -1742,11 +1860,11 @@ yyreduce:
                                 (penvptr->paraptr->doffptr - penvptr->paraptr->dbasptr))) = ((yyvsp[0].DOUBLE));
                 }
               }
-#line 1746 "parser_yy.c"
+#line 1864 "parser_yy.c"
     break;
 
   case 29: /* PARAMVAL: VALSINT  */
-#line 430 "parser_yy.y"
+#line 434 "parser_yy.y"
               {
                 if ((penvptr->paraptr->typeval & STRATPARAMDEPRECATED) == 0) { /* If parameter is not deprecated */
 #ifdef SCOTCH_DEBUG_PARSER2
@@ -1760,11 +1878,11 @@ yyreduce:
                              (penvptr->paraptr->doffptr - penvptr->paraptr->dbasptr))) = (INT) ((yyvsp[0].INTEGER));
                 }
               }
-#line 1764 "parser_yy.c"
+#line 1882 "parser_yy.c"
     break;
 
   case 30: /* PARAMVAL: VALSTRING  */
-#line 444 "parser_yy.y"
+#line 448 "parser_yy.y"
               {
                 if ((penvptr->paraptr->typeval & STRATPARAMDEPRECATED) == 0) { /* If parameter is not deprecated */
 #ifdef SCOTCH_DEBUG_PARSER2
@@ -1779,30 +1897,39 @@ yyreduce:
                           ((yyvsp[0].STRING)));
                 }
               }
-#line 1783 "parser_yy.c"
+#line 1901 "parser_yy.c"
     break;
 
   case 31: /* @7: %empty  */
-#line 459 "parser_yy.y"
-              {
+#line 463 "parser_yy.y"
+                     {                            /* TRICK: typed, so that the destructor frees the method if parsing aborts */
                 ((yyval.SAVE)).strat = penvptr->straptr;
                 ((yyval.SAVE)).param = penvptr->paraptr;
                 penvptr->straptr = NULL;
                 penvptr->paraptr = NULL;
               }
-#line 1794 "parser_yy.c"
+#line 1912 "parser_yy.c"
     break;
 
   case 32: /* PARAMVAL: @7 STRATSELECT  */
-#line 466 "parser_yy.y"
+#line 470 "parser_yy.y"
               {
-                penvptr->straptr = ((yyvsp[-1].SAVE)).strat; /* Restore current method    */
-                penvptr->paraptr = ((yyvsp[-1].SAVE)).param; /* Restore current parameter */
+                penvptr->straptr = ((yyvsp[-1].SAVE)).strat;    /* Restore current method    */
+                penvptr->paraptr = ((yyvsp[-1].SAVE)).param;    /* Restore current parameter */
+
+                if ((penvptr->paraptr->typeval & ~STRATPARAMDEPRECATED) != STRATPARAMSTRAT) { /* If parameter is not a strategy, e.g. "vert=" */
+                  errorPrint ("stratParserParse: invalid value for parameter \"%s\" of method \"%s\", line %d, column %d, before \"%s\"",
+                              penvptr->paraptr->nameptr, penvptr->straptr->tablptr->methtab[penvptr->straptr->data.methdat.methnum].nameptr,
+                              ((yylsp[0])).libenum, ((yylsp[0])).cobenum, ((yylsp[0])).tebeptr);
+                  stratExit  ((yyvsp[0].STRAT));
+                  YYABORT;
+                }
 
                 if ((penvptr->paraptr->typeval & STRATPARAMDEPRECATED) == 0) { /* If parameter is not deprecated */
 #ifdef SCOTCH_DEBUG_PARSER2
                   if (((penvptr->paraptr->doffptr - penvptr->paraptr->dbasptr) + sizeof (Strat *)) > sizeof (StratNodeMethodData)) {
                     errorPrint ("stratParserParse: internal error (5)");
+                    stratExit  ((yyvsp[0].STRAT));
                     YYABORT;
                   }
 #endif /* SCOTCH_DEBUG_PARSER2 */
@@ -1810,23 +1937,26 @@ yyreduce:
                   *((Strat **) ((byte *) &penvptr->straptr->data.methdat.datadat +
                                 (penvptr->paraptr->doffptr - penvptr->paraptr->dbasptr))) = ((yyvsp[0].STRAT));
                 }
+                else                              /* Value of a deprecated parameter is not kept */
+                  stratExit ((yyvsp[0].STRAT));
               }
-#line 1815 "parser_yy.c"
+#line 1944 "parser_yy.c"
     break;
 
   case 33: /* PARAMVAL: error  */
-#line 483 "parser_yy.y"
+#line 498 "parser_yy.y"
               {
-                errorPrint ("stratParserParse: invalid value for parameter \"%s\" of method \"%s\", line %d, column %d, before \"%s\"",
-                            penvptr->paraptr->nameptr, penvptr->straptr->tablptr->methtab[penvptr->straptr->data.methdat.methnum].nameptr,
-                            ((yylsp[0])).libenum, ((yylsp[0])).cobenum, ((yylsp[0])).tebeptr);
+                if (penvptr->paraptr != NULL)     /* If error not within a nested strategy, which yyerror() reported */
+                  errorPrint ("stratParserParse: invalid value for parameter \"%s\" of method \"%s\", line %d, column %d, before \"%s\"",
+                              penvptr->paraptr->nameptr, penvptr->straptr->tablptr->methtab[penvptr->straptr->data.methdat.methnum].nameptr,
+                              ((yylsp[0])).libenum, ((yylsp[0])).cobenum, ((yylsp[0])).tebeptr);
                 YYABORT;
               }
-#line 1826 "parser_yy.c"
+#line 1956 "parser_yy.c"
     break;
 
   case 35: /* TESTOR: TESTOR '|' TESTAND  */
-#line 495 "parser_yy.y"
+#line 511 "parser_yy.y"
               {
                 StratTest *         testptr;
 
@@ -1844,11 +1974,11 @@ yyreduce:
 
                 ((yyval.TEST)) = testptr;
               }
-#line 1848 "parser_yy.c"
+#line 1978 "parser_yy.c"
     break;
 
   case 37: /* TESTAND: TESTAND '&' TESTNOT  */
-#line 516 "parser_yy.y"
+#line 532 "parser_yy.y"
               {
                 StratTest *         testptr;
 
@@ -1866,11 +1996,11 @@ yyreduce:
 
                 ((yyval.TEST)) = testptr;
               }
-#line 1870 "parser_yy.c"
+#line 2000 "parser_yy.c"
     break;
 
   case 39: /* TESTNOT: '!' TESTNOT  */
-#line 537 "parser_yy.y"
+#line 553 "parser_yy.y"
               {
                 StratTest *         testptr;
 
@@ -1886,19 +2016,19 @@ yyreduce:
 
                 ((yyval.TEST)) = testptr;
               }
-#line 1890 "parser_yy.c"
+#line 2020 "parser_yy.c"
     break;
 
   case 40: /* TESTNOT: '(' TESTOR ')'  */
-#line 553 "parser_yy.y"
+#line 569 "parser_yy.y"
               {
                 ((yyval.TEST)) = ((yyvsp[-1].TEST));
               }
-#line 1898 "parser_yy.c"
+#line 2028 "parser_yy.c"
     break;
 
   case 42: /* TESTREL: TESTEXPR1 TESTRELOP TESTEXPR1  */
-#line 560 "parser_yy.y"
+#line 576 "parser_yy.y"
               {
                 StratTest *         testptr;
 
@@ -1915,35 +2045,35 @@ yyreduce:
 
                 ((yyval.TEST)) = testptr;
               }
-#line 1919 "parser_yy.c"
+#line 2049 "parser_yy.c"
     break;
 
   case 43: /* TESTRELOP: '<'  */
-#line 579 "parser_yy.y"
+#line 595 "parser_yy.y"
               {
                 ((yyval.TESTOP)) = STRATTESTLT;
               }
-#line 1927 "parser_yy.c"
+#line 2057 "parser_yy.c"
     break;
 
   case 44: /* TESTRELOP: '='  */
-#line 583 "parser_yy.y"
+#line 599 "parser_yy.y"
               {
                 ((yyval.TESTOP)) = STRATTESTEQ;
               }
-#line 1935 "parser_yy.c"
+#line 2065 "parser_yy.c"
     break;
 
   case 45: /* TESTRELOP: '>'  */
-#line 587 "parser_yy.y"
+#line 603 "parser_yy.y"
               {
                 ((yyval.TESTOP)) = STRATTESTGT;
               }
-#line 1943 "parser_yy.c"
+#line 2073 "parser_yy.c"
     break;
 
   case 46: /* TESTEXPR1: TESTEXPR1 TESTEXPR1OP TESTEXPR2  */
-#line 593 "parser_yy.y"
+#line 609 "parser_yy.y"
               {
                 StratTest *         testptr;
 
@@ -1959,27 +2089,27 @@ yyreduce:
 
                 ((yyval.TEST)) = testptr;
               }
-#line 1963 "parser_yy.c"
+#line 2093 "parser_yy.c"
     break;
 
   case 48: /* TESTEXPR1OP: '+'  */
-#line 612 "parser_yy.y"
+#line 628 "parser_yy.y"
               {
                 ((yyval.TESTOP)) = STRATTESTADD;
               }
-#line 1971 "parser_yy.c"
+#line 2101 "parser_yy.c"
     break;
 
   case 49: /* TESTEXPR1OP: '-'  */
-#line 616 "parser_yy.y"
+#line 632 "parser_yy.y"
               {
                 ((yyval.TESTOP)) = STRATTESTSUB;
               }
-#line 1979 "parser_yy.c"
+#line 2109 "parser_yy.c"
     break;
 
   case 50: /* TESTEXPR2: TESTEXPR2 TESTEXPR2OP TESTEXPR3  */
-#line 622 "parser_yy.y"
+#line 638 "parser_yy.y"
               {
                 StratTest *         testptr;
 
@@ -1995,19 +2125,19 @@ yyreduce:
 
                 ((yyval.TEST)) = testptr;
               }
-#line 1999 "parser_yy.c"
+#line 2129 "parser_yy.c"
     break;
 
   case 52: /* TESTEXPR2OP: '*'  */
-#line 641 "parser_yy.y"
+#line 657 "parser_yy.y"
               {
                 ((yyval.TESTOP)) = STRATTESTMUL;
               }
-#line 2007 "parser_yy.c"
+#line 2137 "parser_yy.c"
     break;
 
   case 53: /* TESTEXPR3: TESTEXPR3 TESTEXPR3OP TESTEXPR4  */
-#line 647 "parser_yy.y"
+#line 663 "parser_yy.y"
               {
                 StratTest *         testptr;
 
@@ -2023,27 +2153,27 @@ yyreduce:
 
                 ((yyval.TEST)) = testptr;
               }
-#line 2027 "parser_yy.c"
+#line 2157 "parser_yy.c"
     break;
 
   case 55: /* TESTEXPR3OP: '%'  */
-#line 666 "parser_yy.y"
+#line 682 "parser_yy.y"
               {
                 ((yyval.TESTOP)) = STRATTESTMOD;
               }
-#line 2035 "parser_yy.c"
+#line 2165 "parser_yy.c"
     break;
 
   case 56: /* TESTEXPR4: '(' TESTEXPR1 ')'  */
-#line 672 "parser_yy.y"
+#line 688 "parser_yy.y"
               {
                 ((yyval.TEST)) = ((yyvsp[-1].TEST));
               }
-#line 2043 "parser_yy.c"
+#line 2173 "parser_yy.c"
     break;
 
   case 59: /* TESTVAL: VALSDOUBLE  */
-#line 680 "parser_yy.y"
+#line 696 "parser_yy.y"
               {
                 StratTest *         testptr;
 
@@ -2058,11 +2188,11 @@ yyreduce:
 
                 ((yyval.TEST)) = testptr;
               }
-#line 2062 "parser_yy.c"
+#line 2192 "parser_yy.c"
     break;
 
   case 60: /* TESTVAL: VALSINT  */
-#line 695 "parser_yy.y"
+#line 711 "parser_yy.y"
               {
                 StratTest *         testptr;
 
@@ -2077,11 +2207,11 @@ yyreduce:
 
                 ((yyval.TEST)) = testptr;
               }
-#line 2081 "parser_yy.c"
+#line 2211 "parser_yy.c"
     break;
 
   case 61: /* TESTVAR: PARAMNAME  */
-#line 712 "parser_yy.y"
+#line 728 "parser_yy.y"
               {
                 StratTest *       testptr;
                 StratParamTab *   condtab;
@@ -2120,27 +2250,27 @@ yyreduce:
 
                 ((yyval.TEST)) = testptr;
               }
-#line 2124 "parser_yy.c"
+#line 2254 "parser_yy.c"
     break;
 
   case 62: /* VALSDOUBLE: TESTEXPR1OP VALDOUBLE  */
-#line 753 "parser_yy.y"
+#line 769 "parser_yy.y"
               {
                 ((yyval.DOUBLE)) = (((yyvsp[-1].TESTOP)) == STRATTESTSUB) ? - ((yyvsp[0].DOUBLE)) : ((yyvsp[0].DOUBLE));
               }
-#line 2132 "parser_yy.c"
+#line 2262 "parser_yy.c"
     break;
 
   case 64: /* VALSINT: TESTEXPR1OP VALINT  */
-#line 760 "parser_yy.y"
+#line 776 "parser_yy.y"
               {
                 ((yyval.INTEGER)) = (((yyvsp[-1].TESTOP)) == STRATTESTSUB) ? - ((yyvsp[0].INTEGER)) : ((yyvsp[0].INTEGER));
               }
-#line 2140 "parser_yy.c"
+#line 2270 "parser_yy.c"
     break;
 
 
-#line 2144 "parser_yy.c"
+#line 2274 "parser_yy.c"
 
       default: break;
     }
@@ -2338,7 +2468,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 766 "parser_yy.y"
+#line 782 "parser_yy.y"
 
 
 /*

@@ -51,7 +51,7 @@
 /**                # Version 5.1  : from : 09 jun 2009     **/
 /**                                 to   : 24 jul 2011     **/
 /**                # Version 7.0  : from : 02 mar 2018     **/
-/**                                 to   : 07 oct 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # In order for flex to read its input   **/
 /**                  with getc() instead of fread, we set  **/
@@ -1127,30 +1127,33 @@ case 4:
 YY_RULE_SETUP
 #line 131 "parser_ll.l"
 {
-                              PARSERYYLVAL (DOUBLE) = atof (yytext);
+                              if (parserLexNumDbl (&PARSERYYLVAL (DOUBLE), yytext) != 0)
+                                return (yytext[0]);
                               return (VALDOUBLE);
                             }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 136 "parser_ll.l"
+#line 137 "parser_ll.l"
 {
-                              PARSERYYLVAL (INTEGER) = (INT) atol (yytext);
+                              if (parserLexNumInt (&PARSERYYLVAL (INTEGER), yytext) != 0)
+                                return (yytext[0]);
                               return (VALINT);
                             }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 140 "parser_ll.l"
-{
-                              PARSERYYLVAL (INTEGER) = (INT) atof (yytext); /* FLOAT is put after so that INTEGER can be matched */
+#line 142 "parser_ll.l"
+{                     /* FLOAT is put after so that INTEGER can be matched */
+                              if (parserLexNumInt (&PARSERYYLVAL (INTEGER), yytext) != 0)
+                                return (yytext[0]);
                               return (VALINT);
                             }
 	YY_BREAK
 case 7:
 /* rule 7 can match eol */
 YY_RULE_SETUP
-#line 145 "parser_ll.l"
+#line 148 "parser_ll.l"
 {
                               yytext[yyleng - 1] = '\0'; /* Remove the heading and trailing \" */
                               strncpy (PARSERYYLVAL (STRING), yytext + 1, PARSERSTRINGLEN);
@@ -1160,23 +1163,25 @@ YY_RULE_SETUP
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 152 "parser_ll.l"
+#line 155 "parser_ll.l"
 {
-                              PARSERYYLVAL (INTEGER) = (INT) atol (yytext);
+                              if (parserLexNumInt (&PARSERYYLVAL (INTEGER), yytext) != 0)
+                                return (yytext[0]);
                               return (VALINT);
                             }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 156 "parser_ll.l"
+#line 160 "parser_ll.l"
 {
-                              PARSERYYLVAL (DOUBLE) = atof (yytext);
+                              if (parserLexNumDbl (&PARSERYYLVAL (DOUBLE), yytext) != 0)
+                                return (yytext[0]);
                               return (VALDOUBLE);
                             }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 160 "parser_ll.l"
+#line 165 "parser_ll.l"
 {
                               strncpy (PARSERYYLVAL (STRING), yytext, PARSERSTRINGLEN);
                               PARSERYYLVAL (STRING[PARSERSTRINGLEN - 1]) = '\0';
@@ -1186,20 +1191,20 @@ YY_RULE_SETUP
 case 11:
 /* rule 11 can match eol */
 YY_RULE_SETUP
-#line 166 "parser_ll.l"
+#line 171 "parser_ll.l"
 ;
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 167 "parser_ll.l"
+#line 172 "parser_ll.l"
 return (yytext[0]);
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 169 "parser_ll.l"
+#line 174 "parser_ll.l"
 ECHO;
 	YY_BREAK
-#line 1202 "parser_ll.c"
+#line 1207 "parser_ll.c"
 case YY_STATE_EOF(INITIAL):
 case YY_STATE_EOF(lparam):
 case YY_STATE_EOF(lparamcase):
@@ -2348,7 +2353,7 @@ void yyfree (void * ptr , yyscan_t yyscanner)
 
 #define YYTABLES_NAME "yytables"
 
-#line 169 "parser_ll.l"
+#line 174 "parser_ll.l"
 
 #include "parser_ll.h"
 
