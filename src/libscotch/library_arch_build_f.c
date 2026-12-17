@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**                # Version 6.0  : from : 21 apr 2018     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -106,4 +106,37 @@ int * const                 revaptr), \
 (archptr, grafptr, listnbr, listptr, straptr, revaptr))
 {
   *revaptr = SCOTCH_archBuild (archptr, grafptr, *listnbr, listptr, straptr);
+}
+
+/*
+**
+*/
+
+SCOTCH_FORTRAN (                      \
+ARCHBUILD0, archbuild0, (             \
+SCOTCH_Arch * const         archptr,  \
+const SCOTCH_Graph * const  grafptr,  \
+const SCOTCH_Num * const    listptr,  \
+const SCOTCH_Num * const    listtab,  \
+const SCOTCH_Strat * const  straptr,  \
+int * const                 revaptr), \
+(archptr, grafptr, listptr, listtab, straptr, revaptr))
+{
+  *revaptr = SCOTCH_archBuild0 (archptr, grafptr, *listptr, listtab, straptr);
+}
+
+/*
+**
+*/
+
+SCOTCH_FORTRAN (                        \
+ARCHBUILD2, archbuild2, (               \
+SCOTCH_Arch * const         archptr,    \
+const SCOTCH_Graph * const  grafptr,    \
+const SCOTCH_Num * const    vnumptr,    \
+const SCOTCH_Num * const    vnumtab,    \
+int * const                 revaptr),   \
+(archptr, grafptr, vnumptr, vnumtab, revaptr))
+{
+  *revaptr = SCOTCH_archBuild2 (archptr, grafptr, *vnumptr, vnumtab);
 }
