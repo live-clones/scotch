@@ -66,7 +66,7 @@
 /**                # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 28 apr 2019     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 15 oct 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -115,8 +115,10 @@ const Anum * const              termdisttab)      /*+ Terminal distance map     
   }
 #endif /* SCOTCH_DEBUG_ARCH1 */
 
-
-/* ,finegrafptr, &coargrafdat, &coarmulttab, 0, 1.0, NULL, NULL, 0, NULL) != 0) { */
+  if ((termdommax - 1) > (ANUMMAX / termdommax)) { /* Test overflow without overflowing */
+    errorPrint ("archDecoArchBuild2: invalid architecture size");
+    return (1);
+  }
 
   if (memAllocGroup ((void **) (void *)
                      &archptr->domverttab, (size_t) (termdommax * sizeof (ArchDecoVert)),
@@ -161,14 +163,13 @@ const Anum * const              termdisttab)      /*+ Terminal distance map     
       archptr->domverttab[dfatnum].wght += archptr->domverttab[domnnum].wght;
     }
   }
-#ifdef SCOTCH_DEBUG_ARCH1
   if (archptr->domverttab[0].size != termdomnbr) { /* If incorrect accumulation */
-    errorPrint ("archDecoArchBuild2: bad terminal count");
+    errorPrint       ("archDecoArchBuild2: bad terminal count");
+    archDecoArchFree (archptr);
     return (1);
   }
-#endif /* SCOTCH_DEBUG_ARCH1 */
 
-  memSet (archptr->domdisttab, 0, termdommax * (termdommax - 1) * sizeof (Anum) / 2); /* Assume distance is not known */
+  memSet (archptr->domdisttab, 0, (((termdommax * (termdommax - 1)) / 2) + 1) * sizeof (Anum)); /* Assume distance is not known */
 
   for (domnnum = 1, distidx = 0; domnnum < termdomnbr; domnnum ++) { /* Read terminal distance map */
     Anum                domnend;
@@ -271,6 +272,11 @@ FILE * restrict const       stream)
     return (1);
   }
 
+  if ((termdommax - 1) > (ANUMMAX / termdommax)) { /* Test overflow without overflowing */
+    errorPrint ("archDecoArchLoad: invalid architecture size");
+    return (1);
+  }
+
   if (typeval == 0) {                             /* If raw decomposition */
     o = 1;                                        /* Assume an error      */
 
@@ -350,13 +356,48 @@ fail2:
       archptr->domverttab[domnnum].wght = (Anum)       domvertwght;
     }
 
+    for (domnnum = 0; domnnum < termdommax; domnnum ++) { /* Check the binary tree that the domain array implies */
+      Anum                dosonum;                /* Number of first son of current domain                       */
+      Anum                sizeval;
+
+      sizeval = archptr->domverttab[domnnum].size;
+      if ((sizeval == 0) != (archptr->domverttab[domnnum].labl == ARCHDOMNOTTERM)) { /* If used domain does not have a label */
+        errorPrint ("archDecoArchLoad: bad input (6)");
+        goto fail2;
+      }
+      if (sizeval == 0)                           /* If unused domains, skip checking sons */
+        continue;
+      if ((domnnum > 0) &&                        /* If used domain is not recognized by their father */
+          (archptr->domverttab[(domnnum - 1) / 2].size <= 1)) {
+        errorPrint ("archDecoArchLoad: bad input (7)");
+        goto fail2;
+      }
+      if (sizeval == 1)                           /* If terminal domain, skip checking bipartition */
+        continue;
+
+      if (domnnum >= ((termdommax - 1) / 2)) {    /* If domain does not have valid sons */
+        errorPrint ("archDecoArchLoad: bad input (8)");
+        goto fail2;
+      }
+      dosonum = 2 * domnnum + 1;
+      if (sizeval != (archptr->domverttab[dosonum].size + archptr->domverttab[dosonum + 1].size)) { /* If inconsistent sons weights */
+        errorPrint ("archDecoArchLoad: bad input (9)");
+        goto fail2;
+      }
+    }
+
+    if (archptr->domverttab[0].size != (Anum) termdomnbr) { /* If root domain size is inconsistent */
+      errorPrint ("archDecoArchLoad: bad input (10)");
+      goto fail2;
+    }
+
     for (distidx = 0, distsiz = (termdommax * (termdommax - 1)) / 2; /* Read distance array */
          distidx < distsiz; distidx ++) {
       INT                 domdistval;
 
       if ((intLoad (stream, &domdistval) != 1) ||
           (domdistval < 0)) {
-        errorPrint ("archDecoArchLoad: bad input (6)");
+        errorPrint ("archDecoArchLoad: bad input (11)");
         goto fail2;
       }
       archptr->domdisttab[distidx] = domdistval;
