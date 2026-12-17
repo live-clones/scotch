@@ -43,7 +43,7 @@
 /**   DATES      : # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 30 jun 2014     **/
 /**                # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 13 oct 2026     **/
+/**                                 to   : 16 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This pseudo-architecture is used by   **/
 /**                  graph repartitioning routines to      **/
@@ -93,6 +93,8 @@ FILE * restrict const       stream)
   }
 #endif /* SCOTCH_DEBUG_ARCH1 */
 
+  archptr->archptr = NULL;                        /* Make sure archDistArchFree() will work on error */
+
   if (intLoad (stream, &archptr->crloval) != 1) {
     errorPrint ("archDistArchLoad: bad input (1)");
     return (1);
@@ -103,7 +105,8 @@ FILE * restrict const       stream)
     return (1);
   }
 
-  if (archLoad (dstarchptr, stream) != 0) {       /* Load sub-architecture */
+  archInit (dstarchptr);                          /* Prepare architecture to be freed in case of error */
+  if (archLoad (dstarchptr, stream) != 0) {       /* Load sub-architecture                             */
     errorPrint ("archDistArchLoad: bad input (2)");
     memFree    (dstarchptr);
     return (1);
@@ -159,8 +162,10 @@ ArchDist * const            archptr)
 #endif /* SCOTCH_DEBUG_ARCH1 */
 
   if ((archArch (archptr)->flagval & ARCHFREE) != 0) { /* If sub-architecture needs to be freed too */
-    archFree (archptr->archptr);
-    memFree  (archptr->archptr);
+    if (archptr->archptr != NULL) {
+      archFree (archptr->archptr);
+      memFree  (archptr->archptr);
+    }
   }
 
   return (0);
