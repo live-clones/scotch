@@ -62,7 +62,7 @@
 /**                # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 02 may 2015     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 07 oct 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -155,7 +155,7 @@ const ArchHcub * restrict const archptr)
 {
   Anum                vertnbr;
 
-  vertnbr = 1 << archptr->dimnnbr;
+  vertnbr = ((Anum) 1) << archptr->dimnnbr;
   if ((matcptr->multtab = memAlloc ((vertnbr >> 1) * sizeof (ArchCoarsenMulti))) == NULL) { /* Multinodes are half the number of vertices */
     errorPrint ("archHcubMatchInit: out of memory");
     return (1);
@@ -239,8 +239,8 @@ const ArchHcub * const      archptr,
 ArchHcubDom * const         domnptr,
 const ArchDomNum            domnnum)
 {
-  if (domnnum < (1 << archptr->dimnnbr)) {        /* If valid label */
-    domnptr->dimncur = 0;                         /* Set the domain */
+  if (domnnum < (((Anum) 1) << archptr->dimnnbr)) { /* If valid label */
+    domnptr->dimncur = 0;                         /* Set the domain   */
     domnptr->bitsset = domnnum;
 
     return (0);
@@ -258,7 +258,7 @@ archHcubDomSize (
 const ArchHcub * const      archptr,
 const ArchHcubDom * const   domnptr)
 {
-  return (1 << domnptr->dimncur);
+  return (((Anum) 1) << domnptr->dimncur);        /* Shift an Anum, as dimncur may exceed the width of an int */
 }
 
 /* This function returns the average distance
@@ -377,7 +377,7 @@ ArchHcubDom * restrict const  dom1ptr)
   dom0ptr->dimncur =
   dom1ptr->dimncur = domnptr->dimncur - 1;
   dom0ptr->bitsset = domnptr->bitsset;
-  dom1ptr->bitsset = domnptr->bitsset | (1 << dom1ptr->dimncur);
+  dom1ptr->bitsset = domnptr->bitsset | (((Anum) 1) << dom1ptr->dimncur); /* Shift an Anum, as dimncur may exceed the width of an int */
 
   return (0);
 }
