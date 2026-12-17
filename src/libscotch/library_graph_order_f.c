@@ -50,7 +50,7 @@
 /**                # Version 6.0  : from : 08 jan 2012     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -259,6 +259,41 @@ int * const                 revaptr), \
  cblkptr, rangtab, treetab, revaptr))
 {
   *revaptr = SCOTCH_graphOrder (grafptr, straptr, permtab, peritab, cblkptr, rangtab, treetab);
+}
+
+/*
+**
+*/
+
+SCOTCH_FORTRAN (                        \
+GRAPHORDERLOAD, graphorderload, (       \
+const SCOTCH_Graph * const    grafptr,  \
+SCOTCH_Ordering * const       ordeptr,  \
+int * const                   fileptr,  \
+int * const                   revaptr), \
+(grafptr, ordeptr, fileptr, revaptr))
+{
+  FILE *              stream;                     /* Stream to build from handle */
+  int                 filenum;                    /* Duplicated handle           */
+  int                 o;
+
+  if ((filenum = dup (*fileptr)) < 0) {           /* If cannot duplicate file descriptor */
+    errorPrint (STRINGIFY (SCOTCH_NAME_PUBLICFU (GRAPHORDERLOAD)) ": cannot duplicate handle");
+    *revaptr = 1;                                 /* Indicate error */
+    return;
+  }
+  if ((stream = fdopen (filenum, "r")) == NULL) { /* Build stream from handle */
+    errorPrint (STRINGIFY (SCOTCH_NAME_PUBLICFU (GRAPHORDERLOAD)) ": cannot open input stream");
+    close      (filenum);
+    *revaptr = 1;
+    return;
+  }
+
+  o = SCOTCH_graphOrderLoad (grafptr, ordeptr, stream);
+
+  fclose (stream);                                /* This closes filenum too */
+
+  *revaptr = o;
 }
 
 /*
