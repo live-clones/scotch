@@ -51,7 +51,7 @@
 /**                # Version 5.1  : from : 09 jun 2009     **/
 /**                                 to   : 24 jul 2011     **/
 /**                # Version 7.0  : from : 02 mar 2018     **/
-/**                                 to   : 07 oct 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # In order for flex to read its input   **/
 /**                  with getc() instead of fread, we set  **/
@@ -129,16 +129,19 @@ STRING                      \"[^\"]*\"
                             }
 
 <lparamdouble>({FLOAT}|{INTEGER}) {
-                              PARSERYYLVAL (DOUBLE) = atof (yytext);
+                              if (parserLexNumDbl (&PARSERYYLVAL (DOUBLE), yytext) != 0)
+                                return (yytext[0]);
                               return (VALDOUBLE);
                             }
 
 <lparamint>{INTEGER}        {
-                              PARSERYYLVAL (INTEGER) = (INT) atol (yytext);
+                              if (parserLexNumInt (&PARSERYYLVAL (INTEGER), yytext) != 0)
+                                return (yytext[0]);
                               return (VALINT);
                             }
-<lparamint>{FLOAT}          {
-                              PARSERYYLVAL (INTEGER) = (INT) atof (yytext); /* FLOAT is put after so that INTEGER can be matched */
+<lparamint>{FLOAT}          {                     /* FLOAT is put after so that INTEGER can be matched */
+                              if (parserLexNumInt (&PARSERYYLVAL (INTEGER), yytext) != 0)
+                                return (yytext[0]);
                               return (VALINT);
                             }
 
@@ -150,11 +153,13 @@ STRING                      \"[^\"]*\"
                             }
 
 <ltest>{INTEGER}            {
-                              PARSERYYLVAL (INTEGER) = (INT) atol (yytext);
+                              if (parserLexNumInt (&PARSERYYLVAL (INTEGER), yytext) != 0)
+                                return (yytext[0]);
                               return (VALINT);
                             }
 <ltest>{FLOAT}              {
-                              PARSERYYLVAL (DOUBLE) = atof (yytext);
+                              if (parserLexNumDbl (&PARSERYYLVAL (DOUBLE), yytext) != 0)
+                                return (yytext[0]);
                               return (VALDOUBLE);
                             }
 <ltest>{IDENT}              {

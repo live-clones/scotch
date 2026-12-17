@@ -55,7 +55,7 @@
 /**                # Version 6.1  : from : 24 aug 2020     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 15 dec 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -1058,6 +1058,8 @@
 #define orderRang                   SCOTCH_NAME_INTERN (orderRang)
 #define orderTree                   SCOTCH_NAME_INTERN (orderTree)
 
+#define parserLexNumDbl             SCOTCH_NAME_INTERN (parserLexNumDbl)
+#define parserLexNumInt             SCOTCH_NAME_INTERN (parserLexNumInt)
 #define parserLocationUpdate        SCOTCH_NAME_INTERN (parserLocationUpdate)
 
 #define stratmethtokentab           SCOTCH_NAME_INTERN (stratmethtokentab)

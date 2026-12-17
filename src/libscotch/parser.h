@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2014,2018,2021,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2014,2018,2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 30 sep 2014     **/
 /**                                 to   : 30 sep 2014     **/
 /**                # Version 7.0  : from : 02 mar 2018     **/
-/**                                 to   : 07 nov 2024     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -265,4 +265,6 @@ int                         stratTestEval       (const StratTest * const, StratT
 int                         stratTestExit       (StratTest * const);
 int                         stratTestSave       (const StratTest * const, FILE * const);
 
+int                         parserLexNumDbl     (double * const, const char * const);
+int                         parserLexNumInt     (INT * const, const char * const);
 void                        parserLocationUpdate (ParserLocation * const, const char * const);

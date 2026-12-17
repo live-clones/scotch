@@ -54,7 +54,7 @@
 /**                # Version 6.0  : from : 01 jun 2012     **/
 /**                                 to   : 30 dec 2016     **/
 /**                # Version 7.0  : from : 02 mar 2018     **/
-/**                                 to   : 16 dec 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -681,4 +681,85 @@ const char * const          textptr)
   }
 
   locaptr->teenptr += textidx;
+}
+
+/***********************************/
+/*                                 */
+/* The parser conversion routines. */
+/*                                 */
+/***********************************/
+
+/* This routine converts a floating-point
+** literal of a strategy string, which the
+** FLOAT and INTEGER patterns of the lexical
+** analyzer guarantee to be made of digits
+** only, possibly with a fraction part and
+** an exponent.
+** It returns:
+** - 0  : on success.
+** - 1  : on error.
+*/
+
+int
+parserLexNumDbl (
+double * const              valuptr,              /*+ Place where to return value +*/
+const char * const          textptr)              /*+ Text of the literal         +*/
+{
+  char *              endsptr;                    /* First character not consumed */
+  double              valudbl;
+
+  valudbl = strtod (textptr, &endsptr);
+  if ((*endsptr != '\0') ||                       /* If the literal is not fully consumed */
+      (valudbl > DBL_MAX)) {                      /* Or does not fit in a double          */
+    errorPrint ("parserLexNumDbl: invalid floating-point value \"%s\"", textptr);
+    return (1);
+  }
+
+  *valuptr = valudbl;
+
+  return (0);
+}
+
+/* This routine converts an integer literal.
+** A literal that bears a fraction part or an
+** exponent is truncated rather than rejected.
+** It returns:
+** - 0  : on success.
+** - 1  : on error.
+*/
+
+int
+parserLexNumInt (
+INT * const                 valuptr,              /*+ Place where to return value +*/
+const char * const          textptr)              /*+ Text of the literal         +*/
+{
+  const char *        charptr;
+  UINT                intgval;                    /* Integer value being accumulated */
+
+  if (textptr[strspn (textptr, "0123456789")] != '\0') { /* If literal is not made of digits only */
+    double              valudbl;
+
+    if (parserLexNumDbl (&valudbl, textptr) != 0)
+      return (1);
+    if (valudbl >= (((double) INTVALMAX) + 1.0)) { /* If value overflows */
+      errorPrint ("parserLexNumInt: integer value \"%s\" out of range (1)", textptr);
+      return (1);
+    }
+
+    *valuptr = (INT) valudbl;
+
+    return (0);
+  }
+
+  for (charptr = textptr, intgval = 0; *charptr != '\0'; charptr ++) { /* Accumulate digits, as intLoad() does */
+    if ((intgval >= ((((UINT) INTVALMAX) + 9U) / 10U)) ||
+        ((intgval = intgval * 10U + (UINT) (*charptr - '0')) > ((UINT) INTVALMAX))) {
+      errorPrint ("parserLexNumInt: integer value \"%s\" out of range (2)", textptr);
+      return (1);
+    }
+  }
+
+  *valuptr = (INT) intgval;
+
+  return (0);
 }
