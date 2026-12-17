@@ -50,7 +50,7 @@
 /**                # Version 6.1  : from : 30 jun 2021     **/
 /**                                 to   : 16 jul 2021     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 13 dec 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # Anchor vertices are locked in their   **/
 /**                  parts by a fixed part array created   **/
@@ -205,7 +205,7 @@ fail:
     errorPrint ("kgraphMapBd: cannot partition band graph");
     goto fail;
   }
-  if (bndgrafdat.m.domnnbr != orggrafptr->m.domnnbr) {
+  if (bndgrafdat.m.domnnbr != domnnbr) {
     errorPrint ("kgraphMapBd: change in band graph number of parts not supported");
     goto fail;
   }
