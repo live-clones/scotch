@@ -50,7 +50,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 31 oct 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -292,6 +292,24 @@ int * const                 revaptr), \
 (archptr, dimnmax, revaptr))
 {
   *revaptr = SCOTCH_archHcub (archptr, *dimnmax);
+}
+
+/*
+**
+*/
+
+SCOTCH_FORTRAN (                      \
+ARCHLTLEAF, archltleaf, (             \
+SCOTCH_Arch * const         archptr,  \
+const SCOTCH_Num * const    levlptr,  \
+const SCOTCH_Num * const    sizetab,  \
+const SCOTCH_Num * const    linktab,  \
+const SCOTCH_Num * const    permptr,  \
+const SCOTCH_Num * const    permtab,  \
+int * const                 revaptr), \
+(archptr, levlptr, sizetab, linktab, permptr, permtab, revaptr))
+{
+  *revaptr = SCOTCH_archLtleaf (archptr, *levlptr, sizetab, linktab, *permptr, permtab);
 }
 
 /*
