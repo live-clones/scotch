@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2010,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 28 apr 2019     **/
 /**                                 to   : 28 apr 2019     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 20 jan 2023     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -103,6 +103,13 @@ const char * const          dataptr)              /* No use           */
     errorPrint ("meshGeomLoadScot: bad input (1)");
     return (1);
   }
+  if ((geomptr->geomtab != NULL) &&               /* If existing geometry array may be too small, reallocate it */
+      (geomptr->dimnnbr != dimnnbr)) {
+    memFree (geomptr->geomtab);
+    geomptr->geomtab = NULL;
+  }
+  geomptr->dimnnbr = dimnnbr;
+
   if ((filesrcptr != NULL) && (meshptr->vnodnbr != coornbr)) {
     errorPrint ("meshGeomLoadScot: inconsistent number of vertices");
     return (1);
