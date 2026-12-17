@@ -41,7 +41,7 @@
 /**    DATES     : # Version 5.1  : from : 30 jul 2010     **/
 /**                                 to   : 30 jul 2010     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 06 oct 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -202,6 +202,7 @@ MPI_Datatype                recvtypval,
 const int                   rootnum,
 MPI_Comm                    comm)
 {
+  int                 ircvcntnbr;
   int * restrict      isndcnttab;
   int * restrict      isnddsptab;
   int                 proclocnum;
@@ -215,6 +216,7 @@ MPI_Comm                    comm)
   MPI_Comm_rank (comm, &proclocnum);
 
   isndcnttab = NULL;
+  o = MPI_ERR_ARG;                                /* Assume a parameter overflow error */
 
   if (rootnum == proclocnum) {
     int                 procglbnbr;
@@ -233,16 +235,22 @@ MPI_Comm                    comm)
       isnddsptab[procnum] = (int) senddsptab[procnum];
       if (((Gnum) isndcnttab[procnum] != sendcnttab[procnum]) ||
           ((Gnum) isnddsptab[procnum] != senddsptab[procnum])) {
-        errorPrint ("commScatterv: communication indices out of range");
-        memFree    (isndcnttab);
-        return     (MPI_ERR_ARG);
+        errorPrint ("commScatterv: communication indices out of range (1)");
+        goto fail;
       }
     }
   }
 
-  o = MPI_Scatterv (senddattab, isndcnttab, isnddsptab, sendtypval,
-                    recvdattab, (int) recvcntnbr, recvtypval, rootnum, comm);
+  ircvcntnbr = (int) recvcntnbr;
+  if ((Gnum) ircvcntnbr != recvcntnbr) {
+    errorPrint ("commScatterv: communication indices out of range (2)");
+    goto fail;
+  }
 
+  o = MPI_Scatterv (senddattab, isndcnttab, isnddsptab, sendtypval,
+                    recvdattab, ircvcntnbr, recvtypval, rootnum, comm);
+
+fail:
   if (isndcnttab != NULL)
     memFree (isndcnttab);
 
