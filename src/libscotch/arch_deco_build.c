@@ -54,7 +54,7 @@
 /**                # Version 6.0  : from : 28 jun 2011     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 03 sep 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -147,6 +147,7 @@ Context * const             contptr)              /*+ Execution context         
   GraphPart                         actpartval;   /* Part value to put to subjob                    */
   Gnum                              actpartnbr;   /* Size of part value to put to subjob            */
   Gnum                              termdomnum;
+  int                               o;
 
   const Gnum * restrict const tgtverttax = tgtgrafptr->verttax;
   const Gnum * restrict const tgtvendtax = tgtgrafptr->vendtax;
@@ -351,11 +352,11 @@ fail:
         disttax[termverttab[termdomend].labl].distval;
   }
 
-  archDecoArchBuild2 ((ArchDeco *) (void *) &tgtarchptr->data, termdomnbr, termdommax, termverttab, termdisttab);
+  o = archDecoArchBuild2 ((ArchDeco *) (void *) &tgtarchptr->data, termdomnbr, termdommax, termverttab, termdisttab);
 
   memFree  (termverttab);                         /* Free group leader */
   mapExit  (&mappdat);
   archExit (&archdat);
 
-  return (0);
+  return (o);
 }
