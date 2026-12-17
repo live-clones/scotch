@@ -374,3 +374,15 @@ int * const                 revaptr),         \
 {
   *revaptr = SCOTCH_stratGraphOrderBuild (straptr, *flagval, *levlnbr, *kbalval);
 }
+
+/*
+**
+*/
+
+SCOTCH_FORTRAN (                      \
+ORDERSIZEOF, ordersizeof, (           \
+int * const                 sizeptr), \
+(sizeptr))
+{
+  *sizeptr = SCOTCH_orderSizeof ();
+}
