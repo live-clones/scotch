@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2010-2012,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2010-2012,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -49,7 +49,7 @@
 /**                # Version 6.0  : from : 17 apr 2011     **/
 /**                                 to   : 25 apr 2018     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -362,4 +362,16 @@ int * const                 revaptr),             \
 (straptr, flagval, pwgtval, densval, bbalval, revaptr))
 {
   *revaptr = SCOTCH_stratGraphClusterBuild (straptr, *flagval, *pwgtval, *densval, *bbalval);
+}
+
+/*
+**
+*/
+
+SCOTCH_FORTRAN (                      \
+MAPSIZEOF, mapsizeof, (               \
+int * const                 sizeptr), \
+(sizeptr))
+{
+  *sizeptr = SCOTCH_mapSizeof ();
 }
