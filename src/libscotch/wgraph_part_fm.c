@@ -1,4 +1,4 @@
-/* Copyright 2007-2013,2018,2020,2021,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007-2013,2018,2020,2021,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -49,7 +49,7 @@
 /**                # Version 6.1  : from : 30 jul 2020     **/
 /**                                 to   : 18 dec 2021     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 09 jul 2025     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -854,8 +854,6 @@ const WgraphPartFmParam * const paraptr)          /*+ Method parameters +*/
           cplosum += nplstab[partend].loadgainval; /* Update sum of part loads */
         }
         else {
-          if (savedat.savenbr >= savedat.savesiz)
-            fprintf (stderr, "OUCH\n");
           savedat.savetab[savedat.savenbr].u.loaddat.loadval = frlosum;
           savedat.savetab[savedat.savenbr].u.loaddat.sizeval = fronnbr;
           frlosum += nplstab[partend].loadgainval;
