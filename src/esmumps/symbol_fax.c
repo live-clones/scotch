@@ -134,7 +134,7 @@
 +*/
 
 #ifndef SYMBOL_FAX_INCLUDED
-#define SYMBOL_FAX_ITERATOR(ngbdptr, vertnum, vertend) \
+#define SYMBOL_FAX_ITERATOR(ngbdptr, vertnum, vertend)                              \
                                     for (vertend  = ngbfrst ((ngbdptr), (vertnum)); \
                                          vertend >= baseval;                        \
                                          vertend  = ngbnext (ngbdptr)) {

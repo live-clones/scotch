@@ -117,7 +117,7 @@ const Order * const         ordeptr)              /*+ Matrix ordering           
   vendtax = vendtab - baseval;
   edgetax = edgetab - baseval;
 
-#define SYMBOL_FAX_ITERATOR(ngbdptr, vertnum, vertend) \
+#define SYMBOL_FAX_ITERATOR(ngbdptr, vertnum, vertend)               \
                                     for (edgenum = verttax[vertnum]; \
                                          edgenum < vendtax[vertnum]; \
                                          edgenum ++) {               \

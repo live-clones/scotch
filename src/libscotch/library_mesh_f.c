@@ -325,8 +325,10 @@ SCOTCH_Num * const          ndegminptr,  \
 SCOTCH_Num * const          ndegmaxptr,  \
 double * const              ndegavgptr,  \
 double * const              ndegdltptr), \
-(meshptr, vnlominptr, vnlomaxptr, vnlosumptr, vnloavgptr, vnlodltptr, \
- edegminptr, edegmaxptr, edegavgptr, edegdltptr,                      \
+(meshptr, vnlominptr, vnlomaxptr,        \
+ vnlosumptr, vnloavgptr, vnlodltptr,     \
+ edegminptr, edegmaxptr,                 \
+ edegavgptr, edegdltptr,                 \
  ndegminptr, ndegmaxptr, ndegavgptr, ndegdltptr))
 {
   SCOTCH_meshStat (meshptr, vnlominptr, vnlomaxptr, vnlosumptr, vnloavgptr, vnlodltptr,

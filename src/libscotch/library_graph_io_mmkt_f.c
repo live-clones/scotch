@@ -69,15 +69,15 @@
 ** end of the argument list.
 */
 
-SCOTCH_FORTRAN (                                                 \
-GRAPHGEOMLOADMMKT, graphgeomloadmmkt, (             \
-SCOTCH_Graph * const  grafptr,              \
-SCOTCH_Geom * const   geomptr,              \
-const int * const                   filegrfptr,           \
-const int * const                   filegeoptr,           \
-const char * const                  dataptr, /* No use */ \
-int * const                         revaptr,              \
-const int                           datanbr),             \
+SCOTCH_FORTRAN (                                  \
+GRAPHGEOMLOADMMKT, graphgeomloadmmkt, (           \
+SCOTCH_Graph * const        grafptr,              \
+SCOTCH_Geom * const         geomptr,              \
+const int * const           filegrfptr,           \
+const int * const           filegeoptr,           \
+const char * const          dataptr, /* No use */ \
+int * const                 revaptr,              \
+const int                   datanbr),             \
 (grafptr, geomptr, filegrfptr, filegeoptr, dataptr, revaptr, datanbr))
 {
   FILE *              filegrfstream;              /* Streams to build from handles */

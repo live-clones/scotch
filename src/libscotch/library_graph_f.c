@@ -213,9 +213,9 @@ const SCOTCH_Num * const    edgenbr,  \
 const SCOTCH_Num * const    edgetab,  \
 const SCOTCH_Num * const    edlotab,  \
 int * const                 revaptr), \
-(grafptr, baseval, vertnbr, verttab, vendtab,     \
- velotab, vlbltab, edgenbr, edgetab, edlotab,     \
- revaptr))
+(grafptr, baseval, vertnbr,           \
+ verttab, vendtab, velotab, vlbltab,  \
+ edgenbr, edgetab, edlotab, revaptr))
 {
   *revaptr = SCOTCH_graphBuild (grafptr, *baseval, *vertnbr, verttab, vendtab,
                                 velotab, vlbltab, *edgenbr, edgetab, edlotab);
