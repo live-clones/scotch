@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010,2011,2013,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1992-1996,1998,2003-2005,2008,2010,2011,2013,2015,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.

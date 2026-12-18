@@ -1,4 +1,4 @@
-/* Copyright 2007-2009,2012,2014,2018,2020,2021,2023,2024 Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2005,2007-2009,2012,2014,2018,2020,2021,2023,2024 Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -39,7 +39,7 @@
 /**   FUNCTION   : This file implements the distributed    **/
 /**                graph coarsening method.                **/
 /**                                                        **/
-/**   DATES      : # Version 5.0  : from : 27 Jul 2005     **/
+/**   DATES      : # Version 5.0  : from : 27 jul 2005     **/
 /**                                 to   : 24 feb 2007     **/
 /**                # Version 5.1  : from : 11 nov 2008     **/
 /**                                 to   : 26 may 2009     **/
