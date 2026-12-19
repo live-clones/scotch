@@ -146,7 +146,7 @@ MPI_Comm *                  commptr)
   SCOTCH_dgraphData (&grafdat, NULL, NULL, &vertlocnbr, NULL, NULL, &vertloctmp, NULL, NULL, NULL,
                      NULL, &edgelocnbr, NULL, &edgeloctmp, NULL, NULL, NULL);
 
-  cheklocval = 0;                               /* Assume everything will go well                                                   */
+  cheklocval = 0;                                 /* Assume everything will go well                                                 */
   if ((vertloctab = malloc ((vertlocnbr + 1) * sizeof (SCOTCH_Num))) == NULL) { /* Use plain malloc() because of user-managed array */
     SCOTCH_errorPrint ("SCOTCH_ParMETIS_V3_Mesh2Dual: out of memory (1)");
     cheklocval = 1;

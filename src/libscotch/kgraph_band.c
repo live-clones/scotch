@@ -33,7 +33,7 @@
 /**                                                        **/
 /**   NAME       : kgraph_band.c                           **/
 /**                                                        **/
-/**   AUTHOR     : Sebastien FOURESTIER (v6.0)		   **/
+/**   AUTHOR     : Sebastien FOURESTIER (v6.0)             **/
 /**                Francois PELLEGRINI                     **/
 /**                                                        **/
 /**   FUNCTION   : This module computes a k-way band       **/
@@ -171,11 +171,11 @@ Gnum * restrict * restrict const  bandvnumptr)    /*+ Pointer to bandvnumtax    
       const ArchDom *     domnptr;
 
       domnptr = &domntab[domnnum];
-      if (archDomSize (archptr, domnptr) == 1) { /* If domain is terminal */
+      if (archDomSize (archptr, domnptr) == 1) {  /* If domain is terminal */
         Gnum                termhashnum;
         Anum                termnum;
 
-        termnum = archDomNum (archptr, domnptr); /* Get terminal domain number */
+        termnum = archDomNum (archptr, domnptr);  /* Get terminal domain number */
 
         for (termhashnum = (termnum * KGRAPHBANDHASHPRIME) & termhashmsk; ; termhashnum = (termhashnum + 1) & termhashmsk) {
           if (termhashtab[termhashnum].termnum == ~0) { /* If hash slot empty */
@@ -276,7 +276,7 @@ fail:
                       &bandgrafptr->comploadavg, (size_t) ((domnnbr + 2) * sizeof (Gnum)), /* TRICK: always keep two slots for collective communication */
                       &bandgrafptr->comploaddlt, (size_t) ((domnnbr + 2) * sizeof (Gnum)), NULL) == NULL)) {
     errorPrint ("kgraphBand: out of memory (6)");
-    goto fail;                                   /* TRICK: kgraphExit() will free frontab */
+    goto fail;                                    /* TRICK: kgraphExit() will free frontab */
   }
   bandfrontab = bandgrafptr->frontab;
 
@@ -618,7 +618,7 @@ fail:
         memCpy (&bandedlotax[bandedgenum], &edlotax[verttax[vertnum]], /* Copy edge load array */
                 (bandverttax[bandvertnum + 1] - bandedgenum) * sizeof (Gnum));
       }                                           /* Vertices of last level have been processed before */
-      for (edgenum = bandverttax[bandvertnnd],    /* Loads of anchor edges are all 1's too       */
+      for (edgenum = bandverttax[bandvertnnd],    /* Loads of anchor edges are all 1's too             */
          edgennd = bandverttax[bandvertnnd + domnnbr];
          edgenum < edgennd; edgenum ++)
         bandedlotax[edgenum] = 1;

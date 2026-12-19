@@ -59,7 +59,7 @@
 
 #include "ptscotch.h"
 
-static File                 C_fileTab[1] = { /* File array */
+static File                 C_fileTab[1] = {      /* File array */
                               { FILEMODER } };
 
 /*********************/

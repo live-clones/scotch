@@ -68,7 +68,7 @@
 */
 
 SCOTCH_FORTRAN (                        \
-DMESHBUILDADM, dmeshbuildadm, (	        \
+DMESHBUILDADM, dmeshbuildadm, (         \
 SCOTCH_Dmesh * const        meshptr,    \
 const SCOTCH_Num * const    baseval,    \
 const SCOTCH_Num * const    velmlocnbr, \

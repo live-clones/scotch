@@ -200,7 +200,7 @@ const Gnum                           deltmax)     /*+ Maximum imbalance +*/
     if (gainval > gainbest)                       /* If no more interesting vertices, stop searching */
       break;
 
-    fiboHeapDel (tablptr, linkptr);               /* Remove vertex link from table */
+    fiboHeapDel (tablptr, linkptr);               /* Remove vertex link from table         */
     linkptr->linkdat.prevptr = remoptr;           /* Node has been removed but is not kept */
     remoptr = linkptr;                            /* It will be chained back afterwards    */
 
@@ -476,9 +476,9 @@ const BgraphBipartFmParam * const paraptr)        /*+ Method parameters +*/
       hashtab[hashnum].commgain = savetab[savenbr].commgain;
       hashtab[hashnum].commcut  = savetab[savenbr].commcut;
 
-      if (bgraphBipartFmIsTabl (&hashtab[hashnum])) {       /* If vertex is linked */
-        bgraphBipartFmTablDel (tablptr, &hashtab[hashnum]); /* Unlink it           */
-        bgraphBipartFmSetFree (&hashtab[hashnum]);          /* Set it as free      */
+      if (bgraphBipartFmIsTabl (&hashtab[hashnum])) { /* If vertex is linked */
+        bgraphBipartFmTablDel (tablptr, &hashtab[hashnum]); /* Unlink it     */
+        bgraphBipartFmSetFree (&hashtab[hashnum]); /* Set it as free         */
       }
       if (bgraphBipartFmIsFree (&hashtab[hashnum]) && (partval == 2)) /* If vertex not locked and in separator */
         bgraphBipartFmTablAdd (tablptr, &hashtab[hashnum]); /* Re-link it                                      */
@@ -950,8 +950,8 @@ BgraphBipartFmVertex ** const     lockptr)        /*+ Pointer to locked list    
 
         if (bgraphBipartFmIsTabl (&hashtab[hashnew])) /* If vertex was linked, re-link it */
           bgraphBipartFmTablAdd (tablptr, &hashtab[hashnew]);
-        else if (bgraphBipartFmIsUsed (&hashtab[hashnew]))  /* Re-lock used vertices */
-          bgraphBipartFmChain (lockptr, &hashtab[hashnew]); /* Lock it               */
+        else if (bgraphBipartFmIsUsed (&hashtab[hashnew])) /* Re-lock used vertices */
+          bgraphBipartFmChain (lockptr, &hashtab[hashnew]); /* Lock it              */
       }
     }
 

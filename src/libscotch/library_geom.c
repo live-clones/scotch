@@ -111,11 +111,11 @@ SCOTCH_Geom * const         geomptr)
 {
   if (sizeof (SCOTCH_Num) != sizeof (Gnum)) {
     errorPrint (STRINGIFY (SCOTCH_geomInit) ": internal error (1)");
-    return     (1);
+    return (1);
   }
   if (sizeof (SCOTCH_Geom) < sizeof (Geom)) {
     errorPrint (STRINGIFY (SCOTCH_geomInit) ": internal error (2)");
-    return     (1);
+    return (1);
   }
 
   return (geomInit ((Geom *) geomptr));

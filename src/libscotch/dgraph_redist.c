@@ -177,7 +177,7 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
 
     if (dgraphHaloSync (srcgrafptr, permgsttax + srcgrafptr->baseval, GNUM_MPI) != 0) {
       errorPrint ("dgraphRedist: cannot compute halo");
-      memFree    (procvrttab);                      /* Free group leader */
+      memFree    (procvrttab);                    /* Free group leader */
       return (1);
     }
 
@@ -351,7 +351,7 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
            dstveloloctax  = ((srcgrafptr->veloloctax != NULL) ? dstveloloctax - baseval : NULL),
            dstvlblloctax -= baseval,
            memAllocGroup ((void **) (void *)
-                          &dstedgeloctax, (size_t) ((dstedlolocsiz +  /* TRICK: extra space required only if edge loads                                */
+                          &dstedgeloctax, (size_t) ((dstedlolocsiz + /* TRICK: extra space required only if edge loads                                 */
                                                      MAX (dstedgelocdlt, srcgrafptr->degrglbmax)) * sizeof (Gnum)), /* TRICK: degrmax to avoid overlap */
                           &dsnddattab,    (size_t) (dsnddatnbr * sizeof (Gnum)), /* TRICK: send space will be edgeloctab or edloloctab                 */
                           &drcvdattab,    (size_t) (drcvdatnbr * sizeof (Gnum)), NULL) == NULL) { /* TRICK: Remaining space will be freed              */

@@ -118,11 +118,11 @@ Graph * restrict              cgrfptr)            /* Centralized graph */
   }
   if (MPI_Allreduce (reduloctab, reduglbtab, 3, GNUM_MPI, MPI_SUM, dgrfptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphGather: communication error");
-    return     (1);
+    return (1);
   }
   if (reduglbtab[0] != 1) {
     errorPrint ("dgraphGather: should have only one root");
-    return     (1);
+    return (1);
   }
 
   return (dgraphGatherAll2 (dgrfptr, cgrfptr, reduglbtab[2], (int) reduglbtab[1]));

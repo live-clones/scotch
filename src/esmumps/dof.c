@@ -170,7 +170,7 @@ const INT * const           peritab)              /*+ Inverse vertex->node permu
     deofptr->noddval = 0;                         /* DOF values are not constant */
     if ((deofptr->noddtab = (INT *) memAlloc ((vertnbr + 1) * sizeof (INT))) == NULL) {
       errorPrint ("dofGraph: out of memory");
-      return     (1);
+      return (1);
     }
     for (noddptr = deofptr->noddtab, noddtnd = noddptr + vertnbr,
          periptr = peritab, nodenum = baseval,

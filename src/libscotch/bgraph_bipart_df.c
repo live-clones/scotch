@@ -485,7 +485,7 @@ const BgraphBipartDfParam * const paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BGRAPH1
   if ((grafptr->s.flagval & BGRAPHHASANCHORS) == 0) { /* Method valid only if graph has anchors */
     errorPrint ("bgraphBipartDf: graph does not have anchors");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BGRAPH1 */
 
@@ -494,7 +494,7 @@ const BgraphBipartDfParam * const paraptr)        /*+ Method parameters +*/
                      &loopdat.difotax, (size_t) (grafptr->s.vertnbr * sizeof (float)),
                      &loopdat.difntax, (size_t) (grafptr->s.vertnbr * sizeof (float)), NULL) == NULL) {
     errorPrint ("bgraphBipartDf: out of memory (1)");
-    return     (1);
+    return (1);
   }
 
   loopdat.grafptr  = grafptr;
@@ -529,7 +529,7 @@ const BgraphBipartDfParam * const paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BGRAPH2
   if (bgraphCheck (grafptr) != 0) {
     errorPrint ("bgraphBipartDf: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
 

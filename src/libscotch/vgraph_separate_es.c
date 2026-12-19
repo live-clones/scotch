@@ -142,7 +142,7 @@ Gnum * const                  sepaptr)            /* Pointer to size of the arra
   Gnum                            vertnum;
 
 #ifdef SCOTCH_DEBUG_VGRAPH2
-  if (sizeof (VgraphSeparateEsType) > sizeof (VgraphSeparateEsTrav)) {  /* Assert next trick will work */
+  if (sizeof (VgraphSeparateEsType) > sizeof (VgraphSeparateEsTrav)) { /* Assert next trick will work */
     errorPrint ("vgraphSeparateEsCover: internal error (1)");
     return (1);
   }
@@ -615,7 +615,7 @@ const VgraphSeparateEsParam * const paraptr)      /*+ Method parameters +*/
           actpartend = grafptr->parttax[actvertend];
           if (actpartend != actpartval) {
             Gnum              bipedgenum;
-           
+
 #ifdef SCOTCH_DEBUG_VGRAPH2
             if (actvnumtax[actvertend] == ~0) {
               errorPrint ("vgraphSeparateEs: internal error (1)");

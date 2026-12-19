@@ -127,10 +127,10 @@ const char * const          dataptr)              /* No use           */
   chaflagstr[2] = '0' + ((chaflagval)       % 10);
 
   grafptr->flagval = GRAPHFREETABS | GRAPHVERTGROUP | GRAPHEDGEGROUP;
-  grafptr->baseval = 1;                         /* Chaco graphs are based */
+  grafptr->baseval = 1;                           /* Chaco graphs are based */
   grafptr->vertnbr = chavertnbr;
   grafptr->vertnnd = chavertnbr + 1;
-  grafptr->edgenbr = chaedgenbr * 2;            /* We are counting arcs */
+  grafptr->edgenbr = chaedgenbr * 2;              /* We are counting arcs */
 
   vlblsiz = (chaflagstr[0] != '0') ? grafptr->vertnbr : 0;
   velosiz = (chaflagstr[1] != '0') ? grafptr->vertnbr : 0;

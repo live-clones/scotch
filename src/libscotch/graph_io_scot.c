@@ -170,7 +170,7 @@ const char * const          dataptr)              /* No use           */
     if (coorsorttab[coornum].labl == coorsorttab[coornum - 1].labl) {
       errorPrint ("graphGeomLoadScot: duplicate vertex label");
       memFree    (coorfiletab);                   /* Free group leader */
-      return     (1);
+      return (1);
     }
   }
 

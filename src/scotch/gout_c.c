@@ -616,7 +616,7 @@ FILE * const                fileptr)
     }
   }
 
-  if (vlbltab != NULL) {                          /* If graph has vertex labels */
+  if (vlbltab != NULL) {                          /* If graph has vertex labels             */
     int                 lablflagval;              /* Flag set if graph data sorted by label */
 
     lablflagval = 1;                              /* Assume graph data sorted */

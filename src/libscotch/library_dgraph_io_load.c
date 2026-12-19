@@ -90,11 +90,11 @@ const SCOTCH_Num            flagval)
 
   if ((baseval < -1) || (baseval > 1)) {
     errorPrint (STRINGIFY (SCOTCH_dgraphLoad) ": invalid base parameter");
-    return     (1);
+    return (1);
   }
   if ((flagval < 0) || (flagval > 3)) {
     errorPrint (STRINGIFY (SCOTCH_dgraphLoad) ": invalid flag parameter");
-    return     (1);
+    return (1);
   }
 
   flagtmp = (((flagval & 1) != 0) ? GRAPHIONOLOADVERT : 0) +

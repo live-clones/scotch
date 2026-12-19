@@ -80,12 +80,12 @@ const Hmesh * const         meshptr)
   if ((meshptr->vnohnnd < meshptr->m.vnodbas) ||
       (meshptr->vnohnnd > meshptr->m.vnodnnd)) {
     errorPrint ("hmeshCheck: invalid halo node numbers");
-    return     (1);
+    return (1);
   }
 
   if (meshCheck (&meshptr->m) != 0) {
     errorPrint ("hmeshCheck: invalid non-halo mesh structure");
-    return     (1);
+    return (1);
   }
 
   veihnbr = 0;
@@ -97,7 +97,7 @@ const Hmesh * const         meshptr)
       if ((meshptr->vehdtax[velmnum] < meshptr->m.verttax[velmnum]) ||
           (meshptr->vehdtax[velmnum] > meshptr->m.vendtax[velmnum])) {
         errorPrint ("hmeshCheck: invalid non-halo end vertex array");
-        return     (1);
+        return (1);
       }
       if (meshptr->vehdtax[velmnum] == meshptr->m.verttax[velmnum])
         veihnbr ++;
@@ -105,7 +105,7 @@ const Hmesh * const         meshptr)
   }
   if (veihnbr != meshptr->veihnbr) {
     errorPrint ("hmeshCheck: invalid number of halo-isolated element vertices");
-    return     (1);
+    return (1);
   }
 
   if (meshptr->m.vnlotax == NULL)                 /* Recompute non-halo node vertex load sum */
@@ -119,7 +119,7 @@ const Hmesh * const         meshptr)
   }
   if (vnhlsum != meshptr->vnhlsum) {
     errorPrint ("hmeshCheck: invalid non-halo vertex load sum");
-    return     (1);
+    return (1);
   }
 
   return (0);

@@ -169,7 +169,7 @@ char *                      argv[])
               errorPrint ("main: unprocessed option '%s'", argv[i]);
           }
           break;
-        case 'H' :                               /* Give the usage message */
+        case 'H' :                                /* Give the usage message */
         case 'h' :
           usagePrint (stdout, C_usageList);
           return     (EXIT_SUCCESS);

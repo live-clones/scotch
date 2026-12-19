@@ -122,7 +122,7 @@ const void * restrict const   orgdataptr,         /*+ Un-based array of data whi
 void ** const                 flddataptr,         /*+ Un-based array of data which must be kept, e.g. coarmulttab  +*/
 MPI_Datatype                  datatype)
 {
-  Gnum * restrict               orgvertloctax;    /* Pointer to (possible compacted) vertex array                     */ 
+  Gnum * restrict               orgvertloctax;    /* Pointer to (possible compacted) vertex array                     */
   Gnum * restrict               orgedgeloctax;    /* Pointer to (possible compacted) edge array                       */
   Gnum * restrict               orgedloloctax;    /* Pointer to (possible compacted) edge load array                  */
   int                           fldcommtypval;    /* Type of communication for this process                           */
@@ -241,7 +241,7 @@ MPI_Datatype                  datatype)
     }
     fldvelolocnbr = (orggrafptr->veloloctax != NULL) ? fldvertlocnbr : 0;
 
-    if (memAllocGroup ((void **) (void *)       /* Allocate distributed graph public data */
+    if (memAllocGroup ((void **) (void *)         /* Allocate distributed graph public data */
                        &fldgrafptr->vertloctax, (size_t) ((fldvertlocnbr + 1) * sizeof (Gnum)),
                        &fldgrafptr->vnumloctax, (size_t) ( fldvertlocnbr      * sizeof (Gnum)),
                        &fldgrafptr->veloloctax, (size_t) ( fldvelolocnbr      * sizeof (Gnum)), NULL) == NULL) {
@@ -274,7 +274,7 @@ MPI_Datatype                  datatype)
     }
   }
 
-  if (memAllocGroup ((void **) (void *)          /* Allocate folding data */
+  if (memAllocGroup ((void **) (void *)           /* Allocate folding data */
                      &fldvertidxtab, (size_t) (commmax * sizeof (Gnum)),
                      &fldedgeidxtab, (size_t) (commmax * sizeof (Gnum)),
                      &fldedgecnttab, (size_t) (commmax * sizeof (Gnum)),
@@ -454,7 +454,7 @@ fail2:                                            /* Receivers must fail collect
 
       for (commnum = 0, fldedgelocbas = orgvertloctax[orggrafptr->vertlocnnd]; commnum < commnbr; commnum ++) {
         fldedgeidxtab[commnum] = fldedgelocbas;
-        fldedgelocbas += fldedgecnttab[commnum]; /* Accumulate received edges in addition to local edges */
+        fldedgelocbas += fldedgecnttab[commnum];  /* Accumulate received edges in addition to local edges */
       }
       fldedgelocsiz = fldedgelocbas - orggrafptr->baseval; /* Get number of local and received edges */
       fldgrafptr->edgelocnbr =
@@ -724,7 +724,7 @@ fail2:                                            /* Receivers must fail collect
     if (orggrafptr->veloloctax == NULL)           /* If no vertex loads, reset graph vertex load to number of vertices */
       fldvelolocsum = fldvertlocnbr;
     else {                                        /* Graph has vertex loads and load of local part has already been computed */
-      for (commnum = 0; commnum < commnbr; commnum ++) { /* Accumulate vertex loads for received vertex load array */
+      for (commnum = 0; commnum < commnbr; commnum ++) { /* Accumulate vertex loads for received vertex load array           */
         Gnum                fldvertlocnum;
         Gnum                fldvertlocnnd;
         int                 commidx;

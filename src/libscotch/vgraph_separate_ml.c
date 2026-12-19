@@ -193,7 +193,7 @@ const GraphCoarsenMulti * restrict const  coarmulttab) /*+ Un-based multinode ar
 #ifdef SCOTCH_DEBUG_VGRAPH2
   if (vgraphCheck (finegrafptr) != 0) {
     errorPrint ("vgraphSeparateMlUncoarsen: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_VGRAPH2 */
 

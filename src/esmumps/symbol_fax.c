@@ -144,15 +144,15 @@
 
 int
 symbolFax (
-SymbolMatrix * const        symbptr,              /*+ Symbolic block matrix [based]                      +*/
-const INT                   vertnbr,              /*+ Number of vertices                                 +*/
-const INT                   edgenbr,              /*+ Number of edges                                    +*/
-const INT                   baseval,              /*+ Base value                                         +*/
-void * const                ngbdptr,              /*+ Neighbor bookkeeping area                          +*/
-INT                         ngbfrst (void * const, const INT), /*+ First neighbor function               +*/
-INT                         ngbnext (void * const), /*+ Next neighbor function                           +*/
-INT                         ngbdegr (void * const, const INT),  /*+ Vertex degree function (upper bound) +*/
-const Order * const         ordeptr)              /*+ Matrix ordering                                    +*/
+SymbolMatrix * const        symbptr,              /*+ Symbolic block matrix [based]                     +*/
+const INT                   vertnbr,              /*+ Number of vertices                                +*/
+const INT                   edgenbr,              /*+ Number of edges                                   +*/
+const INT                   baseval,              /*+ Base value                                        +*/
+void * const                ngbdptr,              /*+ Neighbor bookkeeping area                         +*/
+INT                         ngbfrst (void * const, const INT), /*+ First neighbor function              +*/
+INT                         ngbnext (void * const), /*+ Next neighbor function                          +*/
+INT                         ngbdegr (void * const, const INT), /*+ Vertex degree function (upper bound) +*/
+const Order * const         ordeptr)              /*+ Matrix ordering                                   +*/
 #endif /* SYMBOL_FAX_INCLUDED */
 {
   INT                       vertnum;              /* Vertex number of current column                   */

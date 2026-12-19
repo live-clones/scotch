@@ -362,7 +362,7 @@ Context *                         contptr)        /*+ Execution context         
 
   procngbnbr = grafptr->procngbnbr;
 
-  reduglbtab[0] = 0;                             /* Assume everything is all right */
+  reduglbtab[0] = 0;                              /* Assume everything is all right */
 
   vrcvdatsiz = DGRAPHBANDGROWSMUL (grafptr->procsndnbr); /* Senders and receivers inverted because we send local, not halo vertices */
   vsnddatsiz = DGRAPHBANDGROWSMUL (grafptr->vertgstnbr - grafptr->vertlocnbr);

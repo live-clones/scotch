@@ -113,7 +113,7 @@ char *                      argv[])
 
   if ((argc >= 2) && (argv[1][0] == '?')) {       /* If need for help */
     usagePrint (stdout, C_usageList);
-    return (EXIT_SUCCESS);
+    return     (EXIT_SUCCESS);
   }
 
   fileBlockInit (C_fileTab, C_FILENBR);           /* Set default stream pointers */
@@ -130,7 +130,7 @@ char *                      argv[])
         case 'H' :                                /* Give the usage message */
         case 'h' :
           usagePrint (stdout, C_usageList);
-          return (EXIT_SUCCESS);
+          return     (EXIT_SUCCESS);
         case 'V' :
           fprintf (stderr, "atst, version " SCOTCH_VERSION_STRING "\n");
           fprintf (stderr, SCOTCH_COPYRIGHT_STRING "\n");
@@ -182,7 +182,7 @@ char *                      argv[])
   for (ter0num = 0; ter0num < termnbr; ter0num ++) { /* For all pairs of terminal domains */
     for (ter1num = 0; ter1num < termnbr; ter1num ++) {
       if (ter1num == ter0num)
-	continue;
+        continue;
 
       distdlt += fabs ((double) SCOTCH_archDomDist (&archdat, &termtab[ter0num], &termtab[ter1num]) - distavg);
     }
@@ -225,7 +225,7 @@ SCOTCH_ArchDom * const          domnptr)
   if (SCOTCH_archDomSize (archptr, domnptr) == 1) { /* If domain is terminal */
     if (*termptr >= termnum)                      /* If too many terminals   */
       return (1);
-   
+
     termtab[(*termptr) ++] = *domnptr;            /* Copy terminal domain to array */
     return (0);
   }

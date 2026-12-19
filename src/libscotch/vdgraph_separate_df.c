@@ -230,7 +230,7 @@ const VdgraphSeparateDfParam * const  paraptr)    /*+ Method parameters +*/
         }
         if (isnan (diffval)) {                    /* If overflow occured                    */
           ovflval = 1;                            /* We are in state of overflow            */
-          goto fail;                             /* Exit this loop without swapping arrays */
+          goto fail;                              /* Exit this loop without swapping arrays */
         }
         difngsttax[vertlocnum] = diffval;
       }

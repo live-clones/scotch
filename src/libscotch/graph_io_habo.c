@@ -163,9 +163,9 @@ const char * const          dataptr)              /* Tag value        */
       }
     }
 
-    if (habmatnum < habmattag) {                 /* If we have to skip file */
-      while (habcrdnbr -- > 0) {                 /* Skip all of file lines  */
-        while ((c = getc (filesrcptr)) != '\n') { /* Skip line              */
+    if (habmatnum < habmattag) {                  /* If we have to skip file */
+      while (habcrdnbr -- > 0) {                  /* Skip all of file lines  */
+        while ((c = getc (filesrcptr)) != '\n') { /* Skip line               */
           if (c == EOF) {
             errorPrint ("graphGeomLoadHabo: bad input (5)");
             return (1);

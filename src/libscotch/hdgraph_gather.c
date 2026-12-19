@@ -220,7 +220,7 @@ fail:
       cgrfptr->s.verttax[dgrfptr->s.baseval] = dgrfptr->s.baseval;
       if (commGatherv (dgrfptr->s.vertloctax + 1 + dgrfptr->s.baseval, /* Do not send first index, it is always equal to baseval */
                        dgrfptr->s.vertlocnbr, GNUM_MPI,
-                       cgrfptr->s.verttax + 1,      /* First index will always be equal to baseval too, and procdsptab holds based values */
+                       cgrfptr->s.verttax + 1,    /* First index will always be equal to baseval too, and procdsptab holds based values */
                        dgrfptr->s.proccnttab, dgrfptr->s.procdsptab, GNUM_MPI, rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
         errorPrint ("hdgraphGather: communication error (3)");
         return (1);
@@ -333,7 +333,7 @@ fail:
     }
   }
   for (vertlocnum = edgehalnum = dgrfptr->s.baseval, vhallocnnd = dgrfptr->vhallocnbr + dgrfptr->s.baseval;
-       vertlocnum < vhallocnnd; vertlocnum ++) { /* Prepare index array for edge collection */
+       vertlocnum < vhallocnnd; vertlocnum ++) {  /* Prepare index array for edge collection */
     Gnum                degrlocval;
 
     degrlocval = verthaltax[vertlocnum];
@@ -380,7 +380,7 @@ fail:
     Gnum                vertnum;
     Gnum                edgeadj;
 
-    if (dgrfptr->s.veloloctax != NULL) {            /* Get vertex loads if any */
+    if (dgrfptr->s.veloloctax != NULL) {          /* Get vertex loads if any */
       if (commGatherv (dgrfptr->s.veloloctax + dgrfptr->s.baseval, dgrfptr->s.vertlocnbr, GNUM_MPI,
                        cgrfptr->s.velotax, dgrfptr->s.proccnttab, dgrfptr->s.procdsptab, GNUM_MPI,
                        rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {
@@ -391,7 +391,7 @@ fail:
       for (vertnum = cgrfptr->vnohnnd; vertnum < cgrfptr->s.vertnnd; vertnum ++) /* complete filling of vertex load array */
         cgrfptr->s.velotax[vertnum] = 1;
     }
-    if (dgrfptr->s.vnumloctax != NULL) {            /* Get vertex numbers if any */
+    if (dgrfptr->s.vnumloctax != NULL) {          /* Get vertex numbers if any */
       if (commGatherv (dgrfptr->s.vnumloctax + dgrfptr->s.baseval, dgrfptr->s.vertlocnbr, GNUM_MPI,
                        cgrfptr->s.vnumtax, dgrfptr->s.proccnttab, dgrfptr->s.procdsptab, GNUM_MPI,
                        rootnum, dgrfptr->s.proccomm) != MPI_SUCCESS) {

@@ -738,8 +738,8 @@ FILE * const                        stream)
       compload[partval] += (velotax != NULL) ? velotax[vertnum] : 1;
       compsize[partval] ++;
     }
-    else {                                  /* Vertex is in separator       */
-      Gnum          listidx;                /* Index of first neighbor part */
+    else {                                        /* Vertex is in separator       */
+      Gnum          listidx;                      /* Index of first neighbor part */
       Gnum          edgenum;
       Gnum          veloval;
 

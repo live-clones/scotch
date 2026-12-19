@@ -218,10 +218,10 @@ SCOTCH_Num * const          intetab)
     double              doubtmp;
 
     doubval  = doubtab[i];
-    doubval *= doubadj;                         /* See if renormalization factor works        */
+    doubval *= doubadj;                           /* See if renormalization factor works      */
     doubtmp  = doubval - floor (doubval + EPSILON); /* Determine its possible fractional part */
-    if (fabs (doubtmp) >= EPSILON) {            /* If a residual fractional part exists       */
-      doubtmp = doubadj / doubtmp;              /* Incorporate it in renormalization factor   */
+    if (fabs (doubtmp) >= EPSILON) {              /* If a residual fractional part exists     */
+      doubtmp = doubadj / doubtmp;                /* Incorporate it in renormalization factor */
       doubadj = (doubadj * doubtmp) / (double) intGcd ((int) round (doubadj), (int) round (doubtmp));
     }
   }
@@ -301,7 +301,7 @@ const double * const        kbalval)
           if (SCOTCH_archCmpltw (&archdat, *nparts, twintab) == 0) {
             o = SCOTCH_graphMap (&grafdat, &archdat, &stradat, part);
           }
-	  SCOTCH_archExit(&archdat);
+          SCOTCH_archExit(&archdat);
         }
       }
     }

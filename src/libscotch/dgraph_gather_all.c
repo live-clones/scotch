@@ -427,7 +427,7 @@ const int                     protnum)            /* -1 means allgather */
         Gnum                edgelocnum;
         Gnum                edgelocnnd;
 
-        vertlocmin = dgrfptr->procvrttab[procnum];  /* Initialize search accelerator */
+        vertlocmin = dgrfptr->procvrttab[procnum]; /* Initialize search accelerator */
         vertlocmax = dgrfptr->procvrttab[procnum + 1];
         vertlocadj = dgrfptr->procdsptab[procnum] - vertlocmin;
 

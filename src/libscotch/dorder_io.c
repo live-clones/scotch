@@ -141,9 +141,9 @@ FILE * restrict const         stream)
 #endif /* SCOTCH_DEBUG_DORDER1 */
 
   if (grafptr->vlblloctax != NULL) {
-   vlbltax -= grafptr->baseval;                  /* Base label array since displacement array is based */
+    vlbltax -= grafptr->baseval;                  /* Base label array since displacement array is based */
 
-   if (commGatherv (grafptr->vlblloctax + grafptr->baseval, grafptr->vertlocnbr, GNUM_MPI,
+    if (commGatherv (grafptr->vlblloctax + grafptr->baseval, grafptr->vertlocnbr, GNUM_MPI,
                      vlbltax, grafptr->proccnttab, grafptr->procdsptab, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dorderSave: communication error (3)");
       return (1);
@@ -174,7 +174,7 @@ FILE * restrict const         stream)
 
         if (MPI_Bcast (&vertnum, 1, GNUM_MPI, protnum, ordeptr->proccomm) != MPI_SUCCESS) { /* Broadcast missing fragment */
           errorPrint ("dorderSave: communication error (4)");
-          memFree    (permtab);                       /* Free group leader */
+          memFree    (permtab);                   /* Free group leader */
           return (1);
         }
         if (MPI_Recv (peritab + vertnum, ordeptr->vnodglbnbr - vertnum, GNUM_MPI,

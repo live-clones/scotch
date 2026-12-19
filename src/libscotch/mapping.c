@@ -139,7 +139,7 @@ Mapping * restrict const    mappptr)              /*+ Mapping structure to fill 
 {
   if (mappptr->parttax == NULL) {                 /* If part array not yet allocated */
     Anum * restrict     parttab;
-   
+
     if ((parttab = (Anum *) memAlloc (mappptr->grafptr->vertnbr * sizeof (Anum))) == NULL) {
       errorPrint ("mapAlloc: out of memory (1)");
       return (1);

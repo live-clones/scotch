@@ -108,7 +108,7 @@ const Hdgraph * restrict const  grafptr)
   }
   if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, grafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("hdgraphCheck: communication error (1)");
-    return     (1);
+    return (1);
   }
   if (chekglbval != 0) {
     if (vhalloctax != NULL)
@@ -138,11 +138,11 @@ const Hdgraph * restrict const  grafptr)
   }
   if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, grafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("hdgraphCheck: communication error (2)");
-    return     (1);
+    return (1);
   }
   if (chekglbval != 0) {
     memFree (vhalloctax + grafptr->s.baseval);
-    return (1);
+    return  (1);
   }
 
   for (vhallocnum = grafptr->s.baseval; vhallocnum < vhallocnnd; vhallocnum ++) {
@@ -155,7 +155,7 @@ const Hdgraph * restrict const  grafptr)
   memFree (vhalloctax + grafptr->s.baseval);
   if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, grafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("hdgraphCheck: communication error (3)");
-    return     (1);
+    return (1);
   }
   if (chekglbval != 0)
     return (1);

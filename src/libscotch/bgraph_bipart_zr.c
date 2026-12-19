@@ -86,9 +86,9 @@ Bgraph * restrict const     grafptr)              /*+ Active graph +*/
 #ifdef SCOTCH_DEBUG_BGRAPH2
   if (bgraphCheck (grafptr) != 0) {
     errorPrint ("bgraphBipartZr: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
 
-  return     (0);
+  return (0);
 }

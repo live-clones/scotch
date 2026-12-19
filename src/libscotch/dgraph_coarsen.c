@@ -514,11 +514,11 @@ const Gnum                          coarhashmsk)
 #ifdef SCOTCH_DEBUG_DGRAPH2
     if (ercvidxnum < 0) {                         /* If we attempt to read an adjacency that has not been sent */
       errorPrint ("dgraphCoarsenBuildAdj: internal error (1)");
-      return (GNUMMAX);
+      return     (GNUMMAX);
     }
     if (ercvdattab[ercvidxnum ++] != edgeloctax[edgelocnum]) { /* If we are not reading the proper adjacency data */
       errorPrint ("dgraphCoarsenBuildAdj: internal error (2)");
-      return (GNUMMAX);
+      return     (GNUMMAX);
     }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
     degrlocval = ercvdattab[ercvidxnum ++];       /* Read vertex degree                                */
@@ -905,7 +905,7 @@ DgraphCoarsenData * restrict const  coarptr)
     }
 #endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
 
-    ver0locnum = multloctab[multlocnum].vertglbnum[0] - vertlocadj; /* Compute local value of (always local) first multinode vertex */ 
+    ver0locnum = multloctab[multlocnum].vertglbnum[0] - vertlocadj; /* Compute local value of (always local) first multinode vertex */
 #ifdef SCOTCH_DEBUG_DGRAPH2
     if ((ver0locnum <  finegrafptr->baseval) ||
         (ver0locnum >= finegrafptr->vertlocnnd)) {
@@ -1254,7 +1254,7 @@ DgraphCoarsenData * restrict const  coarptr)
     }
 
     coargrafptr->velolocsum = coarptr->thrdtab[0].velolocsum; /* Get reduced vertex load sum       */
-    coargrafptr->edgelocsiz = coargrafptr->edgelocnbr;        /* TRICK: get value from last thread */
+    coargrafptr->edgelocsiz = coargrafptr->edgelocnbr; /* TRICK: get value from last thread        */
     coargrafptr->edgelocnbr = coarptr->thrdtab[0].edgelocnbr; /* Get reduced local number of edges */
     coargrafptr->degrglbmax = coarptr->thrdtab[0].degrlocmax; /* Get reduced maximum local degree  */
   }

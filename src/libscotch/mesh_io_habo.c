@@ -140,9 +140,9 @@ const char * const          dataptr)
       }
     }
 
-    if (habmatnum < habmattag) {                 /* If we have to skip file */
-      while (habcrdnbr -- > 0) {                 /* Skip all of file lines  */
-        while ((c = getc (filesrcptr)) != '\n') { /* Skip line              */
+    if (habmatnum < habmattag) {                  /* If we have to skip file */
+      while (habcrdnbr -- > 0) {                  /* Skip all of file lines  */
+        while ((c = getc (filesrcptr)) != '\n') { /* Skip line               */
           if (c == EOF) {
             errorPrint ("meshGeomLoadHabo: bad input (5)");
             return (1);
@@ -218,8 +218,8 @@ const char * const          dataptr)
   memSet (meshptr->verttax + 1, 0, habvarnbr * sizeof (Gnum)); /* Pre-set node adjacency array */
 
   for (edgenum = habvixnbr + 1; edgenum <= meshptr->edgenbr; edgenum ++) { /* Read VARIND as second part of edge array */
-    Gnum              habnodval;                  /* Current non-zero value                                              */
-    int               habnzridx;                  /* Current index in non-zero value                                     */
+    Gnum              habnodval;                  /* Current non-zero value                                            */
+    int               habnzridx;                  /* Current index in non-zero value                                   */
 
     while (((c = getc (filesrcptr)) == '\n') || (c == '\r')) ;
     habnodval = (c == ' ') ? 0 : (c - '0');

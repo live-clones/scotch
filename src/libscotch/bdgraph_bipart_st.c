@@ -76,7 +76,7 @@
 **  The static and global variables.
 */
 
-static Bdgraph              bdgraphdummy;     /* Dummy distributed bipartitioned graph for offset computations */
+static Bdgraph              bdgraphdummy;         /* Dummy distributed bipartitioned graph for offset computations */
 
 static union {
   BdgraphBipartBdParam      param;

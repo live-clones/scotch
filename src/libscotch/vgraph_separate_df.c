@@ -116,7 +116,7 @@ const VgraphSeparateDfParam * const paraptr)      /*+ Method parameters +*/
                      &difotax, (size_t) (grafptr->s.vertnbr * sizeof (float)),
                      &difntax, (size_t) (grafptr->s.vertnbr * sizeof (float)), NULL) == NULL) {
     errorPrint ("vgraphSeparateDf: out of memory");
-    return     (1);
+    return (1);
   }
   edlstax -= grafptr->s.baseval;                  /* Base access to edlstax and diffusion arrays */
   difotax -= grafptr->s.baseval;
@@ -153,7 +153,7 @@ const VgraphSeparateDfParam * const paraptr)      /*+ Method parameters +*/
     Gnum                  compload1;
     int                   rootval;                /* Root part for separator vertices */
     Gnum                  vertnum;
-   
+
     compload0  = compload0avg - grafptr->compload[2] / 2;
     compload1  = grafptr->s.velosum - compload0avg - (grafptr->compload[2] + 1) / 2;
     vanctab[0] = (float) (- compload0 * grafptr->dwgttab[0]); /* Values to be injected to anchor vertices at every iteration    */
@@ -282,7 +282,7 @@ fail:                                             /* If overflow occured, resume
 #ifdef SCOTCH_DEBUG_VGRAPH2
   if (vgraphCheck (grafptr) != 0) {
     errorPrint ("vgraphSeparateDf: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_VGRAPH2 */
 

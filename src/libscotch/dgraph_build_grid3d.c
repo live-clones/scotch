@@ -306,11 +306,11 @@ const Gnum                  flagval)              /* Grid type        */
 #ifdef SCOTCH_DEBUG_DGRAPH1
   if ((dimxval < 1) || (dimyval < 1) || (dimzval < 1)) { /* At least one vertex */
     errorPrint ("dgraphBuildGrid3D: invalid parameters (1)");
-    return     (1);
+    return (1);
   }
   if (incrval < 1) {
     errorPrint ("dgraphBuildGrid3D: invalid parameters (2)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_DGRAPH1 */
 
@@ -346,14 +346,14 @@ const Gnum                  flagval)              /* Grid type        */
                      &veloloctax, (size_t) (velolocsiz       * sizeof (Gnum)),
                      &vlblloctax, (size_t) (vlbllocsiz       * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("dgraphBuildGrid3D: out of memory (1)");
-    return     (1);
+    return (1);
   }
   if (memAllocGroup ((void **) (void *)
                      &edgeloctab, (size_t) (edgelocsiz * sizeof (Gnum)),
                      &edloloctab, (size_t) (edlolocsiz * sizeof (Gnum)), NULL) == NULL) {
     memFree    (vertloctax);
     errorPrint ("dgraphBuildGrid3D: out of memory (2)");
-    return     (1);
+    return (1);
   }
 
   datadat.baseval = baseval;
@@ -417,7 +417,7 @@ const Gnum                  flagval)              /* Grid type        */
 #ifdef SCOTCH_DEBUG_DGRAPH2
       if (edgelocnum > (edgelocsiz + baseval)) {
         errorPrint ("dgraphBuildGrid3D: internal error (1)");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
@@ -451,7 +451,7 @@ const Gnum                  flagval)              /* Grid type        */
 #ifdef SCOTCH_DEBUG_DGRAPH2
       if (edgelocnum > (edgelocsiz + baseval)) {
         errorPrint ("dgraphBuildGrid3D: internal error (2)");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
@@ -464,7 +464,7 @@ const Gnum                  flagval)              /* Grid type        */
           if ((poszval >= dimzval) &&
               (vertglbnum < (vertglbnbr + baseval - 1))){
             errorPrint ("dgraphBuildGrid3D: internal error (X)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
         }

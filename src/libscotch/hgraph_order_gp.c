@@ -170,7 +170,7 @@ const HgraphOrderGpParam * restrict const paraptr)
 #ifdef SCOTCH_DEBUG_ORDER2
           if ((vertend < grafptr->s.baseval) || (vertend >= grafptr->vnohnnd)) {
             errorPrint ("hgraphOrderGp: internal error (3)");
-            memFree    (queudat.qtab);              /* Free group leader */
+            memFree    (queudat.qtab);            /* Free group leader */
             return (1);
           }
 #endif /* SCOTCH_DEBUG_ORDER2 */
@@ -215,7 +215,7 @@ const HgraphOrderGpParam * restrict const paraptr)
           }
           if (vexxtax[vertend].passnum < passnum) { /* Else if vertex not yet enqueued */
             hgraphOrderGpQueuePut (&queudat, vertend); /* Enqueue neighbor vertex      */
-            vexxtax[vertend].passnum = passnum; /* Set it as enqueued                  */
+            vexxtax[vertend].passnum = passnum;   /* Set it as enqueued                */
           }
         }
         for ( ; edgenum < edgennd; edgenum ++) {  /* Enqueue remaining neighbors */
@@ -225,7 +225,7 @@ const HgraphOrderGpParam * restrict const paraptr)
 
           if (vexxtax[vertend].passnum < passnum) { /* If neighbor not yet enqueued */
             hgraphOrderGpQueuePut (&queudat, vertend); /* Enqueue neighbor vertex   */
-            vexxtax[vertend].passnum = passnum; /* Set it as enqueued               */
+            vexxtax[vertend].passnum = passnum;   /* Set it as enqueued             */
           }
         }
       } while (vertnum != ~0);

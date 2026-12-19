@@ -264,7 +264,7 @@ fail:
   }
   if (chekglbval != 0) {
     memFree (flaggsttax + baseval);
-    return (1);
+    return  (1);
   }
 
 /* TODO: Send messages and check consistency of matching on the receiving side */

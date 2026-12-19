@@ -142,11 +142,11 @@ const int                   timenum)
 #ifdef COMMON_DEBUG
   if (timerTab == NULL) {
     errorPrint ("timerStop: timers not initialized");
-    return (-1.0);
+    return     (-1.0);
   }
   if ((timenum < 0) || (timenum >= timerNbr)) {
     errorPrint ("timerVal: invalid timer number");
-    return (-1.0);
+    return     (-1.0);
   }
 #endif /* COMMON_DEBUG */
 

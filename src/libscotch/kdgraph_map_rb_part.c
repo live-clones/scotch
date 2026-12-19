@@ -190,7 +190,7 @@ KdgraphMapRbPartThread * const  fldthrdptr)
     Graph * restrict      fldcgrfptr;
 
     fldcgrfptr = (fldthrdptr->fldprocnum == 0) ? &fldgrafptr->data.cgrfdat : NULL; /* See if we are the receiver */
-    o = dgraphGather (&indgrafdat, fldcgrfptr); /* Gather centralized subgraph from all other processes          */
+    o = dgraphGather (&indgrafdat, fldcgrfptr);   /* Gather centralized subgraph from all other processes        */
   }
   dgraphExit (&indgrafdat);                       /* Free temporary induced graph */
 
@@ -265,7 +265,7 @@ KdgraphMapRbPartGraph * restrict const  fldgrafptr)
     indpartmax    = 1;
     indvertlocmax = actgrafptr->s.vertlocnbr - actgrafptr->complocsize0;
   }
-  fldprocnbr0 = (actgrafptr->s.procglbnbr + 1) / 2;  /* Get number of processes in part 0 (always more than in part 1) */
+  fldprocnbr0 = (actgrafptr->s.procglbnbr + 1) / 2; /* Get number of processes in part 0 (always more than in part 1) */
 
   fldthrdtab[0].mappptr     = mappptr;            /* Load data to pass to the subgraph building routines */
   fldthrdtab[0].orggrafptr  = &actgrafptr->s;

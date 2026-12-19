@@ -168,7 +168,7 @@ fail:
     vertnum = bndvertancnnd + domnnum;
     if (((bndgrafdat.s.verttax[vertnum + 1] - bndgrafdat.s.verttax[vertnum]) == 0) &&
         (vertnbrtab[domnnum] != 0))
-     break;
+      break;
   }
 
   memFree (vertnbrtab);
@@ -244,7 +244,7 @@ fail:
     bnddistlst = -1;                              /* To prevent compiler from yelling   */
 
     for (bndedgenum = bndverttax[bndvertnum], bndedgennd = bndvendtax[bndvertnum];
-	 bndedgenum < bndedgennd; bndedgenum ++) {
+         bndedgenum < bndedgennd; bndedgenum ++) {
       Gnum                bndpartend;
 
       bndpartend = bndparttax[bndedgetax[bndedgenum]];
@@ -272,7 +272,7 @@ fail:
     bnddistlst = -1;                              /* To prevent compiler from yielding  */
 
     for (bndedgenum = bndverttax[bndvertnum], bndedgennd = bndvendtax[bndvertnum] - 1; /* "-1" to avoid anchor edges */
-	 bndedgenum < bndedgennd; bndedgenum ++) {
+         bndedgenum < bndedgennd; bndedgenum ++) {
       Gnum                bndpartend;
 
       bndpartend = bndparttax[bndedgetax[bndedgenum]];

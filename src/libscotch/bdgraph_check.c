@@ -82,7 +82,7 @@ const Bdgraph * restrict const grafptr)
   proccomm = grafptr->s.proccomm;
   if (MPI_Barrier (proccomm) != MPI_SUCCESS) {    /* Synchronize */
     errorPrint ("bdgraphCheck: communication error (1)");
-    return     (1);
+    return (1);
   }
 
   cheklocval = 0;                                 /* Assume everything is all right */
@@ -171,7 +171,7 @@ const Bdgraph * restrict const grafptr)
 
   if (MPI_Allreduce (reduloctab, reduglbtab, 21, GNUM_MPI, MPI_MAX, proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphCheck: communication error (2)");
-    return     (1);
+    return (1);
   }
 
   if (reduglbtab[20] != 0) {                      /* Exit and Return information of previous errors */
@@ -191,7 +191,7 @@ const Bdgraph * restrict const grafptr)
       (reduglbtab[17] != - reduglbtab[16]) ||
       (reduglbtab[19] != - reduglbtab[18])) {
     errorPrint ("bdgraphCheck: inconsistent global graph data");
-    return     (1);
+    return (1);
   }
 
   if (grafptr->partgsttax != NULL)
@@ -232,7 +232,7 @@ const Bdgraph * restrict const grafptr)
   commlocloadintn  = 0;
   commlocloadextn  = 0;
   commlocgainextn  = 0;
-  edlolocval       = 1;                            /* Assume edges are not weighted */
+  edlolocval       = 1;                           /* Assume edges are not weighted */
   for (vertlocnum = grafptr->s.baseval; vertlocnum < grafptr->s.vertlocnnd; vertlocnum ++) {
     Gnum                partval;                  /* Part of current vertex */
     Gnum                edgelocnum;               /* Number of current edge */
@@ -292,7 +292,7 @@ const Bdgraph * restrict const grafptr)
 
   if (MPI_Allreduce (reduloctab, reduglbtab, 6, GNUM_MPI, MPI_SUM, proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphCheck: communication error (3)");
-    return     (1);
+    return (1);
   }
 
   if (reduglbtab[5] != 0)                         /* Return from previous errors */
@@ -320,7 +320,7 @@ const Bdgraph * restrict const grafptr)
 
   if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphCheck: communication error (4)");
-    return     (1);
+    return (1);
   }
 
   return (chekglbval);

@@ -100,7 +100,7 @@ const float                         probval)
                      &mateptr->procvgbtab, (size_t) ((grafptr->procngbnbr + 1) * sizeof (Gnum)),
                      &mateptr->queuloctab, (size_t) (vertlocnbr * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("dgraphMatchInit: out of memory");
-    return     (1);
+    return (1);
   }
 
   mateptr->c.multlocnbr = 0;

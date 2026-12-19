@@ -205,7 +205,7 @@ const GraphPart                 partval)
 #ifdef SCOTCH_DEBUG_KDMAP2
         if (partlocnum >= vertnbr) {
           errorPrint ("kdgraphMapRbAddPart: invalid parameters (1)");
-          return     (1);
+          return (1);
         }
 #endif /* SCOTCH_DEBUG_KDMAP2 */
         fragvnumtab[partlocnum ++] = vnumtab[vertlocnum];
@@ -221,7 +221,7 @@ const GraphPart                 partval)
 #ifdef SCOTCH_DEBUG_KDMAP2
         if (partlocnum >= vertnbr) {
           errorPrint ("kdgraphMapRbAddPart: invalid parameters (2)");
-          return     (1);
+          return (1);
         }
 #endif /* SCOTCH_DEBUG_KDMAP2 */
         fragvnumtab[partlocnum ++] = vertlocadj + vertlocnum;
@@ -231,7 +231,7 @@ const GraphPart                 partval)
 #ifdef SCOTCH_DEBUG_KDMAP2
   if (partlocnum != vertnbr) {
     errorPrint ("kdgraphMapRbAddPart: invalid parameters (3)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_KDMAP2 */
 

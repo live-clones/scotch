@@ -483,7 +483,7 @@ const SCOTCH_Num * const    edgetab)              /*+ Array of element adjacenci
       srcedgetax[srcverttax[srcedgetax[edgenum]] ++] = vertnum;
   }
 
-  memMov (srcverttax + srcmeshptr->velmnnd + 1, srcverttax + srcmeshptr->velmnnd, (vnodnbr - 1) * sizeof (Gnum));  /* Re-build node part of vertex array */
+  memMov (srcverttax + srcmeshptr->velmnnd + 1, srcverttax + srcmeshptr->velmnnd, (vnodnbr - 1) * sizeof (Gnum)); /* Re-build node part of vertex array */
   srcverttax[srcmeshptr->velmnnd] = edgenbr + baseval; /* Restore first index of sequence */
 
   meshBuild2 (srcmeshptr);                        /* Compute remaining fields */

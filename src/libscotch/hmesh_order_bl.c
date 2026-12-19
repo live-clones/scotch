@@ -95,7 +95,7 @@ const HmeshOrderBlParam * restrict const  paraptr)
 
   if (cblkptr->cblktab == NULL) {                 /* If single column block    */
     if (cblkptr->vnodnbr < (2 * paraptr->cblkmin)) /* If block cannot be split */
-	return (0);
+        return (0);
 
     cblknbr = cblkptr->vnodnbr / paraptr->cblkmin; /* Get new number of blocks */
 

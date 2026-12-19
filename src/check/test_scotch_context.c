@@ -133,7 +133,7 @@ const SCOTCH_Graph * restrict const libgrafptr)
 
   if (CONTEXTINIT (libgrafptr)) {
     errorPrint (STRINGIFY (SCOTCH_contextGraphTest) ": cannot initialize context");
-    return     (1);
+    return (1);
   }
 
   printf ("Launching multi-threaded work in provided context\n");

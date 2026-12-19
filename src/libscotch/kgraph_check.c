@@ -120,7 +120,7 @@ const Kgraph * restrict const grafptr)
                      &comploadtab, (size_t) (grafptr->m.domnnbr * sizeof (Gnum)),
                      &flagtax,     (size_t) (grafptr->s.vertnbr * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("kgraphCheck: out of memory");
-    return     (1);
+    return (1);
   }
   memSet (comploadtab, 0, grafptr->m.domnnbr * sizeof (Gnum));
   memSet (flagtax,    ~0, grafptr->s.vertnbr * sizeof (Gnum));

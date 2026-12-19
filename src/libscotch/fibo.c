@@ -351,7 +351,7 @@ const FiboNode * const      nodeptr)
     do {
       if (chldptr->linkdat.nextptr->linkdat.prevptr != chldptr) {
         errorPrint ("fiboHeapCheck: bad child linked list");
-        return     (1);
+        return (1);
       }
 
       if (chldptr->pareptr != nodeptr) {
@@ -369,7 +369,7 @@ const FiboNode * const      nodeptr)
 
   if (degrval != (nodeptr->deflval >> 1)) {       /* Real node degree is obtained by discarding lowest bit */
     errorPrint ("fiboHeapCheck2: invalid child information");
-    return     (1);
+    return (1);
   }
 
   return (0);
@@ -385,7 +385,7 @@ const FiboHeap * const      treeptr)
        nodeptr != &treeptr->rootdat; nodeptr = nodeptr->linkdat.nextptr) {
     if (nodeptr->linkdat.nextptr->linkdat.prevptr != nodeptr) {
       errorPrint ("fiboHeapCheck: bad root linked list");
-      return     (1);
+      return (1);
     }
 
     if (nodeptr->pareptr != NULL) {

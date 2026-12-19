@@ -243,7 +243,7 @@ KgraphMapDfData * restrict const  loopptr)
   difotax = loopptr->difotax;
 
   for (vertnum = vertbas; vertnum < vertnnd; vertnum ++) {
-    difotax[vertnum].partval = parttax[vertnum]; /* Set initial part by default */
+    difotax[vertnum].partval = parttax[vertnum];  /* Set initial part by default */
     difotax[vertnum].diffval =
     difotax[vertnum].fdifval =
     difotax[vertnum].mdisval =
@@ -570,7 +570,7 @@ const KgraphMapDfParam * const paraptr)           /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH1
   if ((grafptr->s.flagval & KGRAPHHASANCHORS) == 0) { /* Method valid only if graph has anchors */
     errorPrint ("kgraphMapDf: graph does not have anchors");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_KGRAPH1 */
 
@@ -581,7 +581,7 @@ const KgraphMapDfParam * const paraptr)           /*+ Method parameters +*/
                      &loopdat.difntax, (size_t) (vertnbr * sizeof (KgraphMapDfVertex)),
                      &loopdat.difotax, (size_t) (vertnbr * sizeof (KgraphMapDfVertex)), NULL) == NULL) {
     errorPrint ("kgraphMapDf: out of memory");
-    return     (1);
+    return (1);
   }
   loopdat.grafptr  = grafptr;
   loopdat.velstax -= grafptr->s.baseval;
@@ -605,7 +605,7 @@ const KgraphMapDfParam * const paraptr)           /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_KGRAPH2
   if (kgraphCheck (grafptr) != 0) {
     errorPrint ("kgraphMapDf: internal error");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_KGRAPH2 */
   return (0);

@@ -116,12 +116,12 @@ Context * restrict const    contptr)
 
   if ((vexxtax = (GraphDiamVertex *) memAlloc (grafptr->vertnbr * sizeof (GraphDiamVertex))) == NULL) {
     errorPrint ("graphWdiam: out of memory");
-    return     (-1);
+    return (-1);
   }
   if (fiboHeapInit (&fibodat, graphDiamCmpFunc) != 0) {
     errorPrint ("graphWdiam: cannot initialize Fibonacci heap");
     memFree    (vexxtax);
-    return     (-1);
+    return (-1);
   }
   vexxtax -= grafptr->baseval;
 

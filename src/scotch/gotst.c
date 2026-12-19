@@ -129,9 +129,9 @@ char *                      argv[])
       else
         errorPrint ("main: too many file names given");
     }
-    else {                                       /* If found an option name */
+    else {                                        /* If found an option name */
       switch (argv[i][1]) {
-        case 'H' :                               /* Give help */
+        case 'H' :                                /* Give help */
         case 'h' :
           usagePrint (stdout, C_usageList);
           return     (EXIT_SUCCESS);
@@ -215,7 +215,7 @@ FILE * restrict const         stream)
                      &lbrotab, (size_t) (vertnbr * sizeof (SCOTCH_Num)),
                      &fnnztab, (size_t) (vertnbr * sizeof (SCOTCH_Num)), NULL) == NULL) {
     errorPrint ("factorView: out of memory");
-    return     (1);
+    return (1);
   }
   statdat.velotax = (velotab != NULL) ? (velotab - baseval) : NULL;
   statdat.peritax = peritab - baseval;
@@ -229,7 +229,7 @@ FILE * restrict const         stream)
                    ldadtab - baseval, lsontab - baseval, lbrotab - baseval, fnnztab - baseval) != 0) {
     errorPrint ("factorView: factored matrix too large");
     memFree    (ldadtab);                         /* Free group leader */
-    return     (1);
+    return (1);
   }
 
   statdat.heigmin = SCOTCH_NUMMAX;
@@ -300,7 +300,7 @@ SCOTCH_Num * restrict         fnnztax)
                      &fnxttab, (size_t) ((vertnbr + 1) * sizeof (SCOTCH_Num)),
                      &facttax, (size_t) (vertnbr       * sizeof (SCOTCH_Num *)), NULL) == NULL) {
     errorPrint ("factorView2: out of memory (1)");
-    return     (1);
+    return (1);
   }
   memSet (facttax, 0, vertnbr * sizeof (SCOTCH_Num *)); /* Set all factored column pointers to NULL */
   facttax -= baseval;
@@ -395,7 +395,7 @@ SCOTCH_Num * restrict         fnnztax)
 
     if ((fcoltab = memAlloc (frownbr * sizeof (SCOTCH_Num))) == NULL) { /* Allocate array for factored column */
       errorPrint ("factorView2: out of memory (2)");
-      return     (1);
+      return (1);
     }
 
     for (frowidx = fnxttab[0], fcolptr = fcoltab; frowidx != frowidd; frowidx = fnxttab[frowidx]) /* Fill factored array for column */

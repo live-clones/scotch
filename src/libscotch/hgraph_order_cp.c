@@ -181,16 +181,16 @@ const HgraphOrderCpParam * const  paraptr)
 
     finehsumbit = finehsumval & ((sizeof (unsigned int) << 3) - 1); /* Get bit mask and byte position (division should be optimized into a shift) */
     finehsumval /= (sizeof (unsigned int) << 3);
-    finehsumval &= finehaspmsk;                   /* Make hash sum value fit into finehasptab                                                   */
-    coarvertnbr -= (finehasptab[finehsumval] >> finehsumbit) & 1;  /* If hash value already in pre-hash table, maybe one more vertex compressed */
-    finehasptab[finehsumval] |= (1U << finehsumbit); /* Put value into pre-hash table anyway                                                    */
+    finehsumval &= finehaspmsk;                   /* Make hash sum value fit into finehasptab                                                  */
+    coarvertnbr -= (finehasptab[finehsumval] >> finehsumbit) & 1; /* If hash value already in pre-hash table, maybe one more vertex compressed */
+    finehasptab[finehsumval] |= (1U << finehsumbit); /* Put value into pre-hash table anyway                                                   */
   }
 
   if ((double) coarvertnbr > ((double) finegrafptr->vnohnbr * paraptr->comprat)) { /* If graph needs not be compressed */
     memFree (finehsumtax + finegrafptr->s.baseval);
     memFree (finehashtab);
     memFree (finecoartax);                        /* Not yet based */
-    return (hgraphOrderSt (finegrafptr, fineordeptr, ordenum, cblkptr, paraptr->stratunc));
+    return  (hgraphOrderSt (finegrafptr, fineordeptr, ordenum, cblkptr, paraptr->stratunc));
   }
 
   finecoartax -= finegrafptr->s.baseval;          /* Base finecoartab array */
@@ -251,7 +251,7 @@ const HgraphOrderCpParam * const  paraptr)
         finehashtab[finehashnum].vertnum = finevertnum;
         finehashtab[finehashnum].vertend = finevertend;
       }
-      for (finehashnum = (finevertnum * HGRAPHORDERCPHASHPRIME) & finehashmsk;  /* Add current vertex to hash table */
+      for (finehashnum = (finevertnum * HGRAPHORDERCPHASHPRIME) & finehashmsk; /* Add current vertex to hash table */
            finehashtab[finehashnum].vertnum == finevertnum; finehashnum = (finehashnum + 1) & finehashmsk) ;
       finehashtab[finehashnum].vertnum = finevertnum;
       finehashtab[finehashnum].vertend = finevertnum;
@@ -524,7 +524,7 @@ const Gnum                  coarordenum)          /* Compressed vertex to start 
 
     for (coarvnumnum = coarordenum;
          coarvnumnum < coarordenum + coficblkptr->vnodnbr; coarvnumnum ++)
-      finevertnbr += coarvsiztax[coarperitab[coarvnumnum]];   /* Sum-up fine vertices */
+      finevertnbr += coarvsiztax[coarperitab[coarvnumnum]]; /* Sum-up fine vertices */
   }
   else {
     Gnum                coarvertnbr;              /* Number of coarse vertices in cell    */

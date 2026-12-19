@@ -84,7 +84,7 @@ typedef INT                 Gnum;                 /* Vertex or edge number      
 
 /*+ The mesh flag type. +*/
 
-typedef unsigned int DmeshFlag;                  /*+ Mesh property flags +*/
+typedef unsigned int DmeshFlag;                   /*+ Mesh property flags +*/
 
 /*+ The vertex part type, in compressed form. From mesh.h +*/
 

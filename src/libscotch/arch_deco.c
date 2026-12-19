@@ -183,12 +183,12 @@ const Anum * const              termdisttab)      /*+ Terminal distance map     
     if (archDecoArchSize (archptr, domnnum) == 0) /* If domain is unused, skip it */
       continue;
 
-    for (domnend = termdommax; domnend > domnnum; domnend --) {           /* Double loop on distance array values */
-      if (archDecoArchSize (archptr, domnend) == 0)     /* If domain is unused, skip it         */
+    for (domnend = termdommax; domnend > domnnum; domnend --) { /* Double loop on distance array values */
+      if (archDecoArchSize (archptr, domnend) == 0) /* If domain is unused, skip it                     */
         continue;
 
-      if (archDecoArchSize (archptr, domnend) > 1) {    /* If domain domnend has subdomains */
-        if (archDecoArchSize (archptr, domnnum) > 1)    /* If domain domnnum has subdomains */
+      if (archDecoArchSize (archptr, domnend) > 1) { /* If domain domnend has subdomains */
+        if (archDecoArchSize (archptr, domnnum) > 1) /* If domain domnnum has subdomains */
           archDecoArchDist (archptr, domnend, domnnum) =
             (archDecoArchDistE (archptr, 2 * domnend,     2 * domnnum)     +
              archDecoArchDistE (archptr, 2 * domnend,     2 * domnnum + 1) +

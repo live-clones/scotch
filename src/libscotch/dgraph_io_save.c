@@ -81,7 +81,7 @@ FILE * const                stream)
 #ifdef SCOTCH_DEBUG_DGRAPH2
   if (MPI_Barrier (grafptr->proccomm) != MPI_SUCCESS) { /* Synchronize for debugging */
     errorPrint ("dgraphSave: communication error");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
@@ -91,11 +91,11 @@ FILE * const                stream)
       (grafptr->procvrttab[grafptr->procglbnbr] != grafptr->procdsptab[grafptr->procglbnbr])) { /* If graph may have holes in its numbering */
     if (dgraphGhst (grafptr) != 0) {              /* Compute ghost edge array */
       errorPrint ("dgraphSave: cannot compute ghost edge array");
-      return     (1);
+      return (1);
     }
     if ((vlblgsttax = (Gnum *) memAlloc (grafptr->vertgstnbr * sizeof (Gnum))) == NULL) {
       errorPrint ("dgraphSave: out of memory");
-      return     (1);
+      return (1);
     }
 
     if (grafptr->vlblloctax != NULL)
@@ -108,7 +108,7 @@ FILE * const                stream)
     if (dgraphHaloSync (grafptr, (byte *) vlblgsttax, GNUM_MPI) != 0) { /* vlblgsttax is not based yet at this time */
       errorPrint ("dgraphSave: cannot halo labels");
       memFree    (vlblgsttax);
-      return     (1);
+      return (1);
     }
     vlblgsttax -= grafptr->baseval;
   }
@@ -128,7 +128,7 @@ FILE * const                stream)
                (Gnum) grafptr->baseval,
                propstr) == EOF) {
     errorPrint ("dgraphSave: bad output (1)");
-    return     (1);
+    return (1);
   }
 
   o = 0;

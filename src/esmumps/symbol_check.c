@@ -111,7 +111,7 @@ const SymbolMatrix * const  symbptr)
         (cblktax[cblknum + 1].fcolnum <= cblktax[cblknum].lcolnum) ||
         (cblktax[cblknum + 1].bloknum <= cblktax[cblknum].bloknum)) {
       errorPrint ("symbolCheck: invalid column block array");
-      return     (1);
+      return (1);
     }
 
     if ((bloktax[bloknum].frownum != cblktax[cblknum].fcolnum) ||
@@ -121,7 +121,7 @@ const SymbolMatrix * const  symbptr)
 #endif /* SYMBOL_HAS_LEVFVAL */
         (bloktax[bloknum].cblknum != cblknum)) {
       errorPrint ("symbolCheck: invalid diagonal block");
-      return     (1);
+      return (1);
     }
 
     for (bloknum ++; bloknum < cblktax[cblknum + 1].bloknum; bloknum ++) {
@@ -130,7 +130,7 @@ const SymbolMatrix * const  symbptr)
           (bloktax[bloknum].frownum <= bloktax[bloknum - 1].lrownum) ||
           (bloktax[bloknum].cblknum <  bloktax[bloknum - 1].cblknum)) {
         errorPrint ("symbolCheck: invalid block array");
-        return     (1);
+        return (1);
       }
     }
   }

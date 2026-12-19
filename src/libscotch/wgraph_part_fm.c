@@ -145,14 +145,14 @@ WgraphPartFmVertex * const            vexxptr)
     vertend = edgetax[edgenum];
     for (hashend = (vertend * WGRAPHPARTFMHASHPRIME) & hashmsk, vexxend = hashtab + hashend; ; /* Find slot of end vertex to get its part */
          hashend = (hashend + 1) & hashmsk, vexxend = hashtab + hashend) {
-      if (vexxend->vertnum == vertend) {      /* If hash slot found     */
-        partend = vexxend->partnum;           /* Get current part value */
+      if (vexxend->vertnum == vertend) {          /* If hash slot found     */
+        partend = vexxend->partnum;               /* Get current part value */
         break;
       }
-      if (vexxend->vertnum == ~0) {           /* If vertex not found    */
-        partend = parttax[vertend];           /* Get initial part value */
+      if (vexxend->vertnum == ~0) {               /* If vertex not found    */
+        partend = parttax[vertend];               /* Get initial part value */
 #ifdef SCOTCH_DEBUG_WGRAPH2
-        if (partend == -1) {                  /* If vertex was not found un hash table */
+        if (partend == -1) {                      /* If vertex was not found un hash table */
           errorPrint ("wgraphPartFmTablAdd: vertex not in frontier array");
           return (1);
         }
@@ -301,8 +301,8 @@ const Gnum                    cplomax)            /*+ Maximum with respect to av
 
 int
 wgraphPartFm (
-Wgraph * restrict const         grafptr,    /*+ Active graph      +*/
-const WgraphPartFmParam * const paraptr)    /*+ Method parameters +*/
+Wgraph * restrict const         grafptr,          /*+ Active graph      +*/
+const WgraphPartFmParam * const paraptr)          /*+ Method parameters +*/
 {
   int                             passnbr;        /* Maximum number of passes to go                */
   int                             moveflag;       /* Flag set if useful moves made                 */
@@ -344,7 +344,7 @@ const WgraphPartFmParam * const paraptr)    /*+ Method parameters +*/
     for (partnum = 0, cplosum = 0; partnum < partnbr; partnum ++) { /* Test if all parts fall into boundary */
       if ((comploadtab[partnum] < cplomin) ||
           (comploadtab[partnum] > cplomax))
-	break;
+        break;
     }
     if (partnum >= partnbr)                       /* If balanced achieved, no need to recompute */
       return (0);

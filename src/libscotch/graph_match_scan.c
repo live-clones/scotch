@@ -120,7 +120,7 @@ GraphCoarsenThread * restrict const thrdptr)
       if ((flagval & GRAPHCOARSENNOMERGE) == 0) { /* If can be merged                                 */
         Gnum                finequisnnd;          /* Index for mating isolated vertex at end of queue */
 
-	while ((finequeunnd > finequeunum) &&     /* Discard already matched vertices at end of queue */
+        while ((finequeunnd > finequeunum) &&     /* Discard already matched vertices at end of queue */
                (finematetax[finequeutab[finequeunnd - finequeudlt]] >= 0))
           finequeunnd -= finequeudlt;
 

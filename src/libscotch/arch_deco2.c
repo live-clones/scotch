@@ -446,8 +446,8 @@ const ArchDomNum            termnum)
 {
   Gnum                termtmp;
 
-  termtmp = termnum - archptr->baseval;                    /* Un-base terminal number      */
-  if ((termtmp < 0) ||                                     /* Check if it was not un-based */
+  termtmp = termnum - archptr->baseval;           /* Un-base terminal number      */
+  if ((termtmp < 0) ||                            /* Check if it was not un-based */
       (termtmp >= archptr->termnbr))
     return (1);
 

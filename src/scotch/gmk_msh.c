@@ -121,7 +121,7 @@ char *                      argv[])
           else if ((noconbr = atoi (argv[i] + 2)) < 1) /* Get number of common points */
             errorPrint ("main: invalid number of common points '%s'", argv[i] + 2);
           break;
-        case 'H' :                               /* Give help */
+        case 'H' :                                /* Give help */
         case 'h' :
           usagePrint (stdout, C_usageList);
           return     (EXIT_SUCCESS);

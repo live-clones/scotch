@@ -93,7 +93,7 @@ SCOTCH_Num * const          parttab)              /*+ Partition array       +*/
 
   if (CONTEXTINIT (libgrafptr)) {
     errorPrint (STRINGIFY (SCOTCH_graphPartOvl) ": cannot initialize context");
-    return     (o);
+    return (o);
   }
 
   if (*((Strat **) straptr) == NULL) {            /* Set default partitioning strategy if necessary */

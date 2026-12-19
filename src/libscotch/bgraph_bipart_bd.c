@@ -124,7 +124,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
                      &queutab,    (size_t) (orggrafptr->s.vertnbr * sizeof (Gnum)),
                      &orgindxtax, (size_t) (orggrafptr->s.vertnbr * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("bgraphBipartBd: out of memory (1)");
-    return     (1);
+    return (1);
   }
   memSet (orgindxtax, ~0, orggrafptr->s.vertnbr * sizeof (Gnum)); /* Initialize index array */
   orgindxtax -= orggrafptr->s.baseval;
@@ -156,7 +156,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BGRAPH2
       if ((orgvertnum < orggrafptr->s.baseval) || (orgvertnum >= orggrafptr->s.vertnnd)) {
         errorPrint ("bgraphBipartBd: internal error (1)");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
       bndedgenbr += orgvendtax[orgvertnum] - orgverttax[orgvertnum]; /* Exact number of edges */
@@ -191,7 +191,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BGRAPH2
     if ((orgvertnum < orggrafptr->s.baseval) || (orgvertnum >= orggrafptr->s.vertnnd)) {
       errorPrint ("bgraphBipartBd: internal error (2)");
-      return     (1);
+      return (1);
     }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
     bndedgenbr += orgvendtax[orgvertnum] - orgverttax[orgvertnum]; /* Upper bound on number of edges, including anchor edge */
@@ -235,7 +235,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
                      &bndgrafdat.parttax,   (size_t) (bndvertnbr       * sizeof (GraphPart)), NULL) == NULL) {
     errorPrint ("bgraphBipartBd: out of memory (2)");
     memFree    (queutab);
-    return     (1);
+    return (1);
   }
   bndgrafdat.parttax   -= orggrafptr->s.baseval;  /* From now on we should free a Bgraph and not a Graph */
   bndgrafdat.s.verttax -= orggrafptr->s.baseval;
@@ -258,7 +258,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
     errorPrint ("bgraphBipartBd: out of memory (3)");
     bgraphExit (&bndgrafdat);
     memFree    (queutab);
-    return     (1);
+    return (1);
   }
   bndgrafdat.s.edgetax -= orggrafptr->s.baseval;
   bndgrafdat.s.edlotax -= orggrafptr->s.baseval;
@@ -297,7 +297,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
       if ((bndedgenum >= (bndedgenbr + orggrafptr->s.baseval)) ||
           (orgindxtax[orgedgetax[orgedgenum]] < 0)) {
         errorPrint ("bgraphBipartBd: internal error (3)");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
       if (orgedlotax != NULL)
@@ -343,7 +343,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BGRAPH2
       if (bndedgenum >= (bndedgenbr + orggrafptr->s.baseval)) {
         errorPrint ("bgraphBipartBd: internal error (4)");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
       if (orgedlotax != NULL)
@@ -377,7 +377,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BGRAPH2
   if ((bndedgetmp - 1) >= (bndedgenbr + orggrafptr->s.baseval)) {
     errorPrint ("bgraphBipartBd: internal error (5)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
   bndgrafdat.s.edgenbr = bndedgetmp - orggrafptr->s.baseval;
@@ -409,7 +409,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BGRAPH2
   if (bndedgenum != bndedgetmp) {
     errorPrint ("bgraphBipartBd: internal error (6)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
 
@@ -490,7 +490,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
     errorPrint ("bgraphBipartBd: inconsistent band graph data");
     bgraphExit (&bndgrafdat);
     memFree    (queutab);
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
 
@@ -498,7 +498,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
     errorPrint ("bgraphBipartBd: cannot bipartition band graph");
     bgraphExit (&bndgrafdat);
     memFree    (queutab);
-    return     (1);
+    return (1);
   }
   if (bndgrafdat.parttax[bndvertnnd] ==           /* If band graph was too small and anchors went to the same part, apply strategy on full graph */
       bndgrafdat.parttax[bndvertnnd + 1]) {
@@ -568,7 +568,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BGRAPH2
           if (orgparttax[orgvertend] != ancpartval) { /* Original vertex should always be in same part as anchor */
             errorPrint ("bgraphBipartBd: internal error (7)");
-            return     (1);
+            return (1);
           }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
           orggrafptr->frontab[orgfronnum ++] = orgvertend; /* Add vertex to frontier array */
@@ -585,7 +585,7 @@ const BgraphBipartBdParam * const paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BGRAPH2
   if (bgraphCheck (orggrafptr) != 0) {
     errorPrint ("bgraphBipartBd: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
 

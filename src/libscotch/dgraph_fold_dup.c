@@ -164,7 +164,7 @@ Context * restrict const      contptr)            /*+ Context                   
 
 #ifndef DGRAPHFOLDDUPNOTHREAD
       if (contextThreadLaunchSplit (contptr, (ContextSplitFunc) dgraphFoldDup2, &fldspltdat) == 0) /* If context could be split to run concurrently */
-        thrdval = 1;                                /* No need to go through sequantial run */
+        thrdval = 1;                              /* No need to go through sequantial run */
 #endif /* DGRAPHFOLDDUPNOTHREAD */
     }
   }

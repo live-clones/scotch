@@ -372,7 +372,7 @@ fail:
     memFree (eelmloctax + baseval);
     memFree (velmloctab);
     memFree (prelvrttab);
-    return (1);
+    return  (1);
   }
 
   meshptr->flagval   |= DMESHFREEPRIV | DMESHFREETABS;

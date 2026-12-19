@@ -191,7 +191,7 @@ char *                      argv[])
           fprintf (stderr, SCOTCH_COPYRIGHT_STRING "\n");
           fprintf (stderr, SCOTCH_LICENSE_STRING "\n");
           return  (EXIT_SUCCESS);
-        case 'v' :                               /* Output control info */
+        case 'v' :                                /* Output control info */
           for (j = 2; argv[i][j] != '\0'; j ++) {
             switch (argv[i][j]) {
               case 'S' :
@@ -290,7 +290,7 @@ const void * const          arch,
 const void * const          dom)
 {
   errorPrint ("T_domWghtMord: internal error");
-  return     (1);
+  return (1);
 }
 
 SCOTCH_Num
@@ -299,7 +299,7 @@ const void * const          arch,
 const void * const          dom)
 {
   errorPrint ("T_domWghtMord: internal error");
-  return     (1);
+  return (1);
 }
 
 SCOTCH_Num
@@ -309,7 +309,7 @@ const void * const          dom0,
 const void * const          dom1)
 {
   errorPrint ("T_domDistMord: internal error");
-  return     (1);
+  return (1);
 }
 
 SCOTCH_Num
@@ -319,5 +319,5 @@ const void * const          dom0,
 const void * const          dom1)
 {
   errorPrint ("T_domDistMord: internal error");
-  return     (1);
+  return (1);
 }

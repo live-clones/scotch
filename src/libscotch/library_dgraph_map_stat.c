@@ -213,7 +213,7 @@ SCOTCH_Num * const            cmexsumptr)         /* Communication expansion (su
     return (1);
   }
 
-  dgraphHaloAsync (grafptr, termgsttax, GNUM_MPI, &requdat); /* Exchange array of terminal domain numbers across processes */ 
+  dgraphHaloAsync (grafptr, termgsttax, GNUM_MPI, &requdat); /* Exchange array of terminal domain numbers across processes */
   termgsttax -= grafptr->baseval;
 
   memSet (tgloloctab, 0, (tgtnbr + 1) * sizeof (Gnum));

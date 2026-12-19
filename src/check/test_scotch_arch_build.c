@@ -143,7 +143,7 @@ const SCOTCH_Num            levlnum)              /*+ Recursion level           
   if ((vertnnd - vertmin) < 2)                    /* If single vertex, nothing to do */
     return;
 
-  vertmed = vertmin + (vertnnd - vertmin) / 2;    /* Cut edge is (vertmed - 1, vertmed)                                          */
+  vertmed = vertmin + (vertnnd - vertmin) / 2;    /* Cut edge is (vertmed - 1, vertmed)                          */
   wghttab[vertmed - 1] = 1 << (levlnum + 1);      /* Make sure edge weight difference is strictly greater than 1 */
   C_archBuild2 (wghttab, vertmin, vertmed, levlnum - 1);
   C_archBuild2 (wghttab, vertmed, vertnnd, levlnum - 1);

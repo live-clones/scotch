@@ -75,5 +75,5 @@ Kdmapping * restrict const               mappptr,
 const KdgraphMapRbParam * restrict const paraptr)
 {
   errorPrint ("kdgraphMapRbMap: not implemented yet");
-  return     (1);
+  return (1);
 }

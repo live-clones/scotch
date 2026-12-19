@@ -86,7 +86,7 @@ typedef struct FiboLink_ {
    "bitsizeof (INT)", so it can hold on an
    "int". The flag value is stored in the
    lowest bit of the value.                   */
-  
+
 
 typedef struct FiboNode_ {
   struct FiboNode_ *        pareptr;              /*+ Pointer to parent element, if any                +*/

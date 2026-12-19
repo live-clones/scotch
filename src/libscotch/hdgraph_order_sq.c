@@ -87,8 +87,8 @@ const HdgraphOrderSqParam * restrict const  paraptr)
   Hgraph *                  cgrfptr;              /* Pointer to centralized halo graph */
   int                       o;
 
-  cgrfptr = (grafptr->s.proclocnum == 0) ? &cgrfdat : NULL; /* Set root process */
-  if (hdgraphGather (grafptr, cgrfptr) != 0) { /* Gather centralized subgraph   */
+  cgrfptr = (grafptr->s.proclocnum == 0) ? &cgrfdat : NULL; /* Set root process  */
+  if (hdgraphGather (grafptr, cgrfptr) != 0) {    /* Gather centralized subgraph */
     errorPrint ("hdgraphOrderSq: cannot create centralized graph");
     return (1);
   }

@@ -105,7 +105,7 @@ MPI_Comm                    proccomm)
         ((permdsptab = malloc (procglbnbr * 2 * sizeof (int))) == NULL)) {
       SCOTCH_errorPrint ("checkOrder: out of memory");
       if (permtab != NULL)
-	free (permtab);
+        free (permtab);
       exit (EXIT_FAILURE);
     }
     peritab    = permtab    + vertglbnbr;
@@ -134,7 +134,7 @@ MPI_Comm                    proccomm)
   if (proclocnum != 0)
     return;
 
-  for (vertnum = 0; vertnum < vertglbnbr; vertnum ++) {  /* Un-based traversal */
+  for (vertnum = 0; vertnum < vertglbnbr; vertnum ++) { /* Un-based traversal */
     SCOTCH_Num          permval;
 
     permval = permtab[vertnum];

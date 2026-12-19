@@ -171,7 +171,7 @@ MPI_Comm *                  commptr)
                 SCOTCH_Num          cblknum;
 
                 memSet (sepaglbtab, ~0, cblkglbnbr * sizeof (SCOTCH_Num) * 3);
-               
+
                 for (rootnum = -1, cblknum = 0; cblknum < cblkglbnbr; cblknum ++) {
                   SCOTCH_Num          fathnum;
 

@@ -55,11 +55,11 @@
 /*+ This structure holds the method parameters. +*/
 
 typedef struct VmeshSeparateMlParam_ {
-  INT                       vnodnbr;             /*+ Minimum number of node vertices +*/
-  double                    coarrat;             /*+ Coarsening ratio                +*/
-  MeshCoarsenType           coartype;            /*+ Element matching function type  +*/
-  Strat *                   stratlow;            /*+ Strategy at lowest level        +*/
-  Strat *                   stratasc;            /*+ Strategy at ascending levels    +*/
+  INT                       vnodnbr;              /*+ Minimum number of node vertices +*/
+  double                    coarrat;              /*+ Coarsening ratio                +*/
+  MeshCoarsenType           coartype;             /*+ Element matching function type  +*/
+  Strat *                   stratlow;             /*+ Strategy at lowest level        +*/
+  Strat *                   stratasc;             /*+ Strategy at ascending levels    +*/
 } VmeshSeparateMlParam;
 
 /*

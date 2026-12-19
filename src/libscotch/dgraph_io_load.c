@@ -808,10 +808,10 @@ const GraphLoadFlag         flagval)              /* Graph loading flags        
       }
       vlblloctax[vertlocnum] = vlbllocval;
     }
-    if (proptab[2] != 0) {                    /* If must read vertex load */
+    if (proptab[2] != 0) {                        /* If must read vertex load */
       Gnum                velolocval;
 
-      if (intLoad (fileptr, &velolocval) != 1) { /* Read vertex load data */
+      if (intLoad (fileptr, &velolocval) != 1) {  /* Read vertex load data */
         errorPrint ("dgraphLoadDist: bad input (3)");
         cheklocval = 1;
         break;
@@ -837,10 +837,10 @@ const GraphLoadFlag         flagval)              /* Graph loading flags        
     }
 
     for ( ; edgelocnum < degrlocval; edgelocnum ++) {
-      Gnum                edgelocval;         /* Value where to read edge end */
+      Gnum                edgelocval;             /* Value where to read edge end */
 
-      if (proptab[1] != 0) {                  /* If must read edge load        */
-        Gnum                edlolocval;       /* Value where to read edge load */
+      if (proptab[1] != 0) {                      /* If must read edge load        */
+        Gnum                edlolocval;           /* Value where to read edge load */
 
         if (intLoad (fileptr, &edlolocval) != 1) { /* Read edge load data */
           errorPrint ("dgraphLoadDist: bad input (5)");
@@ -850,7 +850,7 @@ const GraphLoadFlag         flagval)              /* Graph loading flags        
         if (edloloctax != NULL)
           edloloctax[edgelocnum] = edlolocval;
       }
-      if (intLoad (fileptr, &edgelocval) != 1) { /* Read edge data */
+      if (intLoad (fileptr, &edgelocval) != 1) {  /* Read edge data */
         errorPrint ("dgraphLoadDist: bad input (6)");
         cheklocval = 1;
         break;

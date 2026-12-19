@@ -82,7 +82,7 @@ char *              argv[])
   }
 
   if ((SCOTCH_graphInit    (&grafdat)    != 0) ||
-      (SCOTCH_graphInit_64 (&grafdat_64) != 0)) {  /* Initialize source graph */
+      (SCOTCH_graphInit_64 (&grafdat_64) != 0)) { /* Initialize source graph */
     SCOTCH_errorPrint ("main: cannot initialize graph");
     exit (EXIT_FAILURE);
   }

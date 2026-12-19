@@ -100,7 +100,7 @@ const HmeshOrderGpParam * restrict const  paraptr)
     errorPrint ("hmeshOrderGp: out of memory");
     return (1);
   }
-  vexxtax -= meshptr->m.baseval;                /* Base vexxtab array */
+  vexxtax -= meshptr->m.baseval;                  /* Base vexxtab array */
   memSet (vexxtax + meshptr->m.velmbas, 0, meshptr->m.velmnbr                      * sizeof (HmeshOrderGpVertex)); /* Initialize pass numbers for */
   memSet (vexxtax + meshptr->m.vnodbas, 0, (meshptr->vnohnnd - meshptr->m.vnodbas) * sizeof (HmeshOrderGpVertex)); /* All but halo node vertices  */
 

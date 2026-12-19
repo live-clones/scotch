@@ -88,7 +88,7 @@
 **  The static and global variables.
 */
 
-static Bgraph               bgraphdummy;      /*+ Dummy active graph for offset computations +*/
+static Bgraph               bgraphdummy;          /*+ Dummy active graph for offset computations +*/
 
 static union {
   BgraphBipartBdParam       param;
@@ -100,9 +100,9 @@ static union {
   StratNodeMethodData       padding;
 } bgraphbipartstdefaultdf = { { 40, BGRAPHBIPARTDFTYPEBAL } };
 
-static union {                                /* Default parameters for bipartitioning methods */
-  BgraphBipartFmParam       param;            /* Parameter zone                                */
-  StratNodeMethodData       padding;          /* To avoid reading out of structure             */
+static union {                                    /* Default parameters for bipartitioning methods */
+  BgraphBipartFmParam       param;                /* Parameter zone                                */
+  StratNodeMethodData       padding;              /* To avoid reading out of structure             */
 } bgraphbipartstdefaultfm = { { 80, ~0, 0.01L, BGRAPHBIPARTFMTYPEBOUNDARY } };
 
 static union {
@@ -316,7 +316,7 @@ const Strat * restrict const  straptr)            /*+ Bipartitioning strategy   
         if (testdat.data.val.vallog == 1)         /* If expression is true                           */
           o = bgraphBipartSt (grafptr, straptr->data.conddat.stratab[0]); /* Apply first strategy    */
         else {                                    /* Else if expression is false                     */
-          if (straptr->data.conddat.stratab[1] != NULL)  /* And if there is an else statement        */
+          if (straptr->data.conddat.stratab[1] != NULL) /* And if there is an else statement         */
             o = bgraphBipartSt (grafptr, straptr->data.conddat.stratab[1]); /* Apply second strategy */
         }
       }

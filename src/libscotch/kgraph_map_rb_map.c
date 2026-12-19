@@ -351,8 +351,8 @@ KgraphMapRbMapPoolData * const  poolptr)
   KgraphMapRbMapJob * jobbest;                    /* Best job found */
   KgraphMapRbMapJob * jobptr;
 
-  jobbest = (KgraphMapRbMapJob *) poolptr->pooltab[0]->next;  /* Get first job in pool */
-  for (jobptr  = jobbest;                         /* For all jobs in pool              */
+  jobbest = (KgraphMapRbMapJob *) poolptr->pooltab[0]->next; /* Get first job in pool */
+  for (jobptr  = jobbest;                         /* For all jobs in pool             */
        jobptr != (KgraphMapRbMapJob *) (void *) &kgraphmaprbmappooldummy;
        jobptr  = (KgraphMapRbMapJob *) jobptr->poollink.next) {
     if (jobptr->priolvl > jobbest->priolvl)       /* If the current job has stronger priority */
@@ -930,8 +930,8 @@ Context * const                         contptr)  /*+ Execution context         
       Gnum                levlnum;
       int                 partval;
 
-      jobsubnum[0] = (Anum) (joborgptr - pooldat.jobtab);  /* Get current (and first son) job slot number before possible move of pointers */
-      joborgdat = *joborgptr;                     /* Save current job data (clone graph)                                                   */
+      jobsubnum[0] = (Anum) (joborgptr - pooldat.jobtab); /* Get current (and first son) job slot number before possible move of pointers */
+      joborgdat = *joborgptr;                     /* Save current job data (clone graph)                                                  */
 
       if (archDomBipart (mappptr->archptr, &joborgdat.domnorg, &domnsubtab[0], &domnsubtab[1]) != 0) {
         errorPrint ("kgraphMapRbMap: cannot bipartition domain");

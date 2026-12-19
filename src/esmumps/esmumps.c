@@ -220,9 +220,9 @@ INT * restrict const        lasttab)              /*+ Permutations computed for 
       ? 0                                         /* Then mark block as root of subtree */
       : - peritax[cblktax[bloktax[cblktax[cblknum].bloknum + 1].cblknum].fcolnum];
 
-    for (colunum  = cblktax[cblknum].fcolnum + 1;  /* For all secondary variables */
+    for (colunum  = cblktax[cblknum].fcolnum + 1; /* For all secondary variables */
          colunum <= cblktax[cblknum].lcolnum; colunum ++) {
-      nvtax[peritax[colunum]] = 0;                 /* Set nv = 0 and pe = - principal variable */
+      nvtax[peritax[colunum]] = 0;                /* Set nv = 0 and pe = - principal variable */
       petax[peritax[colunum]] = - peritax[cblktax[cblknum].fcolnum];
     }
   }

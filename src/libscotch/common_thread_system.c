@@ -107,7 +107,7 @@ threadSystemCoreNbr (void)
       maibtab[1] = HW_NCPU;
       sysctl (maibtab, 2, &corenbr, &corelen, NULL, 0);
       if (corenbr < 1)
-	corenbr = 1;
+        corenbr = 1;
     }
 #elif (defined (COMMON_OS_WINDOWS))
     SYSTEM_INFO         sinfdat;

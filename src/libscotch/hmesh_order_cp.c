@@ -175,9 +175,9 @@ const HmeshOrderCpParam * restrict const  paraptr)
 
     finehsumbit = finehsumval & ((sizeof (unsigned int) << 3) - 1); /* Get bit mask and byte position (division should be optimized into a shift) */
     finehsumval /= (sizeof (unsigned int) << 3);
-    finehsumval &= finehaspmsk;                   /* Make hash sum value fit into finehasptab                                                   */
-    coarvnodnbr -= (finehasptab[finehsumval] >> finehsumbit) & 1;  /* If hash value already in pre-hash table, maybe one more vertex compressed */
-    finehasptab[finehsumval] |= (1U << finehsumbit); /* Put value into pre-hash table anyway                                                    */
+    finehsumval &= finehaspmsk;                   /* Make hash sum value fit into finehasptab                                                  */
+    coarvnodnbr -= (finehasptab[finehsumval] >> finehsumbit) & 1; /* If hash value already in pre-hash table, maybe one more vertex compressed */
+    finehasptab[finehsumval] |= (1U << finehsumbit); /* Put value into pre-hash table anyway                                                   */
   }
 
   if (coarvnodnbr > coarvnodmax) {                /* If mesh needs not be compressed */
@@ -462,7 +462,7 @@ Gnum                        coarordenum)          /* Compressed vertex to start 
 
     for (coarvnumnum = coarordenum;
          coarvnumnum < coarordenum + coficblkptr->vnodnbr; coarvnumnum ++)
-      finevertnbr += coarvsiztax[coarperitab[coarvnumnum]];   /* Sum-up fine vertices */
+      finevertnbr += coarvsiztax[coarperitab[coarvnumnum]]; /* Sum-up fine vertices */
   }
   else {
     Gnum                coarvertnbr;              /* Number of coarse vertices in cell    */

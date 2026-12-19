@@ -59,13 +59,13 @@
    element used for intSort2asc1.           */
 
 typedef struct DgraphLablSortVert_ {
-  Gnum             vlblglbnum;                   /* Global vertex label: FIRST  */
-  Gnum             vertlocnum;                   /* Index in local vertex array */
+  Gnum             vlblglbnum;                    /* Global vertex label: FIRST  */
+  Gnum             vertlocnum;                    /* Index in local vertex array */
 } DgraphLablSortVert;
 
 /* Sort structure for local edges. */
 
 typedef struct DgraphLablSortEdge_ {
-  Gnum             vlblglbnum;                   /* Global vertex label */
-  Gnum             edgelocnum;                   /* Index of local edge */
+  Gnum             vlblglbnum;                    /* Global vertex label */
+  Gnum             edgelocnum;                    /* Index of local edge */
 } DgraphLablSortEdge;

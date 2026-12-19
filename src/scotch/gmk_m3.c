@@ -269,8 +269,8 @@ char *                      argv[])
     }
   }
 
-  if (flagval & C_FLAGGEOOUT) {                   /* If geometry is wanted                */
-   fprintf (C_filepntrgeoout, "3\n" SCOTCH_NUMSTRING "\n", /* Output geometry file header */
+  if (flagval & C_FLAGGEOOUT) {                   /* If geometry is wanted                 */
+    fprintf (C_filepntrgeoout, "3\n" SCOTCH_NUMSTRING "\n", /* Output geometry file header */
             (SCOTCH_Num) (d[0] * d[1] * d[2]));
 
     for (c[2] = 0; c[2] < d[2]; c[2] ++) {        /* Output mesh coordinates */

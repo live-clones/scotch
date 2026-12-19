@@ -202,7 +202,7 @@ Gnum * restrict const           termloctab)
   if (reduglbtab[0] == 0) {                       /* If mapping structure is empty, create an empty mapping */
     memSet  (termloctab, 0, grafptr->vertlocnbr * sizeof (Gnum));
     memFree (senddsptab);                         /* Free group leader */
-    return (0);
+    return  (0);
   }
   if (reduglbtab[0] != grafptr->vertglbnbr) {
     errorPrint ("dmapTerm: invalid mapping (1)");

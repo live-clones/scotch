@@ -156,7 +156,7 @@ char *                      argv[])
   for (i = fdim, fmax = 1; i > 0; i --)           /* Compute maximum terminal number */
     fmax = (fmax << 2) | 2;
   fmax  |= 1;
- 
+
   fprintf (C_filepntrarcout, "deco\n0\n" SCOTCH_NUMSTRING "\t" SCOTCH_NUMSTRING "\n", /* Print file header */
            (SCOTCH_Num) fnbr,                     /* Print number of terminal domains */
            (SCOTCH_Num) fmax);                    /* Print the biggest terminal value */

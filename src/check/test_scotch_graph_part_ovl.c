@@ -209,9 +209,9 @@ char *              argv[])
 
   loadavg = (double) loadsum / (double) partnbr;
   printf ("M\tCompLoadAvg\t%g\n",
-	  (double) loadavg);
+          (double) loadavg);
   printf ("M\tCompLoadMax/Avg\t%g\n",
-	  (double) loadmax / loadavg);
+          (double) loadmax / loadavg);
 
   if ((fileptr = fopen (argv[3], "w")) == NULL) {
     SCOTCH_errorPrint ("main: cannot open file (2)");

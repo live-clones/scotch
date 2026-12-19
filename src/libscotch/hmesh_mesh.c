@@ -112,7 +112,7 @@ Mesh * restrict const         meshptr)            /*+ Mesh to build      +*/
   if (hmshptr->m.velmbas <= hmshptr->m.vnodbas) { /* If elements numbered before nodes */
     if ((meshptr->vendtax = memAlloc ((hmshptr->m.velmnbr + hmshptr->vnohnbr) * sizeof (Gnum))) == NULL) { /* Do not keep halo nodes at end of array */
       errorPrint ("hmeshHgraph: out of memory (1)");
-      return     (1);
+      return (1);
     }
     memCpy (meshptr->vendtax, hmshptr->vehdtax + hmshptr->m.velmbas, hmshptr->m.velmnbr * sizeof (Gnum));
     memCpy (meshptr->vendtax + hmshptr->m.velmnbr, hmshptr->m.vendtax + hmshptr->m.vnodbas, hmshptr->vnohnbr * sizeof (Gnum));
@@ -124,7 +124,7 @@ Mesh * restrict const         meshptr)            /*+ Mesh to build      +*/
   else {                                          /* If nodes numbered before elements */
     if ((meshptr->vendtax = memAlloc ((hmshptr->m.velmnbr + hmshptr->m.vnodnbr) * sizeof (Gnum))) == NULL) { /* Turn halo nodes into empty elements */
       errorPrint ("hmeshHgraph: out of memory (2)");
-      return     (1);
+      return (1);
     }
     memCpy (meshptr->vendtax, hmshptr->m.vendtax + hmshptr->m.baseval, hmshptr->vnohnbr * sizeof (Gnum)); /* Copy non-halo node part */
     memCpy (meshptr->vendtax + hmshptr->vnohnbr, hmshptr->m.verttax + hmshptr->vnohnnd, (hmshptr->m.vnodnbr - hmshptr->vnohnbr) * sizeof (Gnum)); /* Create empty fake element part */
@@ -139,7 +139,7 @@ Mesh * restrict const         meshptr)            /*+ Mesh to build      +*/
 #ifdef SCOTCH_DEBUG_HMESH2
   if (meshCheck (meshptr) != 0) {
     errorPrint ("hmeshMesh: internal error");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_HMESH2 */
 

@@ -537,7 +537,7 @@ Context * restrict const          contptr)
       finehebsnum = finehelmnum;                  /* Mate is element itself */
       finevnbsnbr = 0;                            /* Will never be selected */
 
-      finevnisnbr = 0;                            /* No isolated node vertices yet                         */
+      finevnisnbr = 0;                            /* No isolated node vertices yet                       */
       for (fineeelmnum = finemeshptr->verttax[finevelmnum]; /* For all node neighbors of current element */
            fineeelmnum < finemeshptr->vendtax[finevelmnum]; fineeelmnum ++) {
         Gnum                finevnodnum;

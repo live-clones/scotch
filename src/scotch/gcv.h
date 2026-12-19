@@ -88,13 +88,13 @@
 typedef int (* FormatInpFunc) (SCOTCH_Graph * const, SCOTCH_Geom * const, FILE * const, FILE * const, const char * const);
 
 typedef struct C_FormatInp_ {
-  char                      code;                /* Format type code */
-  FormatInpFunc             func;                /* Function to call */
+  char                      code;                 /* Format type code */
+  FormatInpFunc             func;                 /* Function to call */
 } C_FormatInp;
 
 typedef int (* FormatOutFunc) (const SCOTCH_Graph * const, const SCOTCH_Geom * const, FILE * const, FILE * const, const char * const);
 
 typedef struct C_FormatOut_ {
-  char                      code;                /* Format type code */
-  FormatOutFunc             func;                /* Function to call */
+  char                      code;                 /* Format type code */
+  FormatOutFunc             func;                 /* Function to call */
 } C_FormatOut;

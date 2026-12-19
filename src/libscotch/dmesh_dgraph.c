@@ -187,7 +187,7 @@ const Gnum                    noconbr)            /*+ Number of common points to
   Gnum                                vnodlocnum;
   Gnum                                vnodlocadj; /* Temporary variable to adjust node vertex indices      */
   Gnum * restrict                     enodloctax; /* Edge element adjacency array for local node vertices  */
-  Gnum * restrict                     prfrloctab; /* Start of per-process linked list of edge data to send */ 
+  Gnum * restrict                     prfrloctab; /* Start of per-process linked list of edge data to send */
   Gnum * restrict                     eeneloctax; /* After-start linked list of per-process edge data      */
   int * restrict                      ercvcnttab; /* Edge receive count array                              */
   int * restrict                      ercvdsptab; /* Edge receive displacement array                       */
@@ -496,7 +496,7 @@ const Gnum                    noconbr)            /*+ Number of common points to
   memFree (nsnddattab);                           /* Free send array for second phase           */
   memFree (ercvcnttab);                           /* Free process count and displacement arrays */
 
- for (nrcvdatidx = 0, hnodnbr = 0; nrcvdatidx < nrcvdatsiz; ) { /* Count received nodes to set node hash table size */
+  for (nrcvdatidx = 0, hnodnbr = 0; nrcvdatidx < nrcvdatsiz; ) { /* Count received nodes to set node hash table size */
     Gnum                degrval;
 
     degrval     = nrcvdattab[nrcvdatidx + 1];     /* Get node degree                  */
@@ -514,7 +514,7 @@ const Gnum                    noconbr)            /*+ Number of common points to
   memSet (hnodtab, ~0, hnodsiz * sizeof (DmeshDgraphDualHashNode));
   hnodmsk = hnodsiz - 1;
 
- for (nrcvdatidx = 0; nrcvdatidx < nrcvdatsiz; ) { /* Record all node locations in node hash table */
+  for (nrcvdatidx = 0; nrcvdatidx < nrcvdatsiz; ) { /* Record all node locations in node hash table */
     Gnum                vnodlocnum;
     Gnum                degrval;
     Gnum                hnodnum;
@@ -570,7 +570,7 @@ const Gnum                    noconbr)            /*+ Number of common points to
       vnodlocnum = eelmloctax[eelmlocnum];        /* Get number of node neighbor */
       for (hnodnum = (vnodlocnum * DMESHDGRAPHHASHPRIME) & hnodmsk; ; hnodnum = (hnodnum + 1) & hnodmsk) {
 #ifdef SCOTCH_DEBUG_DMESH2
-        if (hnodtab[hnodnum].vnodnum == ~0) { /* If hash slot empty */
+        if (hnodtab[hnodnum].vnodnum == ~0) {     /* If hash slot empty */
           errorPrint ("dmeshDgraphDual: internal error (6)");
           return (1);
         }

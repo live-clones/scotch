@@ -87,7 +87,7 @@ vdgraphSeparateMlCoarsen (
 Vdgraph * restrict const              finegrafptr, /*+ Finer graph                               +*/
 Vdgraph * restrict const              coargrafptr, /*+ Coarser graph to build                    +*/
 DgraphCoarsenMulti * restrict * const coarmultptr, /*+ Pointer to based multinode table to build +*/
-const VdgraphSeparateMlParam * const  paraptr)     /*+ Method parameters                         +*/
+const VdgraphSeparateMlParam * const  paraptr)    /*+ Method parameters                          +*/
 {
   int                 foldval;
 
@@ -180,7 +180,7 @@ const MPI_Datatype * const  typedat)              /* MPI datatype; not used     
   if ((in[3] < inout[3]) ||                       /* Select best partition */
       ((in[3] == inout[3]) &&
        ((in[4] < inout[4]) ||
-	((in[4] == inout[4]) && (in[1] < inout[1]))))) {
+        ((in[4] == inout[4]) && (in[1] < inout[1]))))) {
     inout[1] = in[1];
     inout[2] = in[2];
     inout[3] = in[3];

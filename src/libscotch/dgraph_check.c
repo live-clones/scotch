@@ -258,7 +258,7 @@ const Dgraph * restrict const grafptr)
   reduloctab[23] = grafptr->vertlocnbr;           /* Recompute local sizes */
   reduloctab[24] = grafptr->edgelocnbr;
   reduloctab[25] = (Gnum) cheklocval;
-   
+
   if (dgraphAllreduceMaxSum (reduloctab, reduglbtab, 19, 7, proccomm) != 0) {
     errorPrint ("dgraphCheck: communication error (5)");
     return (1);
@@ -291,7 +291,7 @@ const Dgraph * restrict const grafptr)
     cheklocval = 1;
     goto fail;
   }
-  
+
   for (vertlocnum = grafptr->baseval, edgelocnbr = 0; vertlocnum < grafptr->vertlocnnd; vertlocnum ++) {
     Gnum                edgelocnum;
 

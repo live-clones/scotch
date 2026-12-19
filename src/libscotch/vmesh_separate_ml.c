@@ -231,7 +231,7 @@ const VmeshSeparateMlParam * restrict const paraptr) /* Method parameters       
 #ifdef SCOTCH_DEBUG_VMESH2
     case 1 :
     case 2 :                                      /* Cannot coarsen due to lack of memory */
-      finecoartax = NULL;                         /* Prevent Valgrind from yelling */
+      finecoartax = NULL;                         /* Prevent Valgrind from yelling        */
 #else /* SCOTCH_DEBUG_VMESH2 */
     default :
 #endif /* SCOTCH_DEBUG_VMESH2 */

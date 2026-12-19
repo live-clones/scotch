@@ -121,7 +121,7 @@ const int * restrict const    sendcnttab)         /* Count array                
   byte **             attrdsptab;
 
   attrdsptab = (byte **) senddsptab;              /* TRICK: use senddsptab (int *) as attrdsptab (byte **) */
-  attrdsptab[0] = attrsndtab;                     /* Pre-set send arrays for send buffer filling routines */
+  attrdsptab[0] = attrsndtab;                     /* Pre-set send arrays for send buffer filling routines  */
   for (procnum = 1; procnum < grafptr->procglbnbr; procnum ++)
     attrdsptab[procnum] = attrdsptab[procnum - 1] + sendcnttab[procnum - 1] * attrglbsiz;
 

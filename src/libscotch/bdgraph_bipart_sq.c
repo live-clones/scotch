@@ -273,7 +273,7 @@ fail:
       complocload1 += (-partval1) & veloval;      /* Superscalar update */
     }
     for (edgelocnum = dgrfptr->s.vertloctax[vertlocnum], commcut = 0;
-       	 edgelocnum < dgrfptr->s.vendloctax[vertlocnum]; edgelocnum ++) { /* Build local frontier */
+         edgelocnum < dgrfptr->s.vendloctax[vertlocnum]; edgelocnum ++) { /* Build local frontier */
       int                 partend;
       int                 partdlt;
 

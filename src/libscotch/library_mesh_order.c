@@ -103,7 +103,7 @@ SCOTCH_Num * const          treetab)              /*+ Separator tree array      
 #ifdef SCOTCH_DEBUG_LIBRARY1
   if (sizeof (SCOTCH_Ordering) < sizeof (LibOrder)) {
     errorPrint (STRINGIFY (SCOTCH_meshOrderInit) ": internal error");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_LIBRARY1 */
 
@@ -224,7 +224,7 @@ SCOTCH_Strat * const        stratptr)             /*+ Ordering strategy         
 
   if (CONTEXTINIT (libmeshptr)) {
     errorPrint (STRINGIFY (SCOTCH_meshOrderComputeList) ": cannot initialize context");
-    return     (1);
+    return (1);
   }
 
   const Mesh * const  srcmeshptr = (Mesh *) CONTEXTGETOBJECT (libmeshptr);
@@ -279,7 +279,7 @@ SCOTCH_Strat * const        stratptr)             /*+ Ordering strategy         
     goto fail;
 #endif /* SCOTCH_DEBUG_LIBRARY2 */
 
-  if (libordeptr->permtab != NULL)                 /* Build direct permutation if wanted */
+  if (libordeptr->permtab != NULL)                /* Build direct permutation if wanted */
     orderPeri (libordeptr->o.peritab, libordeptr->o.baseval, libordeptr->o.vnodnbr, libordeptr->permtab, libordeptr->o.baseval);
   if (libordeptr->rangtab != NULL)                /* Build range array if column block data wanted */
     orderRang (&libordeptr->o, libordeptr->rangtab);

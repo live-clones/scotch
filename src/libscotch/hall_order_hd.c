@@ -864,9 +864,9 @@ L240:
       pfree = p;
       mem   = mem - newmem + len[me];
     }
-  }                                             /* END WHILE (selecting pivots) */
+  }                                               /* END WHILE (selecting pivots) */
 
-  if (nel < norig) {                            /* Patch 12/12/98 <PA+FP> (old: nreal < n) */
+  if (nel < norig) {                              /* Patch 12/12/98 <PA+FP> (old: nreal < n) */
     for (deg = mindeg; deg <= norig; deg ++) {
       me = head[deg];
       if (me > 0)

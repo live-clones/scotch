@@ -281,10 +281,10 @@ Gnum * restrict                     flagval)
 static
 int
 kgraphMapFmCheck (
-KgraphMapFmTabl * restrict const            tablptr,        /*+ Gain table          +*/
+KgraphMapFmTabl * restrict const            tablptr, /*+ Gain table          +*/
 const Kgraph * restrict const               grafptr,
 const KgraphMapFmVertex * restrict const    vexxtab,
-const KgraphMapFmEdge * const               edxxtab,        /*+ Extended edge array +*/
+const KgraphMapFmEdge * const               edxxtab, /*+ Extended edge array +*/
 const Gnum                                  hashmsk,
 const Gnum                                  commload,
 Gnum * const                                chektab)
@@ -521,24 +521,24 @@ KgraphMapFmTabl * restrict const    tablptr)
   edxxtab = *edxxtabptr;
   edxxsiz = *edxxsizptr;
 
-  edxxsiz *= 2;                                 /* Compute new array size */
+  edxxsiz *= 2;                                   /* Compute new array size */
   if ((edxxtmp = memRealloc (edxxtab, edxxsiz * sizeof (KgraphMapFmEdge))) == NULL) {
     errorPrint ("kgraphMapFmEdgeResize: out of memory");
     return (1);
   }
-  *edxxsizptr = edxxsiz;                        /* Propagate back new size */
+  *edxxsizptr = edxxsiz;                          /* Propagate back new size */
 
-  if (edxxtmp != edxxtab) {                     /* If array has been reallocated, re-link all edges */
+  if (edxxtmp != edxxtab) {                       /* If array has been reallocated, re-link all edges */
     Gnum                edxxidx;
 
-    edxxtab = *edxxtabptr = edxxtmp;            /* Point to new array location */
+    edxxtab = *edxxtabptr = edxxtmp;              /* Point to new array location */
 
-    kgraphMapFmTablFree (tablptr);              /* Free all edges in gain structure */
+    kgraphMapFmTablFree (tablptr);                /* Free all edges in gain structure */
 
     for (edxxidx = 0; edxxidx < edxxnbr; edxxidx ++) {
       if ((vexxtab[edxxtab[edxxidx].vexxidx].lockptr == NULL) && /* Vertex is not locked         */
           (edxxtab[edxxidx].vexxidx != vexxidx) && /* Edge of current vertex will be added later */
-          (edxxtab[edxxidx].edxxidx != -2))     /* Skip deprecated extended edges                */
+          (edxxtab[edxxidx].edxxidx != -2))       /* Skip deprecated extended edges              */
         kgraphMapFmTablAdd (tablptr, &edxxtab[edxxidx]);
     }
   }
@@ -624,7 +624,7 @@ int
 kgraphMapFmPartAdd (
 const Kgraph * restrict const               grafptr,
 const Gnum                                  vertnum,
-const Gnum                                  vexxidx,  /* Hash value for insertion in vexxtab */
+const Gnum                                  vexxidx, /* Hash value for insertion in vexxtab */
 KgraphMapFmVertex * restrict const          vexxtab,
 KgraphMapFmEdge **                          edxxtabptr,
 Gnum * restrict const                       edxxsizptr,
@@ -716,7 +716,7 @@ KgraphMapFmTabl * restrict const            tablptr)
         if (kgraphMapFmEdgeResize (vexxtab, vexxidx, edxxtabptr, edxxsizptr, *edxxnbrptr, tablptr) != 0) {
           errorPrint ("kgraphMapFmPartAdd: cannot resize");
           return (1);
-	}
+        }
       }
 
       edxxidx = (*edxxnbrptr) ++;                 /* Allocate new slot */
@@ -1240,14 +1240,14 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
           break;
       }
     }
-    edcpflag = 0;                                /* Assume that extended edge array not need to be compacted   */
+    edcpflag = 0;                                 /* Assume that extended edge array not need to be compacted  */
     if (edxunbr > (edxxnbr / KGRAPHMAPFMEDXXCOMP)) { /* If more than 20% of edxxtab is unused, compact edxxtab */
       edcpflag = 1;
       for (vexxidx = 0; vexxidx <= hashmsk; vexxidx ++) /* Extended edge list must be recomputed */
         vexxtab[vexxidx].edxxidx = -1;
       edxxcdx = 0;
       edcunbr = 0;
-      kgraphMapFmTablFree (tablptr);              /* Free all edges in gain structure */
+      kgraphMapFmTablFree (tablptr);              /* Free all edges in gain structure      */
       for (edxxnum = 0; edxxnum < edxxnbr; edxxnum ++) { /* Remove unused slots of edxxtab */
         if (edxxtab[edxxnum].edxxidx == -2) {
           if (edcunbr > 0) {
@@ -1261,8 +1261,8 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
         else {
           vexxidx = edxxtab[edxxnum].vexxidx;
 
-          edxxtab[edxxnum].edxxidx  = vexxtab[vexxidx].edxxidx; /* Link edge to vertex  */
-          vexxtab[vexxidx].edxxidx  = edxxnum - edcunbr;        /* Set to new index     */
+          edxxtab[edxxnum].edxxidx  = vexxtab[vexxidx].edxxidx; /* Link edge to vertex */
+          vexxtab[vexxidx].edxxidx  = edxxnum - edcunbr; /* Set to new index           */
         }
       }
       if ((edcunbr > 0) && (edxxtab[edxxnbr - 1].edxxidx != -2))
@@ -1320,9 +1320,9 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
     }
 #endif /* SCOTCH_DEBUG_KGRAPH3 */
 
-    moveflag     = 0;                              /* No useful moves made              */
-    movenbr      = 0;                              /* No ineffective moves recorded yet */
-    savenbr      = 0;                              /* Back up to beginning of table     */
+    moveflag     = 0;                             /* No useful moves made              */
+    movenbr      = 0;                             /* No ineffective moves recorded yet */
+    savenbr      = 0;                             /* Back up to beginning of table     */
     comploaddiff = 0;
     flagval      = 0;
 
@@ -1663,9 +1663,9 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
 
         edloval *= grafptr->r.crloval;
         for (edxxend = edxfidx; edxxend != -1; edxxend = edxxtab[edxxend].edxxidx) /* Update vertex links */
-           edxxtab[edxxend].commgain -= edloval * (divnval - archDomDist (archptr, &domntab[edxxtab[edxxend].domnnum], &domntab[domnend])
-                                                 - divoval + archDomDist (archptr, &domntab[edxxtab[edxxend].domnnum], &domntab[domnnum]));
-        if (vexxtab[vexxend].lockptr == NULL) { /* If vertex is not locked */
+          edxxtab[edxxend].commgain -= edloval * (divnval - archDomDist (archptr, &domntab[edxxtab[edxxend].domnnum], &domntab[domnend])
+                                                - divoval + archDomDist (archptr, &domntab[edxxtab[edxxend].domnnum], &domntab[domnnum]));
+        if (vexxtab[vexxend].lockptr == NULL) {   /* If vertex is not locked */
           for (edxxend = edxfidx; edxxend != -1; edxxend = edxxtab[edxxend].edxxidx) { /* Relink its extended edges */
             kgraphMapFmTablDel (tablptr, &edxxtab[edxxend]); /* Remove it and re-link it                            */
             kgraphMapFmTablAdd (tablptr, &edxxtab[edxxend]);
@@ -1673,7 +1673,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
         }
       }
       if (flagval == 1) {                         /* If move improves balance and we do not respect it */
-        commloadbst  = commload;                  /* This move was effective */
+        commloadbst  = commload;                  /* This move was effective                           */
         cmigloadbst  = cmigload;
         moveflag     = 1;
         movenbr      =
@@ -1751,7 +1751,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
   }
 
   commload = 0;
-  for (vexxidx = fronnbr = 0;                     /* Build new frontier, compute commload, update parttax */
+  for (vexxidx = fronnbr = 0;                     /* Build new frontier, compute commload, update parttax   */
        vexxidx <= hashmsk; vexxidx ++) {          /* hashsiz no longer valid after resizing, so use hashmsk */
     Gnum                vertnum;
     Gnum                edgenum;
@@ -1764,7 +1764,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
     if (vertnum != ~0) {
       commcut = 0;
       domnnum = parttax[vertnum];
-      domnlst = -1;                              /* Invalid domnain to recompute distance */
+      domnlst = -1;                               /* Invalid domnain to recompute distance */
 #ifdef SCOTCH_DEBUG_KGRAPH2
       if (vexxtab[vexxidx].domnnum != parttax[vertnum]) {
         errorPrint ("kgraphMapFm: internal error (19)");

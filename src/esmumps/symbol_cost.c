@@ -98,7 +98,7 @@ double * const              opcptr)               /*+ Operation count, to be fil
 {
   if (typeval != SYMBOLCOSTLDLT) {
     errorPrint ("symbolCost: cost function not supported");
-    return     (1);
+    return (1);
   }
 
   *opcptr = 0.0L;

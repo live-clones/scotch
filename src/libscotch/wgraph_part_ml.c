@@ -96,7 +96,7 @@ wgraphPartMlCoarsen (
 const Wgraph * restrict const         finegrafptr, /*+ Finer graph                                  +*/
 Wgraph * restrict const               coargrafptr, /*+ Coarser graph to build                       +*/
 GraphCoarsenMulti * restrict * const  coarmultptr, /*+ Pointer to un-based multinode table to build +*/
-const WgraphPartMlParam * const       paraptr)     /*+ Method parameters                            +*/
+const WgraphPartMlParam * const       paraptr)    /*+ Method parameters                             +*/
 {
   *coarmultptr = NULL;                            /* Allocate coarmulttab along with coarse graph */
   if (graphCoarsen (&finegrafptr->s, &coargrafptr->s, NULL, coarmultptr,
@@ -281,7 +281,7 @@ const WgraphPartMlParam * const paraptr)
   if (wgraphPartMlCoarsen (grafptr, &coargrafdat, &coarmulttab, paraptr) == 0) {
     if (((o = wgraphPartMl2         (&coargrafdat, paraptr)) == 0)              &&
         ((o = wgraphPartMlUncoarsen (grafptr, &coargrafdat, coarmulttab)) == 0) &&
-	((o = wgraphPartSt          (grafptr, paraptr->stratasc)) != 0)) /* Apply ascending strategy */
+        ((o = wgraphPartSt          (grafptr, paraptr->stratasc)) != 0)) /* Apply ascending strategy */
       errorPrint ("wgraphPartMl2: cannot apply ascending strategy");
     wgraphExit (&coargrafdat);
   }

@@ -83,12 +83,12 @@
 
 int
 bdgraphGatherAll (
-const Bdgraph * restrict const dgrfptr,            /* Distributed graph */
-Bgraph * restrict              cgrfptr)            /* Centralized graph */
+const Bdgraph * restrict const dgrfptr,           /* Distributed graph */
+Bgraph * restrict              cgrfptr)           /* Centralized graph */
 {
-  int * restrict     froncnttab;                   /* Count array for gather operations        */
-  int * restrict     fronvrttab;                   /* Displacement array for gather operations */
-  int                fronlocnbr;                   /* Also int to enforce MPI standard         */
+  int * restrict     froncnttab;                  /* Count array for gather operations        */
+  int * restrict     fronvrttab;                  /* Displacement array for gather operations */
+  int                fronlocnbr;                  /* Also int to enforce MPI standard         */
 #ifdef SCOTCH_DEBUG_BDGRAPH1
   int                cheklocval;
   int                chekglbval;
@@ -101,17 +101,17 @@ Bgraph * restrict              cgrfptr)            /* Centralized graph */
     cheklocval = 1;
   if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphGatherAll: communication error (1)");
-    return     (1);
+    return (1);
   }
   if (chekglbval != 0) {
     errorPrint ("bdgraphGatherAll: centralized graphs should be provided on every process");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BDGRAPH1 */
 
   if (dgraphGatherAll (&dgrfptr->s, &cgrfptr->s) != 0) {
     errorPrint ("bdgraphGatherAll: cannot build centralized graph");
-    return     (1);
+    return (1);
   }
 
   cgrfptr->s.flagval |= BGRAPHFREEFRON | BGRAPHFREEPART | BGRAPHFREEVEEX;
@@ -122,7 +122,7 @@ Bgraph * restrict              cgrfptr)            /* Centralized graph */
     errorPrint ("bdgraphGatherAll: out of memory (1)");
 #ifndef SCOTCH_DEBUG_BDGRAPH1
     bgraphExit (cgrfptr);
-    return     (1);
+    return (1);
 #else /* SCOTCH_DEBUG_BDGRAPH1 */
     cheklocval = 1;
 #endif /* SCOTCH_DEBUG_BDGRAPH1 */
@@ -131,7 +131,7 @@ Bgraph * restrict              cgrfptr)            /* Centralized graph */
     errorPrint ("bdgraphGatherAll: out of memory (2)");
 #ifndef SCOTCH_DEBUG_BDGRAPH1
     bgraphExit (cgrfptr);
-    return     (1);
+    return (1);
 #else /* SCOTCH_DEBUG_BDGRAPH1 */
     cheklocval = 1;
 #endif /* SCOTCH_DEBUG_BDGRAPH1 */
@@ -144,7 +144,7 @@ Bgraph * restrict              cgrfptr)            /* Centralized graph */
         errorPrint ("bdgraphGatherAll: out of memory (3)");
 #ifndef SCOTCH_DEBUG_BDGRAPH1
         bgraphExit (cgrfptr);
-        return     (1);
+        return (1);
 #else /* SCOTCH_DEBUG_BDGRAPH1 */
         cheklocval = 1;
 #endif /* SCOTCH_DEBUG_BDGRAPH1 */
@@ -157,13 +157,13 @@ Bgraph * restrict              cgrfptr)            /* Centralized graph */
 #ifdef SCOTCH_DEBUG_BDGRAPH1
   if (cheklocval == 0) {
 #endif /* SCOTCH_DEBUG_BDGRAPH1 */
-    if (memAllocGroup ((void **) (void *)           /* Allocate tempory arrays to gather frontiers */
+    if (memAllocGroup ((void **) (void *)         /* Allocate tempory arrays to gather frontiers */
                        &froncnttab, (size_t) (dgrfptr->s.procglbnbr * sizeof (int)),
                        &fronvrttab, (size_t) (dgrfptr->s.procglbnbr * sizeof (int)), NULL) == NULL) {
       errorPrint ("bdgraphGatherAll: out of memory (4)");
 #ifndef SCOTCH_DEBUG_BDGRAPH1
       bgraphExit (cgrfptr);
-      return     (1);
+      return (1);
     }
 #else /* SCOTCH_DEBUG_BDGRAPH1 */
       cheklocval = 1;
@@ -171,13 +171,13 @@ Bgraph * restrict              cgrfptr)            /* Centralized graph */
   }
   if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphGatherAll: communication error (2)");
-    return     (1);
+    return (1);
   }
   if (chekglbval != 0) {
     if (froncnttab != NULL)
       memFree (froncnttab);                       /* Free group leader */
     bgraphExit (cgrfptr);
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BDGRAPH1 */
 
@@ -197,20 +197,20 @@ Bgraph * restrict              cgrfptr)            /* Centralized graph */
   if (dgrfptr->partgsttax == NULL) {              /* If distributed graph does not have a part array yet */
     bgraphZero (cgrfptr);
     memFree    (froncnttab);                      /* Free group leader */
-    return     (0);
+    return (0);
   }
 
   if (commAllgatherv (dgrfptr->partgsttax + dgrfptr->s.baseval, dgrfptr->s.vertlocnbr, GRAPHPART_MPI, /* Get parttax of distributed graph */
                       cgrfptr->parttax, dgrfptr->s.proccnttab, dgrfptr->s.procdsptab, GRAPHPART_MPI, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphGatherAll: communication error (4)");
-    return     (1);
+    return (1);
   }
 
   if (dgrfptr->veexloctax != NULL) {
     if (commAllgatherv (dgrfptr->veexloctax + dgrfptr->s.baseval, dgrfptr->s.vertlocnbr, GNUM_MPI, /* Get veextax of distributed graph */
                         cgrfptr->veextax, dgrfptr->s.proccnttab, dgrfptr->s.procdsptab, GNUM_MPI, dgrfptr->s.proccomm) != MPI_SUCCESS) {
       errorPrint ("bdgraphGatherAll: communication error (5)");
-      return     (1);
+      return (1);
     }
   }
 
@@ -218,7 +218,7 @@ Bgraph * restrict              cgrfptr)            /* Centralized graph */
   if (MPI_Allgather (&fronlocnbr, 1, MPI_INT,     /* Compute how frontiers are distributed */
                      froncnttab, 1, MPI_INT, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphGatherAll: communication error (6)");
-    return     (1);
+    return (1);
   }
   fronvrttab[0] = 0;                              /* Offset 0 for first process                                                     */
   for (procnum = 1; procnum < dgrfptr->s.procglbnbr; procnum ++) /* Adjust index sub-arrays for all processors except the first one */
@@ -227,7 +227,7 @@ Bgraph * restrict              cgrfptr)            /* Centralized graph */
   if (MPI_Allgatherv (dgrfptr->fronloctab, (int) dgrfptr->fronlocnbr, GNUM_MPI, /* Gather frontiers */
                       cgrfptr->frontab, froncnttab, fronvrttab, GNUM_MPI, dgrfptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphGatherAll: communication error (7)");
-    return     (1);
+    return (1);
   }
 
   for (procnum = 1; procnum < dgrfptr->s.procglbnbr; procnum ++) { /* Adjust index sub-arrays for all processors except the first one */
@@ -258,7 +258,7 @@ Bgraph * restrict              cgrfptr)            /* Centralized graph */
   if (bgraphCheck (cgrfptr) != 0) {
     errorPrint ("bdgraphGatherAll: internal error");
     bgraphExit (cgrfptr);
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BDGRAPH2 */
 

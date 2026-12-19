@@ -285,7 +285,7 @@ fail1:
   if (chekglbval != 0) {
     if ((fldcommtypval & DGRAPHFOLDCOMMRECV) != 0) {
       if (fldvhalloctax != NULL)
-	memFree (fldvhalloctax + orggrafptr->s.baseval);
+        memFree (fldvhalloctax + orggrafptr->s.baseval);
       if (fldvertidxtab != NULL)
         memFree (fldvertidxtab);                  /* Free group leader */
       if (fldcommdattab != NULL)
@@ -784,7 +784,7 @@ fail2:                                            /* Receivers must fail collect
       orgvertlocmin = fldvertadjtab[procngbmin];
       orgvertlocmax = fldvertadjtab[procngbmax];
       fldvertlocadj = fldvertdlttab[procngbmin];
-      fldvhallocmax = orggrafptr->s.baseval - 1;  /* Reset halo vertex array for each remote part                     */
+      fldvhallocmax = orggrafptr->s.baseval - 1;  /* Reset halo vertex array for each remote part                                */
       for (fldvertlocnum = fldvertidxtab[commidx], fldedgelocnum = fldedgeidxtab[commidx], /* Update received part of edge array */
            fldvertlocnnd = fldvertlocnum + fldcommdattab[commidx].vertnbr;
            fldvertlocnum < fldvertlocnnd; ) {

@@ -87,7 +87,7 @@ INT * restrict              edgetab)              /*+ Edge array                
 {
   if (sizeof (INT) != sizeof (SCOTCH_Num)) {      /* Check integer consistency */
     errorPrint ("graphBuildGraph: inconsistent integer types");
-    return     (1);
+    return (1);
   }
 
   SCOTCH_graphBuild (grafptr, baseval, vertnbr, verttab, NULL, velotab,
@@ -96,7 +96,7 @@ INT * restrict              edgetab)              /*+ Edge array                
 #ifdef GRAPH_DEBUG
   if (graphCheck (grafptr) != 0) {                /* Check graph consistency */
     errorPrint ("graphBuildGraph: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* GRAPH_DEBUG */
 
@@ -127,7 +127,7 @@ INT * restrict              edlotab)              /*+ Edge load array           
 {
   if (sizeof (INT) != sizeof (SCOTCH_Num)) {      /* Check integer consistency */
     errorPrint ("graphBuildGraph2: inconsistent integer types");
-    return     (1);
+    return (1);
   }
 
   SCOTCH_graphBuild (grafptr, baseval, vertnbr, verttab, vendtab, velotab,
@@ -136,7 +136,7 @@ INT * restrict              edlotab)              /*+ Edge load array           
 #ifdef GRAPH_DEBUG
   if (graphCheck (grafptr) != 0) {                /* Check graph consistency */
     errorPrint ("graphBuildGraph2: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* GRAPH_DEBUG */
 

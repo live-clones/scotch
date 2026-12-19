@@ -107,7 +107,7 @@ Dmesh * restrict const      meshptr)
     if (meshptr->prelvrttab != NULL)
       memFree (meshptr->prelvrttab);
   }
-  if ((meshptr->flagval & DMESHFREETABS) != 0) { /* If local arrays must be freed */
+  if ((meshptr->flagval & DMESHFREETABS) != 0) {  /* If local arrays must be freed */
     if (meshptr->velmloctab != NULL)
       memFree (meshptr->velmloctab);
     if (meshptr->eelmloctab != NULL)
@@ -131,7 +131,7 @@ Dmesh * restrict const      meshptr)
   procglbnbr = meshptr->procglbnbr;
   proclocnum = meshptr->proclocnum;
 
-  memSet (meshptr, 0, sizeof (Dmesh));           /* Reset mesh structure */
+  memSet (meshptr, 0, sizeof (Dmesh));            /* Reset mesh structure */
 
   meshptr->flagval    = flagval;                  /* Restore private fields */
   meshptr->proccomm   = proccomm;
@@ -157,7 +157,7 @@ Dmesh * restrict const     meshptr)
   DmeshFlag          flagval;
 
   flagval = meshptr->flagval;
-  if ((flagval & DMESHFREECOMM) != 0)            /* If communicator has to be freed */
+  if ((flagval & DMESHFREECOMM) != 0)             /* If communicator has to be freed */
     MPI_Comm_free (&meshptr->proccomm);           /* Free it                         */
 
   dmeshFree2 (meshptr);
@@ -165,5 +165,5 @@ Dmesh * restrict const     meshptr)
 #ifdef SCOTCH_DEBUG_DMESH1
   memSet (meshptr, ~0, sizeof (Dmesh));
 #endif /* SCOTCH_DEBUG_DMESH1 */
-  meshptr->flagval = flagval & ~DMESHBITSUSED;   /* A subsequent dmeshExit() will have no effect */
+  meshptr->flagval = flagval & ~DMESHBITSUSED;    /* A subsequent dmeshExit() will have no effect */
 }

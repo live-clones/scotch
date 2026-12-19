@@ -40,7 +40,7 @@
 /**                mapper.                                 **/
 /**                This module handles the k-way active    **/
 /**                distributed graph and save data struct- **/
-/**		   ure handling routines.                  **/
+/**                ure handling routines.                  **/
 /**                                                        **/
 /**   DATES      : # Version 5.1  : from : 31 mar 2008     **/
 /**                                 to   : 01 jul 2008     **/

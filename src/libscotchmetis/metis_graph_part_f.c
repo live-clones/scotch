@@ -227,7 +227,7 @@ SCOTCH_Num * const          part),         \
 
 FORTRAN (                                       \
 SCOTCHMETISNAMEFU (METIS_PARTGRAPHRECURSIVE),   \
-SCOTCHMETISNAMEFL (metis_partgraphrecursive), (	\
+SCOTCHMETISNAMEFL (metis_partgraphrecursive), ( \
 const SCOTCH_Num * const    n,                  \
 const SCOTCH_Num * const    xadj,               \
 const SCOTCH_Num * const    adjncy,             \

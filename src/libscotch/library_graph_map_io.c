@@ -99,7 +99,7 @@ FILE * const                  stream)             /*+ Input stream  +*/
   if ((fscanf (stream, GNUMSTRING, &mappfileval) != 1) || /* Read number of mapping pairs */
       (mappfileval < 1)) {
     errorPrint (STRINGIFY (SCOTCH_graphTabLoad) ": bad input (1)");
-    return     (1);
+    return (1);
   }
   mappfilenbr = (Gnum) mappfileval;
 
@@ -111,7 +111,7 @@ FILE * const                  stream)             /*+ Input stream  +*/
                      &mappsorttab, (size_t) (mappfilenbr * sizeof (VertSort)),
                      &vertsorttab, (size_t) (vertsortnbr * sizeof (VertSort)), NULL) == NULL) {
     errorPrint (STRINGIFY (SCOTCH_graphTabLoad) ": out of memory (1)");
-    return     (1);
+    return (1);
   }
 
   mappsortflag = 1;                               /* Assume mapping data sorted */
@@ -122,7 +122,7 @@ FILE * const                  stream)             /*+ Input stream  +*/
                 &mappfileval) != 2) {
       errorPrint (STRINGIFY (SCOTCH_graphTabLoad) ": bad input (2)");
       memFree    (mappsorttab);                   /* Free group leader */
-      return     (1);
+      return (1);
     }
     mappsorttab[mappfilenum].labl = mappsortval;
     mappsorttab[mappfilenum].num  = mappfileval;
@@ -138,7 +138,7 @@ FILE * const                  stream)             /*+ Input stream  +*/
     if (mappsorttab[mappfilenum].labl == mappsorttab[mappfilenum - 1].labl) {
       errorPrint (STRINGIFY (SCOTCH_graphTabLoad) ": duplicate vertex label");
       memFree    (mappsorttab);                   /* Free group leader */
-      return     (1);
+      return (1);
     }
   }
 
@@ -248,14 +248,14 @@ FILE * const                stream)               /*+ Output stream   +*/
 #ifdef SCOTCH_DEBUG_GRAPH2
   if (grafptr != lmapptr->grafptr) {
     errorPrint (STRINGIFY (SCOTCH_graphMapLoad) ": mapping structure must derive from graph");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
   if (lmapptr->parttab == NULL) {                 /* Allocate array if necessary */
     if ((lmapptr->parttab = (Gnum *) memAlloc (grafptr->vertnbr * sizeof (Gnum))) == NULL) {
       errorPrint (STRINGIFY (SCOTCH_graphMapLoad) ": out of memory");
-      return     (1);
+      return (1);
     }
     lmapptr->flagval |= LIBMAPPINGFREEPART;       /* As the array was not allocated by the user, it will be freed */
   }
@@ -281,7 +281,7 @@ FILE * const                  stream)             /*+ Output stream   +*/
   const Graph * restrict const  grafptr = (Graph *) CONTEXTOBJECT (actgrafptr);
   if (grafptr != (((LibMapping *) mappptr)->grafptr)) {
     errorPrint (STRINGIFY (SCOTCH_graphMapSave) ": mapping structure must derive from graph");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 

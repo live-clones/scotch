@@ -115,7 +115,7 @@ Gnum * restrict const         pfreptr)
 
   if ((hashtab = memAlloc (hashsiz * sizeof (HmeshOrderHxHash))) == NULL) {
     errorPrint  ("hmeshOrderHxFill: out of memory");
-    return      (1);
+    return (1);
   }
   memSet (hashtab, ~0, hashsiz * sizeof (HmeshOrderHxHash));
 

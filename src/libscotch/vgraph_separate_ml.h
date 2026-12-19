@@ -59,11 +59,11 @@
 /*+ This structure holds the method parameters. +*/
 
 typedef struct VgraphSeparateMlParam_ {
-  INT                       coarnbr;             /*+ Minimum number of vertices   +*/
-  double                    coarval;             /*+ Coarsening ratio             +*/
-  GraphCoarsenType          coartype;            /*+ Edge matching function type  +*/
-  Strat *                   stratlow;            /*+ Strategy at lowest level     +*/
-  Strat *                   stratasc;            /*+ Strategy at ascending levels +*/
+  INT                       coarnbr;              /*+ Minimum number of vertices   +*/
+  double                    coarval;              /*+ Coarsening ratio             +*/
+  GraphCoarsenType          coartype;             /*+ Edge matching function type  +*/
+  Strat *                   stratlow;             /*+ Strategy at lowest level     +*/
+  Strat *                   stratasc;             /*+ Strategy at ascending levels +*/
 } VgraphSeparateMlParam;
 
 /*

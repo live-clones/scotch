@@ -141,7 +141,7 @@ const BdgraphBipartMlParam * const    paraptr)    /*+ Method parameters         
     coarmulttax = *coarmultptr;
 
     for (coarvertlocnum = coargrafptr->s.baseval; coarvertlocnum < coargrafptr->s.vertlocnnd; coarvertlocnum++) {
-      Gnum		finevertnum0;             /* First multinode vertex  */
+      Gnum              finevertnum0;             /* First multinode vertex  */
       Gnum              finevertnum1;             /* Second multinode vertex */
 
       finevertnum0 = coarmulttax[coarvertlocnum].vertglbnum[0];
@@ -498,7 +498,7 @@ const DgraphCoarsenMulti * restrict const coarmulttax) /*+ Multinode array +*/
     return (1);
   }
 
-  for (procnum = 0, vrcvdspnbr = vsnddspnbr = 0; /* Build communication index arrays */
+  for (procnum = 0, vrcvdspnbr = vsnddspnbr = 0;  /* Build communication index arrays */
        procnum < fineprocglbnbr; procnum ++) {
     vrcvdsptab[procnum] = vrcvdspnbr;
     vsnddsptab[procnum] = vsnddspnbr;
@@ -726,7 +726,7 @@ const DgraphCoarsenMulti * restrict const coarmulttax) /*+ Multinode array +*/
       finefronloctab[finefronlocnum --] = finefronloctab[-- finefronlocnbr]; /* Replace vertex and redo */
   }
 
-  memFree (vrcvdattab);                         /* Free group leaders */
+  memFree (vrcvdattab);                           /* Free group leaders */
   memFree (vrcvcnttab);
 
   finegrafptr->fronlocnbr   = finefronlocnbr;

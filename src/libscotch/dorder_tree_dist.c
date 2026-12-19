@@ -150,7 +150,7 @@ Gnum * restrict const         sizeglbtab)
   Gnum                        dbl1glbnum;
   Gnum                        dbl2glbnum;
   int * restrict              dblkcnttab;
-  int *                       dblkdsptab;        /* TRICK: continues dblkcnttab [norestrict]   */
+  int *                       dblkdsptab;         /* TRICK: continues dblkcnttab [norestrict]   */
   int                         dblkdspidx;
   int * restrict              cblkdsptab;
   Gnum                        cblkglbtmp;

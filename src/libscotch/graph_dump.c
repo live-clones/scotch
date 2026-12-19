@@ -162,12 +162,12 @@ FILE * const                fileptr)
     return (1);
   for (datanum = 0; datanum < (datanbr - 1); datanum ++) {
     if (fprintf (fileptr, "%s" GNUMSTRING ",",
-	         (((datanum % 16) == 0) ? "\n  " : " "), datatab[datanum]) < 0)
+                 (((datanum % 16) == 0) ? "\n  " : " "), datatab[datanum]) < 0)
       return (1);
   }
   if (datanbr > 0) {
     if (fprintf (fileptr, "%s" GNUMSTRING,
-	         (((datanum % 16) == 0) ? "\n  " : " "), datatab[datanum]) < 0)
+                 (((datanum % 16) == 0) ? "\n  " : " "), datatab[datanum]) < 0)
       return (1);
   }
   if (fprintf (fileptr, "\n};\n\n") < 0)

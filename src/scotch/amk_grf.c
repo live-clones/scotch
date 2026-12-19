@@ -208,7 +208,7 @@ char *                      argv[])
       }
       intSort2asc1 (sorttab, vertnbr);            /* Sort by ascending labels */
 
-      for (listnum = 0, vertnum = 0; listnum < listnbr; listnum ++) {  /* For all labels in list */
+      for (listnum = 0, vertnum = 0; listnum < listnbr; listnum ++) { /* For all labels in list */
         while ((vertnum < vertnbr) && (sorttab[vertnum].vlblnum < listtab[listnum]))
           vertnum ++;                             /* Search vertex graph with corresponding label */
         if ((vertnum >= vertnbr) ||               /* If label not found                           */

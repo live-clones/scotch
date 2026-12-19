@@ -254,10 +254,10 @@ fail2:
       }
 #endif /* SCOTCH_DEBUG_HDGRAPH2 */
       indvertgstend = orgindxgsttax[orgvertlocend];
-      if (indvertgstend >= 0)                    /* If edge is local or halo                           */
+      if (indvertgstend >= 0)                     /* If edge is local or halo                          */
         indedgeloctax[indedgelocnum ++] = indvertgstend; /* Keep it as regular edge                    */
-      else {                                     /* If edge is halo edge                               */
-        if (indvertgstend == ~0)                 /* If halo vertex not assigned yet                    */
+      else {                                      /* If edge is halo edge                              */
+        if (indvertgstend == ~0)                  /* If halo vertex not assigned yet                   */
           orgindxgsttax[orgvertlocend] = indvertgstend = -2 - indvhallocnum ++; /* Set new halo number */
         indedgeloctax[-- indedgelocnnd] = -2 - indvertgstend;
       }

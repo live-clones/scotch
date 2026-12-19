@@ -352,9 +352,9 @@ Gnum * restrict * restrict const                vertdlttabptr) /* Pointer to glo
         }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
-        procrcvnum = (int) procsrttab[sortrcvnum].procnum; /* Get receiver index                                    */
-        slotrcvnum = procrcvnum * commsiz + 1;        /* Start slot of receiver is after local slot (even if empty) */
-        vertrcvnbr = vertglbdlt - procsrttab[sortrcvnum].vertnbr; /* Compute capacity of receiver process           */
+        procrcvnum = (int) procsrttab[sortrcvnum].procnum; /* Get receiver index                                */
+        slotrcvnum = procrcvnum * commsiz + 1;    /* Start slot of receiver is after local slot (even if empty) */
+        vertrcvnbr = vertglbdlt - procsrttab[sortrcvnum].vertnbr; /* Compute capacity of receiver process       */
 
         if ((vertrcvdlt >  0) &&                  /* If there is a possibility to interleave a pure sender */
             (commrcvnum == 0) &&                  /* And we are considering a new receiver process         */
@@ -386,7 +386,7 @@ Gnum * restrict * restrict const                vertdlttabptr) /* Pointer to glo
           }
           else {                                  /* We are a sender process      */
             if (procsndtmp == orgproclocnum) {    /* If we are the sender process */
-              commdattab[0].vertnbr = vertrcvtmp;   /* Record communication         */
+              commdattab[0].vertnbr = vertrcvtmp; /* Record communication         */
               commdattab[0].procnum = (Gnum) procrcvnum;
               commvrttab[0] = vertadjtmp;
             }
@@ -398,9 +398,9 @@ Gnum * restrict * restrict const                vertdlttabptr) /* Pointer to glo
             sortrcvnum ++;                        /* Switch to next receiver                                 */
             commrcvnum = 0;
 
-            procrcvnum = (int) procsrttab[sortrcvnum].procnum; /* Get receiver index                                    */
-            slotrcvnum = procrcvnum * commsiz + 1;        /* Start slot of receiver is after local slot (even if empty) */
-            vertrcvnbr = vertglbdlt - procsrttab[sortrcvnum].vertnbr; /* Compute capacity of receiver process           */
+            procrcvnum = (int) procsrttab[sortrcvnum].procnum; /* Get receiver index                             */
+            slotrcvnum = procrcvnum * commsiz + 1; /* Start slot of receiver is after local slot (even if empty) */
+            vertrcvnbr = vertglbdlt - procsrttab[sortrcvnum].vertnbr; /* Compute capacity of receiver process    */
           }
         }
 

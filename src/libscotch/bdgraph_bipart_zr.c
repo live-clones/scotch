@@ -80,7 +80,7 @@ Bdgraph * const             grafptr)              /*+ Active graph +*/
 #ifdef SCOTCH_DEBUG_BDGRAPH2
   if (bdgraphCheck (grafptr) != 0) {
     errorPrint ("bdgraphBipartZr: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BDGRAPH2 */
 

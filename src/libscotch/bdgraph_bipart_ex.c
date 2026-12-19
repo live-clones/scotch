@@ -133,7 +133,7 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
 
   if (dgraphGhst (&grafptr->s) != 0) {            /* Compute ghost edge array if not already present */
     errorPrint ("bdgraphBipartEx: cannot compute ghost edge array");
-    return     (1);
+    return (1);
   }
 
   sbbtnbr = (int) paraptr->sbbtnbr;
@@ -166,7 +166,7 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BDGRAPH1
   if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, grafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphBipartEx: communication error (1)");
-    return     (1);
+    return (1);
   }
 #else /* SCOTCH_DEBUG_BDGRAPH1 */
   chekglbval = cheklocval;
@@ -228,7 +228,7 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BDGRAPH2
     if ((gainidx < 0) || (gainidx >= gainsiz)) {
       errorPrint ("bdgraphBipartEx: internal error");
-      return     (1);
+      return (1);
     }
 #endif /* SCOTCH_DEBUG_BDGRAPH2 */
     gainloctab[gainidx]   += velolocval;          /* Accumulate gain in proper cell     */
@@ -238,7 +238,7 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
 
   if (MPI_Allreduce (gainloctab, gainglbtab, gainsiz, GNUM_MPI, MPI_SUM, grafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphBipartEx: communication error (2)");
-    return     (1);
+    return (1);
   }
 
   complocloaddlt = 0;                             /* No moved vertices yet                              */
@@ -277,10 +277,10 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
     if (MPI_Allgather (gainloctab + gainidx, 1, GNUM_MPI,
                        loadglbtab, 1, GNUM_MPI, grafptr->s.proccomm) != MPI_SUCCESS) {
       errorPrint ("bdgraphBipartEx: communication error (3)");
-      return     (1);
+      return (1);
     }
 
-    for (procnum = procmax = sortnbr = 0, loadglbmax = 0;   /* For all potential contributions */
+    for (procnum = procmax = sortnbr = 0, loadglbmax = 0; /* For all potential contributions */
          procnum < grafptr->s.procglbnbr; procnum ++) {
       if (loadglbtab[procnum] > 0) {
         if (loadglbtab[procnum] > loadglbmax) {   /* Find maximum contribution index as starting point */
@@ -330,7 +330,7 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
           Gnum                compglbloadtmp;
 
           compglbloadtmp = compglbloaddlt - movetab[movenum].veloval;
-          if (compglbloadtmp >= compglbloaddltmax) { /* If move reduces imbalance                                */
+          if (compglbloadtmp >= compglbloaddltmax) { /* If move reduces imbalance                                 */
             partgsttax[movetab[movenum].vertnum] = (GraphPart) (partval | 2); /* Swap vertex part and flag vertex */
             compglbloaddlt  = compglbloadtmp;
             complocloaddlt += movetab[movenum].veloval; /* We moved that much load locally */
@@ -361,7 +361,7 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
 
   if (dgraphHaloSync (&grafptr->s, partgsttax + grafptr->s.baseval, GRAPHPART_MPI) != 0) {
     errorPrint ("bdgraphBipartEx: communication error (4)");
-    return     (1);
+    return (1);
   }
 
   for (vertgstnum = grafptr->s.vertlocnnd;        /* For all received ghosts */
@@ -482,7 +482,7 @@ loop_exit : ;
   reduloctab[4] = commlocgainextn * 2;            /* Send external gain */
   if (MPI_Allreduce (reduloctab, reduglbtab, 5, GNUM_MPI, MPI_SUM, grafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphBipartEx: communication error (5)");
-    return     (1);
+    return (1);
   }
   grafptr->fronglbnbr       = reduglbtab[0];
   grafptr->compglbload0     = reduglbtab[1];
@@ -495,7 +495,7 @@ loop_exit : ;
 #ifdef SCOTCH_DEBUG_BDGRAPH2
   if (bdgraphCheck (grafptr) != 0) {
     errorPrint ("bdgraphBipartEx: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BDGRAPH2 */
 

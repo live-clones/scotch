@@ -62,16 +62,16 @@ typedef struct BdgraphBipartExParam_ {
    element used for intSort2asc1.           */
 
 typedef struct BdgraphBipartExSort_ {
-  Gnum             veloval;                      /* Load per process; TRICK: FIRST              */
-  Gnum             prioval;                      /* Priority value, not to sort by process rank */
-  Gnum             procnum;                      /* Process number; TRICK: (Gnum) for sorting   */
+  Gnum             veloval;                       /* Load per process; TRICK: FIRST              */
+  Gnum             prioval;                       /* Priority value, not to sort by process rank */
+  Gnum             procnum;                       /* Process number; TRICK: (Gnum) for sorting   */
 } BdgraphBipartExSort;
 
 /* Sort structure for individual moves. */
 
 typedef struct BdgraphBipartExMove_ {
-  Gnum             veloval;                      /* Load per process; TRICK: FIRST */
-  Gnum             vertnum;                      /* Vertex number                  */
+  Gnum             veloval;                       /* Load per process; TRICK: FIRST */
+  Gnum             vertnum;                       /* Vertex number                  */
 } BdgraphBipartExMove;
 
 /*

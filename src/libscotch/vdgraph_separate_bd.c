@@ -112,7 +112,7 @@ const VdgraphSeparateBdParam * const  paraptr)    /*+ Method parameters +*/
                   NULL, &bandvertlocnbr1, &bandvertlocancadj, grafptr->contptr) != 0) {
     grafptr->s.edloloctax = edloloctax;
     errorPrint ("vdgraphSeparateBd: cannot create band graph");
-    return     (1);
+    return (1);
   }
   grafptr->s.edloloctax = edloloctax;             /* Restore edge loads, if any */
 
@@ -125,7 +125,7 @@ const VdgraphSeparateBdParam * const  paraptr)    /*+ Method parameters +*/
   reduloctab[2] = bandvertlocancadj;              /* Sum increases in size and load */
   if (MPI_Allreduce (&reduloctab[0], &reduglbtab[0], 3, GNUM_MPI, MPI_SUM, grafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("vdgraphSeparateBd: communication error (1)");
-    return     (1);
+    return (1);
   }
   bandvertglbancadj = reduglbtab[2];
   bandgrafdat.compglbload[0] = grafptr->compglbload[0] + bandvertglbancadj; /* All loads are kept in band graph */
@@ -145,14 +145,14 @@ const VdgraphSeparateBdParam * const  paraptr)    /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_VDGRAPH2
   if (vdgraphCheck (&bandgrafdat) != 0) {
     errorPrint ("vdgraphSeparateBd: internal error (1)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_VDGRAPH2 */
 
   if (vdgraphSeparateSt (&bandgrafdat, paraptr->strat) != 0) { /* Separate distributed band graph */
     errorPrint  ("vdgraphSeparateBd: cannot separate band graph");
     vdgraphExit (&bandgrafdat);
-    return      (1);
+    return (1);
   }
 
   bandvertancnnd = bandgrafdat.s.vertlocnnd - 2;
@@ -162,11 +162,11 @@ const VdgraphSeparateBdParam * const  paraptr)    /*+ Method parameters +*/
   reduloctab[2] = bandgrafdat.complocsize[1] + complocsizeadj1;
   if (MPI_Allreduce (&reduloctab[0], &reduglbtab[0], 3, GNUM_MPI, MPI_SUM, grafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("vdgraphSeparateBd: communication error (2)");
-    return     (1);
+    return (1);
   }
   if (reduglbtab[0] != 0) {                       /* If at least one anchor changed of part */
     vdgraphExit (&bandgrafdat);                   /* Then keep original partition           */
-    return      (0);
+    return (0);
   }
 
   grafptr->compglbload[0] = bandgrafdat.compglbload[0] - bandvertglbancadj;
@@ -190,7 +190,7 @@ const VdgraphSeparateBdParam * const  paraptr)    /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_VDGRAPH2
   if (vdgraphCheck (grafptr) != 0) {
     errorPrint ("vdgraphSeparateBd: internal error (2)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_VDGRAPH2 */
 

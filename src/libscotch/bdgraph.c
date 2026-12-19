@@ -107,7 +107,7 @@ const ArchDom                   domnsubtab[])     /* Subdomains                 
 #ifdef SCOTCH_DEBUG_BDGRAPH2
   if (bdgraphCheck (actgrafptr) != 0) {
     errorPrint ("bdgraphInit: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BDGRAPH2 */
 

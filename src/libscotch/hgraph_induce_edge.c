@@ -163,7 +163,7 @@ Hgraph * restrict const       indgrafptr)         /* Pointer to induced halo gra
                &indedgetab, (size_t) (indedgenbs * sizeof (Gnum)),
                &indedlotax, (size_t) (indedgenbs * sizeof (Gnum)), NULL);
     memMov (indedlotax, indedlotab, (indedgenum - indgrafptr->s.baseval) * sizeof (Gnum)); /* Move already existing edge load array */
-    indgrafptr->s.edlotax =                       /* Record new position of edge load array */
+    indgrafptr->s.edlotax =                       /* Record new position of edge load array                                         */
     indedlotax           -= indgrafptr->s.baseval;
   }
 #endif /* HGRAPHINDUCE2L */
@@ -202,7 +202,7 @@ Hgraph * restrict const       indgrafptr)         /* Pointer to induced halo gra
     return;
   }
 #endif /* SCOTCH_DEBUG_HGRAPH2 */
-  indverttax[indvertnnd] = indedgenum; /* Set end of compact vertex array */
+  indverttax[indvertnnd] = indedgenum;            /* Set end of compact vertex array */
 
   indgrafptr->s.vertnbr = indvertnnd - indgrafptr->s.baseval;
   indgrafptr->s.vertnnd = indvertnnd;

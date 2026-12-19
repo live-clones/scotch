@@ -56,7 +56,7 @@
 static
 void
 GRAPHCOARSENEDGENAME (
-const GraphCoarsenData * restrict const coarptr, /* The coarptr structure is constant during all of this process */
+const GraphCoarsenData * restrict const coarptr,  /* The coarptr structure is constant during all of this process */
 GraphCoarsenThread * restrict const     thrdptr)
 {
   Gnum                coarvertnum;

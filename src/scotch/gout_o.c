@@ -1170,7 +1170,7 @@ FILE * const                fileptr)              /* Output stream              
            pathnbr,
            indxnbr);
   for (indxnum = 0; indxnum < indxnbr; ) {
-    SCOTCH_Num          pontnbr;                  /* Number of points in current segment */    
+    SCOTCH_Num          pontnbr;                  /* Number of points in current segment */
     SCOTCH_Num          indxtmp;
 
     pontnbr = indxtab[indxnum];

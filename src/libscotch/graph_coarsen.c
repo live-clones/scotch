@@ -421,7 +421,7 @@ GraphCoarsenData * restrict const coarptr)
       return;
     }
     if (((coarptr->flagval & GRAPHCOARSENNOCOMPACT) != 0) &&
-	(thrdnum == (thrdnbr - 1)) &&
+        (thrdnum == (thrdnbr - 1)) &&
         (thrdptr->scantab[0] != finegrafptr->edgenbr)) {
       errorPrint ("graphCoarsen3: internal error (4)");
       return;
@@ -513,7 +513,7 @@ GraphCoarsenData * restrict const     coarptr)
   if (coarptr->finematetax == NULL) {             /* If no user-provided mating array */
     if ((finematetab = (Gnum *) memAlloc (finevertnbr * sizeof (Gnum))) == NULL) {
       errorPrint ("graphCoarsen2: out of memory (1)"); /* Allocate coarse graph mating and indexing array */
-      return     (2);
+      return (2);
     }
     coarptr->finematetax = finematetab - baseval;
   }
@@ -559,7 +559,7 @@ GraphCoarsenData * restrict const     coarptr)
   if (graphCheck (coargrafptr) != 0) {            /* Check graph consistency */
     errorPrint ("graphCoarsen2: inconsistent graph data");
     graphFree  (coargrafptr);
-    return     (2);
+    return (2);
   }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 

@@ -457,7 +457,7 @@ const ptrdiff_t             addrdlt)
       linkptr = (GainLink *) ((byte *) prevptr->next + addrdlt); /* Get new address of link from its predecessor                 */
       prevptr->next = linkptr;                    /* Skew forward chaining of previous link                                      */
       linkptr->prev = prevptr;                    /* Skew backward chaining of current link                                      */
-    }     
+    }
 
 #ifdef SCOTCH_DEBUG_GAIN3
     if (entrptr->next->prev != (GainLink *) entrptr) {

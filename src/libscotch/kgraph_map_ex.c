@@ -104,8 +104,8 @@ const KgraphMapExParam * const  paraptr)          /*+ Method parameters +*/
 
   archDomFrst (archptr, &domndat);
 
-  grafptr->kbalval = paraptr->kbalval;            /* Store last k-way imbalance ratio */
-  sortnbr = grafptr->s.vertnbr - grafptr->vfixnbr; /* Only sort non-fixed vertices    */
+  grafptr->kbalval = paraptr->kbalval;            /* Store last k-way imbalance ratio                                                    */
+  sortnbr = grafptr->s.vertnbr - grafptr->vfixnbr; /* Only sort non-fixed vertices                                                       */
   treemax = 2 * ((archVar (archptr)) ? domnnbr : archDomSize (archptr, &domndat)); /* At most twice the number of terminals in last rank */
   if (memAllocGroup ((void **) (void *)
                      &doextab, (size_t) (domnnbr * sizeof (KgraphMapExDom)),
@@ -150,7 +150,7 @@ const KgraphMapExParam * const  paraptr)          /*+ Method parameters +*/
 
       domnnum = termtab[termnum].domnnum;
       doextab[domnnum].comploadmax = (Gnum) (((double) doextab[domnnum].domnwght * velosum * (1.0 + paraptr->kbalval)) / wghtsum);
-     
+
       if ((grafptr->comploadavg[domnnum] + grafptr->comploaddlt[domnnum]) > doextab[domnnum].comploadmax)
         flagval = 0;                              /* Set flag if at least one domain is imbalanced */
     }
@@ -206,9 +206,9 @@ const KgraphMapExParam * const  paraptr)          /*+ Method parameters +*/
 
     if ((doextab[domnnum].compload + veloval) > doextab[domnnum].comploadmax) { /* If leaving vertex in place would cause imbalance */
       domnnum = kgraphMapExFind (archptr, treetab, doextab, domnnum, veloval); /* Try to find better location for vertex load       */
-      if (parttax[vertnum] != domnnum) {          /* If vertex moved to another part */
-        parttax[vertnum] = domnnum;               /* Set vertex to new part          */
-        flagval = 0;                              /* Record change                   */
+      if (parttax[vertnum] != domnnum) {          /* If vertex moved to another part                                                */
+        parttax[vertnum] = domnnum;               /* Set vertex to new part                                                         */
+        flagval = 0;                              /* Record change                                                                  */
       }
     }
     doextab[domnnum].compload += veloval;

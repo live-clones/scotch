@@ -90,7 +90,7 @@ const SCOTCH_Num * const    peritab)
 
   const SCOTCH_Num                  vertnnd = vertnbr + baseval;
 
-  for (vertnum = 0; vertnum < vertnbr; vertnum ++) {  /* Un-based traversal */
+  for (vertnum = 0; vertnum < vertnbr; vertnum ++) { /* Un-based traversal */
     SCOTCH_Num          perival;
     SCOTCH_Num          permval;
 

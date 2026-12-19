@@ -215,7 +215,7 @@ char *                      argv[])
           fprintf (stderr, SCOTCH_COPYRIGHT_STRING "\n");
           fprintf (stderr, SCOTCH_LICENSE_STRING "\n");
           return  (EXIT_SUCCESS);
-        case 'v' :                               /* Output control info */
+        case 'v' :                                /* Output control info */
           for (j = 2; argv[i][j] != '\0'; j ++) {
             switch (argv[i][j]) {
               case 'S' :
@@ -273,7 +273,7 @@ char *                      argv[])
 
   clockStart (&runtime[0]);
 
-  SCOTCH_graphOrderSave (&grafdat, &ordedat, C_filepntrordout);  /* Write ordering    */
+  SCOTCH_graphOrderSave (&grafdat, &ordedat, C_filepntrordout); /* Write ordering     */
   if (flagval & C_FLAGMAPOUT)                     /* If mapping wanted                */
     SCOTCH_graphOrderSaveMap (&grafdat, &ordedat, C_filepntrmapout); /* Write mapping */
   if (flagval & C_FLAGTREOUT)                     /* If separator tree wanted         */

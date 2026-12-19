@@ -157,13 +157,13 @@ char *                      argv[])
       else
         errorPrint ("main: too many file names given");
     }
-    else {                                       /* If found an option name */
+    else {                                        /* If found an option name */
       switch (argv[i][1]) {
-        case 'H' :                               /* Give help */
+        case 'H' :                                /* Give help */
         case 'h' :
           usagePrint (stdout, C_usageList);
           return     (EXIT_SUCCESS);
-        case 'I' :                               /* Select input file type */
+        case 'I' :                                /* Select input file type */
         case 'i' :
           for (j = 0; C_inpFormatTab[j].code != '\0'; j ++) { /* Find proper format code */
             if (C_inpFormatTab[j].code == argv[i][2]) {
@@ -175,7 +175,7 @@ char *                      argv[])
           if (C_inpFormatTab[j].code == '\0')
             errorPrint ("main: unprocessed option '%s'", argv[i]);
           break;
-        case 'O' :                               /* Select input file type */
+        case 'O' :                                /* Select input file type */
         case 'o' :
           for (j = 0; C_outFormatTab[j].code != '\0'; j ++) { /* Find proper format code */
             if (C_outFormatTab[j].code == argv[i][2]) {

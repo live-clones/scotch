@@ -66,10 +66,10 @@
 
 int
 dgraphCompact2 (
-const Dgraph * restrict const orggrafptr,           /*+ Graph to compact                            +*/
-Gnum * restrict * const       cmpvertlocptr,        /*+ Pointer to compact vertex array to build    +*/
-Gnum * restrict * const       cmpedgelocptr,        /*+ Pointer to compact edge array to build      +*/
-Gnum * restrict * const       cmpedlolocptr)        /*+ Pointer to compact edge load array to build +*/
+const Dgraph * restrict const orggrafptr,         /*+ Graph to compact                            +*/
+Gnum * restrict * const       cmpvertlocptr,      /*+ Pointer to compact vertex array to build    +*/
+Gnum * restrict * const       cmpedgelocptr,      /*+ Pointer to compact edge array to build      +*/
+Gnum * restrict * const       cmpedlolocptr)      /*+ Pointer to compact edge load array to build +*/
 {
   Gnum                datasiz;
   Gnum                cmpvertlocnum;

@@ -97,9 +97,9 @@ const VmeshSeparateGgParam * restrict const paraptr) /*+ Method parameters    +*
   Gnum * restrict                   permtab;      /* Element permutation table for finding new roots                    */
   Gnum *                            permptr;      /* Pointer to current permutation index                               */
   INT                               passnum;      /* Number of current pass                                             */
-  Gnum                              ecmpsize0;    /* Number of elements in part 0         */
-  Gnum                              ncmploaddlt;  /* Current imbalance of bipartition     */
-  Gnum                              ncmpload2;    /* Current number of nodes in separator */
+  Gnum                              ecmpsize0;    /* Number of elements in part 0                                       */
+  Gnum                              ncmploaddlt;  /* Current imbalance of bipartition                                   */
+  Gnum                              ncmpload2;    /* Current number of nodes in separator                               */
   Gnum                              vnodnum;
   Gnum                              fronnum;
   Gnum                              ncmpsize1;

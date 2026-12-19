@@ -626,7 +626,7 @@ const VgraphSeparateFmParam * const paraptr)      /*+ Method parameters +*/
 
         comploaddlttmp = comploaddltmax;          /* Save old working compdeltmax value           */
         comploaddltmax = MAX (comploaddltmat, comploadabsdlt); /* Restrict at most to the maximum */
-        if ((comploadabsdltbst > comploaddltmat) &&  /* If we have never achieved balance yet     */
+        if ((comploadabsdltbst > comploaddltmat) && /* If we have never achieved balance yet      */
             (comploaddltmax < comploaddlttmp)) {  /* And if we have done something useful         */
           compload2bst   = compload2;             /* Then record best move done                   */
           comploaddltbst = comploaddlt;
@@ -907,7 +907,7 @@ const Gnum                                    comploaddlt)
             }
             break;
           }
-          if (hashtab[hashnum].vertnum == ~0) {     /* If element not present */
+          if (hashtab[hashnum].vertnum == ~0) {   /* If element not present */
             partend = parttax[vertend];
             veloend = - ((velotax == NULL) ? 1 : velotax[vertend]);
             break;

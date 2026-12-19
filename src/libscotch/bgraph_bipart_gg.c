@@ -219,7 +219,7 @@ fail:
         veloval = (velotax == NULL) ? 1 : velotax[vertnum];
 
         if ((ABS (cpl0dlt - veloval) >= ABS (cpl0dlt)) && /* If swapping would cause imbalance */
-            (veloval > 0)) {                      /* And not a zero weight vertex                        */
+            (veloval > 0)) {                      /* And not a zero weight vertex              */
 #ifndef SCOTCH_TABLE_GAIN
           bgraphBipartGgNext (vexxptr) = BGRAPHBIPARTGGSTATELINK; /* Vertex belongs to frontier of part 0 */
 #endif /* SCOTCH_TABLE_GAIN */
@@ -387,11 +387,11 @@ found:
     goto fail;
   }
 
-  grafptr->compload0dlt = cpl0dlt;               /* Set graph parameters */
+  grafptr->compload0dlt = cpl0dlt;                /* Set graph parameters */
   grafptr->commload     = cmloval;
-  if (thrdbst != 0)                              /* Put partition data in place if not first thread */
+  if (thrdbst != 0)                               /* Put partition data in place if not first thread */
     memCpy (grafptr->parttax + grafptr->s.baseval, passdat.thrdtab[thrdbst].parttab, grafptr->s.vertnbr * sizeof (GraphPart));
-  memFree (passdat.thrdtab[thrdbst].parttab);    /* Free group leader of best thread */
+  memFree (passdat.thrdtab[thrdbst].parttab);     /* Free group leader of best thread */
 
   parttax = grafptr->parttax;
   frontab = grafptr->frontab;

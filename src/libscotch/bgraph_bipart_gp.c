@@ -110,7 +110,7 @@ const BgraphBipartGpParam * const paraptr)        /*+ Method parameters +*/
                      &queudat.queutab, (size_t) (grafptr->s.vertnbr * sizeof (Gnum)),
                      &vexxtax,         (size_t) (grafptr->s.vertnbr * sizeof (BgraphBipartGpVertex)), NULL) == NULL) {
     errorPrint ("bgraphBipartGp: out of memory");
-    return     (1);
+    return (1);
   }
 
   memSet (vexxtax, 0, grafptr->s.vertnbr * sizeof (BgraphBipartGpVertex)); /* Initialize pass numbers */
@@ -214,7 +214,7 @@ const BgraphBipartGpParam * const paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BGRAPH2
         if (grafptr->parttax[vertnum] != 0) {
           errorPrint ("bgraphBipartGp: internal error");
-          return     (1);
+          return (1);
         }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
 
@@ -250,7 +250,7 @@ const BgraphBipartGpParam * const paraptr)        /*+ Method parameters +*/
 #ifdef SCOTCH_DEBUG_BGRAPH2
   if (bgraphCheck (grafptr) != 0) {
     errorPrint ("bgraphBipartGp: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
 

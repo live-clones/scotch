@@ -145,7 +145,7 @@ const Gnum                  flagval)              /* Flags               */
 
   if (MPI_Allreduce (reduloctab, reduglbtab, 7, GNUM_MPI, MPI_MAX, grafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphBuildHcub: communication error");
-    return     (1);
+    return (1);
   }
   if (reduglbtab[6] != 0) {
     if (vertloctax != NULL) {
@@ -159,7 +159,7 @@ const Gnum                  flagval)              /* Flags               */
       (reduglbtab[3] != - reduglbtab[2]) ||
       (reduglbtab[5] != - reduglbtab[4])) {
     errorPrint ("dgraphBuildHcub: inconsistent parameters");
-    return     (1);
+    return (1);
   }
   vertloctax -= baseval;
   veloloctax  = ((flagval & 1) != 0) ? (veloloctax - baseval) : NULL;
@@ -174,7 +174,7 @@ const Gnum                  flagval)              /* Flags               */
     Gnum                vertngbbit;               /* Bit that differs between neighbors */
 
     if (veloloctax != NULL)
-      veloloctax[vertlocnum] = 1 + (vertglbnum & 3);  /* Pseudo random weight (1 to 5) */
+      veloloctax[vertlocnum] = 1 + (vertglbnum & 3); /* Pseudo random weight (1 to 5) */
 #ifdef SCOTCH_DEBUG_DGRAPH3
     vlblloctax[vertlocnum] = ((vertglbnum * COARHASHPRIME) % vertglbnbr) + baseval; /* Hash vertices to spread labels */
 #endif /* SCOTCH_DEBUG_DGRAPH3 */
@@ -195,8 +195,8 @@ const Gnum                  flagval)              /* Flags               */
 #ifdef SCOTCH_DEBUG_DGRAPH2
   if (edgelocnum != edgelocnbr + baseval) {
     errorPrint ("dgraphBuildHcub: internal error");
-    memFree    (vertloctax + baseval);           /* Free memory group leader */
-    return     (1);
+    memFree    (vertloctax + baseval);            /* Free memory group leader */
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
@@ -207,7 +207,7 @@ const Gnum                  flagval)              /* Flags               */
                     vertlocnbr, vertlocnbr, vertloctax, vertloctax + 1, NULL, vertlocnbr, NULL, NULL,
 #endif /* SCOTCH_DEBUG_DGRAPH3 */
                     edgelocnbr, edgelocnbr, edgeloctax, NULL, edloloctax, hcubdim) != 0) {
-    memFree (edgeloctax + baseval);           /* Free memory group leaders */
+    memFree (edgeloctax + baseval);               /* Free memory group leaders */
     memFree (vertloctax + baseval);
     return  (1);
   }

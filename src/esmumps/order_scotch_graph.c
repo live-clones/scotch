@@ -158,7 +158,7 @@ const char * restrict const stratptr)             /*+ Ordering strategy         
 
   if (sizeof (INT) != sizeof (SCOTCH_Num)) {      /* Check integer consistency */
     errorPrint ("orderGraphListStrat: inconsistent integer types");
-    return     (1);
+    return (1);
   }
 
   SCOTCH_graphData (grafptr, &baseval, &vertnbr, NULL, NULL, NULL, NULL, &edgenbr, NULL, NULL);
@@ -169,7 +169,7 @@ const char * restrict const stratptr)             /*+ Ordering strategy         
     errorPrint ("orderGraphListStrat: out of memory");
     orderExit  (ordeptr);
     orderInit  (ordeptr);
-    return     (1);
+    return (1);
   }
 
   SCOTCH_stratInit (&scotstrat);                  /* Initialize default ordering strategy */
@@ -186,7 +186,7 @@ const char * restrict const stratptr)             /*+ Ordering strategy         
   if (o != 0) {                                   /* If something failed in Scotch */
     orderExit (ordeptr);                          /* Free ordering arrays          */
     orderInit (ordeptr);
-    return    (1);
+    return (1);
   }
 #ifdef ORDER_DEBUG
   if ((ordeptr->rangtab[0]                != baseval)           ||

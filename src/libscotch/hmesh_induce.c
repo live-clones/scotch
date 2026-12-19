@@ -142,7 +142,7 @@ Hmesh * restrict const            indmeshptr)     /* Pointer to induced halo sub
                      &indmeshptr->vehdtax,   (size_t) ( orgvelmnbr      * sizeof (Gnum)), /* vehdtab is limited to elements */
                      &indmeshptr->m.velotax, (size_t) ( indvelonbr      * sizeof (Gnum)),
                      &indmeshptr->m.vnlotax, (size_t) ( indvnlonbr      * sizeof (Gnum)),
-                     &indmeshptr->m.vnumtax, (size_t) ( orgvnodnbr      * sizeof (Gnum)), NULL) == NULL) {  /* vnumtab is of size vnohnbr */
+                     &indmeshptr->m.vnumtax, (size_t) ( orgvnodnbr      * sizeof (Gnum)), NULL) == NULL) { /* vnumtab is of size vnohnbr */
     errorPrint ("hmeshInducePart: out of memory (1)");
     return (1);
   }
@@ -329,7 +329,7 @@ Hmesh * restrict const            indmeshptr)     /* Pointer to induced halo sub
     Gnum                orgvnodnum;
     Gnum                orgedgenum;
 
-    orgvnodnum = indvnuhtax[indvertnum];        /* Get number of original node */
+    orgvnodnum = indvnuhtax[indvertnum];          /* Get number of original node */
 
     indmeshptr->m.verttax[indvertnum] = indedgenum;
 

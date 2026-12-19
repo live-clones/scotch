@@ -76,15 +76,15 @@
 
 void
 wgraphInit (
-Wgraph * restrict const         actgrafptr,     /* Active graph */
-const Graph * restrict const    srcgrafptr,     /* Source graph */
+Wgraph * restrict const         actgrafptr,       /* Active graph */
+const Graph * restrict const    srcgrafptr,       /* Source graph */
 const Anum                      partnbr)
 {
-  actgrafptr->s          = *srcgrafptr;         /* Clone source graph       */
-  actgrafptr->s.flagval &= ~GRAPHFREETABS;      /* Do not free its contents */
-  actgrafptr->compload   = NULL;                /* No group leader yet      */
+  actgrafptr->s          = *srcgrafptr;           /* Clone source graph       */
+  actgrafptr->s.flagval &= ~GRAPHFREETABS;        /* Do not free its contents */
+  actgrafptr->compload   = NULL;                  /* No group leader yet      */
   actgrafptr->partnbr    = partnbr;
-  actgrafptr->parttax    = NULL;                /* No part array yet */
+  actgrafptr->parttax    = NULL;                  /* No part array yet */
 }
 
 /* This routine frees the contents
@@ -125,8 +125,8 @@ Wgraph * const              grafptr)              /* Active graph */
   if (memAllocGroup ((void **) (void *)
                      &grafptr->compload, (size_t) (grafptr->partnbr   * sizeof (Gnum)),
                      &grafptr->compsize, (size_t) (grafptr->partnbr   * sizeof (Gnum)),
-		     &parttab,           (size_t) (partsiz            * sizeof (Anum)),
-		     &grafptr->frontab,  (size_t) (grafptr->s.vertnbr * sizeof (Gnum)), NULL) == NULL) {
+                     &parttab,           (size_t) (partsiz            * sizeof (Anum)),
+                     &grafptr->frontab,  (size_t) (grafptr->s.vertnbr * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("wgraphAlloc: out of memory (1)");
     return (1);
   }

@@ -622,7 +622,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
       velmptr->vertpart = velmpart ^ 1;
 
       sepaptr = NULL;                             /* No frontier elements to relink yet */
-      for (eelmnum = meshptr->m.verttax[velmnum]; /* (Re-)link neighbors              */
+      for (eelmnum = meshptr->m.verttax[velmnum]; /* (Re-)link neighbors                */
            eelmnum < meshptr->m.vendtax[velmnum]; eelmnum ++) {
         Gnum                vnoddeg;
         Gnum                vnodnum;
@@ -669,7 +669,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
                    hnodtab[hnodnum].vnodnum != ~0; hnodnum = (hnodnum + 1) & hashmsk) ;
             }
 
-            hnodtab[hnodnum].vnodnum   = vnodnum;  /* Insert node in hash table */
+            hnodtab[hnodnum].vnodnum   = vnodnum; /* Insert node in hash table */
             hnodtab[hnodnum].vnloval   = (meshptr->m.vnlotax == NULL) ? 1 : meshptr->m.vnlotax[vnodnum];
             hnodtab[hnodnum].ecmpsize0 = vnoddeg * (1 - velmpart);
             hnodtab[hnodnum].vertpart  = velmpart; /* Node belongs to old part */
@@ -934,7 +934,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 
     while (savenbr > 0) {                         /* Delete exceeding moves */
       Gnum                hertnum;
-     
+
       hertnum = movetab[-- savenbr].hertnum;      /* Get vertex hash number */
       if (hertnum >= 0) {                         /* If vertex is element   */
         helmtab[hertnum].vertpart    = movetab[savenbr].data.elem.vertpart;

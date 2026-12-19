@@ -104,10 +104,10 @@ dorderFreeCblk (
 DorderCblk * restrict const cblkptr)
 {
 #ifdef SCOTCH_DEBUG_DORDER2
-  if ((cblkptr->typeval !=  DORDERCBLKNONE) && /* If not distributed leaf of a local sequential nested dissection */
-      (cblkptr->typeval !=  DORDERCBLKNEDI) && /* If not distributed leaf of a local sequential nested dissection */
-      (cblkptr->typeval !=  DORDERCBLKDICO) && /* And if not a node of a disconnected component split             */
-      (cblkptr->typeval !=  DORDERCBLKLEAF) && /* And if not sub-ordering computed elsewhere by hdgraphOrderSq()  */
+  if ((cblkptr->typeval !=  DORDERCBLKNONE) &&    /* If not distributed leaf of a local sequential nested dissection */
+      (cblkptr->typeval !=  DORDERCBLKNEDI) &&    /* If not distributed leaf of a local sequential nested dissection */
+      (cblkptr->typeval !=  DORDERCBLKDICO) &&    /* And if not a node of a disconnected component split             */
+      (cblkptr->typeval !=  DORDERCBLKLEAF) &&    /* And if not sub-ordering computed elsewhere by hdgraphOrderSq()  */
       (cblkptr->typeval != (DORDERCBLKLEAF | DORDERCBLKNEDI)) &&
       (cblkptr->typeval != (DORDERCBLKLEAF | DORDERCBLKDICO)) &&
       (cblkptr->typeval != (DORDERCBLKLEAF | DORDERCBLKSEQU)))

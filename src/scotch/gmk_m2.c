@@ -209,7 +209,7 @@ char *                      argv[])
         int                 cbitval;
 
         cbitval = cbitmsk;
-	if (d[0] <= 2) {                          /* Remove ascending arcs if duplicates */
+        if (d[0] <= 2) {                          /* Remove ascending arcs if duplicates */
           cbitval &= ~(4 + 32 + 256);
           if (d[0] <= 1)                          /* Remove descending arcs if no width */
             cbitval &= ~(1 + 8 + 64);
@@ -253,8 +253,8 @@ char *                      argv[])
     }
   }
 
-  if (flagval & C_FLAGGEOOUT) {                   /* If geometry is wanted                */
-   fprintf (C_filepntrgeoout, "2\n" SCOTCH_NUMSTRING "\n", /* Output geometry file header */
+  if (flagval & C_FLAGGEOOUT) {                   /* If geometry is wanted                 */
+    fprintf (C_filepntrgeoout, "2\n" SCOTCH_NUMSTRING "\n", /* Output geometry file header */
             (SCOTCH_Num) (d[0] * d[1]));
 
     for (c[1] = 0; c[1] < d[1]; c[1] ++) {        /* Output mesh coordinates */

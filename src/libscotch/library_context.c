@@ -360,7 +360,7 @@ const char *                parastr)
 
     for (argsptr = contextOptionTab; argsptr->nameval != '\0'; argsptr ++) {
       if (argsptr->nameval == paraval)            /* If parameter name found */
-	break;
+        break;
     }
     if (argsptr->nameval == '\0') {               /* If parameter name not found */
       errorPrint (STRINGIFY (SCOTCH_contextOptionParse) ": invalid parameter name before \"%s\"", paraptr);

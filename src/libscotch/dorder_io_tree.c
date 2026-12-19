@@ -98,16 +98,16 @@ int                        (* funcptr) (const Order * restrict const, const Gnum
   reduloctab[2] = (grafptr->vlblloctax != NULL) ? 1 : 0; /* See if vertex labels provided */
   if (MPI_Allreduce (reduloctab, reduglbtab, 3, MPI_INT, MPI_SUM, ordeptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dorderSaveTree2: communication error (1)");
-    return     (1);
+    return (1);
   }
   if (reduglbtab[0] != 1) {
     errorPrint ("dorderSaveTree2: should have only one root");
-    return     (1);
+    return (1);
   }
   MPI_Comm_size (ordeptr->proccomm, &procglbnbr);
   if ((reduglbtab[2] != 0) && (reduglbtab[2] != procglbnbr)) {
     errorPrint ("dorderSaveTree2: inconsistent parameters");
-    return     (1);
+    return (1);
   }
   protnum = (int) reduglbtab[1];                  /* Get rank of root process */
 
@@ -122,7 +122,7 @@ int                        (* funcptr) (const Order * restrict const, const Gnum
 #ifdef SCOTCH_DEBUG_DORDER1                       /* Communication cannot be merged with a useful one */
     if (MPI_Bcast (&cheklocval, 1, MPI_INT, protnum, ordeptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dorderSaveTree2: communication error (2)");
-      return     (1);
+      return (1);
     }
 #endif /* SCOTCH_DEBUG_DORDER1 */
     if (cheklocval != 0)
@@ -130,7 +130,7 @@ int                        (* funcptr) (const Order * restrict const, const Gnum
     if (commGatherv (grafptr->vlblloctax + grafptr->baseval, grafptr->vertlocnbr, GNUM_MPI,
                      vlbltab, grafptr->proccnttab, grafptr->procdsptab, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dorderSaveTree2: communication error (3)");
-      return     (1);
+      return (1);
     }
   }
 
@@ -139,7 +139,7 @@ int                        (* funcptr) (const Order * restrict const, const Gnum
 #ifdef SCOTCH_DEBUG_DORDER1                       /* Communication cannot be merged with a useful one */
   if (MPI_Bcast (&cheklocval, 1, MPI_INT, protnum, ordeptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dorderSaveTree2: communication error (4)");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_DORDER1 */
   if (cheklocval != 0)
@@ -160,13 +160,13 @@ int                        (* funcptr) (const Order * restrict const, const Gnum
 #ifdef SCOTCH_DEBUG_DORDER1                       /* Communication cannot be merged with a useful one */
   if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, ordeptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dorderSaveTree2: communication error (3)");
-    return     (1);
+    return (1);
   }
 #else /* SCOTCH_DEBUG_DORDER1 */
   chekglbval = cheklocval;
 #endif /* SCOTCH_DEBUG_DORDER1 */
 
-  return  (chekglbval);
+  return (chekglbval);
 }
 
 /* This routine saves the separator tree

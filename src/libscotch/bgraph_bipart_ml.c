@@ -119,7 +119,7 @@ const BgraphBipartMlParam * const     paraptr)    /*+ Method parameters         
     if ((coarveextab = (Gnum *) memAlloc (coargrafptr->s.vertnbr * sizeof (Gnum))) == NULL) {
       errorPrint ("bgraphBipartMlCoarsen: out of memory");
       graphExit  (&coargrafptr->s);               /* Only free Graph since veextab not allocated */
-      return     (1);
+      return (1);
     }
 
     coarmulttab = *coarmultptr;
@@ -200,14 +200,14 @@ const GraphCoarsenMulti * const coarmulttab)      /*+ Pointer to un-based multin
   if (finegrafptr->parttax == NULL) {             /* If partition array not yet allocated */
     if ((finegrafptr->parttax = (GraphPart *) memAlloc (finegrafptr->s.vertnbr * sizeof (GraphPart))) == NULL) {
       errorPrint ("bgraphBipartMlUncoarsen: out of memory");
-      return     (1);                             /* Allocated data will be freed along with graph structure */
+      return (1);                                 /* Allocated data will be freed along with graph structure */
     }
     finegrafptr->parttax -= finegrafptr->s.baseval;
   }
 
   if (coargrafptr == NULL) {                      /* If no coarse graph provided   */
     bgraphZero (finegrafptr);                     /* Assign all vertices to part 0 */
-    return     (0);
+    return (0);
   }
 
   coarparttax   = coargrafptr->parttax;
@@ -282,7 +282,7 @@ const GraphCoarsenMulti * const coarmulttab)      /*+ Pointer to un-based multin
 #ifdef SCOTCH_DEBUG_BGRAPH2
       if (coarfrontab[coarfronnum] == ~0) {
         errorPrint ("bgraphBipartMlUncoarsen: internal error");
-        return     (1);
+        return (1);
       }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
     }
@@ -294,7 +294,7 @@ const GraphCoarsenMulti * const coarmulttab)      /*+ Pointer to un-based multin
 #ifdef SCOTCH_DEBUG_BGRAPH2
   if (bgraphCheck (finegrafptr) != 0) {
     errorPrint ("bgraphBipartMlUncoarsen: inconsistent graph data");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
 

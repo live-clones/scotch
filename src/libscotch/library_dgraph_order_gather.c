@@ -93,7 +93,7 @@ SCOTCH_Num * const          treetab)              /*+ Separator tree array      
 #ifdef SCOTCH_DEBUG_LIBRARY1
   if (sizeof (SCOTCH_Ordering) < sizeof (LibOrder)) {
     errorPrint (STRINGIFY (SCOTCH_dgraphCorderInit) ": internal error");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_LIBRARY1 */
 

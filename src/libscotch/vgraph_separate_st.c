@@ -286,7 +286,7 @@ const Strat * restrict const  straptr)            /*+ Separation strategy +*/
         if (testdat.data.val.vallog == 1)         /* If expression is true                             */
           o = vgraphSeparateSt (grafptr, straptr->data.conddat.stratab[0]); /* Apply first strategy    */
         else {                                    /* Else if expression is false                       */
-          if (straptr->data.conddat.stratab[1] != NULL)  /* And if there is an else statement          */
+          if (straptr->data.conddat.stratab[1] != NULL) /* And if there is an else statement           */
             o = vgraphSeparateSt (grafptr, straptr->data.conddat.stratab[1]); /* Apply second strategy */
         }
       }

@@ -1048,7 +1048,7 @@ ArchMeshXDom * restrict const dom1ptr)
     Anum                domndim0;
     Anum                domndim1;
 
-    dom0ptr->c[dimnnum][0] =                       /* Set up subdomain data as copy of original domain data */
+    dom0ptr->c[dimnnum][0] =                      /* Set up subdomain data as copy of original domain data */
     dom1ptr->c[dimnnum][0] = domndim0 = domptr->c[dimnnum][0];
     dom0ptr->c[dimnnum][1] =
     dom1ptr->c[dimnnum][1] = domndim1 = domptr->c[dimnnum][1];

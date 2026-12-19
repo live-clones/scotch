@@ -141,7 +141,7 @@ const SCOTCH_Strat * const  stratptr)             /*+ Bipartitoning strategy    
 
   if (CONTEXTINIT (libgrafptr) != 0) {
     errorPrint (STRINGIFY (SCOTCH_archBuild0) ": cannot initialize context");
-    return     (1);
+    return (1);
   }
 
   graflisttab = ((listnbr == 0) || (listtab == NULL)) ? NULL : (Gnum *) listtab;
@@ -173,7 +173,7 @@ const SCOTCH_Num * const    vnumtab)              /*+ Pointer to sublist        
 
   if (CONTEXTINIT (libgrafptr) != 0) {
     errorPrint (STRINGIFY (SCOTCH_archBuild2) ": cannot initialize context");
-    return     (1);
+    return (1);
   }
 
   vertnbr = ((Graph *) CONTEXTGETOBJECT (libgrafptr))->vertnbr;

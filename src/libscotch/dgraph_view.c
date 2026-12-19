@@ -97,68 +97,68 @@ FILE * const                  stream)
     MPI_Barrier (proccomm);
     if (procngbnbr == proclocnum) {
       fprintf (stream, "Process %d:\n",
-	       proclocnum);
+               proclocnum);
       fprintf (stream, "  vertglbnbr: " GNUMSTRING "\n  vertgstnbr: " GNUMSTRING "\n vertgstnnd: " GNUMSTRING "\n  vertlocnbr: " GNUMSTRING "\n vertlocnnd: " GNUMSTRING "\n",
-	       (Gnum) grafptr->vertglbnbr,
-	       (Gnum) grafptr->vertgstnbr,
-	       (Gnum) grafptr->vertgstnnd,
-	       (Gnum) grafptr->vertlocnbr,
-	       (Gnum) grafptr->vertlocnnd);
+               (Gnum) grafptr->vertglbnbr,
+               (Gnum) grafptr->vertgstnbr,
+               (Gnum) grafptr->vertgstnnd,
+               (Gnum) grafptr->vertlocnbr,
+               (Gnum) grafptr->vertlocnnd);
       fprintf (stream, "  vertloctax:");
       if ((grafptr->flagval & DGRAPHHASVENDLOC) == 0) { /* If graph is compact */
-	for (vertlocnum = grafptr->baseval; vertlocnum <= grafptr->vertlocnnd; vertlocnum ++)
-	  fprintf (stream, " " GNUMSTRING,
-		   (Gnum) grafptr->vertloctax[vertlocnum]);
-	fprintf (stream, " x\n  vendloctax: = vertloctax + 1");
+        for (vertlocnum = grafptr->baseval; vertlocnum <= grafptr->vertlocnnd; vertlocnum ++)
+          fprintf (stream, " " GNUMSTRING,
+                   (Gnum) grafptr->vertloctax[vertlocnum]);
+        fprintf (stream, " x\n  vendloctax: = vertloctax + 1");
       }
       else {
-	for (vertlocnum = grafptr->baseval; vertlocnum < grafptr->vertlocnnd; vertlocnum ++)
-	  fprintf (stream, " " GNUMSTRING,
-		   (Gnum) grafptr->vertloctax[vertlocnum]);
-	fprintf (stream, "  vendloctax: x");
-	for (vertlocnum = grafptr->baseval; vertlocnum < grafptr->vertlocnnd; vertlocnum ++)
-	  fprintf (stream, " " GNUMSTRING,
-		   (Gnum) grafptr->vendloctax[vertlocnum]);
+        for (vertlocnum = grafptr->baseval; vertlocnum < grafptr->vertlocnnd; vertlocnum ++)
+          fprintf (stream, " " GNUMSTRING,
+                   (Gnum) grafptr->vertloctax[vertlocnum]);
+        fprintf (stream, "  vendloctax: x");
+        for (vertlocnum = grafptr->baseval; vertlocnum < grafptr->vertlocnnd; vertlocnum ++)
+          fprintf (stream, " " GNUMSTRING,
+                   (Gnum) grafptr->vendloctax[vertlocnum]);
       }
       fprintf (stream, "\n  edgeglbnbr: " GNUMSTRING "\n  edgelocnbr: " GNUMSTRING "\n",
-	       (Gnum) grafptr->edgeglbnbr,
-	       (Gnum) grafptr->edgelocnbr);
+               (Gnum) grafptr->edgeglbnbr,
+               (Gnum) grafptr->edgelocnbr);
       fprintf (stream, "  edgeloctax:");
       for (edgelocnum = grafptr->baseval, edgelocptr = grafptr->edgeloctax;
-	   edgelocnum < grafptr->edgelocnbr + grafptr->baseval;
-	   edgelocnum ++, edgelocptr ++)
-	fprintf (stream, " " GNUMSTRING,
-		 (Gnum) *edgelocptr);
+           edgelocnum < grafptr->edgelocnbr + grafptr->baseval;
+           edgelocnum ++, edgelocptr ++)
+        fprintf (stream, " " GNUMSTRING,
+                 (Gnum) *edgelocptr);
       if ((grafptr->flagval & DGRAPHHASEDGEGST) != 0) {
-	fprintf (stream, "\n  edgegsttax:");
-	for (edgelocnum = grafptr->baseval, edgelocptr = grafptr->edgegsttax;
-	     edgelocnum < grafptr->edgelocnbr + grafptr->baseval;
-	     edgelocnum ++, edgelocptr ++)
-	  fprintf (stream, " " GNUMSTRING,
-		   (Gnum) *edgelocptr);
+        fprintf (stream, "\n  edgegsttax:");
+        for (edgelocnum = grafptr->baseval, edgelocptr = grafptr->edgegsttax;
+             edgelocnum < grafptr->edgelocnbr + grafptr->baseval;
+             edgelocnum ++, edgelocptr ++)
+          fprintf (stream, " " GNUMSTRING,
+                   (Gnum) *edgelocptr);
       }
       fprintf (stream, "\n  procdsptab:");
       for (procngbnum = 0; procngbnum <= procglbnbr ; procngbnum ++)
-	fprintf (stream, " " GNUMSTRING,
-		 (Gnum) grafptr->procdsptab[procngbnum]);
+        fprintf (stream, " " GNUMSTRING,
+                 (Gnum) grafptr->procdsptab[procngbnum]);
       fprintf (stream, "\n  procngbnbr: %d",
-	       grafptr->procngbnbr);
+               grafptr->procngbnbr);
       fprintf (stream, "\n  procngbtab:");
       for (procngbnum = 0; procngbnum < grafptr->procngbnbr; procngbnum ++)
-	fprintf (stream, " %d",
-		 grafptr->procngbtab[procngbnum]);
+        fprintf (stream, " %d",
+                 grafptr->procngbtab[procngbnum]);
       fprintf (stream, "\n  procrcvtab:");
       for (procngbnum = 0; procngbnum < grafptr->procglbnbr; procngbnum ++)
-	fprintf (stream, " %d",
-		 grafptr->procrcvtab[procngbnum]);
+        fprintf (stream, " %d",
+                 grafptr->procrcvtab[procngbnum]);
       fprintf (stream, "\n  procsndnbr: %d",
-	       grafptr->procsndnbr);
+               grafptr->procsndnbr);
       fprintf (stream, "\n  procsndtab:");
       for (procngbnum = 0; procngbnum < grafptr->procglbnbr; procngbnum ++)
-	fprintf (stream, " %d",
-		 grafptr->procsndtab[procngbnum]);
+        fprintf (stream, " %d",
+                 grafptr->procsndtab[procngbnum]);
       fprintf (stream, "\n  degrglbmax: " GNUMSTRING,
-	       (Gnum) grafptr->degrglbmax);
+               (Gnum) grafptr->degrglbmax);
       fprintf (stream, "\n");
       fflush  (stream);                           /* Flush data */
     }

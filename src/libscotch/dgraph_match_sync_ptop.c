@@ -257,8 +257,8 @@ DgraphMatchData * const     mateptr)              /* [norestrict:async] */
       continue;                                   /* Skip message processing   */
     }
     else {
-      Gnum                vertsndnbr;               /* Number of vertices to be sent to requesting neighbor */
-      Gnum                edgesndnbr;               /* Number of edges to be sent to requesting neighbor    */
+      Gnum                vertsndnbr;             /* Number of vertices to be sent to requesting neighbor */
+      Gnum                edgesndnbr;             /* Number of edges to be sent to requesting neighbor    */
 
       DgraphCoarsenVert * restrict const  vrcvdattab = mateptr->c.vrcvdattab; /* Local restrict pointer only when data available (has been received) */
 

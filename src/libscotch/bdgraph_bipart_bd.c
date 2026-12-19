@@ -167,7 +167,7 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
   if (orggrafptr->veexloctax != NULL) {
     if ((bndgrafdat.veexloctax = memAlloc (bndgrafdat.s.vertlocnbr * sizeof (Gnum))) == NULL) {
       errorPrint ("bdgraphBipartBd: out of memory (1)");
-      reduloctab[0] = 1;                         /* Memory error */
+      reduloctab[0] = 1;                          /* Memory error */
     }
     else {
       Gnum                bndvertlocnum;
@@ -456,7 +456,7 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
   orgprocsidnum = 0;
   orgprocsidtab = orggrafptr->s.procsidtab;
   orgprocsidval = orgprocsidtab[orgprocsidnum ++];
-  while (1) {             /* Scan all vertices which have foreign neighbors */
+  while (1) {                                     /* Scan all vertices which have foreign neighbors */
     while (orgprocsidval < 0) {
       orgvertlocnum -= (Gnum) orgprocsidval;
       orgprocsidval  = orgprocsidtab[orgprocsidnum ++];

@@ -85,7 +85,7 @@ SCOTCH_Num * const            cmexsumptr,   \
 int * const                   revaptr),     \
 (grafptr, mapptr, tgtnbrptr,                \
  mapnbrptr, mapminptr, mapmaxptr,           \
- mapavgptr, mapdltptr,		            \
+ mapavgptr, mapdltptr,                      \
  ngbsumptr, ngbminptr, ngbmaxptr,           \
  cdstmaxptr, cdsttab, cmlosumptr, cmdisumptr, cmexsumptr, revaptr))
 {

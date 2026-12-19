@@ -91,7 +91,7 @@ Kgraph * restrict const     grafptr)
   const Anum                      domnnbr = grafptr->m.domnnbr;
 
   commload = 0;
-  compload = grafptr->comploaddlt;                   /* Use delta array as temporary storage */
+  compload = grafptr->comploaddlt;                /* Use delta array as temporary storage */
   memSet (compload, 0, domnnbr * sizeof (Gnum));
   for (vertnum = grafptr->s.baseval; vertnum < grafptr->s.vertnnd; vertnum ++) {
     Gnum                edgenum;

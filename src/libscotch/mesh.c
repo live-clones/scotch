@@ -107,8 +107,8 @@ meshFree (
 Mesh * const                meshptr)
 {
   if (((meshptr->flagval & MESHFREEEDGE) != 0) && /* If edgetab must be freed */
-      (meshptr->edgetax != NULL))                 /* And if it exists          */
-    memFree (meshptr->edgetax + meshptr->baseval); /* Free it                  */
+      (meshptr->edgetax != NULL))                 /* And if it exists         */
+    memFree (meshptr->edgetax + meshptr->baseval); /* Free it                 */
 
   if ((meshptr->flagval & MESHFREEVEND) != 0) {   /* If vendtab must be freed                                    */
     if ((meshptr->vendtax != NULL) &&             /* If vendtab is distinct from verttab                         */

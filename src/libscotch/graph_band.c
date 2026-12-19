@@ -99,7 +99,7 @@ Gnum * restrict const             bandvfixptr)    /*+ Pointer to bandvfixnbr    
 
   if ((vnumtax = memAlloc (grafptr->vertnbr * sizeof (Gnum))) == NULL) {
     errorPrint ("graphBand: out of memory (1)");
-    return     (1);
+    return (1);
   }
 
   bandvertlvlnum =                                /* Start index of last level is start index */

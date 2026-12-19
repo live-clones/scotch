@@ -80,7 +80,7 @@ const SCOTCH_Graph * const  libgrafptr)
 
   if (CONTEXTINIT (libgrafptr) != 0) {
     errorPrint (STRINGIFY (SCOTCH_graphDiamPV) ": cannot initialize context");
-    return     (1);
+    return (1);
   }
 
   diamval = (SCOTCH_Num) graphDiamPV ((Graph * const) CONTEXTGETOBJECT (libgrafptr), CONTEXTGETDATA (libgrafptr));

@@ -187,7 +187,7 @@ FILE * restrict const           stream)
       if ((mapptab[mappnum].tlblnum >= 0) &&      /* If mapping valid                             */
           (mapptab[mappnum].tlblnum < archnbr))
         mappptr->parttax[permtab[vertnum].vertnum] = mapptab[mappnum].tlblnum + 1; /* Set mapping to terminal domain */
-      mappnum ++;                                 /* Mapping pair has been used                               */
+      mappnum ++;                                 /* Mapping pair has been used                                      */
     }
   }
 

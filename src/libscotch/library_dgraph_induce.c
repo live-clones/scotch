@@ -119,7 +119,7 @@ Gnum * restrict const       orgindxgsttax)
   if ((indvertlocnum - orggrafptr->baseval) != indgrafptr->vertlocnbr) {
     errorPrint ("dgraphInducePart2: inconsistent data");
     dgraphExit (indgrafptr);
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
@@ -144,7 +144,7 @@ SCOTCH_Dgraph * const       libindgrafptr)        /* Induced subgraph           
   MPI_Comm_compare (orggrafptr->proccomm, indgrafptr->proccomm, &o);
   if ((o != MPI_IDENT) && (o != MPI_CONGRUENT)) {
     errorPrint (STRINGIFY (SCOTCH_dgraphInducePart) ": communicators are not congruent");
-    return     (1);
+    return (1);
   }
 #endif /* SCOTCH_DEBUG_LIBRARY1 */
 
