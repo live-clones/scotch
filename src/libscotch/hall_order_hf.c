@@ -1276,7 +1276,7 @@ L240:
 
         iw[p ++] = i;                             /* Place the supervariable in the element pattern */
       }
-    } /* L260: */
+    }                                             /* L260: */
 
     nv[me]  = nvpiv + degme;                      /* Finalize the new element */
     len[me] = p - pme1;

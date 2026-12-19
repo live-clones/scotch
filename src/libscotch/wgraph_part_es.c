@@ -88,7 +88,7 @@ const WgraphPartEsParam * const paraptr)          /*+ Method parameters +*/
   const Gnum * restrict const edgetax = grafptr->s.edgetax;
   const Gnum                  partnbr = grafptr->partnbr;
 
-   if ((npfltab = memAlloc ((partnbr + 1) * sizeof (Gnum))) == NULL) {
+  if ((npfltab = memAlloc ((partnbr + 1) * sizeof (Gnum))) == NULL) {
     errorPrint ("wgraphPartEs: out of memory");
     return (1);
   }

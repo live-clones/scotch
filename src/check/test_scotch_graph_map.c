@@ -295,7 +295,7 @@ char *              argv[])
     SCOTCH_archExit (&archtab[archnum]);
 
   for (stranum = 0; stranum < STRANBR; stranum ++)
-   SCOTCH_stratExit (&stratab[stranum]);
+    SCOTCH_stratExit (&stratab[stranum]);
 
   free (vmlotab);
   free (parotab);

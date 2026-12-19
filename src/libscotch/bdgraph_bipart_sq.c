@@ -178,8 +178,8 @@ const BdgraphBipartSqParam * const  paraptr)      /*+ Method parameters +*/
   else {                                          /* Fill local array with local bipartition data */
     reduloctab[0] = ((cgrfdat.fronnbr != 0) || ((cgrfdat.compsize0 != 0) && ((cgrfdat.s.vertnbr - cgrfdat.compsize0) != 0)))
                     ? cgrfdat.commload
-                    : GNUMMAX; /* Partitions with empty bipartitions unwanted if they are completely unbalanced */
-    reduloctab[1] = ABS (cgrfdat.compload0dlt);   /* Take absolute value for imbalance comparisons              */
+                    : GNUMMAX;                    /* Partitions with empty bipartitions unwanted if completely unbalanced */
+    reduloctab[1] = ABS (cgrfdat.compload0dlt);   /* Take absolute value for imbalance comparisons                        */
   }
 
   if (dgrfptr->partgsttax == NULL) {

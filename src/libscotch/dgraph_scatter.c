@@ -302,7 +302,7 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
   vertlocadj = vertloctax[baseval] - baseval;     /* Compute local indices */
   for (vertlocnum = baseval, vertlocnnd = vertlocnbr + baseval;
        vertlocnum <= vertlocnnd; vertlocnum ++)
-     vertloctax[vertlocnum] -= vertlocadj;
+    vertloctax[vertlocnum] -= vertlocadj;
 
   edgelocnbr = vertloctax[vertlocnnd] - vertloctax[baseval];
   edlolocnbr = (reduglbtab[8] != 0) ? edgelocnbr : 0;
@@ -342,9 +342,9 @@ const Graph * restrict const  cgrfptr)            /* Centralized graph to scatte
         return (1);
       }
     }
-     memFree (attrdattab);                        /* Free group leader */
-     if (cgrfptr->verttax != verttax)
-       memFree (verttax + baseval);
+    memFree (attrdattab);                         /* Free group leader */
+    if (cgrfptr->verttax != verttax)
+      memFree (verttax + baseval);
   }
   else {                                          /* Process is not root */
     if (MPI_Scatterv (NULL, NULL, NULL, GNUM_MPI,

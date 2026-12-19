@@ -234,7 +234,8 @@ const SCOTCH_Arch * const   archptr)
 {
   ArchDom             domdat;
 
-  archDomFrst ((Arch *) archptr, &domdat);        /* Get first domain     */
+  archDomFrst ((Arch *) archptr, &domdat);        /* Get first domain */
+
   return (archDomSize ((Arch *) archptr, &domdat)); /* Return domain size */
 }
 

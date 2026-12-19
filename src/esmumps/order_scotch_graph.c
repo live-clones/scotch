@@ -90,6 +90,7 @@ Graph * restrict const      grafptr)              /*+ Graph matrix to order +*/
   INT                 vertnbr;
 
   SCOTCH_graphSize (grafptr, &vertnbr, NULL);
+
   return (orderGraphList (ordeptr, grafptr, vertnbr, NULL));
 }
 
@@ -130,6 +131,7 @@ const char * restrict const stratptr)             /*+ Ordering strategy     +*/
   INT                 vertnbr;
 
   SCOTCH_graphSize (grafptr, &vertnbr, NULL);
+
   return (orderGraphListStrat (ordeptr, grafptr, vertnbr, NULL, stratptr));
 }
 

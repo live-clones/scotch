@@ -151,9 +151,9 @@ const HgraphOrderCcParam * restrict const paraptr)
   }
   roottab[rootnbr] = qtalidx;                     /* Record end index */
 
-  if (rootnbr == 1) {                             /* If only one connected component                                  */
-    memFree (queutab);                            /* Free group leader                                                */
-    return (hgraphOrderSt (grafptr, ordeptr, ordenum, cblkptr, paraptr->straptr)); /* Perform strategy on whole graph */
+  if (rootnbr == 1) {                             /* If only one connected component                                   */
+    memFree (queutab);                            /* Free group leader                                                 */
+    return  (hgraphOrderSt (grafptr, ordeptr, ordenum, cblkptr, paraptr->straptr)); /* Perform strategy on whole graph */
   }
 
   if ((cblkptr->cblktab = (OrderCblk *) memAlloc (rootnbr * sizeof (OrderCblk))) == NULL) {

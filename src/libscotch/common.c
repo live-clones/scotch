@@ -147,7 +147,7 @@ clockGet (void)
 
   gettimeofday (&tv, NULL);
 
- return ((double) tv.tv_sec + (double) tv.tv_usec * 1.0e-6L);
+  return ((double) tv.tv_sec + (double) tv.tv_usec * 1.0e-6L);
 #endif /* defined (_POSIX_TIMERS) && (_POSIX_TIMERS >= 200112L) */
 #endif /* COMMON_OS_WINDOWS / COMMON_TIMING_OLD */
 #endif /* MPI_INT */

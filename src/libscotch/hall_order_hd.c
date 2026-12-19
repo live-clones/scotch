@@ -506,9 +506,9 @@ Gnum * restrict     w)                            /* Flag array                 
 
   while (nel < totel) {                           /* WHILE (selecting pivots) DO */
     for (deg = mindeg; deg <= norig; deg ++) {    /* Patch 17/11/97 <PA+FP>      */
-       me = head[deg];
-       if (me > 0)
-         break;                                   /* GO to 50 */
+      me = head[deg];
+      if (me > 0)
+        break;                                    /* GO to 50 */
     }                                             /* L40:     */
     mindeg = deg;
     if (me <= 0) {                                /* Error 1 */
@@ -852,7 +852,7 @@ L240:
 
         iw[p ++] = i;
       }
-    } /* L260: */
+    }                                             /* L260: */
 
     nv[me]  = nvpiv + degme;
     len[me] = p - pme1;
