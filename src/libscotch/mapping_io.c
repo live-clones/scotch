@@ -99,8 +99,7 @@
 ** - 2   : variable-sized architectures cannot be loaded.
 */
 
-/* TODO remove it */
-int /* TODO copy the one from gout? */
+int
 mapLoad (
 Mapping * restrict const        mappptr,
 const Gnum * restrict const     vlbltab,
