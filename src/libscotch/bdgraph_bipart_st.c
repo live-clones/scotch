@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 11 sep 2011     **/
 /**                                 to   : 28 sep 2014     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 19 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -271,12 +271,10 @@ const Strat * restrict const  straptr)            /*+ Bipartitioning strategy   
     errorPrint ("bdgraphBipartSt: invalid type specification for parser variables");
     return (1);
   }
-  if (/*(sizeof (BdgraphBipartFmParam) > sizeof (StratNodeMethodData)) ||
-      (sizeof (BdgraphBipartGgParam) > sizeof (StratNodeMethodData)) ||*/
-      (sizeof (BdgraphBipartMlParam) > sizeof (StratNodeMethodData))) {
+  if (sizeof (BdgraphBipartMlParam) > sizeof (StratNodeMethodData)) {
     errorPrint ("bdgraphBipartSt: invalid type specification");
     return (1);
-  } /* TODO REMOVE */
+  }
 #endif /* SCOTCH_DEBUG_BDGRAPH2 */
 #ifdef SCOTCH_DEBUG_BDGRAPH1
   if ((straptr->tablptr != &bdgraphbipartststratab) &&
