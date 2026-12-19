@@ -41,7 +41,7 @@
 /**                conversion function.                    **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 30 oct 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -223,6 +223,8 @@ const Gnum                    noconbr)            /*+ Number of common points to
   Gnum                                hnodsiz;
   Gnum                                hnodmsk;
   int                                 procnum;
+  Gnum                                reduloctab[2];
+  Gnum                                reduglbtab[2];
 
   const int                         procglbnbr = meshptr->procglbnbr;
   const int                         proclocnum = meshptr->proclocnum;
@@ -250,28 +252,41 @@ const Gnum                    noconbr)            /*+ Number of common points to
       vnodlocmax = vnodlocend;
   }
 
-  if (MPI_Allreduce (&vnodlocmax, &vnodglbmax, 1, GNUM_MPI, MPI_MAX, meshptr->proccomm) != MPI_SUCCESS) {
-    errorPrint ("dmeshDgraphDual: communication error (1)");
-    return (1);
-  }
-#ifdef SCOTCH_DEBUG_DMESH2
-  if (MPI_Allreduce (&vnodlocmin, &vnodglbmin, 1, GNUM_MPI, MPI_MIN, meshptr->proccomm) != MPI_SUCCESS) {
-    errorPrint ("dmeshDgraphDual: communication error (2)");
-    return (1);
-  }
-  if (vnodglbmin != baseval) {
-    errorPrint ("dmeshDgraphDual: invalid parameters");
-    return (1);
-  }
-#endif /* SCOTCH_DEBUG_DMESH2 */
-  vnodglbnbr = vnodglbmax - baseval + 1;
+  reduloctab[1] = 0;                              /* Assume everything will be all right */
 
+  ercvcnttab = NULL;                              /* In case of error */
+  prfrloctab = NULL;
+  eeneloctax = NULL;
   if (((ercvcnttab = memAlloc (procglbnbr * sizeof (int) * 5))  == NULL) || /* TRICK: allocate all cnt/dsp arrays as well      */
       ((prfrloctab = memAlloc (procglbnbr * sizeof (Gnum)))     == NULL) || /* Heads of linked lists to send to each process   */
       ((eeneloctax = memAlloc (eelmlocnbr * sizeof (Gnum) * 2)) == NULL)) { /* TRICK: double array with element and edge index */
     errorPrint ("dmeshDgraphDual: out of memory (1)");
-    return (1);
+    reduloctab[1] = 1;
   }
+
+  reduloctab[0] = vnodlocmax;
+  if (MPI_Allreduce (reduloctab, reduglbtab, 2, GNUM_MPI, MPI_MAX, meshptr->proccomm) != MPI_SUCCESS) {
+    errorPrint ("dmeshDgraphDual: communication error (1)");
+    reduglbtab[1] = 1;
+  }
+#ifdef SCOTCH_DEBUG_DMESH2
+  if (MPI_Allreduce (&vnodlocmin, &vnodglbmin, 1, GNUM_MPI, MPI_MIN, meshptr->proccomm) != MPI_SUCCESS) {
+    errorPrint ("dmeshDgraphDual: communication error (2)");
+    reduglbtab[1] = 1;
+  }
+  else if (vnodglbmin != baseval) {
+    errorPrint ("dmeshDgraphDual: invalid parameters");
+    reduglbtab[1] = 1;
+  }
+#endif /* SCOTCH_DEBUG_DMESH2 */
+  if (reduglbtab[1] != 0) {
+    if (eeneloctax != NULL)
+      memFree (eeneloctax);                       /* Array not based yet */
+    goto fail1;
+  }
+  vnodglbmax = reduglbtab[0];
+  vnodglbnbr = vnodglbmax - baseval + 1;
+
   eeneloctax -= baseval;
   ercvdsptab  = ercvcnttab + procglbnbr;
   esndcnttab  = ercvdsptab + procglbnbr;
@@ -315,12 +330,44 @@ const Gnum                    noconbr)            /*+ Number of common points to
   vnodlocnnd = DATASCAN (vnodglbnbr, procglbnbr, proclocnum + 1) + baseval;
   vnodlocnbr = vnodlocnnd - vnodlocbas;
 
+  vnodloctax = NULL;                              /* In case of error */
+  vnflloctax = NULL;
+  enodloctax = NULL;
+  ercvdattab = NULL;
+  esnddattab = NULL;
   if (((vnodloctax = memAlloc ((vnodlocnbr + 1) * sizeof (Gnum))) == NULL) ||
       ((vnflloctax = memAlloc (vnodlocnbr * sizeof (int)))        == NULL) ||
       ((enodloctax = memAlloc (ercvdatsiz * sizeof (Gnum) / 2))   == NULL) || /* Node edge array size is half the received data pairs */
       ((ercvdattab = memAlloc (ercvdatsiz * sizeof (Gnum)))       == NULL) ||
       ((esnddattab = memAlloc (esnddatsiz * sizeof (Gnum)))       == NULL)) { /* Will be freed first */
     errorPrint ("dmeshDgraphDual: out of memory (2)");
+    reduloctab[1] = 1;
+  }
+#ifdef SCOTCH_DEBUG_DMESH1                        /* Communication cannot be merged with a useful one */
+  if (MPI_Allreduce (&reduloctab[1], &reduglbtab[1], 1, GNUM_MPI, MPI_MAX, meshptr->proccomm) != MPI_SUCCESS) {
+    errorPrint ("dmeshDgraphDual: communication error (4)");
+    reduglbtab[1] = 1;
+  }
+#else /* SCOTCH_DEBUG_DMESH1 */
+  reduglbtab[1] = reduloctab[1];
+#endif /* SCOTCH_DEBUG_DMESH1 */
+  if (reduglbtab[1] != 0) {                       /* If some process could not allocate its arrays                   */
+    if (esnddattab != NULL)                       /* Free the arrays that could be allocated, none of them based yet */
+      memFree (esnddattab);
+    if (ercvdattab != NULL)
+      memFree (ercvdattab);
+    if (enodloctax != NULL)
+      memFree (enodloctax);
+    if (vnflloctax != NULL)
+      memFree (vnflloctax);
+    if (vnodloctax != NULL)
+      memFree (vnodloctax);
+    memFree (eeneloctax + baseval);
+fail1:
+    if (prfrloctab != NULL)
+      memFree (prfrloctab);
+    if (ercvcnttab != NULL)
+      memFree (ercvcnttab);
     return (1);
   }
 
@@ -351,7 +398,7 @@ const Gnum                    noconbr)            /*+ Number of common points to
 
   if (MPI_Alltoallv (esnddattab, esndcnttab, esnddsptab, GNUM_MPI,
                      ercvdattab, ercvcnttab, ercvdsptab, GNUM_MPI, meshptr->proccomm) != MPI_SUCCESS) {
-    errorPrint ("dmeshDgraphDual: communication error (4)");
+    errorPrint ("dmeshDgraphDual: communication error (5)");
     return (1);
   }
 
@@ -418,7 +465,7 @@ const Gnum                    noconbr)            /*+ Number of common points to
 
   if (MPI_Alltoall (nsndcnttab, 1, MPI_INT,       /* Exchange counts of data to be sent/received to/from each process */
                     nrcvcnttab, 1, MPI_INT, meshptr->proccomm) != MPI_SUCCESS) {
-    errorPrint ("dmeshDgraphDual: communication error (5)");
+    errorPrint ("dmeshDgraphDual: communication error (6)");
     return (1);
   }
 
@@ -431,12 +478,41 @@ const Gnum                    noconbr)            /*+ Number of common points to
 
   velmlocnbr = meshptr->velmlocnbr;
   edgelocnnd = nrcvdatsiz + baseval + 4;          /* Estimate on number of edges to be built; TRICK: "+4" for 25% increase to work */
+
+  vertloctax = NULL;                              /* In case of error */
+  edgeloctax = NULL;
+  nrcvdattab = NULL;
+  nsnddattab = NULL;
   if (((vertloctax = memAlloc ((velmlocnbr + 1)       * sizeof (Gnum))) == NULL) || /* Dual graph vertex array                     */
       ((edgeloctax = memAlloc ((edgelocnnd - baseval) * sizeof (Gnum))) == NULL) ||
       ((nrcvdattab = memAlloc (nrcvdatsiz             * sizeof (Gnum))) == NULL) ||
       ((nsnddattab = memAlloc (nsnddatsiz             * sizeof (Gnum))) == NULL)) { /* Will be freed first */
     errorPrint ("dmeshDgraphDual: out of memory (3)");
-    return (1);
+    reduloctab[1] = 1;
+  }
+#ifdef SCOTCH_DEBUG_DMESH1                        /* Communication cannot be merged with a useful one */
+  if (MPI_Allreduce (&reduloctab[1], &reduglbtab[1], 1, GNUM_MPI, MPI_MAX, meshptr->proccomm) != MPI_SUCCESS) {
+    errorPrint ("dmeshDgraphDual: communication error (7)");
+    reduglbtab[1] = 1;
+  }
+#else /* SCOTCH_DEBUG_DMESH1 */
+  reduglbtab[1] = reduloctab[1];
+#endif /* SCOTCH_DEBUG_DMESH1 */
+  if (reduglbtab[1] != 0) {
+    if (nsnddattab != NULL)                       /* No array based yet */
+      memFree (nsnddattab);
+    if (nrcvdattab != NULL)
+      memFree (nrcvdattab);
+    if (edgeloctax != NULL)
+      memFree (edgeloctax);
+    if (vertloctax != NULL)
+      memFree (vertloctax);
+    memFree (ercvdattab);
+    memFree (enodloctax + baseval);
+    memFree (vnflloctax + vnodlocbas);
+    memFree (vnodloctax + vnodlocbas);
+    memFree (ercvcnttab);
+    return  (1);
   }
   vertloctax -= velmlocbas;                       /* TRICK: base vertex array with respect to global indices */
   edgeloctax -= baseval;
@@ -489,7 +565,7 @@ const Gnum                    noconbr)            /*+ Number of common points to
 
   if (MPI_Alltoallv (nsnddattab, nsndcnttab, nsnddsptab, GNUM_MPI,
                      nrcvdattab, nrcvcnttab, nrcvdsptab, GNUM_MPI, meshptr->proccomm) != MPI_SUCCESS) {
-    errorPrint ("dmeshDgraphDual: communication error (6)");
+    errorPrint ("dmeshDgraphDual: communication error (8)");
     return (1);
   }
 
@@ -507,9 +583,14 @@ const Gnum                    noconbr)            /*+ Number of common points to
   for (hnodsiz = 32; hnodsiz < hnodnbr; hnodsiz *= 2) ; /* Get upper power of two                           */
   hnodsiz *= 2;                                   /* Load node hash table at 50% capacity since large array */
 
+  helmtab    = NULL;                              /* In case of error */
+  hnodtab    = NULL;
+  degrlocmax = 0;                                 /* No vertex processed yet */
+  edgelocnum = baseval;
   if ((hnodtab = memAlloc (hnodsiz * sizeof (DmeshDgraphDualHashNode))) == NULL) {
     errorPrint ("dmeshDgraphDual: out of memory (4)");
-    return (1);
+    velmlocnbr = -1;                              /* TRICK: make dgraphBuild2() fail collectively */
+    goto fail2;
   }
   memSet (hnodtab, ~0, hnodsiz * sizeof (DmeshDgraphDualHashNode));
   hnodmsk = hnodsiz - 1;
@@ -537,7 +618,8 @@ const Gnum                    noconbr)            /*+ Number of common points to
   helmsiz = helmmax * 4;                          /* Load edge hash table at 1/4 capacity */
   if ((helmtab = memAlloc (helmsiz * sizeof (DmeshDgraphDualHashEdge))) == NULL) {
     errorPrint ("dmeshDgraphDual: out of memory (5)");
-    return (1);
+    velmlocnbr = -1;                              /* TRICK: make dgraphBuild2() fail collectively */
+    goto fail2;
   }
   memSet (helmtab, ~0, helmsiz * sizeof (DmeshDgraphDualHashEdge));
   helmmsk = helmsiz - 1;
@@ -596,7 +678,7 @@ redo:
             if (helmnbr >= helmmax) {             /* If edge hash table full, resize it */
               if (dmeshDgraphDualHashEdgeResize (&helmtab, &helmsiz, &helmmax, &helmmsk, velmlocnum) != 0) {
                 velmlocnbr = -1;                  /* TRICK: make dgraphBuild2() fail collectively */
-                goto abort;
+                goto fail2;
               }
               goto redo;                          /* Recompute helmend with new mask */
             }
@@ -643,10 +725,12 @@ test:         if (nghbnbr <= 0) {                 /* If new instance allows us t
       degrlocmax = degrlocval;
   }
   vertloctax[velmlocnum] = edgelocnum;            /* Set end of vertex array */
-abort:
 
-  memFree (helmtab);
-  memFree (hnodtab);
+fail2:
+  if (helmtab != NULL)                            /* Hash tables may not have been allocated */
+    memFree (helmtab);
+  if (hnodtab != NULL)
+    memFree (hnodtab);
   memFree (nrcvdattab);
 
   edgeloctax  = memRealloc (edgeloctax + baseval, (edgelocnum - baseval) * sizeof (Gnum)); /* Reduce size of edge array */
