@@ -58,7 +58,7 @@
 /**                # Version 6.0  : from : 23 feb 2011     **/
 /**                                 to   : 01 may 2016     **/
 /**                # Version 7.0  : from : 12 sep 2019     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 19 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -168,13 +168,14 @@ fail:
   vexxtax -= grafptr->s.baseval;
   permtab  = NULL;                                /* Do not allocate permutation array yet */
 
-  if (thrdnum == 0) {                             /* If root process      */
+  if (thrdnum == 0) {                             /* If master thread     */
     parttax = grafptr->parttax;                   /* Use graph part array */
     contptr = grafptr->contptr;                   /* Use provided context */
   }
   else {
-    parttax = thrdptr->parttab - grafptr->s.baseval; /* Use local array                       */
-    intRandSpawn (grafptr->contptr->randptr, thrdnum, &randdat); /* Create fake local context */
+    parttax = thrdptr->parttab - grafptr->s.baseval; /* Use local array        */
+    intRandProc (&randdat, thrdnum);              /* Create fake local context */
+    intRandSeed (&randdat, thrdptr->seedval);
     contdat.randptr = &randdat;
     contptr = &contdat;
   }
@@ -356,6 +357,9 @@ const BgraphBipartGgParam * const paraptr)        /*+ Method parameters +*/
   }
 
 #ifndef BGRAPHBIPARTGGNOTHREAD
+  for (thrdnum = 1; thrdnum < thrdnbr; thrdnum ++) /* Initialize random seeds */
+    passdat.thrdtab[thrdnum].seedval = contextIntRandVal2 (grafptr->contptr);
+
   contextThreadLaunch (grafptr->contptr, (ThreadFunc) bgraphBipartGg2, (void *) &passdat);
 #else /* BGRAPHBIPARTGGNOTHREAD */
   bgraphBipartGg2 (NULL, &passdat);

@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 23 feb 2011     **/
 /**                                 to   : 05 apr 2018     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 16 sep 2026     **/
+/**                                 to   : 19 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -94,6 +94,7 @@ typedef struct BgraphBipartGgVertex_ {
 /*+ The thread-specific data block. +*/
 
 typedef struct BgraphBipartGgThread_ {
+  UINT64                    seedval;              /*+ Random seed for thread   +*/
   Gnum                      cmloval;              /*+ Communication load value +*/
   Gnum                      cpl0dlt;              /*+ Computation imbalance    +*/
   GraphPart *               parttab;              /*+ Local part array         +*/
