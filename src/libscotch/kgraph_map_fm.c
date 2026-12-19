@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 06 jun 2018     **/
 /**                # Version 7.0  : from : 03 aug 2018     **/
-/**                                 to   : 23 nov 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -1007,6 +1007,11 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
   Anum * restrict const           parttax = grafptr->m.parttax;
   Anum * restrict const           parotax = grafptr->r.m.parttax;
   const Gnum * restrict const     pfixtax = grafptr->pfixtax;
+
+  if (parttax == NULL) {                          /* If there is no mapping to refine */
+    errorPrint ("kgraphMapFm: inconsistent mapping data");
+    return (1);
+  }
 
   domnnbr = grafptr->m.domnnbr;
 #ifdef SCOTCH_DEBUG_KGRAPH3                       /* Allocation of extra memory needed for the check routine */
