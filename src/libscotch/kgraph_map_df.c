@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.0  : from : 05 jan 2010     **/
 /**                                 to   : 04 nov 2012     **/
 /**                # Version 7.0  : from : 03 aug 2018     **/
-/**                                 to   : 15 dec 2026     **/
+/**                                 to   : 17 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -578,6 +578,11 @@ const KgraphMapDfParam * const paraptr)           /*+ Method parameters +*/
     return (1);
   }
 #endif /* SCOTCH_DEBUG_KGRAPH1 */
+
+  if (grafptr->m.parttax == NULL) {               /* If there is no mapping to refine */
+    errorPrint ("kgraphMapDf: inconsistent mapping data");
+    return (1);
+  }
 
   if (memAllocGroup ((void **) (void *)
                      &loopdat.vanctab, (size_t) (domnnbr * sizeof (float)),
