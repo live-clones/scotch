@@ -1,4 +1,4 @@
-/* Copyright 2021,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,7 +43,7 @@
 /**   DATES      : # Version 6.1  : from : 20 jun 2021     **/
 /**                                 to   : 20 jun 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 11 aug 2024     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -67,7 +67,10 @@ int
 SCOTCHMETISNAMES (METIS_SetDefaultOptions) (
 SCOTCH_Num * const          options)
 {
-  memSet (options, 0, METIS_NOPTIONS * sizeof (SCOTCH_Num));
+  int                 optinum;
+
+  for (optinum = 0; optinum < METIS_NOPTIONS; optinum ++)
+    options[optinum] = -1;
   options[METIS_OPTION_OBJTYPE] = METIS_OBJTYPE_CUT;
 
   return (METIS_OK);
