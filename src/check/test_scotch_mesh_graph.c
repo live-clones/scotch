@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 11 feb 2018     **/
 /**                                 to   : 22 may 2018     **/
 /**                # Version 7.0  : from : 04 jul 2025     **/
-/**                                 to   : 11 apr 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -110,8 +110,10 @@ char *              argv[])
     exit (EXIT_FAILURE);
   }
 
-  if (SCOTCH_graphCheck (&grafdat) != 0)
+  if (SCOTCH_graphCheck (&grafdat) != 0) {
     SCOTCH_errorPrint ("main: invalid graph converted from mesh");
+    exit (EXIT_FAILURE);
+  }
 
   SCOTCH_graphExit (&grafdat);
   SCOTCH_meshExit  (&meshdat);
