@@ -1031,8 +1031,9 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
   }
 
   if (grafptr->fronnbr == 0) {                    /* If no current frontier */
-    const Strat *      strat;
+    Strat *            straptr;
     Anum               domnnum;
+    int                o;
 
     for (domnnum = 0; domnnum < domnnbr; domnnum ++) {
       if (ABS (grafptr->comploaddlt[domnnum]) > comploadmax[domnnum])
@@ -1043,8 +1044,21 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
       return  (0);
     }
 
-    strat = stratInit (&kgraphmapststratab, "r{sep=h{pass=10}}"); /* Use a standard algorithm */
-    kgraphMapSt (grafptr, strat);                 /* Perform mapping                          */
+    if ((straptr = stratInit (&kgraphmapststratab, "r{sep=h{pass=10}}")) == NULL) { /* Use a standard algorithm */
+      errorPrint ("kgraphMapFm: cannot create fallback strategy");
+      memFree    (comploadmax);                   /* Free group leader */
+      return (1);
+    }
+
+    o = kgraphMapSt (grafptr, straptr);           /* Perform mapping */
+
+    stratExit (straptr);
+
+    if (o != 0) {
+      errorPrint ("kgraphMapFm: cannot apply fallback strategy");
+      memFree    (comploadmax);
+      return (1);
+    }
 
     if (grafptr->fronnbr == 0) {                  /* If new partition has no frontier */
       memFree (comploadmax);
