@@ -42,7 +42,7 @@
 /**                SCOTCH_archBuild0().                    **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 04 jul 2026     **/
-/**                                 to   : 21 sep 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This test builds a "deco 0"           **/
 /**                  architecture a from weighted path     **/
@@ -171,6 +171,7 @@ const SCOTCH_Num            vertnbr)              /* Number of path vertices */
   SCOTCH_Num                wghttab[PATHMAX - 1];
   SCOTCH_Num                vertnum;
   SCOTCH_Num                edgenbr;
+  int                       o;
 
   SCOTCH_randomReset ();                          /* Same random state for all base values */
 
@@ -203,12 +204,14 @@ const SCOTCH_Num            vertnbr)              /* Number of path vertices */
   }
 
   SCOTCH_stratInit (&stradat);                    /* Default target architecture bipartitioning strategy */
-  if (SCOTCH_archBuild0 (archptr, &grafdat, 0, NULL, &stradat) != 0) {
+  o = SCOTCH_archBuild0 (archptr, &grafdat, 0, NULL, &stradat);
+  SCOTCH_stratExit (&stradat);
+  SCOTCH_graphExit (&grafdat);
+
+  if (o != 0) {
     SCOTCH_errorPrint ("C_archBuild: cannot build architecture");
     return (1);
   }
-
-  SCOTCH_graphExit (&grafdat);
 
   return (0);
 }
@@ -439,6 +442,7 @@ char *                      argv[])
         exit (EXIT_FAILURE);
       }
       fclose (fileptr);
+      SCOTCH_archExit (&archdat);
 
       if ((fileptr = fopen (argv[1], "r")) == NULL) {
         SCOTCH_errorPrint ("main: cannot open architecture file (2)");
