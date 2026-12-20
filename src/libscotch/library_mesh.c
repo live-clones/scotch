@@ -48,7 +48,7 @@
 /**                # Version 6.1  : from : 15 mar 2021     **/
 /**                                 to   : 15 mar 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -338,7 +338,6 @@ const SCOTCH_Num * const    edgetab)              /*+ Array of element adjacenci
   Mesh * const                      srcmeshptr = (Mesh *) CONTEXTOBJECT (meshptr); /* Use structure as source mesh */
   const Gnum                        baseval = MIN (velmbas, vnodbas); /* Take smallest input base as mesh base     */
   const Gnum                        velmnnd = velmnbr + velmbas;
-  const Gnum                        vnodnnd = vnodnbr + vnodbas;
   const Gnum * const                verttax = verttab - velmbas; /* Base from input base */
   const Gnum * const                vendtax = ((vendtab == NULL) || (vendtab == verttab)) ? (verttax + 1) : (vendtab - velmbas);
   const Gnum * const                edgetax = edgetab - velmbas;
@@ -378,9 +377,11 @@ const SCOTCH_Num * const    edgetab)              /*+ Array of element adjacenci
   }
 
   for (velmnum = velmbas, edelnbr = 0; velmnum < velmnnd; velmnum ++) { /* For all element vertices */
+    Gnum                vnodnnd;
     Gnum                edelnum;
     Gnum                edelnnd;
 
+    vnodnnd = vnodnbr + vnodbas;
     edelnum = verttax[velmnum];
     edelnnd = vendtax[velmnum];
     if (edelnnd < edelnum) {
