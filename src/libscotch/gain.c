@@ -1,4 +1,4 @@
-/* Copyright 1996,1999,2004,2005,2008,2020,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1996,1999,2004,2005,2008,2020,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -49,7 +49,7 @@
 /**                # Version 6.0  : from : 20 aug 2020     **/
 /**                                 to   : 26 aug 2020     **/
 /**                # Version 7.0  : from : 18 jan 2023     **/
-/**                                 to   : 18 jan 2023     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # Most of the contents of this module   **/
 /**                  comes from "map_b_fm" of the SCOTCH   **/
@@ -69,12 +69,6 @@
 
 /* #define SCOTCH_DEBUG_GAIN3 */
 
-/*
-**  The static variables.
-*/
-
-static GainLink             gainLinkDummy;        /*+ Dummy link space for fast linked list operations +*/
-
 /*************************************************/
 /*                                               */
 /* These routines deal with generic gain tables. */
@@ -93,13 +87,14 @@ static GainLink             gainLinkDummy;        /*+ Dummy link space for fast 
 static
 int
 gainTablCheck2 (
+GainTabl * const            tablptr,
 GainEntr * const            entrptr,
 GainLink * const            linkptr)
 {
   GainLink *          nextptr;
   int                 o;
 
-  if (linkptr->next == &gainLinkDummy)            /* If end of list successfully reached */
+  if (linkptr->next == &tablptr->dummdat)         /* If end of list successfully reached */
     return (0);
   if (linkptr->next == NULL)                      /* If loop discovered */
     return (1);
@@ -107,10 +102,10 @@ GainLink * const            linkptr)
   if (linkptr->tabl != entrptr)
     return (1);
 
-  nextptr       = linkptr->next;                  /* Save pointer to next cell    */
-  linkptr->next = NULL;                           /* Flag cell as already visited */
-  o             = gainTablCheck2 (entrptr, nextptr); /* Process next cell         */
-  linkptr->next = nextptr;                        /* Restore cell state           */
+  nextptr       = linkptr->next;                  /* Save pointer to next cell     */
+  linkptr->next = NULL;                           /* Flag cell as already visited  */
+  o             = gainTablCheck2 (tablptr, entrptr, nextptr); /* Process next cell */
+  linkptr->next = nextptr;                        /* Restore cell state            */
 
   return (o);
 }
@@ -118,13 +113,14 @@ GainLink * const            linkptr)
 static
 int
 gainTablCheck (
+GainTabl * const            tablptr,
 GainEntr * const            entrptr)
 {
-  if (entrptr->next == &gainLinkDummy)            /* If end of list successfully reached */
+  if (entrptr->next == &tablptr->dummdat)         /* If end of list successfully reached */
     return (0);
 
   if ((entrptr->next == NULL) ||                  /* If problem with link */
-      (gainTablCheck2 (entrptr, entrptr->next) != 0)) {
+      (gainTablCheck2 (tablptr, entrptr, entrptr->next) != 0)) {
     errorPrint ("gainTablCheck: bad linked list");
     return (1);
   }
@@ -181,7 +177,7 @@ const INT                   subbits)
 
   for (entrptr  = tablptr->tabk;                  /* Initialize gain table entries */
        entrptr <= tablptr->tend; entrptr ++)
-    entrptr->next = &gainLinkDummy;               /* Point to dummy link area */
+    entrptr->next = &tablptr->dummdat;            /* Point to dummy link area */
 
   return (tablptr);
 }
@@ -212,7 +208,7 @@ GainTabl * const            tablptr)
 
   for (entrptr  = tablptr->tmin;                  /* Flush only used area */
        entrptr <= tablptr->tmax; entrptr ++)
-    entrptr->next = &gainLinkDummy;               /* Point to dummy link area */
+    entrptr->next = &tablptr->dummdat;            /* Point to dummy link area */
 
   tablptr->tmin = tablptr->tend;                  /* Entries of extremal gain */
   tablptr->tmax = tablptr->tabk;
@@ -299,12 +295,12 @@ const INT                   gain)                 /*+ Gain value              +*
     tablptr->tmax = entrptr;
 
 #ifdef SCOTCH_DEBUG_GAIN3
-  if ((entrptr->next != &gainLinkDummy) &&
+  if ((entrptr->next != &tablptr->dummdat) &&
       (entrptr->next->prev != (GainLink *) entrptr)) {
     errorPrint ("gainTablAddLog: bad first element");
     return;
   }
-  if (gainTablCheck (entrptr) != 0)
+  if (gainTablCheck (tablptr, entrptr) != 0)
     errorPrint ("gainTablAddLog: bad chaining");
 #endif /* SCOTCH_DEBUG_GAIN3 */
 
@@ -329,18 +325,18 @@ GainLink * const            linkptr)              /*+ Pointer to link to delete 
 {
 #ifdef SCOTCH_DEBUG_GAIN3
   if (linkptr->tabl != NULL) {
-    if ((linkptr->tabl->next != &gainLinkDummy) &&
+    if ((linkptr->tabl->next != &tablptr->dummdat) &&
         (linkptr->tabl->next->prev != (GainLink *) linkptr->tabl)) {
       errorPrint ("gainTablDel: bad first element");
       return;
     }
-    if (gainTablCheck (linkptr->tabl) != 0) {
+    if (gainTablCheck (tablptr, linkptr->tabl) != 0) {
       errorPrint ("gainTablDel: bad chaining");
       return;
     }
   }
 #endif /* SCOTCH_DEBUG_GAIN3 */
-  linkptr->next->prev = linkptr->prev;            /* TRICK: may write in dummy link area */
+  linkptr->next->prev = linkptr->prev;            /* TRICK: may write in dummy link of table */
   linkptr->prev->next = linkptr->next;
 }
 #endif /* SCOTCH_DEBUG_GAIN1 */
@@ -359,9 +355,9 @@ GainTabl * const            tablptr)
   GainEntr *          entrptr;
 
   entrptr = tablptr->tmin;
-  if (entrptr->next != &gainLinkDummy) {
+  if (entrptr->next != &tablptr->dummdat) {
 #ifdef SCOTCH_DEBUG_GAIN3
-    if (gainTablCheck (entrptr) != 0) {
+    if (gainTablCheck (tablptr, entrptr) != 0) {
       errorPrint ("gainTablFrst: bad chaining (1)");
       return     (NULL);
     }
@@ -370,10 +366,10 @@ GainTabl * const            tablptr)
   }
 
   for (entrptr ++; entrptr <= tablptr->tend; entrptr ++) {
-    if (entrptr->next != &gainLinkDummy) {        /* If found non-empty slot */
+    if (entrptr->next != &tablptr->dummdat) {     /* If found non-empty slot */
       tablptr->tmin = entrptr;                    /* Record its position     */
 #ifdef SCOTCH_DEBUG_GAIN3
-      if (gainTablCheck (entrptr) != 0) {
+      if (gainTablCheck (tablptr, entrptr) != 0) {
         errorPrint ("gainTablFrst: bad chaining (2)");
         return     (NULL);
       }
@@ -401,9 +397,9 @@ const GainLink * const      linkptr)
 {
   GainEntr *          entrptr;
 
-  if (linkptr->next != &gainLinkDummy) {
+  if (linkptr->next != &tablptr->dummdat) {
 #ifdef SCOTCH_DEBUG_GAIN3
-    if (gainTablCheck (linkptr->tabl) != 0) {
+    if (gainTablCheck (tablptr, linkptr->tabl) != 0) {
       errorPrint ("gainTablNext: bad chaining (1)");
       return     (NULL);
     }
@@ -413,9 +409,9 @@ const GainLink * const      linkptr)
 
   for (entrptr = linkptr->tabl + 1;
        entrptr < tablptr->tend; entrptr ++) {
-    if (entrptr->next != &gainLinkDummy) {
+    if (entrptr->next != &tablptr->dummdat) {
 #ifdef SCOTCH_DEBUG_GAIN3
-      if (gainTablCheck (entrptr) != 0) {
+      if (gainTablCheck (tablptr, entrptr) != 0) {
         errorPrint ("gainTablNext: bad chaining (2)");
         return     (NULL);
       }
@@ -447,16 +443,16 @@ const ptrdiff_t             addrdlt)
     GainLink *          linkptr;
     GainLink *          prevptr;
 
-    if (entrptr->next == &gainLinkDummy)          /* If slot is empty, skip it */
+    if (entrptr->next == &tablptr->dummdat)       /* If slot is empty, skip it */
       continue;
 
     linkptr = (GainLink *) ((byte *) entrptr->next + addrdlt); /* Get skewed address of new first slot */
     entrptr->next = linkptr;                      /* Update entry pointer to first slot                */
 
-    for (prevptr = linkptr; prevptr->next != &gainLinkDummy; prevptr = linkptr) { /* For all remaining links of this table entry */
-      linkptr = (GainLink *) ((byte *) prevptr->next + addrdlt); /* Get new address of link from its predecessor                 */
-      prevptr->next = linkptr;                    /* Skew forward chaining of previous link                                      */
-      linkptr->prev = prevptr;                    /* Skew backward chaining of current link                                      */
+    for (prevptr = linkptr; prevptr->next != &tablptr->dummdat; prevptr = linkptr) { /* For all remaining links of this table entry */
+      linkptr = (GainLink *) ((byte *) prevptr->next + addrdlt); /* Get new address of link from its predecessor                    */
+      prevptr->next = linkptr;                    /* Skew forward chaining of previous link                                         */
+      linkptr->prev = prevptr;                    /* Skew backward chaining of current link                                         */
     }
 
 #ifdef SCOTCH_DEBUG_GAIN3
@@ -464,7 +460,7 @@ const ptrdiff_t             addrdlt)
       errorPrint ("gainTablMove: bad first element");
       return;
     }
-    if (gainTablCheck (entrptr) != 0)
+    if (gainTablCheck (tablptr, entrptr) != 0)
       errorPrint ("gainTablMove: bad chaining");
 #endif /* SCOTCH_DEBUG_GAIN3 */
   }

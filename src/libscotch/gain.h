@@ -1,4 +1,4 @@
-/* Copyright 1996,1997,1999,2004,2005,2008,2018,2020,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1996,1997,1999,2004,2005,2008,2018,2020,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 07 jun 2018     **/
 /**                                 to   : 20 aug 2020     **/
 /**                # Version 7.0  : from : 18 jan 2023     **/
-/**                                 to   : 18 jan 2023     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # Most of the contents of this module   **/
 /**                  comes from "map_b_fm" of the SCOTCH   **/
@@ -96,6 +96,7 @@ typedef struct GainTabl_ {
   GainEntr *                tmax;                 /*+ Non-empty entry of maximum gain        +*/
   GainEntr *                tend;                 /*+ Last valid gain entry                  +*/
   GainEntr *                tabl;                 /*+ Gain table structure is.. [SIZE - ADJ] +*/
+  GainLink                  dummdat;              /*+ Dummy link of this table               +*/
   GainEntr                  tabk[1];              /*+ Split in two for relative access [ADJ] +*/
 } GainTabl;
 
@@ -114,8 +115,8 @@ GainLink *                  gainTablNext        (GainTabl * const, const GainLin
 void                        gainTablMove        (GainTabl * const, const ptrdiff_t);
 #ifdef SCOTCH_DEBUG_GAIN3
 #ifdef SCOTCH_GAIN
-static int                  gainTablCheck       (GainEntr * const);
-static int                  gainTablCheck2      (GainEntr * const, GainLink * const);
+static int                  gainTablCheck       (GainTabl * const, GainEntr * const);
+static int                  gainTablCheck2      (GainTabl * const, GainEntr * const, GainLink * const);
 #endif /* SCOTCH_GAIN */
 #endif /* SCOTCH_DEBUG_GAIN3 */
 
