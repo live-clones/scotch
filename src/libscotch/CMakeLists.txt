@@ -241,6 +241,7 @@ set(SCOTCH_C_SOURCES
   graph_dump.h
   graph_ielo.c
   library_graph_induce.c
+  library_graph_induce_f.c
   graph_induce.c
   graph_induce.h
   graph_io.c
@@ -265,6 +266,8 @@ set(SCOTCH_C_SOURCES
   hgraph.c
   hgraph.h
   hgraph_check.c
+  hgraph_dump.c
+  hgraph_dump.h
   hgraph_induce.c
   hgraph_induce.h
   hgraph_order_bl.c
@@ -354,6 +357,8 @@ set(SCOTCH_C_SOURCES
   library_context.c
   library_context_graph.c
   library_context_graph_f.c
+  library_context_mesh.c
+  library_context_mesh_f.c
   library_context_f.c
   #library_errcom.c
   #library_error.c
@@ -397,6 +402,7 @@ set(SCOTCH_C_SOURCES
   library_mapping.c
   library_mapping.h
   library_memory.c
+  library_memory_f.c
   library_mesh.c
   library_mesh_f.c
   library_mesh_graph.c
