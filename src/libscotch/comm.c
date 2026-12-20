@@ -42,6 +42,8 @@
 /**                                 to   : 30 jul 2010     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
 /**                                 to   : 26 dec 2026     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -55,10 +57,37 @@
 #include "common.h"
 #include "comm.h"
 
+#if ((! defined COMMON_MPI_COMM_INT) && (INTVALMAX > INT_MAX) && (MPI_VERSION >= 4))
+#define COMM_ALLGATHERV             MPI_Allgatherv_c
+#define COMM_ALLTOALLV              MPI_Alltoallv_c
+#define COMM_BCAST                  MPI_Bcast_c
+#define COMM_GATHERV                MPI_Gatherv_c
+#define COMM_GETCOUNT               MPI_Get_count_c
+#define COMM_IALLTOALLV             MPI_Ialltoallv_c
+#define COMM_IRECV                  MPI_Irecv_c
+#define COMM_ISEND                  MPI_Isend_c
+#define COMM_RECVINIT               MPI_Recv_init_c
+#define COMM_SCATTERV               MPI_Scatterv_c
+#else /* ((! defined COMMON_MPI_COMM_INT) && (INTVALMAX > INT_MAX) && (MPI_VERSION >= 4)) */
+#define COMM_ALLGATHERV             MPI_Allgatherv
+#define COMM_ALLTOALLV              MPI_Alltoallv
+#define COMM_BCAST                  MPI_Bcast
+#define COMM_GATHERV                MPI_Gatherv
+#define COMM_GETCOUNT               MPI_Get_count
+#define COMM_IALLTOALLV             MPI_Ialltoallv
+#define COMM_IRECV                  MPI_Irecv
+#define COMM_ISEND                  MPI_Isend
+#define COMM_RECVINIT               MPI_Recv_init
+#define COMM_SCATTERV               MPI_Scatterv
+#endif /* ((! defined COMMON_MPI_COMM_INT) && (INTVALMAX > INT_MAX) && (MPI_VERSION >= 4)) */
+
+typedef COMM_MPI_CNT        CommCnt;
+typedef COMM_MPI_DSP        CommDsp;
+
 /************************************/
 /*                                  */
-/* These routines handle large size */
-/* communications                   */
+/* These routines handle large-size */
+/* communications.                  */
 /*                                  */
 /************************************/
 
@@ -77,8 +106,8 @@
 static
 int
 commConvert (
-const Gnum * const          datacnttab,
-const Gnum * const          datadsptab,
+const Cnum * const          datacnttab,
+const Cnum * const          datadsptab,
 const int                   procglbnbr,
 int * const                 idatcnttab,
 int * const                 idatdsptab,
@@ -87,7 +116,7 @@ void ** const               datptr)
 {
   MPI_Aint            typelbval;
   MPI_Aint            typeextval;
-  Gnum                idatdspmin;
+  Cnum                idatdspmin;
   int                 procnum;
 
   for (procnum = 1, idatdspmin = datadsptab[0]; procnum < procglbnbr; procnum ++) {
@@ -98,13 +127,13 @@ void ** const               datptr)
   for (procnum = 0; procnum < procglbnbr; procnum ++) {
     idatcnttab[procnum] = (int) datacnttab[procnum];
     idatdsptab[procnum] = (int) (datadsptab[procnum] - idatdspmin);
-    if (((Gnum) idatcnttab[procnum] != datacnttab[procnum]) ||
-        ((Gnum) idatdsptab[procnum] != (datadsptab[procnum] - idatdspmin)))
+    if (((Cnum) idatcnttab[procnum] != datacnttab[procnum]) ||
+        ((Cnum) idatdsptab[procnum] != (datadsptab[procnum] - idatdspmin)))
       return (1);
   }
 
   MPI_Type_get_extent (typeval, &typelbval, &typeextval);
-  *datptr = (void *) ((byte *) *datptr + idatdspmin * (Gnum) typeextval);
+  *datptr = (void *) ((byte *) *datptr + idatdspmin * (Cnum) typeextval);
 
   return (0);
 }
@@ -116,11 +145,11 @@ void ** const               datptr)
 int
 commAllgatherv (
 void * const                senddattab,
-const Gnum                  sendcntnbr,
+const Cnum                  sendcntnbr,
 MPI_Datatype                sendtypval,
 void * const                recvdattab,
-const Gnum * const          recvcnttab,
-const Gnum * const          recvdsptab,
+const Cnum * const          recvcnttab,
+const Cnum * const          recvdsptab,
 MPI_Datatype                recvtypval,
 MPI_Comm                    comm)
 {
@@ -130,7 +159,7 @@ MPI_Comm                    comm)
   int                 procglbnbr;
   int                 o;
 
-  if (sizeof (Gnum) == sizeof (int))              /* If no integer size issue, directly call the MPI routine */
+  if (sizeof (Cnum) == sizeof (int))              /* If no integer size issue, directly call the MPI routine */
     return (MPI_Allgatherv (senddattab, (int) sendcntnbr, sendtypval,
                             recvdattab, (const int * const) recvcnttab, (const int * const) recvdsptab,
                             recvtypval, comm));
@@ -163,13 +192,90 @@ MPI_Comm                    comm)
 */
 
 int
-commGatherv (
+commAlltoallv (
 void * const                senddattab,
-const Gnum                  sendcntnbr,
+const Cnum * const          sendcnttab,
+const Cnum * const          senddsptab,
 MPI_Datatype                sendtypval,
 void * const                recvdattab,
-const Gnum * const          recvcnttab,
-const Gnum * const          recvdsptab,
+const Cnum * const          recvcnttab,
+const Cnum * const          recvdsptab,
+MPI_Datatype                recvtypval,
+MPI_Comm                    comm)
+{
+  int * restrict      isndcnttab;
+  int * restrict      isnddsptab;
+  int * restrict      ircvcnttab;
+  int * restrict      ircvdsptab;
+  int                 procglbnbr;
+  int                 procnum;
+  int                 o;
+
+  if (sizeof (Cnum) == sizeof (int))              /* If no integer size issue, directly call the MPI routine */
+    return (MPI_Alltoallv (senddattab, (const int * const) sendcnttab, (const int * const) senddsptab, sendtypval,
+                           recvdattab, (const int * const) recvcnttab, (const int * const) recvdsptab, recvtypval,
+                           comm));
+
+  MPI_Comm_size (comm, &procglbnbr);
+  if (memAllocGroup ((void **) (void *)
+                     &isndcnttab, (size_t) (procglbnbr * sizeof (int)),
+                     &isnddsptab, (size_t) (procglbnbr * sizeof (int)),
+                     &ircvcnttab, (size_t) (procglbnbr * sizeof (int)),
+                     &ircvdsptab, (size_t) (procglbnbr * sizeof (int)), NULL) == NULL) {
+    errorPrint ("commAlltoallv: out of memory");
+    return     (MPI_ERR_OTHER);
+  }
+
+  for (procnum = 0; procnum < procglbnbr; procnum ++) {
+    isndcnttab[procnum] = (int) sendcnttab[procnum];
+    isnddsptab[procnum] = (int) senddsptab[procnum];
+    ircvcnttab[procnum] = (int) recvcnttab[procnum];
+    ircvdsptab[procnum] = (int) recvdsptab[procnum];
+    if (((Gnum) isndcnttab[procnum] != sendcnttab[procnum]) ||
+        ((Gnum) isnddsptab[procnum] != senddsptab[procnum]) ||
+        ((Gnum) ircvcnttab[procnum] != recvcnttab[procnum]) ||
+        ((Gnum) ircvdsptab[procnum] != recvdsptab[procnum])) {
+      errorPrint ("commAlltoallv: communication indices out of range");
+      memFree    (isndcnttab);
+      return     (MPI_ERR_ARG);
+    }
+  }
+
+  o = MPI_Alltoallv (senddattab, isndcnttab, isnddsptab, sendtypval,
+                     recvdattab, ircvcnttab, ircvdsptab, recvtypval, comm);
+
+  memFree (isndcnttab);
+
+  return (o);
+}
+
+/*
+**
+*/
+
+int
+commBcast (
+void * const                datatab,
+const Cnum                  datanbr,
+MPI_Datatype                typeval,
+const int                   rootnum,
+MPI_Comm                    comm)
+{
+  return (COMM_BCAST (datatab, datanbr, typeval, rootnum, comm));
+}
+
+/*
+**
+*/
+
+int
+commGatherv (
+void * const                senddattab,
+const Cnum                  sendcntnbr,
+MPI_Datatype                sendtypval,
+void * const                recvdattab,
+const Cnum * const          recvcnttab,
+const Cnum * const          recvdsptab,
 MPI_Datatype                recvtypval,
 const int                   rootnum,
 MPI_Comm                    comm)
@@ -181,8 +287,8 @@ MPI_Comm                    comm)
   int                 proclocnum;
   int                 o;
 
-  if (sizeof (Gnum) == sizeof (int))              /* If no integer size issue, directly call the MPI routine */
-    return (MPI_Gatherv (senddattab, (int) sendcntnbr, sendtypval,
+  if (sizeof (Cnum) == sizeof (int))              /* If no integer size issue, directly call the MPI routine */
+    return (MPI_Gatherv (senddattab, sendcntnbr, sendtypval,
                          recvdattab, (const int * const) recvcnttab, (const int * const) recvdsptab,
                          recvtypval, rootnum, comm));
 
@@ -230,13 +336,154 @@ fail:
 */
 
 int
-commScatterv (
+commGetcount (
+const MPI_Status * const    statptr,
+MPI_Datatype                typeval,
+Cnum * restrict const       recvcntptr)
+{
+  int                 ircvcntnbr;
+  int                 o;
+
+  o = MPI_Get_count (statptr, typeval, &ircvcntnbr);
+  *recvcntptr = (Cnum) ircvcntnbr;
+  return (o);
+}
+
+/*
+**
+*/
+
+int
+commIalltoallv (
 void * const                senddattab,
-const Gnum * const          sendcnttab,
-const Gnum * const          senddsptab,
+const Cnum * const          sendcnttab,
+const Cnum * const          senddsptab,
 MPI_Datatype                sendtypval,
 void * const                recvdattab,
-const Gnum                  recvcntnbr,
+const Cnum * const          recvcnttab,
+const Cnum * const          recvdsptab,
+MPI_Datatype                recvtypval,
+MPI_Comm                    comm,
+MPI_Request * const         requptr)
+{
+  int * restrict      isndcnttab;
+  int * restrict      isnddsptab;
+  int * restrict      ircvcnttab;
+  int * restrict      ircvdsptab;
+  int                 procglbnbr;
+  int                 procnum;
+  int                 o;
+
+  if (sizeof (Cnum) == sizeof (int))              /* If no integer size issue, directly call the MPI routine */
+    return (MPI_Ialltoallv (senddattab, (const int * const) sendcnttab, (const int * const) senddsptab, sendtypval,
+                            recvdattab, (const int * const) recvcnttab, (const int * const) recvdsptab, recvtypval,
+                            comm, requptr));
+
+  MPI_Comm_size (comm, &procglbnbr);
+  if (memAllocGroup ((void **) (void *)
+                     &isndcnttab, (size_t) (procglbnbr * sizeof (int)),
+                     &isnddsptab, (size_t) (procglbnbr * sizeof (int)),
+                     &ircvcnttab, (size_t) (procglbnbr * sizeof (int)),
+                     &ircvdsptab, (size_t) (procglbnbr * sizeof (int)), NULL) == NULL) {
+    errorPrint ("commIalltoallv: out of memory");
+    return     (MPI_ERR_OTHER);
+  }
+
+  for (procnum = 0; procnum < procglbnbr; procnum ++) {
+    isndcnttab[procnum] = (int) sendcnttab[procnum];
+    isnddsptab[procnum] = (int) senddsptab[procnum];
+    ircvcnttab[procnum] = (int) recvcnttab[procnum];
+    ircvdsptab[procnum] = (int) recvdsptab[procnum];
+    if (((Gnum) isndcnttab[procnum] != sendcnttab[procnum]) ||
+        ((Gnum) isnddsptab[procnum] != senddsptab[procnum]) ||
+        ((Gnum) ircvcnttab[procnum] != recvcnttab[procnum]) ||
+        ((Gnum) ircvdsptab[procnum] != recvdsptab[procnum])) {
+      errorPrint ("commAlltoallv: communication indices out of range");
+      memFree    (isndcnttab);
+      return     (MPI_ERR_ARG);
+    }
+  }
+
+  o = MPI_Ialltoallv (senddattab, isndcnttab, isnddsptab, sendtypval,
+                      recvdattab, ircvcnttab, ircvdsptab, recvtypval, comm, requptr);
+
+  memFree (isndcnttab);
+
+  return (o);
+}
+
+/*
+**
+*/
+
+int
+commIrecv (
+void * const                recvdattab,
+const Cnum                  recvcntnbr,
+MPI_Datatype                recvtypval,
+const int                   procrcvnum,
+const int                   recvtagval,
+MPI_Comm                    comm,
+MPI_Request * const         requptr)
+{
+  int                 ircvcntnbr;
+
+  ircvcntnbr = (int) recvcntnbr;
+  return (MPI_Irecv (recvdattab, ircvcntnbr, recvtypval, procrcvnum, recvtagval, comm, requptr));
+}
+
+/*
+**
+*/
+
+int
+commIsend (
+void * const                senddattab,
+const Cnum                  sendcntnbr,
+MPI_Datatype                sendtypval,
+const int                   procdstnum,
+const int                   sendtagval,
+MPI_Comm                    comm,
+MPI_Request * const         requptr)
+{
+  int                 isndcntnbr;
+
+  isndcntnbr = (int) sendcntnbr;
+  return (MPI_Isend (senddattab, isndcntnbr, sendtypval, procdstnum, sendtagval, comm, requptr));
+}
+
+/*
+**
+*/
+
+int
+commRecvinit (
+void * const                recvdattab,
+const Cnum                  recvcntnbr,
+MPI_Datatype                recvtypval,
+const int                   procrcvnum,
+const int                   recvtagval,
+MPI_Comm                    comm,
+MPI_Request * const         requptr)
+{
+  int                 ircvcntnbr;
+
+  ircvcntnbr = (int) recvcntnbr;
+  return (MPI_Recv_init (recvdattab, ircvcntnbr, recvtypval, procrcvnum, recvtagval, comm, requptr));
+}
+
+/*
+**
+*/
+
+int
+commScatterv (
+void * const                senddattab,
+const Cnum * const          sendcnttab,
+const Cnum * const          senddsptab,
+MPI_Datatype                sendtypval,
+void * const                recvdattab,
+const Cnum                  recvcntnbr,
 MPI_Datatype                recvtypval,
 const int                   rootnum,
 MPI_Comm                    comm)
@@ -248,7 +495,7 @@ MPI_Comm                    comm)
   int                 proclocnum;
   int                 o;
 
-  if (sizeof (Gnum) == sizeof (int))              /* If no integer size issue, directly call the MPI routine */
+  if (sizeof (Cnum) == sizeof (int))              /* If no integer size issue, directly call the MPI routine */
     return (MPI_Scatterv (senddattab, (const int * const) sendcnttab, (const int * const) senddsptab, sendtypval,
                           recvdattab, (int) recvcntnbr,
                           recvtypval, rootnum, comm));

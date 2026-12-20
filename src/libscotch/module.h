@@ -768,7 +768,13 @@
 #define bgraphStoreUpdt             SCOTCH_NAME_INTERN (bgraphStoreUpdt)
 
 #define commAllgatherv              SCOTCH_NAME_INTERN (commAllgatherv)
+#define commAlltoallv               SCOTCH_NAME_INTERN (commAlltoallv)
 #define commGatherv                 SCOTCH_NAME_INTERN (commGatherv)
+#define commGetcount                SCOTCH_NAME_INTERN (commGetcount)
+#define commIalltoallv              SCOTCH_NAME_INTERN (commIalltoallv)
+#define commIrecv                   SCOTCH_NAME_INTERN (commIrecv)
+#define commIsend                   SCOTCH_NAME_INTERN (commIsend)
+#define commRecvinit                SCOTCH_NAME_INTERN (commRecvinit)
 #define commScatterv                SCOTCH_NAME_INTERN (commScatterv)
 
 #define dgraphAllreduceMaxSum2      SCOTCH_NAME_INTERN (dgraphAllreduceMaxSum2)

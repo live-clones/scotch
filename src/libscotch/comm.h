@@ -1,4 +1,4 @@
-/* Copyright 2010,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2010,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,6 +44,8 @@
 /**                                 to   : 07 jun 2018     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
 /**                                 to   : 02 aug 2023     **/
+/**                # Version 7.1  : from : 02 oct 2026     **/
+/**                                 to   : 03 oct 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -56,12 +58,24 @@ typedef INT                   Gnum;               /* Vertex and edge numbers    
 typedef UINT                  Gunum;              /* Unsigned type of same width */
 #define GNUMMAX                     (INTVALMAX)   /* Maximum signed Gnum value   */
 #define GNUMSTRING                  INTSTRING     /* String to printf a Gnum     */
+
+#define Cnum                        long long     /* TODO: Temporary data types for spotting code modifications */
+#define CNUM_MPI                    MPI_LONG_LONG
 #endif /* GNUMMAX */
 
 /*
 **  The function prototypes.
 */
 
-int                         commAllgatherv      (void * const, const Gnum, MPI_Datatype, void * const, const Gnum * const, const Gnum * const, MPI_Datatype, MPI_Comm);
-int                         commGatherv         (void * const, const Gnum, MPI_Datatype, void * const, const Gnum * const, const Gnum * const, MPI_Datatype, const int, MPI_Comm);
-int                         commScatterv        (void * const, const Gnum * const, const Gnum * const, MPI_Datatype, void * const, const Gnum, MPI_Datatype, const int, MPI_Comm);
+int                         commAllgatherv      (void * const, const Cnum, MPI_Datatype, void * const, const Cnum * const, const Cnum * const, MPI_Datatype, MPI_Comm);
+/* int                         commAlltoall        (void * const, const Cnum, MPI_Datatype, void * const, const Cnum, MPI_Datatype, MPI_Comm); */
+int                         commAlltoallv       (void * const, const Cnum * const, const Cnum * const, MPI_Datatype, void * const, const Cnum * const, const Cnum * const, MPI_Datatype, MPI_Comm);
+int                         commBcast           (void * const, const Cnum, MPI_Datatype, const int, MPI_Comm);
+int                         commGatherv         (void * const, const Cnum, MPI_Datatype, void * const, const Cnum * const, const Cnum * const, MPI_Datatype, const int, MPI_Comm);
+int                         commGetcount        (const MPI_Status * const, MPI_Datatype, Cnum * const);
+int                         commIalltoallv      (void * const, const Cnum * const, const Cnum * const, MPI_Datatype, void * const, const Cnum * const, const Cnum * const, MPI_Datatype, MPI_Comm, MPI_Request * const);
+int                         commIrecv           (void * const, const Cnum, MPI_Datatype, const int, const int, MPI_Comm, MPI_Request * const);
+int                         commIsend           (void * const, const Cnum, MPI_Datatype, const int, const int, MPI_Comm, MPI_Request * const);
+int                         commRecvinit        (void * const, const Cnum, MPI_Datatype, const int, const int, MPI_Comm, MPI_Request * const);
+/* int                         commScan            (void * const, void * const, Cnum count, MPI_Datatype, MPI_Op, MPI_Comm); */
+int                         commScatterv        (void * const, const Cnum * const, const Cnum * const, MPI_Datatype, void * const, const Cnum, MPI_Datatype, const int, MPI_Comm);
