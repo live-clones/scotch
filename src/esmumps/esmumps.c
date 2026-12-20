@@ -1,4 +1,4 @@
-/* Copyright 2001,2002,2004,2009,2020,2022,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2001,2002,2004,2009,2020,2022,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -52,7 +52,7 @@
 /**                # Version 6.1  : from : 28 aug 2020     **/
 /**                                 to   : 05 sep 2020     **/
 /**                # Version 7.0  : from : 01 dec 2022     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -136,11 +136,24 @@ INT * restrict const        lasttab)              /*+ Permutations computed for 
   for (vertnum = 0; vertnum < n; vertnum ++)
     vendtab[vertnum] = petab[vertnum] + lentab[vertnum];
 
-  graphInit        (&grafdat);
-  graphBuildGraph2 (&grafdat, 1, n, pfree - 1, petab, vendtab, velotab, NULL, iwtab, NULL); /* Assume Fortran-based indexing */
-
+  graphInit  (&grafdat);
   orderInit  (&ordedat);
-  orderGraph (&ordedat, &grafdat);                /* Compute ordering with Scotch */
+  symbolInit (&symbdat);
+
+  if (graphBuildGraph2 (&grafdat, 1, n, pfree - 1, petab, vendtab, velotab, NULL, iwtab, NULL) != 0) { /* Assume Fortran-based indexing */
+    errorPrint ("esmumps2: cannot build graph");
+fail:
+    symbolExit (&symbdat);
+    orderExit  (&ordedat);
+    graphExit  (&grafdat);
+    memFree    (vendtab);
+    return (1);
+  }
+
+  if (orderGraph (&ordedat, &grafdat) != 0) {     /* Compute ordering with Scotch */
+    errorPrint ("esmumps2: cannot compute ordering");
+    goto fail;
+  }
 
 #ifdef ESMUMPS_ORDER_DUMP
   {
@@ -152,7 +165,7 @@ INT * restrict const        lasttab)              /*+ Permutations computed for 
     if (filestr[0] != '\0') {                     /* If environment variable is not empty, perform dump of block ordering */
       if ((fileptr = fopen (filestr, "w+")) == NULL) {
         errorPrint ("esmumps2: cannot open ordering dump file");
-        return (1);
+        goto fail;
       }
 
       orderSave (&ordedat, fileptr);
@@ -167,8 +180,10 @@ INT * restrict const        lasttab)              /*+ Permutations computed for 
   memCpy (lasttab, ordedat.peritab, n * sizeof (INT));
 #endif /* ESMUMPS_DEBUG */
 
-  symbolInit     (&symbdat);
-  symbolFaxGraph (&symbdat, &grafdat, &ordedat);  /* Compute block symbolic factorizaion */
+  if (symbolFaxGraph (&symbdat, &grafdat, &ordedat) != 0) { /* Compute block symbolic factorization */
+    errorPrint ("esmumps2: cannot compute symbolic factorization");
+    goto fail;
+  }
 
 #ifdef ESMUMPS_DEBUG_OUTPUT
   {
