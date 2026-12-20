@@ -1,4 +1,4 @@
-/* Copyright 2024-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2024-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**                graph of the mesh.                      **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 11 jan 2024     **/
-/**                                 to   : 08 oct 2025     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -217,7 +217,9 @@ char *                      argv[])
   SCOTCH_dgraphExit  (&grafdat);
   SCOTCH_dmeshExit   (&meshdat);
 
-  free (prelvrttab);
+  free    (edgeloctab);                           /* Arrays allocated by SCOTCH_ParMETIS_V3_Mesh2Dual() */
+  free    (vertloctab);
+  memFree (prelvrttab);
 
   fileBlockClose (C_fileTab, C_FILENBR);
 
