@@ -49,7 +49,7 @@
 /**                # Version 6.1  : from : 20 jun 2021     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 25 nov 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -551,8 +551,15 @@ SCOTCH_Num * const          part)
   double              kbalval;
 
   baseval = 0;
-  if ((options != NULL) && (options != xadj) && (options[METIS_OPTION_NUMBERING] > 0))
+  if ((options != NULL) && (options != xadj)) {   /* TRICK: for the Fortran interface, null arrays are those equal to xadj */
     baseval = options[METIS_OPTION_NUMBERING];
+    if (baseval < 0)                              /* MeTiS v5 fills "options" with -1's to ask for the default behavior */
+      baseval = 0;
+    else if (baseval > 1) {                       /* Only the C and the Fortran numberings exist */
+      SCOTCH_errorPrint ("METIS_V5_PartGraphKway: invalid numbering option");
+      return            (METIS_ERROR_INPUT);
+    }
+  }
   kbalval = (ubvec != NULL) ? (ubvec[0] - 1.0L) : 0.01;
 
   return ((vsize == NULL)
@@ -588,8 +595,15 @@ SCOTCH_Num * const          part)
   double              kbalval;
 
   baseval = 0;
-  if ((options != NULL) && (options != xadj) && (options[METIS_OPTION_NUMBERING] > 0))
+  if ((options != NULL) && (options != xadj)) {   /* TRICK: for the Fortran interface, null arrays are those equal to xadj */
     baseval = options[METIS_OPTION_NUMBERING];
+    if (baseval < 0)                              /* MeTiS v5 fills "options" with -1's to ask for the default behavior */
+      baseval = 0;
+    else if (baseval > 1) {                       /* Only the C and the Fortran numberings exist */
+      SCOTCH_errorPrint ("METIS_V5_PartGraphRecursive: invalid numbering option");
+      return            (METIS_ERROR_INPUT);
+    }
+  }
   kbalval = (ubvec != NULL) ? (ubvec[0] - 1.0L) : 0.01L;
 
   return ((vsize == NULL)

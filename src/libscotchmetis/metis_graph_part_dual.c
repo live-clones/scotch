@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.1  : from : 01 sep 2020     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 25 nov 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -105,9 +105,15 @@ SCOTCH_Num * const          npart)                /*+ Node partition array to be
 
   baseval = 0;                                    /* Assume base value is 0 */
 
-  if ((options != NULL) && (options != ne) &&     /* For the Fortran interface, null arrays are those equal to ne */
-      (options[METIS_OPTION_NUMBERING] > 0))
-    baseval = options[METIS_OPTION_NUMBERING];    /* Get base value                                               */
+  if ((options != NULL) && (options != ne)) {     /* For the Fortran interface, null arrays are those equal to ne       */
+    baseval = options[METIS_OPTION_NUMBERING];    /* Get base value                                                     */
+    if (baseval < 0)                              /* MeTiS v5 fills "options" with -1's to ask for the default behavior */
+      baseval = 0;
+    else if (baseval > 1) {                       /* Only the C and the Fortran numberings exist */
+      SCOTCH_errorPrint ("SCOTCH_METIS_PartMeshDual: invalid numbering option");
+      return            (METIS_ERROR_INPUT);
+    }
+  }
 
   if ((tpwgts != NULL) && ((const SCOTCH_Num * const) tpwgts != ne)) {
     SCOTCH_Num * restrict wtgttab;                /* Array of integer loads            */

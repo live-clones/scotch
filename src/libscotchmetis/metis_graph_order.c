@@ -1,4 +1,4 @@
-/* Copyright 2006,2007,2010,2012,2018,2019,2021,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2006,2007,2010,2012,2018,2019,2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -49,7 +49,7 @@
 /**                # Version 6.1  : from : 20 jun 2021     **/
 /**                                 to   : 20 jun 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 11 aug 2024     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -180,7 +180,16 @@ SCOTCH_Num * const          iperm)
 {
   SCOTCH_Num          baseval;
 
-  baseval = ((options != NULL) && (options != xadj)) ? options[METIS_OPTION_NUMBERING] : 0;
+  baseval = 0;
+  if ((options != NULL) && (options != xadj)) {   /* TRICK: for the Fortran interface, null arrays are those equal to xadj */
+    baseval = options[METIS_OPTION_NUMBERING];
+    if (baseval < 0)                              /* MeTiS v5 fills "options" with -1's to ask for the default behavior */
+      baseval = 0;
+    else if (baseval > 1) {                       /* Only the C and the Fortran numberings exist */
+      SCOTCH_errorPrint ("METIS_V5_NodeND: invalid numbering option");
+      return            (METIS_ERROR_INPUT);
+    }
+  }
 
   return (_SCOTCH_METIS_Node (nvtxs, xadj, adjncy, vwgt, &baseval, options, perm, iperm));
 }
