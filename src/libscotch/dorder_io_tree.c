@@ -1,4 +1,4 @@
-/* Copyright 2007,2010,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2010,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -40,11 +40,11 @@
 /**                orderings.                              **/
 /**                                                        **/
 /**   DATES      : # Version 5.0  : from : 26 jul 2007     **/
-/**                                 to   : 26 jul 2007     **/
+/**                                 to   : 20 dec 2026     **/
 /**                # Version 5.1  : from : 30 jul 2010     **/
 /**                                 to   : 30 jul 2010     **/
 /**                # Version 7.0  : from : 18 jan 2023     **/
-/**                                 to   : 11 jul 2024     **/
+/**                                 to   : 19 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -79,7 +79,7 @@ FILE * restrict const         stream,
 int                        (* funcptr) (const Order * restrict const, const Gnum * restrict const, FILE * restrict const))
 {
   Order                 corddat;                  /* Centralized ordering for tree structure */
-  Gnum * restrict       vlbltab;
+  Gnum *                vlbltax;
   int                   procglbnbr;
   int                   protnum;
   int                   reduloctab[3];
@@ -111,14 +111,17 @@ int                        (* funcptr) (const Order * restrict const, const Gnum
   }
   protnum = (int) reduglbtab[1];                  /* Get rank of root process */
 
+  vlbltax = NULL;
   cheklocval = 0;
-  vlbltab = NULL;
   if (reduglbtab[2] != 0) {
-    if (protnum == ordeptr->proclocnum)
-      if ((vlbltab = memAlloc (ordeptr->vnodglbnbr * sizeof (Gnum))) == NULL) {
+    if (protnum == ordeptr->proclocnum) {
+      if ((vlbltax = memAlloc (ordeptr->vnodglbnbr * sizeof (Gnum))) == NULL) {
         errorPrint ("dorderSaveTree2: out of memory");
         cheklocval = 1;
       }
+      else
+        vlbltax -= grafptr->baseval;
+    }
 #ifdef SCOTCH_DEBUG_DORDER1                       /* Communication cannot be merged with a useful one */
     if (MPI_Bcast (&cheklocval, 1, MPI_INT, protnum, ordeptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dorderSaveTree2: communication error (2)");
@@ -128,7 +131,7 @@ int                        (* funcptr) (const Order * restrict const, const Gnum
     if (cheklocval != 0)
       return (1);
     if (commGatherv (grafptr->vlblloctax + grafptr->baseval, grafptr->vertlocnbr, GNUM_MPI,
-                     vlbltab, grafptr->proccnttab, grafptr->procdsptab, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
+                     vlbltax, grafptr->proccnttab, grafptr->procdsptab, GNUM_MPI, protnum, grafptr->proccomm) != MPI_SUCCESS) {
       errorPrint ("dorderSaveTree2: communication error (3)");
       return (1);
     }
@@ -148,14 +151,14 @@ int                        (* funcptr) (const Order * restrict const, const Gnum
   if (protnum == ordeptr->proclocnum) {
     cheklocval = dorderGather (ordeptr, &corddat); /* Need inverse permutation too */
     if (cheklocval == 0)
-      cheklocval = funcptr (&corddat, vlbltab, stream);
+      cheklocval = funcptr (&corddat, vlbltax, stream);
     orderExit (&corddat);
   }
   else
     cheklocval = dorderGather (ordeptr, NULL);
 
-  if (vlbltab != NULL)
-    memFree (vlbltab);
+  if (vlbltax != NULL)
+    memFree (vlbltax + grafptr->baseval);
 
 #ifdef SCOTCH_DEBUG_DORDER1                       /* Communication cannot be merged with a useful one */
   if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, ordeptr->proccomm) != MPI_SUCCESS) {
