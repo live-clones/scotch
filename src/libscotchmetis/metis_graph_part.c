@@ -255,6 +255,8 @@ const double * const        kbalval)
 {
   SCOTCH_Graph        grafdat;                    /* Scotch graph object to interface with libScotch */
   SCOTCH_Num *        twintab;                    /* Integer array of target weights (if any)        */
+  SCOTCH_Num *        velotab;                    /* Vertex load array gathered from "vwgt"          */
+  const SCOTCH_Num *  veloptr;                    /* Vertex load array to be used                    */
   SCOTCH_Strat        stradat;
   SCOTCH_Num          baseval;
   SCOTCH_Num          vertnbr;
@@ -263,7 +265,7 @@ const double * const        kbalval)
   twintab = NULL;
   if (tpwgts != NULL) {                           /* If weighted part array         */
     double *            twdbtab;                  /* Double array of target weights */
-    SCOTCH_Num          i;
+    SCOTCH_Num          partnum;
 
     if ((twintab = malloc (*nparts * sizeof (SCOTCH_Num))) == NULL)
       return (METIS_ERROR_MEMORY);
@@ -271,20 +273,39 @@ const double * const        kbalval)
       free   (twintab);
       return (METIS_ERROR_MEMORY);
     }
-    for (i = 0; i < *nparts; i ++)                /* Gather first target constraint; only this one is used */
-      twdbtab[i] = tpwgts[i * *ncon];
+    for (partnum = 0; partnum < *nparts; partnum ++) /* Gather first target constraint */
+      twdbtab[partnum] = tpwgts[partnum * (*ncon)];
     _SCOTCH_METIS_doubleToInt (*nparts, twdbtab, twintab); /* Convert balance array to integers */
 
     free (twdbtab);                               /* Array no longer of use */
   }
 
+  vertnbr = *n;
+  if ((vwgt != NULL) && (ncon != NULL) && (*ncon > 1)) { /* If several constraints per vertex */
+    SCOTCH_Num          vertnum;
+
+    if ((velotab = malloc (vertnbr * sizeof (SCOTCH_Num))) == NULL) { /* "vwgt" holds "*n * *ncon" loads */
+      if (twintab != NULL)
+        free (twintab);
+      return (METIS_ERROR_MEMORY);
+    }
+
+    for (vertnum = 0; vertnum < vertnbr; vertnum ++) /* Gather first vertex constraint */
+      velotab[vertnum] = vwgt[vertnum * (*ncon)];
+
+    veloptr = velotab;
+  }
+  else {
+    veloptr = vwgt;                               /* Re-use provided vertex load array */
+    velotab = NULL;
+  }
+
   SCOTCH_graphInit (&grafdat);
 
-  baseval = *numflag;
-  vertnbr = *n;
+  o = 1;                                          /* Assume an error */
 
-  o = 1;                                          /* Assume something will go wrong */
-  if (SCOTCH_graphBuild (&grafdat, baseval, vertnbr, xadj, xadj + 1, vwgt, NULL,
+  baseval = *numflag;
+  if (SCOTCH_graphBuild (&grafdat, baseval, vertnbr, xadj, xadj + 1, veloptr, NULL,
                          xadj[vertnbr] - baseval, adjncy, adjwgt) == 0) {
     SCOTCH_stratInit          (&stradat);
     SCOTCH_stratGraphMapBuild (&stradat, flagval, *nparts, *kbalval);
@@ -309,6 +330,8 @@ const double * const        kbalval)
   }
   SCOTCH_graphExit (&grafdat);
 
+  if (velotab != NULL)
+    free (velotab);
   if (twintab != NULL)
     free (twintab);
 
