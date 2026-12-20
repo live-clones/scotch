@@ -1,4 +1,4 @@
-/* Copyright 2003,2004,2009,2020,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2003,2004,2009,2020,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -48,7 +48,7 @@
 /**                # Version 6.0  : from : 22 jan 2020     **/
 /**                                 to   : 22 jan 2020     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -130,8 +130,11 @@ INT * restrict              edlotab)              /*+ Edge load array           
     return (1);
   }
 
-  SCOTCH_graphBuild (grafptr, baseval, vertnbr, verttab, vendtab, velotab,
-                     vlbltab, edgenbr, edgetab, edlotab);
+  if (SCOTCH_graphBuild (grafptr, baseval, vertnbr, verttab, vendtab, velotab,
+                         vlbltab, edgenbr, edgetab, edlotab) != 0) {
+    errorPrint ("graphBuildGraph2: cannot build graph");
+    return (1);
+  }
 
 #ifdef GRAPH_DEBUG
   if (graphCheck (grafptr) != 0) {                /* Check graph consistency */
