@@ -237,6 +237,7 @@ CHECKSCOTCH = 		check_common_file_compress		\
 			check_prog_gpart_remap			\
 			check_prog_gscat			\
 			check_prog_gtst				\
+			check_prog_mcv				\
 			check_prog_mmk				\
 			check_prog_mord
 
