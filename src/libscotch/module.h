@@ -55,7 +55,7 @@
 /**                # Version 6.1  : from : 24 aug 2020     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 17 dec 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -216,6 +216,7 @@
 
 #ifndef SCOTCH_NAME_SUFFIX
 #define SCOTCH_NAME_SUFFIXC
+#undef SCOTCH_RENAME_ALL                          /* No point in renaming without a suffix */
 #else /* SCOTCH_NAME_SUFFIX */
 #ifndef SCOTCH_NAME_SUFFIXC
 #define SCOTCH_NAME_SUFFIXC         SCOTCH_NAME_SUFFIX
