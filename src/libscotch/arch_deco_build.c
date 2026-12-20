@@ -54,7 +54,7 @@
 /**                # Version 6.0  : from : 28 jun 2011     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 17 dec 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -161,6 +161,10 @@ Context * const             contptr)              /*+ Execution context         
   termdomnbr = (tgtlisttab != NULL) ? tgtlistnbr : tgtgrafptr->vertnbr;
   if (termdomnbr == 0)                            /* If nothing to do */
     return (0);
+  if ((termdomnbr - 1) > (ANUMMAX / termdomnbr)) { /* Test overflow of distance array size without overflowing */
+    errorPrint ("archDecoBuild: invalid architecture size");
+    return (1);
+  }
 
   invedlosiz = (tgtedlotax != NULL) ? tgtgrafptr->edgenbr : 0;
   if ((memAllocGroup ((void **) (void *)
