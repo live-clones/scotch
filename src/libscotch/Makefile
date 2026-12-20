@@ -797,7 +797,7 @@ arch_torus$(OBJ)		:	arch_torus.c				\
 					arch_mesh.h				\
 					arch_torus.h
 
-arch_vcpmlt$(OBJ)		:	arch_vcmplt.c				\
+arch_vcmplt$(OBJ)		:	arch_vcmplt.c				\
 					module.h				\
 					common.h				\
 					arch.h					\
