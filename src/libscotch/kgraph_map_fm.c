@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 06 jun 2018     **/
 /**                # Version 7.0  : from : 03 aug 2018     **/
-/**                                 to   : 17 dec 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -1014,12 +1014,6 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
   }
 
   domnnbr = grafptr->m.domnnbr;
-#ifdef SCOTCH_DEBUG_KGRAPH3                       /* Allocation of extra memory needed for the check routine */
-  if ((chektab = memAlloc (domnnbr * 3 * sizeof(Gnum))) == NULL) {
-    errorPrint ("kgraphMapFm: out of memory (1)");
-    return (1);
-  }
-#endif /* SCOTCH_DEBUG_KGRAPH3 */
   tablptr = &tabldat;
 
   grafptr->kbalval = paraptr->deltval;            /* Store last k-way imbalance ratio */
@@ -1028,7 +1022,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
   if (memAllocGroup ((void **) (void *)           /* Allocation and initialization of imbalance arrays                         */
                     &comploadmax, (size_t) (domnnbr * sizeof (Gnum)),
                     &comploaddlt, (size_t) (domnnbr * sizeof (Gnum)), NULL) == NULL) {
-    errorPrint ("kgraphMapFm: out of memory (2)");
+    errorPrint ("kgraphMapFm: out of memory (1)");
     return (1);
   }
   for (domnnum = 0; domnnum < domnnbr; domnnum ++) {
@@ -1061,7 +1055,7 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
     if (memReallocGroup ((void *) comploadmax,
                          &comploadmax, (size_t) (domnnbr * sizeof (Gnum)),
                          &comploaddlt, (size_t) (domnnbr * sizeof (Gnum)), NULL) == NULL) {
-      errorPrint ("kgraphMapFm: out of memory (3)");
+      errorPrint ("kgraphMapFm: out of memory (2)");
       return (1);
     }
 
@@ -1070,6 +1064,14 @@ const KgraphMapFmParam * const    paraptr)        /*+ Method parameters +*/
       comploaddlt[domnnum] = grafptr->comploaddlt[domnnum];
     }
   }
+
+#ifdef SCOTCH_DEBUG_KGRAPH3                       /* Extra memory for the check routine       */
+  if ((chektab = memAlloc (domnnbr * 3 * sizeof(Gnum))) == NULL) { /* TRICK: domnnbr is final */
+    errorPrint ("kgraphMapFm: out of memory (3)");
+    memFree    (comploadmax);                     /* Free group leader */
+    return (1);
+  }
+#endif /* SCOTCH_DEBUG_KGRAPH3 */
 
 #ifdef SCOTCH_DEBUG_KGRAPH2                       /* Allocation of extended vertex hash table and extended edge array */
   hashnbr = 2 * grafptr->fronnbr + 1;             /* Ensure resizing will be performed, for maximum code coverage     */
