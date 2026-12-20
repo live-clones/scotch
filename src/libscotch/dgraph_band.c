@@ -43,7 +43,7 @@
 /**                # Version 6.0  : from : 03 apr 2012     **/
 /**                                 to   : 22 may 2018     **/
 /**                # Version 7.0  : from : 08 oct 2021     **/
-/**                                 to   : 20 nov 2026     **/
+/**                                 to   : 19 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code derives from the code of    **/
 /**                  vdgraph_separate_bd.c in version      **/
@@ -145,6 +145,7 @@ Context *                           contptr)      /*+ Execution context         
   const Gnum * restrict   edgegsttax;
   Gnum                    fronlocnum;
   int                     cheklocval;
+  int                     chekglbval;
   int                     procngbnum;
 
   if (dgraphGhst (grafptr) != 0) {                /* Compute ghost edge array if not already present */
@@ -154,12 +155,28 @@ Context *                           contptr)      /*+ Execution context         
 
   cheklocval = 0;
   bandvnumgstsiz = MAX (grafptr->vertgstnbr, grafptr->procglbnbr) * sizeof (Gnum); /* TRICK: re-use array for further error collective communications */
-  if ((bandvnumgsttax = memAlloc (bandvnumgstsiz)) == NULL) /* Error will be propagated by dgraphBand2*()                                             */
+  if ((bandvnumgsttax = memAlloc (bandvnumgstsiz)) == NULL) {
     errorPrint ("dgraphBand: out of memory (1)");
+    cheklocval = 1;
+  }
   else {
     memSet (bandvnumgsttax, ~0, grafptr->vertgstnbr * sizeof (Gnum)); /* Reset part array */
     bandvnumgsttax -= grafptr->baseval;
   }
+#ifdef SCOTCH_DEBUG_DGRAPH1                       /* Communication cannot be merged with a useful one */
+  if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, grafptr->proccomm) != MPI_SUCCESS) {
+    errorPrint ("dgraphBand: communication error (1)");
+    chekglbval = 1;
+  }
+#else /* SCOTCH_DEBUG_DGRAPH1 */
+  chekglbval = cheklocval;                        /* The other processes will block in the collective below */
+#endif /* SCOTCH_DEBUG_DGRAPH1 */
+  if (chekglbval != 0) {
+    if (bandvnumgsttax != NULL)
+      memFree (bandvnumgsttax + grafptr->baseval);
+    return (1);
+  }
+  cheklocval = 0;                                 /* Resume with a clean flag */
 
   if ((((grafptr->flagval & DGRAPHCOMMPTOP) != 0) ? dgraphBand2Ptop : dgraphBand2Coll)
       (grafptr, fronlocnbr, fronloctab, distmax, bandvnumgsttax, &bandvertlvlnum, &bandvertlocnbr, &bandedgelocnbr, contptr) != 0) {
@@ -179,6 +196,8 @@ Context *                           contptr)      /*+ Execution context         
   bandgrafptr->flagval = (DGRAPHFREEALL ^ DGRAPHFREECOMM) | DGRAPHVERTGROUP | DGRAPHEDGEGROUP; /* Arrays created by the routine itself */
   bandgrafptr->baseval = grafptr->baseval;
 
+  bandfronloctab = NULL;                          /* In case of error */
+  bandpartgsttax = NULL;
   if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph private data */
                      &bandgrafptr->procdsptab, (size_t) ((grafptr->procglbnbr + 1) * sizeof (Gnum)),
                      &bandgrafptr->proccnttab, (size_t) (grafptr->procglbnbr       * sizeof (Gnum)),
@@ -226,9 +245,12 @@ Context *                           contptr)      /*+ Execution context         
     dummval = -1;
     if (MPI_Allgather (&dummval, 1, GNUM_MPI,     /* Send received data to dummy array */
                        bandvnumgsttax + bandgrafptr->baseval, 1, GNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
-      errorPrint ("dgraphBand: communication error (1)");
-      return (1);
+      errorPrint ("dgraphBand: communication error (2)");
+      cheklocval = 1;                             /* Carry on with the cleanup below */
     }
+fail:
+    if (bandpartgsttax != NULL)
+      memFree (bandpartgsttax + bandgrafptr->baseval);
     if (bandfronloctab != NULL)
       memFree (bandfronloctab);
     dgraphFree (bandgrafptr);
@@ -239,8 +261,8 @@ Context *                           contptr)      /*+ Execution context         
     bandgrafptr->procdsptab[0] = bandvertlocnbr;
     if (MPI_Allgather (&bandgrafptr->procdsptab[0], 1, GNUM_MPI,
                        &bandgrafptr->procdsptab[1], 1, GNUM_MPI, grafptr->proccomm) != MPI_SUCCESS) {
-      errorPrint ("dgraphBand: communication error (2)");
-      return (1);
+      errorPrint ("dgraphBand: communication error (3)");
+      goto fail;
     }
   }
   bandgrafptr->procdsptab[0] = bandgrafptr->baseval; /* Build vertex-to-process array */

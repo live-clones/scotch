@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 03 apr 2012     **/
 /**                                 to   : 21 may 2018     **/
 /**                # Version 7.0  : from : 01 oct 2021     **/
-/**                                 to   : 31 oct 2026     **/
+/**                                 to   : 19 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code derives from the code of    **/
 /**                  vdgraph_separate_bd.c in version      **/
@@ -366,15 +366,17 @@ Context *                         contptr)        /*+ Execution context         
 
   vrcvdatsiz = DGRAPHBANDGROWSMUL (grafptr->procsndnbr); /* Senders and receivers inverted because we send local, not halo vertices */
   vsnddatsiz = DGRAPHBANDGROWSMUL (grafptr->vertgstnbr - grafptr->vertlocnbr);
-  if (memAllocGroup ((void **) (void *)
-                     &procvgbtab, (size_t) ((procngbnbr + 1) * sizeof (Gnum)),
-                     &nrcvdsptab, (size_t) ((procngbnbr + 1) * sizeof (Gnum)), /* +1 to check against end of array */
-                     &nsnddsptab, (size_t) ((procngbnbr + 1) * sizeof (Gnum)), /* +1 to check against end of array */
-                     &nsndidxtab, (size_t) (procngbnbr       * sizeof (Gnum)), /* Here Gnum's since point-to-point */
-                     &nrcvreqtab, (size_t) (procngbnbr       * sizeof (MPI_Request)),
-                     &nsndreqtab, (size_t) (procngbnbr       * sizeof (MPI_Request)),
-                     &vrcvdattab, (size_t) (vrcvdatsiz       * sizeof (Gnum)),
-                     &vsnddattab, (size_t) (vsnddatsiz       * sizeof (Gnum)), NULL) == NULL) {
+  procvgbtab = NULL;                              /* In case of error */
+  if ((vnumgsttax == NULL) ||
+      (memAllocGroup ((void **) (void *)
+                      &procvgbtab, (size_t) ((procngbnbr + 1) * sizeof (Gnum)),
+                      &nrcvdsptab, (size_t) ((procngbnbr + 1) * sizeof (Gnum)), /* +1 to check against end of array */
+                      &nsnddsptab, (size_t) ((procngbnbr + 1) * sizeof (Gnum)), /* +1 to check against end of array */
+                      &nsndidxtab, (size_t) (procngbnbr       * sizeof (Gnum)), /* Here Gnum's since point-to-point */
+                      &nrcvreqtab, (size_t) (procngbnbr       * sizeof (MPI_Request)),
+                      &nsndreqtab, (size_t) (procngbnbr       * sizeof (MPI_Request)),
+                      &vrcvdattab, (size_t) (vrcvdatsiz       * sizeof (Gnum)),
+                      &vsnddattab, (size_t) (vsnddatsiz       * sizeof (Gnum)), NULL) == NULL)) {
     errorPrint (DGRAPHBANDGROWNSTR "Ptop: out of memory (1)");
     reduglbtab[0] = 1;
   }
@@ -392,11 +394,8 @@ Context *                         contptr)        /*+ Execution context         
   }
 #endif /* SCOTCH_DEBUG_DGRAPH1 */
   if (reduglbtab[0] != 0) {
-    if (vnumgsttax != NULL) {
-      if (procvgbtab != NULL)
-        memFree (procvgbtab);                     /* Free group leader */
-      memFree (vnumgsttax);
-    }
+    if (procvgbtab != NULL)                       /* Free group leader; the index array belongs to the */
+      memFree (procvgbtab);                       /* caller, which frees it with its own base value    */
     return (1);
   }
 
