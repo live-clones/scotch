@@ -130,7 +130,7 @@ const SCOTCH_Num * const    numflag,
 const SCOTCH_Num * const    ncon,
 const SCOTCH_Num * const    nparts,
 const float * const         tpwgts,
-const float * const         ubvec,                /* Not used */
+const float * const         ubvec,
 const SCOTCH_Num * const    options,              /* Not used */
 SCOTCH_Num * const          edgecut,
 SCOTCH_Num * const          part,
@@ -150,6 +150,7 @@ MPI_Comm *                  commptr)
   SCOTCH_Num          edgelocnbr;
   SCOTCH_Num *        edloloctab;
   SCOTCH_Num *        twintab;                    /* Integer array of target weights                               */
+  double              kbalval;                    /* Imbalance ratio                                               */
   int                 o;
 
   if ((twintab = malloc (*nparts * sizeof (SCOTCH_Num))) == NULL)
@@ -187,6 +188,7 @@ MPI_Comm *                  commptr)
   edgelocnbr = xadj[vertlocnbr] - baseval;
   veloloctab = ((vwgt   != NULL) && ((*wgtflag & 2) != 0)) ? vwgt   : NULL;
   edloloctab = ((adjwgt != NULL) && ((*wgtflag & 1) != 0)) ? adjwgt : NULL;
+  kbalval    = (ubvec != NULL) ? ((double) ubvec[0] - 1.0) : 0.01;
 
   if ((veloloctab != NULL) && (ncon != NULL) && (*ncon > 1)) { /* If several constraints per vertex */
     SCOTCH_Num          vertlocnum;
@@ -211,7 +213,8 @@ MPI_Comm *                  commptr)
   if (SCOTCH_dgraphBuild (&grafdat, baseval,
                           vertlocnbr, vertlocnbr, xadj, xadj + 1, veloloctab, NULL,
                           edgelocnbr, edgelocnbr, adjncy, NULL, edloloctab) == 0) {
-    SCOTCH_stratInit (&stradat);
+    SCOTCH_stratInit           (&stradat);
+    SCOTCH_stratDgraphMapBuild (&stradat, SCOTCH_STRATDEFAULT, procglbnbr, *nparts, kbalval);
 #ifdef SCOTCH_DEBUG_ALL
     if (SCOTCH_dgraphCheck (&grafdat) == 0)       /* TRICK: next instruction called only if graph is consistent */
 #endif /* SCOTCH_DEBUG_ALL */

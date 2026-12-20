@@ -479,7 +479,7 @@ SCOTCH_Num * const          part)
   const SCOTCH_Num *  adjwgt2;
   double              kbalval;
 
-  kbalval = 0.01;
+  kbalval = 0.01L;
   vwgt2   = ((wgtflag == NULL) || ((*wgtflag & 2) != 0)) ? vwgt   : NULL;
   adjwgt2 = ((wgtflag == NULL) || ((*wgtflag & 1) != 0)) ? adjwgt : NULL;
 
@@ -510,7 +510,7 @@ SCOTCH_Num * const          part)
   const SCOTCH_Num *  adjwgt2;
   double              kbalval;
 
-  kbalval = 0.01;
+  kbalval = 0.01L;
   vwgt2   = ((wgtflag == NULL) || ((*wgtflag & 2) != 0)) ? vwgt   : NULL;
   adjwgt2 = ((wgtflag == NULL) || ((*wgtflag & 1) != 0)) ? adjwgt : NULL;
 
@@ -541,7 +541,7 @@ SCOTCH_Num * const          part)
   const SCOTCH_Num *  vsize2;
   double              kbalval;
 
-  kbalval = 0.01;
+  kbalval = 0.01L;
   vsize2  = ((wgtflag == NULL) || ((*wgtflag & 1) != 0)) ? vsize : NULL;
   vwgt2   = ((wgtflag == NULL) || ((*wgtflag & 2) != 0)) ? vwgt  : NULL;
 
@@ -583,7 +583,7 @@ SCOTCH_Num * const          part)
       return            (METIS_ERROR_INPUT);
     }
   }
-  kbalval = (ubvec != NULL) ? (ubvec[0] - 1.0L) : 0.01;
+  kbalval = (ubvec != NULL) ? (ubvec[0] - 1.0L) : 0.01L;
 
   return ((vsize == NULL)
           ? _SCOTCH_METIS_PartGraph (nvtxs, ncon, xadj, adjncy, vwgt, adjwgt,
