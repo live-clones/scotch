@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 27 nov 2012     **/
 /**                                 to   : 23 may 2018     **/
 /**                # Version 7.0  : from : 04 aug 2018     **/
-/**                                 to   : 04 oct 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -123,7 +123,9 @@ Hgraph * restrict const     cgrfptr)              /*+ Centralized halo graph +*/
   rootnum = (int) reduglbtab[1];                  /* Get rank of root process                           */
   degrmax = dgrfptr->s.degrglbmax;                /* Distributed degree does not account for halo edges */
 
-  cheklocval = 1;                                 /* Assume an error    */
+  cheklocval = 1;                                 /* Assume an error */
+
+  verthaltax = NULL;
   if (cgrfptr != NULL) {                          /* If process is root */
     Gnum                vnohnbr;
     Gnum                vertnbr;
@@ -140,7 +142,10 @@ Hgraph * restrict const     cgrfptr)              /*+ Centralized halo graph +*/
     edgenbr = dgrfptr->s.edgeglbnbr + 2 * reduglbtab[3]; /* Twice since halo vertices will be created for real  */
 
     cgrfptr->s.flagval = GRAPHFREEEDGE | GRAPHEDGEGROUP | GRAPHFREEVERT | GRAPHVERTGROUP; /* In case of premature freeing on error */
-    recvcnttab = NULL;
+    cgrfptr->s.baseval = dgrfptr->s.baseval;      /* In case of error */
+    cgrfptr->s.edgetax = NULL;
+    cgrfptr->vnhdtax   = NULL;
+    recvcnttab         = NULL;
     if (memAllocGroup ((void **) (void *)
                        &cgrfptr->s.verttax, (size_t) ((vertnbr + 1) * sizeof (Gnum)), /* Compact vertex array */
                        &velotax,            (size_t) (velonbr       * sizeof (Gnum)),
@@ -167,7 +172,6 @@ Hgraph * restrict const     cgrfptr)              /*+ Centralized halo graph +*/
       goto fail;
     }
 
-    cgrfptr->s.baseval = dgrfptr->s.baseval;
     cgrfptr->s.vertnbr = vertnbr;
     cgrfptr->s.vertnnd = vertnbr + dgrfptr->s.baseval;
     cgrfptr->s.vendtax = cgrfptr->s.verttax + 1;  /* Compact edge array                                  */
