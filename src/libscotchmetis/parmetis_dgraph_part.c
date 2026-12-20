@@ -1,4 +1,4 @@
-/* Copyright 2008-2010,2012,2018,2019,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2008-2010,2012,2018,2019,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 13 sep 2012     **/
 /**                                 to   : 18 may 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 13 dec 2024     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -127,7 +127,7 @@ SCOTCH_Num * const          vwgt,
 SCOTCH_Num * const          adjwgt,
 const SCOTCH_Num * const    wgtflag,
 const SCOTCH_Num * const    numflag,
-const SCOTCH_Num * const    ncon,                 /* Not used */
+const SCOTCH_Num * const    ncon,
 const SCOTCH_Num * const    nparts,
 const float * const         tpwgts,
 const float * const         ubvec,                /* Not used */
@@ -146,6 +146,7 @@ MPI_Comm *                  commptr)
   SCOTCH_Strat        stradat;
   SCOTCH_Num          vertlocnbr;
   SCOTCH_Num *        veloloctab;
+  SCOTCH_Num *        veloloctmp;                 /* Vertex load array gathered from "vwgt"                        */
   SCOTCH_Num          edgelocnbr;
   SCOTCH_Num *        edloloctab;
   SCOTCH_Num *        twintab;                    /* Integer array of target weights                               */
@@ -153,7 +154,25 @@ MPI_Comm *                  commptr)
 
   if ((twintab = malloc (*nparts * sizeof (SCOTCH_Num))) == NULL)
     return (METIS_ERROR_MEMORY);
-  _SCOTCH_ParMETIS_floatToInt (*nparts, tpwgts, twintab);
+
+  if ((ncon != NULL) && (*ncon > 1)) {            /* If several constraints per vertex */
+    float *             twfltab;                  /* Float array of target weights     */
+    SCOTCH_Num          partnum;
+
+    if ((twfltab = malloc (*nparts * sizeof (float))) == NULL) {
+      free   (twintab);
+      return (METIS_ERROR_MEMORY);
+    }
+
+    for (partnum = 0; partnum < *nparts; partnum ++) /* Gather first target constraint */
+      twfltab[partnum] = tpwgts[partnum * (*ncon)];
+
+    _SCOTCH_ParMETIS_floatToInt (*nparts, twfltab, twintab);
+
+    free (twfltab);
+  }
+  else
+    _SCOTCH_ParMETIS_floatToInt (*nparts, tpwgts, twintab);
 
   proccomm = *commptr;
   if (SCOTCH_dgraphInit (&grafdat, proccomm) != 0) {
@@ -168,6 +187,23 @@ MPI_Comm *                  commptr)
   edgelocnbr = xadj[vertlocnbr] - baseval;
   veloloctab = ((vwgt   != NULL) && ((*wgtflag & 2) != 0)) ? vwgt   : NULL;
   edloloctab = ((adjwgt != NULL) && ((*wgtflag & 1) != 0)) ? adjwgt : NULL;
+
+  if ((veloloctab != NULL) && (ncon != NULL) && (*ncon > 1)) { /* If several constraints per vertex */
+    SCOTCH_Num          vertlocnum;
+
+    if ((veloloctmp = malloc (vertlocnbr * sizeof (SCOTCH_Num))) == NULL) {
+      SCOTCH_dgraphExit (&grafdat);
+      free (twintab);
+      return (METIS_ERROR_MEMORY);
+    }
+
+    for (vertlocnum = 0; vertlocnum < vertlocnbr; vertlocnum ++) /* Gather first vertex constraint */
+      veloloctmp[vertlocnum] = veloloctab[vertlocnum * (*ncon)];
+
+    veloloctab = veloloctmp;
+  }
+  else
+    veloloctmp = NULL;                            /* Vertex loads can be used as they are */
 
   *edgecut = 0;
   o = METIS_ERROR;                                /* Assume an error */
@@ -200,6 +236,8 @@ MPI_Comm *                  commptr)
   }
   SCOTCH_dgraphExit (&grafdat);
 
+  if (veloloctmp != NULL)
+    free (veloloctmp);
   free (twintab);
 
   if ((baseval != 0) &&                           /* MeTiS part array is based, unlike for Scotch */
