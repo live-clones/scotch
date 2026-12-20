@@ -52,7 +52,7 @@
 /**                # Version 6.0  : from : 30 sep 2014     **/
 /**                                 to   : 27 apr 2018     **/
 /**                # Version 7.0  : from : 02 mar 2018     **/
-/**                                 to   : 25 sep 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -136,6 +136,10 @@ YY_DECL;                                          /* Definition of yylex(); Flex
 %type <INTEGER>      VALSINT
 %type <STRAT>        STRATCONCAT   STRATTEST     STRATTESTELSE STRATEMPTY
 %type <STRAT>        STRATGROUP    STRATMETHOD   STRATSELECT
+
+%destructor { stratExit ($$); }       <STRAT>     /* Free what an aborted parsing leaves on the stack */
+%destructor { stratTestExit ($$); }   <TEST>
+%destructor { stratExit ($$.strat); } <SAVE>      /* Only for typed mid-rule actions saving a method */
 
 %start STRAT
 
@@ -456,21 +460,30 @@ PARAMVAL      : VALCASE
                 }
               }
               |
-              {
-                ($<SAVE>$).strat = penvptr->straptr;
-                ($<SAVE>$).param = penvptr->paraptr;
+              <SAVE> {                            /* TRICK: typed, so that the destructor frees the method if parsing aborts */
+                ($$).strat = penvptr->straptr;
+                ($$).param = penvptr->paraptr;
                 penvptr->straptr = NULL;
                 penvptr->paraptr = NULL;
               }
                 STRATSELECT
               {
-                penvptr->straptr = ($<SAVE>1).strat; /* Restore current method    */
-                penvptr->paraptr = ($<SAVE>1).param; /* Restore current parameter */
+                penvptr->straptr = ($1).strat;    /* Restore current method    */
+                penvptr->paraptr = ($1).param;    /* Restore current parameter */
+
+                if ((penvptr->paraptr->typeval & ~STRATPARAMDEPRECATED) != STRATPARAMSTRAT) { /* If parameter is not a strategy, e.g. "vert=" */
+                  errorPrint ("stratParserParse: invalid value for parameter \"%s\" of method \"%s\", line %d, column %d, before \"%s\"",
+                              penvptr->paraptr->nameptr, penvptr->straptr->tablptr->methtab[penvptr->straptr->data.methdat.methnum].nameptr,
+                              (@2).libenum, (@2).cobenum, (@2).tebeptr);
+                  stratExit  ($2);
+                  YYABORT;
+                }
 
                 if ((penvptr->paraptr->typeval & STRATPARAMDEPRECATED) == 0) { /* If parameter is not deprecated */
 #ifdef SCOTCH_DEBUG_PARSER2
                   if (((penvptr->paraptr->doffptr - penvptr->paraptr->dbasptr) + sizeof (Strat *)) > sizeof (StratNodeMethodData)) {
                     errorPrint ("stratParserParse: internal error (5)");
+                    stratExit  ($2);
                     YYABORT;
                   }
 #endif /* SCOTCH_DEBUG_PARSER2 */
@@ -478,12 +491,15 @@ PARAMVAL      : VALCASE
                   *((Strat **) ((byte *) &penvptr->straptr->data.methdat.datadat +
                                 (penvptr->paraptr->doffptr - penvptr->paraptr->dbasptr))) = ($2);
                 }
+                else                              /* Value of a deprecated parameter is not kept */
+                  stratExit ($2);
               }
               | error
               {
-                errorPrint ("stratParserParse: invalid value for parameter \"%s\" of method \"%s\", line %d, column %d, before \"%s\"",
-                            penvptr->paraptr->nameptr, penvptr->straptr->tablptr->methtab[penvptr->straptr->data.methdat.methnum].nameptr,
-                            (@1).libenum, (@1).cobenum, (@1).tebeptr);
+                if (penvptr->paraptr != NULL)     /* If error not within a nested strategy, which yyerror() reported */
+                  errorPrint ("stratParserParse: invalid value for parameter \"%s\" of method \"%s\", line %d, column %d, before \"%s\"",
+                              penvptr->paraptr->nameptr, penvptr->straptr->tablptr->methtab[penvptr->straptr->data.methdat.methnum].nameptr,
+                              (@1).libenum, (@1).cobenum, (@1).tebeptr);
                 YYABORT;
               }
               ;
