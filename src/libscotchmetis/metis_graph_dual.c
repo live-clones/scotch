@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.1  : from : 01 sep 2020     **/
 /**                                 to   : 28 may 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 01 apr 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -89,7 +89,8 @@ SCOTCH_Num ** const         adjncy)
   SCOTCH_Num *        edgetab;
   int                 o;
 
-  *xadj = NULL;                                   /* Assume something will go wrong */
+  *xadj   = NULL;                                 /* Assume something will go wrong */
+  *adjncy = NULL;
 
   SCOTCH_meshInit  (&meshdat);
   SCOTCH_graphInit (&grafdat);
@@ -98,12 +99,15 @@ SCOTCH_Num ** const         adjncy)
   if (SCOTCH_meshBuildElem (&meshdat, *nuimflag, *nuimflag, *ne, *nn,
                             eptr, eptr + 1, NULL, NULL, NULL, edgenbr, eind) != 0) {
     SCOTCH_errorPrint ("SCOTCH_METIS_MeshToDual: cannot create mesh");
+    SCOTCH_meshExit   (&meshdat);
+    SCOTCH_graphExit  (&grafdat);
     return            (METIS_ERROR);
   }
   o = SCOTCH_meshGraphDual (&meshdat, &grafdat, *ncommon);
   SCOTCH_meshExit (&meshdat);                     /* Mesh structure is no longer needed */
   if (o != 0) {
     SCOTCH_errorPrint ("SCOTCH_METIS_MeshToDual: cannot create graph from mesh");
+    SCOTCH_graphExit  (&grafdat);
     return            (METIS_ERROR);
   }
 
@@ -112,8 +116,10 @@ SCOTCH_Num ** const         adjncy)
   if (((*xadj   = malloc ((vertnbr + 1) * sizeof (SCOTCH_Num))) == NULL) || /* Do not use libScotch memory allocation as freed by user */
       ((*adjncy = malloc (edgenbr       * sizeof(SCOTCH_Num)))  == NULL)) {
     SCOTCH_errorPrint ("SCOTCH_METIS_MeshToDual: out of memory");
-    if (*xadj != NULL)
+    if (*xadj != NULL) {
       free (*xadj);
+      *xadj = NULL;                               /* Clean pointer for the caller */
+    }
     SCOTCH_graphExit (&grafdat);
     return           (METIS_ERROR_MEMORY);
   }
