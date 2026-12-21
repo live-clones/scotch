@@ -1,4 +1,4 @@
-/* Copyright 1998,2001,2008,2009,2011,2019,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1998,2001,2008,2009,2011,2019,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -50,7 +50,7 @@
 /**                # Version 6.0  : from : 24 sep 2019     **/
 /**                                 to   : 24 sep 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 09 aug 2024     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -113,13 +113,15 @@ const char * const          errstr,               /*+ printf-like variable argum
 {
   va_list             errlist;                    /* The argument list of the call */
 #ifdef SCOTCH_PTSCOTCH
+  int                 flaglocval;                 /* Flag set if MPI initialized */
   int                 proclocnum;
 #endif /* SCOTCH_PTSCOTCH */
 
   fprintf (stderr, "%s", _SCOTCHerrorProgName);
 #ifdef SCOTCH_PTSCOTCH
-  if ((MPI_Initialized (&proclocnum) == MPI_SUCCESS) &&
-      (proclocnum != 0)                              &&
+  flaglocval = 0;                                 /* Assume a MPI error */
+  if ((MPI_Initialized (&flaglocval) == MPI_SUCCESS) &&
+      (flaglocval != 0)                              &&
       (MPI_Comm_rank (MPI_COMM_WORLD, &proclocnum) == MPI_SUCCESS))
     fprintf (stderr, "(%d): ", proclocnum);
   else
@@ -139,6 +141,13 @@ const char * const          errstr,               /*+ printf-like variable argum
   sleep (SCOTCH_ERROR_SLEEP);                     /* Wait for messages to be propagated */
 #endif /* SCOTCH_ERROR_SLEEP */
 
+#ifdef SCOTCH_PTSCOTCH
+  if ((flaglocval != 0)                            && /* If MPI is running, abort all processes */
+      (MPI_Finalized (&flaglocval) == MPI_SUCCESS) &&
+      (flaglocval == 0))
+    MPI_Abort (MPI_COMM_WORLD, EXIT_FAILURE);
+#endif /* SCOTCH_PTSCOTCH */
+
   exit (EXIT_FAILURE);
 }
 
@@ -156,13 +165,15 @@ const char * const          errstr,               /*+ printf-like variable argum
 {
   va_list             errlist;                    /* The argument list of the call */
 #ifdef SCOTCH_PTSCOTCH
+  int                 flaglocval;                 /* Flag set if MPI initialized */
   int                 proclocnum;
 #endif /* SCOTCH_PTSCOTCH */
 
   fprintf (stderr, "%s", _SCOTCHerrorProgName);
 #ifdef SCOTCH_PTSCOTCH
-  if ((MPI_Initialized (&proclocnum) == MPI_SUCCESS) &&
-      (proclocnum != 0)                              &&
+  flaglocval = 0;                                 /* Assume a MPI error */
+  if ((MPI_Initialized (&flaglocval) == MPI_SUCCESS) &&
+      (flaglocval != 0)                              &&
       (MPI_Comm_rank (MPI_COMM_WORLD, &proclocnum) == MPI_SUCCESS))
     fprintf (stderr, "(%d): ", proclocnum);
   else
