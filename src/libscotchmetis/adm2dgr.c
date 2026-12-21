@@ -42,7 +42,7 @@
 /**                graph of the mesh.                      **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 11 jan 2024     **/
-/**                                 to   : 20 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -182,12 +182,10 @@ char *                      argv[])
   SCOTCH_dmeshData (&meshdat, &baseval, NULL, &velmlocnbr, &velmloctab, NULL, NULL, &eelmloctab, NULL, NULL);
 
   if ((prelvrttab = memAlloc ((procglbnbr + 1) * sizeof (SCOTCH_Num))) == NULL)
-    errorPrint ("main: out of memory");
+    SCOTCH_errorPrint ("main: out of memory");
   if (MPI_Allgather (&velmlocnbr, 1, SCOTCH_NUM_MPI,
-                     prelvrttab,  1, SCOTCH_NUM_MPI, proccomm) != MPI_SUCCESS) {
-    errorPrint ("dmeshBuildAdm: communication error");
-    return (1);
-  }
+                     prelvrttab,  1, SCOTCH_NUM_MPI, proccomm) != MPI_SUCCESS)
+    SCOTCH_errorPrint ("main: communication error");
   preldspadj = baseval;                           /* Use the new base to build displacement array */
   for (procnum = 0; procnum < procglbnbr; procnum ++) { /* Build element-to-process array         */
     SCOTCH_Num          preldspval;
@@ -205,7 +203,7 @@ char *                      argv[])
   vertlocnbr = velmlocnbr;
   edgelocnbr = vertloctab[vertlocnbr] - baseval;
 
-  SCOTCH_dgraphInit (&grafdat, MPI_COMM_WORLD);
+  SCOTCH_dgraphInit (&grafdat, proccomm);
 
   if (SCOTCH_dgraphBuild (&grafdat, baseval,
                           vertlocnbr, vertlocnbr, vertloctab, vertloctab + 1, NULL, NULL,
