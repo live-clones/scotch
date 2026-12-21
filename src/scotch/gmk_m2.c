@@ -1,4 +1,4 @@
-/* Copyright 1994,1995,1997,1998,2000,2004,2007,2008,2010-2012,2014,2018,2019,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1994,1995,1997,1998,2000,2004,2007,2008,2010-2012,2014,2018,2019,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -57,7 +57,7 @@
 /**                # Version 6.1  : from : 02 apr 2021     **/
 /**                                 to   : 02 apr 2021     **/
 /**                # Version 7.0  : from : 02 apr 2021     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # The vertices of the (dX,dY) mesh are  **/
 /**                  numbered as terminals so that         **/
@@ -194,10 +194,28 @@ char *                      argv[])
 
   fileBlockOpen (C_fileTab, C_FILENBR);           /* Open all files */
 
-  if ((flagval & C_FLAGTORUS) != 0) {             /* Build a torus           */
-    edgenbr = ((flagval & C_FLAGELEM) != 0)       /* Compute number of edges */
-              ? (8 * (d[0] * d[1]) - ((d[0] < 3) ? (6 * d[1]) : 0) - ((d[1] < 3) ? (6 * d[0]) : 0))
-              : (4 * (d[0] * d[1]) - ((d[0] < 3) ? (2 * d[1]) : 0) - ((d[1] < 3) ? (2 * d[0]) : 0));
+  if ((flagval & C_FLAGTORUS) != 0) {             /* Build a torus */
+    int                 cbitval;
+    int                 cbitnum;
+    int                 degrval;
+
+    cbitval = cbitmsk;                            /* All vertices have the same neighbors */
+    if (d[0] <= 2) {                              /* Remove ascending arcs if duplicates  */
+      cbitval &= ~(4 + 32 + 256);
+      if (d[0] <= 1)                              /* Remove descending arcs if no width */
+        cbitval &= ~(1 + 8 + 64);
+    }
+    if (d[1] <= 2) {
+      cbitval &= ~(64 + 128 + 256);
+      if (d[1] <= 1)
+        cbitval &= ~(1 + 2 + 4);
+    }
+
+    for (cbitnum = 256, degrval = 0; cbitnum != 0; cbitnum >>= 1) { /* Count effective number of neighbors */
+      if ((cbitval & cbitnum) != 0)
+        degrval ++;
+    }
+    edgenbr = (d[0] * d[1]) * degrval;            /* Compute number of edges (arcs) */
 
     fprintf (C_filepntrsrcout, "0\n" SCOTCH_NUMSTRING "\t" SCOTCH_NUMSTRING "\n" SCOTCH_NUMSTRING "\t000\n",
              (SCOTCH_Num) (d[0] * d[1]),          /* Print number of vertices */
@@ -205,23 +223,8 @@ char *                      argv[])
              (SCOTCH_Num) baseval);
 
     for (c[1] = 0; c[1] < d[1]; c[1] ++) {        /* Output neighbor list */
-      for (c[0] = 0; c[0] < d[0]; c[0] ++) {
-        int                 cbitval;
-
-        cbitval = cbitmsk;
-        if (d[0] <= 2) {                          /* Remove ascending arcs if duplicates */
-          cbitval &= ~(4 + 32 + 256);
-          if (d[0] <= 1)                          /* Remove descending arcs if no width */
-            cbitval &= ~(1 + 8 + 64);
-        }
-        if (d[1] <= 2) {
-          cbitval &= ~(64 + 128 + 256);
-          if (d[1] <= 1)
-            cbitval &= ~(1 + 2 + 4);
-        }
-
+      for (c[0] = 0; c[0] < d[0]; c[0] ++)
         C_edgeOutput (d, c, baseval, cbitval, C_filepntrsrcout);
-      }
     }
   }
   else {                                          /* Build a grid            */
