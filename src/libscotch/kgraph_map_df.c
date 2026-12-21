@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.0  : from : 05 jan 2010     **/
 /**                                 to   : 04 nov 2012     **/
 /**                # Version 7.0  : from : 03 aug 2018     **/
-/**                                 to   : 17 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -539,9 +539,9 @@ fail: ;                                           /* If overflow occured, resume
       break;
   }
 
-  if (loopptr->abrtval == 0) {
+  if (loopptr->abrtval == 0) {                    /* Latest values are in difotax after last swap         */
     for (vertnum = vertbas; vertnum < vertnnd; vertnum ++) /* Set new part distribution of local vertices */
-      parttax[vertnum] = difntax[vertnum].partval;
+      parttax[vertnum] = difotax[vertnum].partval;
   }
 
   if (sorttab != NULL)
