@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 27 apr 2015     **/
 /**                                 to   : 14 jul 2018     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 25 sep 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -93,6 +93,10 @@ static FileCompressTab      filetab[] = {
 #endif /* COMMON_FILE_COMPRESS_LZMA */
                                           { NULL,    FILECOMPRESSTYPENOTIMPL } };
 
+#ifndef COMMON_PTHREAD_FILE
+static FileCompress *       fileCompressList = NULL; /* List of (de)compression processes in progress */
+#endif /* COMMON_PTHREAD_FILE */
+
 /*********************************/
 /*                               */
 /* Basic routines for filenames. */
@@ -116,11 +120,67 @@ File * const                fileptr)
 #ifdef COMMON_PTHREAD_FILE
   pthread_join (fileptr->compptr->thrdval, NULL); /* Wait for (de)compression thread to terminate */
 #else /* COMMON_PTHREAD_FILE */
+  {
+    FileCompress **     compptr;
+
+    for (compptr = &fileCompressList; *compptr != NULL; compptr = &(*compptr)->nextptr) { /* Unlink process from list */
+      if (*compptr == fileptr->compptr) {
+        *compptr = fileptr->compptr->nextptr;
+        break;
+      }
+    }
+  }
   waitpid (fileptr->compptr->procval, NULL, 0);
 #endif /* COMMON_PTHREAD_FILE */
 
   memFree (fileptr->compptr);                     /* Free compression structure */
 }
+
+#ifndef COMMON_PTHREAD_FILE
+
+/* This routine, called by a newly forked
+** (de)compression process, closes the
+** parent's ends of the pipes of all the
+** other (de)compression processes in
+** progress. Else, these ends would be
+** kept open as long as the new process
+** lives, so that an earlier process
+** would never see the end of its input,
+** and the parent, which waits for the
+** termination of each process in turn,
+** would wait forever.
+** It returns:
+** - void  : in all cases.
+*/
+
+void
+fileCompressChild (void)
+{
+  FileCompress *      compptr;
+
+  for (compptr = fileCompressList; compptr != NULL; compptr = compptr->nextptr)
+    close (compptr->pafdnum);
+}
+
+/* This routine, called by the parent
+** process, records a newly forked
+** (de)compression process as being
+** in progress, so that the proper file
+** descriptors can be closed by the
+** forked children.
+** It returns:
+** - void  : in all cases.
+*/
+
+void
+fileCompressLink (
+FileCompress * const        compptr)
+{
+  compptr->nextptr = fileCompressList;
+  fileCompressList = compptr;
+}
+
+#endif /* COMMON_PTHREAD_FILE */
 
 /* This routine searches the given file name
 ** for relevant extensions and returns the
@@ -252,12 +312,16 @@ const FileCompressType      typeval)              /*+ Compression algorithm +*/
       close   (filetab[0]);
       fclose  (writptr);
       return  (1);
-    case 0 :                                      /* We are the son process    */
-      fclose (writptr);                           /* Close writer pipe stream  */
-      fileCompress2 (compptr);                    /* Perform compression       */
-      exit (EXIT_SUCCESS);                        /* Exit gracefully           */
-    default :                                     /* We are the father process */
-      close (filetab[0]);                         /* Close the reader pipe end */
+    case 0 :                                      /* We are the son process             */
+      fclose (writptr);                           /* Close writer pipe stream           */
+      fileCompressChild ();                       /* Close pipe ends of child processes */
+      fileCompress2 (compptr);                    /* Perform compression                */
+      _exit (EXIT_SUCCESS);                       /* Do not flush the father's buffers  */
+    default :                                     /* We are the father process          */
+      close   (filetab[0]);                       /* Close the reader pipe end          */
+      memFree (compptr->bufftab);                 /* Data buffer is useless to father   */
+      compptr->pafdnum = filetab[1];
+      fileCompressLink (compptr);                 /* Enqueue compression process in children list */
   }
 #endif /* COMMON_PTHREAD_FILE */
 

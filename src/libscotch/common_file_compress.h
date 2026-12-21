@@ -43,7 +43,7 @@
 /**                # Version 6.0  : from : 08 jul 2018     **/
 /**                                 to   : 14 jul 2018     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 02 oct 2026     **/
+/**                                 to   : 20 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -77,14 +77,16 @@ typedef struct FileCompressTab_ {
 */
 
 typedef struct FileCompress_ {
-  FileCompressType          typeval;              /*+ Type of (de)compression      +*/
-  int                       infdnum;              /*+ Inner file handle (pipe end) +*/
-  FILE *                    oustptr;              /*+ Outer stream                 +*/
-  byte *                    bufftab;              /*+ Data buffer                  +*/
+  FileCompressType          typeval;              /*+ Type of (de)compression       +*/
+  int                       infdnum;              /*+ Inner file handle (pipe end)  +*/
+  FILE *                    oustptr;              /*+ Outer stream                  +*/
+  byte *                    bufftab;              /*+ Data buffer                   +*/
 #ifdef COMMON_PTHREAD_FILE
-  pthread_t                 thrdval;              /*+ Spawned thread ID            +*/
+  pthread_t                 thrdval;              /*+ Spawned thread ID             +*/
 #else /* COMMON_PTHREAD_FILE */
-  int                       procval;              /*+ Forked process ID            +*/
+  int                       procval;              /*+ Forked process ID             +*/
+  int                       pafdnum;              /*+ Parent file handle (pipe end) +*/
+  struct FileCompress_ *    nextptr;              /*+ Next process in progress      +*/
 #endif /* COMMON_PTHREAD_FILE */
 } FileCompress;
 
@@ -119,6 +121,10 @@ static void                 fileDecompressLzma  (FileCompress * const  dataptr);
 
 int                         fileCompress        (File * const, const FileCompressType);
 void                        fileCompressExit    (File * const);
+#ifndef COMMON_PTHREAD_FILE
+void                        fileCompressChild   (void);
+void                        fileCompressLink    (FileCompress * const);
+#endif /* COMMON_PTHREAD_FILE */
 int                         fileCompressType    (const char * const);
 int                         fileDecompress      (File * const, const FileCompressType);
 int                         fileDecompressType  (const char * const);
