@@ -117,12 +117,16 @@ ptscotch			:	scotch
 
 install				:	$(SCOTCHINCLUDEDIR)/scotch.h			\
 					$(SCOTCHINCLUDEDIR)/scotchf.h			\
-					$(SCOTCHLIBDIR)/libscotch$(LIB)
+					$(SCOTCHLIBDIR)/libscotch$(LIB)			\
+					$(SCOTCHLIBDIR)/libscotcherr$(LIB)		\
+					$(SCOTCHLIBDIR)/libscotcherrexit$(LIB)
 
 ptinstall			:	install						\
 					$(SCOTCHINCLUDEDIR)/ptscotch.h			\
 					$(SCOTCHINCLUDEDIR)/ptscotchf.h			\
-					$(SCOTCHLIBDIR)/libptscotch$(LIB)
+					$(SCOTCHLIBDIR)/libptscotch$(LIB)		\
+					$(SCOTCHLIBDIR)/libptscotcherr$(LIB)		\
+					$(SCOTCHLIBDIR)/libptscotcherrexit$(LIB)
 
 clean				:
 					-$(RM) *~ *$(OBJ) lib*$(LIB) parser_yy.c parser_lh.h parser_ly.h parser_ll.c parser_yy.c *scotch.h *scotchf.h y.output *dummysizes$(EXE)
@@ -147,10 +151,22 @@ $(SCOTCHINCLUDEDIR)/ptscotchf.h		:	ptscotchf.h
 						-$(CP) ptscotchf.h $(SCOTCHINCLUDEDIR)
 
 $(SCOTCHLIBDIR)/libscotch$(LIB)		:	libscotch$(LIB)
-						-$(CP) libscotch$(LIB) libscotcherr*$(LIB) $(SCOTCHLIBDIR)
+						-$(CP) libscotch$(LIB) $(SCOTCHLIBDIR)
+
+$(SCOTCHLIBDIR)/libscotcherr$(LIB)	:	libscotcherr$(LIB)
+						-$(CP) libscotcherr$(LIB) $(SCOTCHLIBDIR)
+
+$(SCOTCHLIBDIR)/libscotcherrexit$(LIB)	:	libscotcherrexit$(LIB)
+						-$(CP) libscotcherrexit$(LIB) $(SCOTCHLIBDIR)
 
 $(SCOTCHLIBDIR)/libptscotch$(LIB)	:	libptscotch$(LIB)
-						-$(CP) libptscotch$(LIB) libptscotcherr*$(LIB) $(SCOTCHLIBDIR)
+						-$(CP) libptscotch$(LIB) $(SCOTCHLIBDIR)
+
+$(SCOTCHLIBDIR)/libptscotcherr$(LIB)	:	libptscotcherr$(LIB)
+						-$(CP) libptscotcherr$(LIB) $(SCOTCHLIBDIR)
+
+$(SCOTCHLIBDIR)/libptscotcherrexit$(LIB)	:	libptscotcherrexit$(LIB)
+						-$(CP) libptscotcherrexit$(LIB) $(SCOTCHLIBDIR)
 
 ##
 ##  Library dependencies.
