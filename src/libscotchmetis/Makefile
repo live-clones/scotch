@@ -1,4 +1,4 @@
-## Copyright 2007-2010,2018,2019,2021,2024,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+## Copyright 2007-2010,2018,2019,2021,2024-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 ##
 ## This file is part of the Scotch software package for static mapping,
 ## graph partitioning and sparse matrix ordering.
@@ -240,4 +240,4 @@ adm2dgr$(EXE)			:	adm2dgr.c		            		\
 					libptscotchparmetis$(V)$(LIB)			\
 					$(SCOTCHLIBDIR)/libptscotcherrexit$(LIB)	\
 					adm2dgr.h
-					$(CC) $(CFLAGS) -I$(SCOTCHINCLUDEDIR) -I../libscotch $(<) -o $(@) -L. -lptscotchparmetis$(V) -L$(SCOTCHLIBDIR) -lptscotch -lscotch -lscotcherrexit $(LDFLAGS)
+					$(CC) $(CFLAGS) -I$(SCOTCHINCLUDEDIR) -I../libscotch $(<) -o $(@) -L. -lptscotchparmetis$(V) -L$(SCOTCHLIBDIR) -lptscotch -lscotch -lptscotcherrexit $(LDFLAGS)

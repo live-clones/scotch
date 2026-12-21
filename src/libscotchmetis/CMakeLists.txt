@@ -1,4 +1,4 @@
-## Copyright 2014-2016,2021-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+## Copyright 2014-2016,2021-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 ##
 ## This file is part of the Scotch software package for static mapping,
 ## graph partitioning and sparse matrix ordering.
@@ -214,7 +214,7 @@ if(BUILD_PTSCOTCH)
     endif()
     # adm2dgr
     add_executable(adm2dgr adm2dgr.c adm2dgr.h)
-    target_link_libraries(adm2dgr PRIVATE ptscotchparmetisv${version} ptscotch scotch ptscotcherr)
+    target_link_libraries(adm2dgr PRIVATE ptscotchparmetisv${version} ptscotch scotch ptscotcherrexit)
     install(TARGETS adm2dgr COMPONENT ptscotch RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
   endforeach(version 3)
 endif()
