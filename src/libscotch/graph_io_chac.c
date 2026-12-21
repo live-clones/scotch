@@ -53,7 +53,7 @@
 /**                # Version 6.0  : from : 10 oct 2013     **/
 /**                                 to   : 03 aug 2016     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 15 nov 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -98,13 +98,9 @@ const char * const          dataptr)              /* No use           */
   Gnum              edlosum;
   Gnum              degrmax;
 
-  do {                                            /* Skip comment lines   */
-    chabuffcar = getc (filesrcptr);               /* Read first character */
-    if (chabuffcar == '%') {                      /* If comment line      */
-      fscanf (filesrcptr, "%*[^\n]");             /* Purge line           */
-      getc   (filesrcptr);                        /* Purge newline        */
-    }
-  } while (chabuffcar == '%');
+  while ((chabuffcar = getc (filesrcptr)) == '%') { /* Skip comment lines */
+    while (((chabuffcar = getc (filesrcptr)) != '\n') && (chabuffcar != EOF)) ; /* Purge line and its newline */
+  }
   ungetc (chabuffcar, filesrcptr);
 
   chaflagval = 0;
@@ -171,13 +167,9 @@ const char * const          dataptr)              /* No use           */
 
   for (vertnum = edgenum = 1, degrmax = vlblmax = 0;
        vertnum < grafptr->vertnnd; vertnum ++) {
-    do {                                          /* Skip comment lines   */
-      chabuffcar = getc (filesrcptr);             /* Read first character */
-      if (chabuffcar == '%') {                    /* If comment line      */
-        fscanf (filesrcptr, "%*[^\n]");           /* Purge line           */
-        getc   (filesrcptr);                      /* Purge newline        */
-      }
-    } while (chabuffcar == '%');
+    while ((chabuffcar = getc (filesrcptr)) == '%') { /* Skip comment lines */
+      while (((chabuffcar = getc (filesrcptr)) != '\n') && (chabuffcar != EOF)) ; /* Purge line and its newline */
+    }
     ungetc (chabuffcar, filesrcptr);              /* Put character back to filesrcptr */
 
     if (grafptr->vlbltax != NULL) {
@@ -203,8 +195,9 @@ const char * const          dataptr)              /* No use           */
     grafptr->verttax[vertnum] = edgenum;          /* Set based edge array index */
 
     while (1) {                                   /* Read graph edges              */
-      fscanf (filesrcptr, "%*[ \t\r]");           /* Skip white spaces except '\n' */
-      chabuffcar = getc (filesrcptr);             /* Read next char                */
+      do                                          /* Skip white spaces except '\n' */
+        chabuffcar = getc (filesrcptr);
+      while ((chabuffcar == ' ') || (chabuffcar == '\t') || (chabuffcar == '\r'));
       if (chabuffcar == EOF)                      /* If end of file reached        */
         chabuffcar = '\n';                        /* Indicate line as complete     */
       if (chabuffcar == '\n')                     /* Exit loop if line is complete */
