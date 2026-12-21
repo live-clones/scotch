@@ -1,4 +1,4 @@
-/* Copyright 2008,2010-2012,2014,2018-2020,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2008,2010-2012,2014,2018-2020,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 17 apr 2019     **/
 /**                # Version 7.0  : from : 03 sep 2020     **/
-/**                                 to   : 10 jun 2025     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -119,6 +119,7 @@ char *              argv[])
   protglbnum = 0;                                 /* Assume root process is process 0 */
 
   if ((argc >= 2) && (argv[1][0] == '?')) {       /* If need for help */
+    MPI_Finalize ();
     usagePrint (stdout, C_usageList);
     return     (EXIT_SUCCESS);
   }
@@ -148,6 +149,7 @@ char *              argv[])
 #endif /* SCOTCH_DEBUG_ALL */
         case 'H' :                                /* Give the usage message */
         case 'h' :
+          MPI_Finalize ();
           usagePrint (stdout, C_usageList);
           return     (EXIT_SUCCESS);
         case 'R' :                                /* Root process (if necessary) */
@@ -161,6 +163,7 @@ char *              argv[])
           break;
         case 'V' :
         case 'v' :
+          MPI_Finalize ();
           fprintf (stderr, "dggath, version " SCOTCH_VERSION_STRING "\n");
           fprintf (stderr, SCOTCH_COPYRIGHT_STRING "\n");
           fprintf (stderr, SCOTCH_LICENSE_STRING "\n");

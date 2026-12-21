@@ -132,6 +132,7 @@ char *                      argv[])
   MPI_Comm_size (proccomm, &procglbnbr);
   protglbnum = 0;
   if ((argc >= 2) && (argv[1][0] == '?')) {       /* If need for help */
+    MPI_Finalize ();
     usagePrint (stdout, C_usageList);
     return     (EXIT_SUCCESS);
   }
@@ -151,6 +152,7 @@ char *                      argv[])
       switch (argv[i][1]) {
         case 'H' :                                /* Give the usage message */
         case 'h' :
+          MPI_Finalize ();
           usagePrint (stdout, C_usageList);
           return     (EXIT_SUCCESS);
         case 'C' :                                /* Number of common nodes */
@@ -161,6 +163,7 @@ char *                      argv[])
           break;
         case 'V' :
         case 'v' :
+          MPI_Finalize ();
           fprintf (stderr, "adm2dgr, version " SCOTCH_VERSION_STRING "\n");
           fprintf (stderr, SCOTCH_COPYRIGHT_STRING "\n");
           fprintf (stderr, SCOTCH_LICENSE_STRING "\n");

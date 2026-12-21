@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 17 apr 2019     **/
 /**                # Version 7.0  : from : 03 sep 2020     **/
-/**                                 to   : 13 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -174,6 +174,7 @@ char *                      argv[])
   protglbnum = 0;                                 /* Assume root process is process 0 */
 
   if ((argc >= 2) && (argv[1][0] == '?')) {       /* If need for help */
+    MPI_Finalize ();
     usagePrint (stdout, C_usageList);
     return     (EXIT_SUCCESS);
   }
@@ -252,6 +253,7 @@ char *                      argv[])
 #endif /* SCOTCH_DEBUG_ALL */
         case 'H' :                                /* Give the usage message */
         case 'h' :
+          MPI_Finalize ();
           usagePrint (stdout, C_usageList);
           return     (EXIT_SUCCESS);
         case 'M' :
@@ -301,6 +303,7 @@ char *                      argv[])
           }
           break;
         case 'V' :
+          MPI_Finalize ();
           fprintf (stderr, "dgmap/dgpart, version " SCOTCH_VERSION_STRING "\n");
           fprintf (stderr, SCOTCH_COPYRIGHT_STRING "\n");
           fprintf (stderr, SCOTCH_LICENSE_STRING "\n");
