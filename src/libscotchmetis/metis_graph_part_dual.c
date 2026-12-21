@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.1  : from : 01 sep 2020     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 20 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -100,6 +100,8 @@ SCOTCH_Num * const          npart)                /*+ Node partition array to be
   SCOTCH_Num          edgenbr;
   SCOTCH_Num *        edgetab;
   SCOTCH_Num *        edlotab;
+  const SCOTCH_Num *  vwgttab;                    /* Element vertex weight array, or NULL        */
+  const SCOTCH_Num *  vsiztab;                    /* Element communication volume array, or NULL */
   SCOTCH_Mesh         meshdat;
   int                 o;
 
@@ -114,6 +116,9 @@ SCOTCH_Num * const          npart)                /*+ Node partition array to be
       return            (METIS_ERROR_INPUT);
     }
   }
+
+  vwgttab = ((vwgt  != NULL) && (vwgt  != ne)) ? vwgt  : NULL; /* For the Fortran interface, null arrays are those equal to ne */
+  vsiztab = ((vsize != NULL) && (vsize != ne)) ? vsize : NULL;
 
   if ((tpwgts != NULL) && ((const SCOTCH_Num * const) tpwgts != ne)) {
     SCOTCH_Num * restrict wtgttab;                /* Array of integer loads            */
@@ -173,7 +178,7 @@ SCOTCH_Num * const          npart)                /*+ Node partition array to be
 
   SCOTCH_graphData (&grafdat, NULL, &vertnbr, &verttab, &vendtab, NULL, NULL, &edgenbr, &edgetab, NULL); /* Get graph topology arrays */
 
-  if ((vsize != NULL) && (vsize != ne)) {
+  if (vsiztab != NULL) {
     const SCOTCH_Num * restrict vsiztax;
     Gnum                        vertnum;
     Gnum                        edgenum;
@@ -182,22 +187,19 @@ SCOTCH_Num * const          npart)                /*+ Node partition array to be
 
     if ((edlotab = memAlloc (edgenbr * sizeof (SCOTCH_Num))) == NULL) {
       SCOTCH_errorPrint ("SCOTCH_METIS_PartMeshDual: out of memory (2)");
-      SCOTCH_meshExit   (&meshdat);
-      SCOTCH_graphExit  (&grafdat);
-      SCOTCH_archExit   (&archdat);
-      *objval = METIS_ERROR_MEMORY;
-      return (METIS_ERROR_MEMORY);
+      o = METIS_ERROR_MEMORY;
+      goto fail2;
     }
     edlotax = edlotab - baseval;                  /* Base access to edlotax */
     edgetax = edgetab - baseval;
-    vsiztax = vsize   - baseval;
+    vsiztax = vsiztab - baseval;
 
     for (vertnum = 0, edgenum = baseval;          /* Un-based scan of vertex array verttab */
          vertnum < vertnbr; vertnum ++) {
       SCOTCH_Num          vsizval;                /* Communication size of current vertex */
       SCOTCH_Num          edgennd;
 
-      vsizval = vsize[vertnum];
+      vsizval = vsiztab[vertnum];
       for (edgennd = vendtab[vertnum]; edgenum < edgennd; edgenum ++) { /* Based traversal of compact edge array */
         SCOTCH_Num          vertend;              /* Based end vertex number                                     */
 
@@ -209,9 +211,13 @@ SCOTCH_Num * const          npart)                /*+ Node partition array to be
   else                                            /* No edge array */
     edlotab = NULL;
 
-  SCOTCH_graphInit  (&graftmp);
-  SCOTCH_graphBuild (&graftmp, baseval, vertnbr, verttab, vendtab, vwgt, NULL, edgenbr, edgetab, edlotab);
-  SCOTCH_stratInit  (&stradat);
+  SCOTCH_stratInit (&stradat);
+  SCOTCH_graphInit (&graftmp);
+  if (SCOTCH_graphBuild (&graftmp, baseval, vertnbr, verttab, vendtab, vwgttab, NULL, edgenbr, edgetab, edlotab) != 0) {
+    SCOTCH_errorPrint ("SCOTCH_METIS_PartMeshDual: cannot build weighted dual graph");
+    o = METIS_ERROR;
+    goto fail1;
+  }
 
   if (SCOTCH_graphMap (&graftmp, &archdat, &stradat, epart) == 0) {
     if (baseval != 0) {                           /* MeTiS part array is based, Scotch is not */
@@ -221,28 +227,34 @@ SCOTCH_Num * const          npart)                /*+ Node partition array to be
         epart[vertnum] += baseval;
     }
 
-    if (((vsize != NULL) && (vsize != ne)) ||     /* If computation of communication volume wanted */
+    if ((vsiztab != NULL) ||                      /* If computation of communication volume wanted */
         ((options != NULL) && (options != ne) && (options[METIS_OPTION_OBJTYPE] == METIS_OBJTYPE_VOL)))
-      o = _SCOTCH_METIS_OutputVol (baseval, vertnbr + baseval, verttab - baseval, edgetab - baseval, vsize - baseval, *nparts, epart - baseval, objval);
+      o = _SCOTCH_METIS_OutputVol (baseval, vertnbr + baseval, verttab - baseval, edgetab - baseval,
+                                   (vsiztab != NULL) ? (vsiztab - baseval) : NULL, *nparts, epart - baseval, objval);
     else
       o = _SCOTCH_METIS_OutputCut (baseval, vertnbr + baseval, verttab - baseval, edgetab - baseval,
                                    (edlotab != NULL) ? (edlotab - baseval) : NULL, epart - baseval, objval);
+    if (o != METIS_OK)
+      SCOTCH_errorPrint ("SCOTCH_METIS_PartMeshDual: cannot compute partition costs");
   }
-  else
+  else {
+    SCOTCH_errorPrint ("SCOTCH_METIS_PartMeshDual: cannot partition graph");
     o = METIS_ERROR;
+  }
 
+fail1:
   SCOTCH_stratExit (&stradat);
   SCOTCH_graphExit (&graftmp);
   if (edlotab != NULL)
     memFree (edlotab);
+fail2:
   SCOTCH_archExit  (&archdat);
   SCOTCH_graphExit (&grafdat);
 
   if (o != METIS_OK) {
-    SCOTCH_errorPrint ("SCOTCH_METIS_PartMeshDual: could not partition graph");
-    SCOTCH_meshExit   (&meshdat);
-    *objval = METIS_ERROR;
-    return (METIS_ERROR);
+    SCOTCH_meshExit (&meshdat);
+    *objval = o;
+    return (o);
   }
 
   SCOTCH_meshData (&meshdat, &velmbas, &vnodbas, NULL, NULL, &verttab, &vendtab, NULL, NULL, NULL, NULL, &edgetab, NULL);
