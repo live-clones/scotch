@@ -1,4 +1,4 @@
-/* Copyright 2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**                to dual graphs                          **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 01 sep 2023     **/
-/**                                 to   : 08 aug 2025     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -95,6 +95,9 @@ MPI_Comm *                  commptr)
   int                 cheklocval;
   int                 chekglbval;
   int                 o;
+
+  *vertlocptr = NULL;                             /* Assume something will go wrong */
+  *edgelocptr = NULL;
 
   MPI_Comm_rank (*commptr, &proclocnum);
 
@@ -157,17 +160,17 @@ MPI_Comm *                  commptr)
   }
 #ifdef SCOTCH_DEBUG_ALL
   if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, *commptr) != MPI_SUCCESS) {
-    SCOTCH_errorPrint ("SCOTCH_ParMETIS_V3_Mesh2Dual: communication error");
-    return            (METIS_ERROR);
+    SCOTCH_errorPrint ("SCOTCH_ParMETIS_V3_Mesh2Dual: communication error (2)");
+    chekglbval = 1;
   }
 #else /* SCOTCH_DEBUG_ALL */
   chekglbval = cheklocval;
 #endif /* SCOTCH_DEBUG_ALL */
   if (chekglbval != 0) {
-    if (edgeloctab != NULL)
-      memFree (edgeloctab);
+    if (edgeloctab != NULL)                       /* Arrays allocated with plain malloc()'s */
+      free (edgeloctab);
     if (vertloctab != NULL)
-      memFree (vertloctab);
+      free (vertloctab);
     o = METIS_ERROR_MEMORY;
     goto abort1;
   }
