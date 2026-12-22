@@ -16,4 +16,5 @@ then
   SCAN="scan-build -plist --intercept-first --analyze-headers -o ../analyzer_reports "
   COVERAGE="--coverage"
 fi
+set -o pipefail                                   # Check the status of make, not tee
 eval '${SCAN}make -j scotch ptscotch esmumps ptesmumps COVERAGE=$COVERAGE 2>&1 | tee ../scotch-build-${JOBNAME}.log' || fatal
