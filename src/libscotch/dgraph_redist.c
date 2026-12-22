@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 10 may 2010     **/
 /**                                 to   : 13 sep 2012     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -209,6 +209,9 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
   int                       flveval;              /* Number of data to send per vertex                   */
   int                       fledval;              /* Number of data to send per edge                     */
   Gnum *                    drcvdattab;           /* Receive array for vertex and edge data [norestrict] */
+  Gnum *                    drcvtmptab;           /* Copy of receive array, if vertices not in order     */
+  const Gnum *              drcvdatptr;           /* Array from which received data is read [norestrict] */
+  int                       drcvsrtval;           /* Flag set if vertices received in destination order  */
   Gnum *                    dsnddattab;           /* Send array for vertex and edge data [norestrict]    */
   int * restrict            drcvcnttab;           /* Count array for received data                       */
   int * restrict            dsndcnttab;           /* Count array for sent data                           */
@@ -422,17 +425,34 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
   }
 
   dstvertlocadj = dstprocvrttab[srcgrafptr->proclocnum] - baseval;
-  for (drcvdatidx = 0; drcvdatidx < drcvdatnbr; ) {
-    Gnum                dstvertlocnum;
+  for (drcvdatidx = 0, drcvsrtval = 1, dstvertlocnum = baseval - 1; drcvdatidx < drcvdatnbr; ) {
+    Gnum                dstveprlocnum;            /* Previous vertex index for testing whether received in order */
     Gnum                dstdegrval;
 
-    dstvertlocnum = drcvdattab[drcvdatidx ++] - dstvertlocadj; /* Get vertex index */
-    dstdegrval    = drcvdattab[drcvdatidx ++];    /* Get number of edges           */
+    dstveprlocnum = dstvertlocnum;
+    dstvertlocnum = drcvdattab[drcvdatidx ++] - dstvertlocadj; /* Get vertex index                 */
+    dstdegrval    = drcvdattab[drcvdatidx ++];    /* Get number of edges                           */
+    if (dstvertlocnum <= dstveprlocnum)           /* If vertices not received in destination order */
+      drcvsrtval = 0;
 
     dstvertloctax[dstvertlocnum] = dstdegrval;    /* Record vertex degree to compute index array */
     dstvlblloctax[dstvertlocnum] = drcvdatidx;    /* TRICK: record data position in label array  */
 
     drcvdatidx += dstdegrval * fledval + (flveval - 2); /* Increase index by proper value */
+  }
+
+  drcvtmptab = NULL;                              /* Assume received data can be read in place */
+  drcvdatptr = drcvdattab;
+  if (drcvsrtval == 0) {                          /* If vertices not received in destination order */
+    if ((drcvtmptab = memAlloc (drcvdatnbr * sizeof (Gnum))) == NULL) {
+      errorPrint ("dgraphRedist2: out of memory (4)");
+      memFree    (dstedgeloctax + baseval);
+      memFree    (dstvertloctax + baseval);
+      dgraphFree (dstgrafptr);
+      return (1);
+    }
+    memCpy (drcvtmptab, drcvdattab, drcvdatnbr * sizeof (Gnum)); /* Prevent edge data from overwriting data not yet read */
+    drcvdatptr = drcvtmptab;
   }
 
   dstvelolocsum = (dstveloloctax != NULL) ? 0 : dstvertlocnbr; /* Set local vertex load sum if no vertex loads present         */
@@ -444,33 +464,36 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
     drcvdatidx = dstvlblloctax[dstvertlocnum];
     dstdegrval = dstvertloctax[dstvertlocnum];
     dstvertloctax[dstvertlocnum] = dstedgelocnum;
-    dstvlblloctax[dstvertlocnum] = drcvdattab[drcvdatidx ++]; /* Set vertex label */
+    dstvlblloctax[dstvertlocnum] = drcvdatptr[drcvdatidx ++]; /* Set vertex label */
     if (dstveloloctax != NULL) {
       dstvelolocsum +=
-      dstveloloctax[dstvertlocnum] = drcvdattab[drcvdatidx ++]; /* Set vertex load */
+      dstveloloctax[dstvertlocnum] = drcvdatptr[drcvdatidx ++]; /* Set vertex load */
     }
 
     if (dstedloloctax != NULL) {
 #ifdef SCOTCH_DEBUG_DGRAPH2
-      if (ABS ((dstedloloctax + dstedgelocnum) - (drcvdattab + drcvdatidx)) < dstdegrval) { /* Memory areas should never overlap */
+      if ((drcvtmptab == NULL) && (ABS ((dstedloloctax + dstedgelocnum) - (drcvdatptr + drcvdatidx)) < dstdegrval)) { /* Memory areas should never overlap */
         errorPrint ("dgraphRedist2: internal error (1)");
         return (1);
       }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
-      memCpy (dstedloloctax + dstedgelocnum, drcvdattab + drcvdatidx, dstdegrval * sizeof (Gnum));
+      memCpy (dstedloloctax + dstedgelocnum, drcvdatptr + drcvdatidx, dstdegrval * sizeof (Gnum));
       drcvdatidx += dstdegrval;
     }
 #ifdef SCOTCH_DEBUG_DGRAPH2
-    if (ABS ((dstedgeloctax + dstedgelocnum) - (drcvdattab + drcvdatidx)) < dstdegrval) { /* TRICK: memory areas should never overlap because of degrmax */
+    if ((drcvtmptab == NULL) && (ABS ((dstedgeloctax + dstedgelocnum) - (drcvdatptr + drcvdatidx)) < dstdegrval)) { /* TRICK: memory areas should never overlap because of degrmax */
       errorPrint ("dgraphRedist2: internal error (2)");
       return (1);
     }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
-    memCpy (dstedgeloctax + dstedgelocnum, drcvdattab + drcvdatidx, dstdegrval * sizeof (Gnum)); /* TRICK: will never overlap */
+    memCpy (dstedgeloctax + dstedgelocnum, drcvdatptr + drcvdatidx, dstdegrval * sizeof (Gnum)); /* TRICK: will never overlap, as read in order or from copy */
 
     dstedgelocnum += dstdegrval;
   }
   dstvertloctax[dstvertlocnum] = dstedgelocnum;   /* Set end of compact vertex array */
+
+  if (drcvtmptab != NULL)
+    memFree (drcvtmptab);
 
   dstedgeloctax = memRealloc (dstedgeloctax + baseval, dstedgelocsiz * fledval * sizeof (Gnum));
 #ifdef SCOTCH_DEBUG_DGRAPH2
