@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 05 aug 2014     **/
 /**                                 to   : 01 sep 2019     **/
 /**                # Version 7.0  : from : 04 jul 2025     **/
-/**                                 to   : 11 apr 2026     **/
+/**                                 to   : 22 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -92,16 +92,22 @@ const SCOTCH_Num * const    peritab)
 
     permval = permtab[vertnum];
     if ((permval <  baseval) ||
-        (permval >= vertnnd))
+        (permval >= vertnnd)) {
       SCOTCH_errorPrint ("checkOrder: invalid permutation value");
+      exit (EXIT_FAILURE);
+    }
 
     perival = peritab[vertnum];
     if ((perival <  baseval) ||
-        (perival >= vertnnd))
+        (perival >= vertnnd)) {
       SCOTCH_errorPrint ("checkOrder: invalid inverse permutation value");
+      exit (EXIT_FAILURE);
+    }
 
-    if (peritab[permval - baseval] != (vertnum + baseval))
+    if (peritab[permval - baseval] != (vertnum + baseval)) {
       SCOTCH_errorPrint ("checkOrder: invalid permutation pair");
+      exit (EXIT_FAILURE);
+    }
   }
 }
 
