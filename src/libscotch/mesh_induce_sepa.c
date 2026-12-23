@@ -125,6 +125,7 @@ Mesh * restrict const             indmeshptr)     /* Pointer to induced submesh 
   Gnum                          indvelmnbr;       /* (Approximate) number of element vertices in induced mesh   */
   Gnum                          indvertnbr;       /* (Approximate) number of vertices in induced mesh           */
   Gnum                          indvnodnum;       /* Number of current node vertex in induced mesh              */
+  Gnum                          indvnlosiz;       /* Size of induced node vertex load array                     */
   Gnum                          indvnlosum;       /* Sum of node vertex load array                              */
   Gnum                          indvelmnum;       /* Number of current element vertex in induced mesh           */
   Gnum * restrict               indedgetax;       /* Based array to edge array of induced mesh                  */
@@ -133,7 +134,6 @@ Mesh * restrict const             indmeshptr)     /* Pointer to induced submesh 
   Gnum * restrict               orgindxtax;       /* Original to induced vertex number translation              */
   MeshInduceSepaHash * restrict hashtab;          /* Node hash array                                            */
   Gnum                          hashmsk;          /* Mask for hash array                                        */
-  void * restrict               p;
 
   orgbitssiz = (orgmeshptr->velmnbr + (INTSIZEBITS - 1)) / INTSIZEBITS; /* Compute size of element bit array */
   if ((orgbitstab = (unsigned int *) memAlloc (orgbitssiz * sizeof (unsigned int))) == NULL) {
@@ -177,35 +177,31 @@ Mesh * restrict const             indmeshptr)     /* Pointer to induced submesh 
   hashmsk = hashmsk * 4 + 3;                      /* Compute size of node hash table */
 
   indvertnbr = indvelmnbr + orgsepanbr;           /* Upper bound on number of all vertices */
-  if (orgmeshptr->vnlotax != NULL) {
-    p = memAllocGroup ((void **) (void *)
-                       &indmeshptr->verttax, (size_t) (indvertnbr * sizeof (Gnum)), /* verttab is not compact */
-                       &indmeshptr->vendtax, (size_t) (indvertnbr * sizeof (Gnum)),
-                       &indmeshptr->vnumtax, (size_t) (orgsepanbr * sizeof (Gnum)), /* vnumtab is of size indnodenbr                */
-                       &indmeshptr->vnlotax, (size_t) (orgsepanbr * sizeof (Gnum)), NULL); /* Element vertices assumed not weighted */
-    indmeshptr->vnlotax -= indmeshptr->vnodbas;
-  }
-  else
-    p = memAllocGroup ((void **) (void *)
-                       &indmeshptr->verttax, (size_t) (indvertnbr * sizeof (Gnum)),
-                       &indmeshptr->vendtax, (size_t) (indvertnbr * sizeof (Gnum)),
-                       &indmeshptr->vnumtax, (size_t) (orgsepanbr * sizeof (Gnum)), NULL); /* vnumtab is of size indnodenbr */
-  orgvertnbr = orgmeshptr->velmnbr + orgmeshptr->vnodnbr;
-  if (p != 0) {
-    indmeshptr->verttax -= indmeshptr->baseval;
-    indmeshptr->vendtax -= indmeshptr->baseval;
-    indmeshptr->vnumtax -= indmeshptr->vnodbas;   /* vnumtab is of size indmeshptr->vnodnbr */
-
-    p = memAllocGroup ((void **) (void *)
-                       &indedgetax, (size_t) (indedgenbr    * sizeof (Gnum)),
-                       &indvneltax, (size_t) (indvelmnbr    * sizeof (Gnum)),
-                       &orgindxtax, (size_t) (orgvertnbr    * sizeof (Gnum)),
-                       &hashtab,    (size_t) ((hashmsk + 1) * sizeof (MeshInduceSepaHash)), NULL);
-  }
-  if (p == 0) {
+  indvnlosiz = (orgmeshptr->vnlotax != NULL) ? orgsepanbr : 0;
+  if (memAllocGroup ((void **) (void *)
+                     &indmeshptr->verttax, (size_t) (indvertnbr * sizeof (Gnum)), /* verttab is not compact */
+                     &indmeshptr->vendtax, (size_t) (indvertnbr * sizeof (Gnum)),
+                     &indmeshptr->vnumtax, (size_t) (orgsepanbr * sizeof (Gnum)), /* vnumtab is of size indnodenbr                          */
+                     &indmeshptr->vnlotax, (size_t) (indvnlosiz * sizeof (Gnum)), NULL) == NULL) { /* Element vertices assumed not weighted */
     errorPrint ("meshInduceSepa: out of memory (2)"); /* Allocate induced mesh graph structure */
     return (1);
   }
+  indmeshptr->verttax -= indmeshptr->baseval;
+  indmeshptr->vendtax -= indmeshptr->baseval;
+  indmeshptr->vnumtax -= indmeshptr->vnodbas;     /* vnumtab is of size indmeshptr->vnodnbr */
+  indmeshptr->vnlotax  = (orgmeshptr->vnlotax != NULL) ? (indmeshptr->vnlotax - indmeshptr->vnodbas) : NULL;
+
+  orgvertnbr = orgmeshptr->velmnbr + orgmeshptr->vnodnbr;
+  if (memAllocGroup ((void **) (void *)
+                     &indedgetax, (size_t) (indedgenbr    * sizeof (Gnum)),
+                     &indvneltax, (size_t) (indvelmnbr    * sizeof (Gnum)),
+                     &orgindxtax, (size_t) (orgvertnbr    * sizeof (Gnum)),
+                     &hashtab,    (size_t) ((hashmsk + 1) * sizeof (MeshInduceSepaHash)), NULL) == NULL) {
+    errorPrint ("meshInduceSepa: out of memory (3)");
+    memFree    (indmeshptr->verttax + indmeshptr->baseval);
+    return (1);
+  }
+
   memSet (orgindxtax, ~0, orgvertnbr    * sizeof (Gnum));
   memSet (hashtab,    ~0, (hashmsk + 1) * sizeof (MeshInduceSepaHash));
   indedgetax -= indmeshptr->baseval;
@@ -336,7 +332,7 @@ Mesh * restrict const             indmeshptr)     /* Pointer to induced submesh 
   indmeshptr->edgenbr = indedgenbr;
 
   if ((indmeshptr->edgetax = (Gnum *) memRealloc (indedgetax + indmeshptr->baseval, (indedgenum - indmeshptr->baseval) * sizeof (Gnum))) == NULL) {
-    errorPrint ("meshInduceSepa: out of memory (3)");
+    errorPrint ("meshInduceSepa: out of memory (4)");
     memFree    (indedgetax + indmeshptr->baseval); /* Free group leader */
     meshFree   (indmeshptr);
     return (1);
