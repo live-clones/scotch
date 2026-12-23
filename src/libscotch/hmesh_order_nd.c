@@ -1,4 +1,4 @@
-/* Copyright 2002,2004,2005,2007,2008,2018-2021,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2002,2004,2005,2007,2008,2018-2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 15 may 2018     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 12 sep 2019     **/
-/**                                 to   : 11 sep 2024     **/
+/**                                 to   : 23 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -156,6 +156,7 @@ const HmeshOrderNdParam * const   paraptr)
                       &nspmeshdat.parttax, (size_t) (vertnbr * sizeof (GraphPart)),
                       &nspmeshdat.frontab, (size_t) (vertnbr * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("hmeshOrderNd: out of memory (1)");
+    vmeshExit  (&nspmeshdat);                     /* Free separation mesh; parttax set to NULL */
     return (1);
   }
   memSet (nspmeshdat.parttax, 0, vertnbr * sizeof (GraphPart)); /* Set all vertices to part 0 */
@@ -212,7 +213,7 @@ const HmeshOrderNdParam * const   paraptr)
 
     if (meshInduceSepa (&nspmeshdat.m, nspmeshdat.parttax, nspmeshdat.fronnbr, nspmeshdat.frontab, &indmeshdat.m) != 0) {
       errorPrint ("hmeshOrderNd: cannot build induced subgraph (1)");
-      memFree    (nspmeshdat.frontab);            /* Free remaining space */
+      vmeshExit  (&nspmeshdat);                   /* Free separation mesh and its part array group */
       return (1);
     }
     indmeshdat.vnohnbr = indmeshdat.m.vnodnbr;    /* Fill halo mesh structure of non-halo mesh */
