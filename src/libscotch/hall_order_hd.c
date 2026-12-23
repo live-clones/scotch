@@ -1,4 +1,4 @@
-/* Copyright 1998,1999,2003,2004,2007,2012,2018-2020,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1998,1999,2003,2004,2007,2012,2018-2020,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -53,7 +53,7 @@
 /**                # Version 6.1  : from : 01 nov 2019     **/
 /**                                 to   : 11 feb 2020     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 06 aug 2024     **/
+/**                                 to   : 23 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This module contains pieces of code   **/
 /**                  that belong to other people; see      **/
@@ -494,9 +494,9 @@ Gnum * restrict     w)                            /* Flag array                 
       next[i]   = inext;
       head[deg] = i;
     }
-    else {
-      nel ++;
-      elen[i] = - nel;
+    else {                                        /* Variable can be eliminated at once because no off-diagonal non-zero in its row */
+      elen[i] = - (nel + 1);                      /* As for pivots, place variable as first of its set                              */
+      nel    += nv[i];                            /* Account for all the vertices of the (compressed) variable                      */
       pe[i]   = 0;
       w[i]    = 0;
     }
