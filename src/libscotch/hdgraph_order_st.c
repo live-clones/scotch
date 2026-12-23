@@ -44,7 +44,7 @@
 /**                # Version 5.1  : from : 11 nov 2008     **/
 /**                                 to   : 11 nov 2008     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 31 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -178,7 +178,7 @@ const Strat * restrict const  straptr)            /*+ Graph ordering strategy +*
   if (grafptr->s.vertglbnbr == 0)                 /* Return immediately if nothing to do */
     return (0);
 
-  o = 0;
+  o = 0;                                          /* Assume everything will be all right */
   switch (straptr->typeval) {
     case STRATNODECONCAT :
       errorPrint ("hdgraphOrderSt: concatenation operator not available for graph ordering strategies");
@@ -203,7 +203,7 @@ const Strat * restrict const  straptr)            /*+ Graph ordering strategy +*
       }
       break;
     case STRATNODEEMPTY :
-      hdgraphOrderSi (grafptr, cblkptr);          /* Always maintain a consistent ordering */
+      o = hdgraphOrderSi (grafptr, cblkptr);      /* Always maintain a consistent ordering */
       break;
     case STRATNODESELECT :
       errorPrint ("hdgraphOrderSt: selection operator not available for graph ordering strategies");
