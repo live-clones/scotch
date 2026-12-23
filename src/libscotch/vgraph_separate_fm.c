@@ -56,7 +56,7 @@
 /**                # Version 6.1  : from : 27 nov 2021     **/
 /**                                 to   : 01 dec 2021     **/
 /**                # Version 7.0  : from : 16 jan 2023     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -199,7 +199,8 @@ const VgraphSeparateFmParam * const paraptr)      /*+ Method parameters +*/
       VgraphSeparateGgParam paradat;
 
       paradat.passnbr = 4;                        /* Use a standard algorithm */
-      vgraphSeparateGg (grafptr, &paradat);
+      if (vgraphSeparateGg (grafptr, &paradat) != 0)
+        return (1);
       if (grafptr->fronnbr == 0)                  /* If new partition has no frontier */
         return (0);                               /* This algorithm is still useless  */
     }
@@ -352,7 +353,7 @@ const VgraphSeparateFmParam * const paraptr)      /*+ Method parameters +*/
       vexxptr      = (VgraphSeparateFmVertex *) ((byte *) lockdat.next - ((byte *) &vexxdat.gainlink1 - (byte *) &vexxdat));
       lockdat.next = (GainLink *) vexxptr->gainlink1.next; /* Unlink vertex from list */
 
-      if (vexxptr->partval == 2) {                /* If vertex belongs to separator  */
+      if (vexxptr->partval == 2) {                /* If vertex belongs to separator */
 #ifdef SCOTCH_DEBUG_VGRAPH2
         if (vexxptr->gainlink0.next != VGRAPHSEPAFMSTATEUSED) {
           errorPrint ("vgraphSeparateFm: linked non-used vertex");
@@ -586,8 +587,10 @@ const VgraphSeparateFmParam * const paraptr)      /*+ Method parameters +*/
 
       if (hashnbr >= hashmax) {
         if (vgraphSeparateFmResize (&hashtab, &hashmax, &hashmsk, &savetab, savenbr, tablptr, &lockdat) != 0) {
-          errorPrint ("vgraphSeparateFm: out of memory (2)");
-          return (1);
+          errorPrint   ("vgraphSeparateFm: out of memory (2)");
+          memFree      (hashtab);                 /* Free group leader */
+          gainTablExit (tablptr);
+          return (1);                             /* Exit without touching the graph */
         }
       }
 
