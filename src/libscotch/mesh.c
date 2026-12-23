@@ -41,7 +41,7 @@
 /**   DATES      : # Version 4.0  : from : 29 dec 2001     **/
 /**                                 to   : 05 may 2004     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 12 nov 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -135,6 +135,7 @@ Mesh * const                meshptr)
 #ifdef SCOTCH_DEBUG_MESH2
   memSet (meshptr, ~0, sizeof (Mesh));            /* Purge mesh fields */
 #endif /* SCOTCH_DEBUG_MESH2 */
+  meshptr->flagval = MESHNONE;                    /* Allow to double-call meshFree or call meshExit */
 }
 
 /* This routine sets the base of the given
