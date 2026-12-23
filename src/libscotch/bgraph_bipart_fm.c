@@ -67,7 +67,7 @@
 /**                # Version 6.0  : from : 23 feb 2011     **/
 /**                                 to   : 20 aug 2019     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -600,6 +600,7 @@ const BgraphBipartFmParam * const paraptr)        /*+ Method parameters +*/
                 errorPrint ("bgraphBipartFm: out of memory (2)");
                 memFree    (hashtab);             /* Free group leader */
                 bgraphBipartFmTablExit (tablptr);
+                return (1);                       /* Graph partition array not yet modified */
               }
               for (hashnum = (vertend * BGRAPHBIPARTFMHASHPRIME) & hashmsk; hashtab[hashnum].vertnum != ~0; hashnum = (hashnum + 1) & hashmsk) ; /* Search for new first free slot */
             }
