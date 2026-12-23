@@ -41,7 +41,7 @@
 ##   DATES      : # Version 6.0  : from : 01 sep 2014     ##
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
-##                                 to     18 dec 2025     ##
+##                                 to     23 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -64,6 +64,11 @@ add_custom_command(OUTPUT ${GENERATED_INCLUDE_DIR}/metisf.h
   DEPENDS library_metis_f.h
   COMMENT "Generating metisf.h")
 
+# Single target owning the generated MeTiS headers, so that the
+# independent v3 and v5 libraries never run these rules concurrently
+add_custom_target(metis_h DEPENDS
+  ${GENERATED_INCLUDE_DIR}/metis.h
+  ${GENERATED_INCLUDE_DIR}/metisf.h)
 
 # libScotchMeTiS
 foreach(version 3 5)
@@ -80,10 +85,9 @@ foreach(version 3 5)
     metis_options_f.c
     ${LIBSCOTCH_INCLUDE_DIR}/module.h
     ${LIBSCOTCH_INCLUDE_DIR}/common.h
-    ${GENERATED_INCLUDE_DIR}/scotch.h
-    ${GENERATED_INCLUDE_DIR}/metis.h
-    ${GENERATED_INCLUDE_DIR}/metisf.h)
+    ${GENERATED_INCLUDE_DIR}/scotch.h)
   add_library(SCOTCH::scotchmetisv${version} ALIAS scotchmetisv${version})
+  add_dependencies(scotchmetisv${version} metis_h)
 
   set_target_properties(scotchmetisv${version} PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
     SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
@@ -148,6 +152,10 @@ if(BUILD_PTSCOTCH)
     DEPENDS library_parmetis.h
     COMMENT "Generating parmetis.h")
 
+  # Target owning the generated ParMeTiS header
+  add_custom_target(parmetis_h DEPENDS
+    ${GENERATED_INCLUDE_DIR}/parmetis.h)
+
   # libPTScotchParMeTiS
   foreach(version 3)
     add_library(ptscotchparmetisv${version}
@@ -159,8 +167,8 @@ if(BUILD_PTSCOTCH)
       parmetis_dgraph_part_f.c
       ${LIBSCOTCH_INCLUDE_DIR}/module.h
       ${LIBSCOTCH_INCLUDE_DIR}/common.h
-      ${GENERATED_INCLUDE_DIR}/ptscotch.h
-      ${GENERATED_INCLUDE_DIR}/parmetis.h)
+      ${GENERATED_INCLUDE_DIR}/ptscotch.h)
+    add_dependencies(ptscotchparmetisv${version} parmetis_h)
 
     set_target_properties(ptscotchparmetisv${version} PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
       SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
