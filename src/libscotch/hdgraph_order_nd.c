@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 12 sep 2012     **/
 /**                                 to   : 01 may 2019     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 23 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -152,7 +152,7 @@ HdgraphOrderNdGraph * restrict const  fldgrafptr)
   int                 fldprocnum;
   int                 fldproccol;
   int                 fldpartval;
-  int                 o;
+  int                 o[2];                       /* Return values of both branches */
 
 #ifdef SCOTCH_DEBUG_HDGRAPH2
   if ((orggrafptr->s.flagval & DGRAPHHASEDGEGST) == 0) { /* Ghost edge array must have been already computed */
@@ -220,19 +220,29 @@ HdgraphOrderNdGraph * restrict const  fldgrafptr)
 
     MPI_Comm_free (&orggrafdat.s.proccomm);
 
-    o = ((fldthrdtab[0].orggrafptr == NULL) ||    /* See if an error occured */
-         (fldthrdtab[1].orggrafptr == NULL));
+    o[0] = (fldthrdtab[0].orggrafptr == NULL) ? 1 : 0; /* See if an error occured */
+    o[1] = (fldthrdtab[1].orggrafptr == NULL) ? 1 : 0;
   }
   else
 #endif /* SCOTCH_PTHREAD_MPI */
   {
     fldthrdtab[1].orggrafptr = orggrafptr;
 
-    o = hdgraphOrderNdFold2 (&fldthrdtab[0]) ||   /* Perform inductions in sequence */
-        hdgraphOrderNdFold2 (&fldthrdtab[1]);
+    o[0] = hdgraphOrderNdFold2 (&fldthrdtab[0]);  /* Perform inductions in sequence */
+    o[1] = (o[0] == 0) ? hdgraphOrderNdFold2 (&fldthrdtab[1]) : -1;
   }
 
-  return (o);
+  if ((o[0] | o[1]) == 0)                         /* If both subgraphs could be built */
+    return (0);
+
+  if (o[fldpartval] == 0) {                       /* If own subgraph was built but other part failed       */
+    if (fldgrafptr->typeval == HDGRAPHORDERNDTYPEDIST) /* Free either our distributed or centralized graph */
+      hdgraphExit (&fldgrafptr->data.dgrfdat);
+    else
+      hgraphExit (&fldgrafptr->data.cgrfdat);
+  }
+
+  return (1);
 }
 
 /* This routine performs the ordering.
@@ -372,6 +382,7 @@ const HdgraphOrderNdParam * restrict const  paraptr)
     if (dgraphInduceList (&grafptr->s, vspgrafdat.complocsize[2], /* Perform non-halo induction for separator, as it will get highest numbers */
                           vspgrafdat.fronloctab, &indgrafdat2.s) != 0) {
       errorPrint ("hdgraphOrderNd2: cannot build induced subgraph (1)");
+      dgraphExit (&indgrafdat2.s);                /* Free partially built separator graph */
       goto fail;
     }
     indgrafdat2.vhallocnbr = 0;                   /* No halo on graph */
@@ -409,8 +420,10 @@ const HdgraphOrderNdParam * restrict const  paraptr)
 
   switch (indgrafdat01.typeval) {
     case HDGRAPHORDERNDTYPECENT :
-      if ((cblkptr01 = dorderNewSequ (cblkptr)) == NULL)
+      if ((cblkptr01 = dorderNewSequ (cblkptr)) == NULL) {
+        hgraphExit (&indgrafdat01.data.cgrfdat);  /* Free centralized graph of next level */
         goto fail;
+      }
       if (grafptr->levlnum > 0) {                 /* If intermediate level nested dissection graph */
         hdgraphExit   (grafptr);                  /* Free graph before going to next level         */
         dorderDispose (cblkptr);                  /* Dispose of column block node too              */
@@ -426,8 +439,10 @@ const HdgraphOrderNdParam * restrict const  paraptr)
 #else /* SCOTCH_DEBUG_HDGRAPH2 */
     default :
 #endif /* SCOTCH_DEBUG_HDGRAPH2 */
-      if ((cblkptr01 = dorderNew (cblkptr, indgrafdat01.data.dgrfdat.s.proccomm)) == NULL)
+      if ((cblkptr01 = dorderNew (cblkptr, indgrafdat01.data.dgrfdat.s.proccomm)) == NULL) {
+        hdgraphExit (&indgrafdat01.data.dgrfdat); /* Free distributed graph of next level */
         goto fail;
+      }
       if (grafptr->levlnum > 0) {                 /* If intermediate level nested dissection graph */
         hdgraphExit   (grafptr);                  /* Free graph before going to next level         */
         dorderDispose (cblkptr);                  /* Dispose of column block node too              */
