@@ -58,7 +58,7 @@
 /**                # Version 6.0  : from : 23 feb 2011     **/
 /**                                 to   : 01 may 2016     **/
 /**                # Version 7.0  : from : 12 sep 2019     **/
-/**                                 to   : 19 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -378,7 +378,7 @@ found:
     }
     if ( (passdat.thrdtab[thrdnum].cmloval <  cmloval) || /* If better partition */
         ((passdat.thrdtab[thrdnum].cmloval == cmloval) &&
-         (passdat.thrdtab[thrdnum].cpl0dlt <  cpl0dlt))) {
+         (ABS (passdat.thrdtab[thrdnum].cpl0dlt) < ABS (cpl0dlt)))) {
       memFree (passdat.thrdtab[thrdbst].parttab); /* Free preserved former best partition */
       goto found;                                 /* Record new best partition            */
     }
