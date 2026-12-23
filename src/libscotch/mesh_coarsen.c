@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2019,2020,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2019,2020,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 23 jan 2020     **/
 /**                                 to   : 23 jan 2020     **/
 /**                # Version 7.0  : from : 12 sep 2019     **/
-/**                                 to   : 30 nov 2024     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # The coarsening process is as follows. **/
 /**                  First, node collapsing is performed,  **/
@@ -164,6 +164,12 @@ Context * restrict const      contptr)            /*+ Execution context         
   finemulttax -= coarmeshptr->baseval;
 
   meshCoarsenFuncTab[coartype] (finemeshptr, finemulttax, finecoartax, &coarvelmnbr, &coarvnodnbr, &coaredgenbr, contptr); /* Call proper matching function */
+  if ((coarvelmnbr < 0) ||                        /* If matching failed                                        */
+      ((double) coarvelmnbr > ((double) finemeshptr->velmnbr * coarrat))) { /* Or if mesh not coarsened enough */
+    memFree (coarverttax);                        /* Free group leader (not yet based)                         */
+    memFree (finecoartax + finemeshptr->baseval);
+    return  ((coarvelmnbr < 0) ? 2 : 1);
+  }
 
 #ifndef DEAD_CODE
   coarvnodnbr = finemeshptr->vnodnbr;             /* TODO : coarvnodnbr estimator is wrong : too tight */
@@ -395,7 +401,8 @@ Context * restrict const          contptr)
        finehashmsk < finehashsiz; finehashmsk = finehashmsk * 2 + 1) ;
   finehashsiz = finehashmsk + 1;
   if ((finehashtab = (MeshCoarsenNgHash *) memAlloc (finehashsiz * sizeof (MeshCoarsenNgHash))) == NULL) {
-    *coarvelmptr = finemeshptr->velmnbr;          /* Indicate no coarsening occured */
+    errorPrint ("meshCoarsenMatchNg: out of memory");
+    *coarvelmptr = -1;                            /* Indicate matching failed */
     return;
   }
   memSet (finehashtab, ~0, finehashsiz * sizeof (MeshCoarsenNgHash));
