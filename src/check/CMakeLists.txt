@@ -76,8 +76,8 @@ function(suffix_fortran_file src)
     DEPENDS
     dummysizes
     DEPENDS
-    ${CMAKE_CURRENT_SOURCE_DIR}/${file}
-    COMMENT "Generate ${file}.f90")
+    ${CMAKE_CURRENT_SOURCE_DIR}/${src}
+    COMMENT "Generate ${file_we}.tmp")
 
   add_custom_target(${file_we}_tmp ALL
     DEPENDS
@@ -99,6 +99,9 @@ file(WRITE \"\${CMAKE_CURRENT_BINARY_DIR}/${file_we}\" \"\${FILE_CONTENTS}\")
       ${CMAKE_COMMAND} -P ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/cmake_sed_${file_we}.cmake
     DEPENDS
       ${file_we}_tmp
+      ${CMAKE_CURRENT_BINARY_DIR}/${file_we}.tmp
+      ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/cmake_sed_${file_we}.cmake
+    COMMENT "Generate ${file_we}"
   )
   add_custom_target(${file_we}_src ALL DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/${file_we})
 endfunction(suffix_fortran_file)
