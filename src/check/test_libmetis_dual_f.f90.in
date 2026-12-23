@@ -1,4 +1,4 @@
-!* Copyright 2021,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+!* Copyright 2021,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 !*
 !* This file is part of the Scotch software package for static mapping,
 !* graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 !*   DATES      : # Version 6.1  : from : 10 feb 2021     **
 !*                                 to     22 jun 2021     **
 !*                # Version 7.0  : from : 09 aug 2024     **
-!*                                 to     11 aug 2024     **
+!*                                 to     23 dec 2026     **
 !*                                                        **
 !234567*****************************************************
 
@@ -131,8 +131,27 @@ program test_libmetis_dual
     call SCOTCHMETISNAMEFU (METIS_SetDefaultOptions) (options)
     options (METIS_OPTION_NUMBERING) = baseval
 
+    objval = -1                                   ! Detect a routine that would not set it
     call SCOTCHMETISNAMEFU (METIS_PartMeshDual) (ne, nn, eptr, eind, vgwt, vsize, ncommon, nparts, tpwgt, options, objval, epart, npart)
   end block
+
+  if (objval < 0) then
+    print *, "ERROR: main: error in METIS_PartMeshDual"
+    call exit_c (1)
+  end if
+
+  do i = 1, ne                                    ! Verify element partition range
+    if ((epart(i) < baseval) .or. (epart(i) >= (baseval + nparts))) then
+      print *, "ERROR: main: invalid partition (1)"
+      call exit_c (1)
+    end if
+  end do
+  do i = 1, nn                                    ! Verify node partition range
+    if ((npart(i) < baseval) .or. (npart(i) >= (baseval + nparts))) then
+      print *, "ERROR: main: invalid partition (2)"
+      call exit_c (1)
+    end if
+  end do
 
   deallocate (npart)
   deallocate (epart)
