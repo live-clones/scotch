@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 19 jan 2020     **/
 /**                                 to   : 19 jan 2020     **/
 /**                # Version 6.1  : from : 22 feb 2020     **/
-/**                                 to   : 12 apr 2026     **/
+/**                                 to   : 23 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -178,9 +178,8 @@ char *              argv[])
 
   checkEsmumps (vertnbr, nvtab, petab);
 
-#ifdef ESMUMPS_HAS_ESMUMPSV
-  if (velotab != NULL) {
-    memcpy (petab, verttab, vertnbr * sizeof (SCOTCH_Num)); /* Prepare graph topology arrays */
+  if (velotab != NULL) {                          /* If graph has vertex loads, also test esmumpsv() */
+    memcpy (petab, verttab, vertnbr * sizeof (SCOTCH_Num)); /* Prepare graph topology arrays         */
     for (vertnum = 0; vertnum < vertnbr; vertnum ++)
       lentab[vertnum] = verttab[vertnum + 1] - verttab[vertnum];
 
@@ -193,7 +192,6 @@ char *              argv[])
 
     checkEsmumps (vertnbr, nvtab, petab);
   }
-#endif /* ESMUMPS_HAS_ESMUMPSV */
 
   free (petab);
   free (nvtab);
