@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 12 aug 2014     **/
 /**                                 to   : 17 jul 2024     **/
 /**                # Version 7.0  : from : 04 jul 2025     **/
-/**                                 to   : 11 apr 2026     **/
+/**                                 to   : 23 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -74,7 +74,9 @@
 /*************************************/
 
 /* This routine checks that the produced
-** mapping is valid.
+** mapping is valid: all vertices must be
+** mapped, and fixed vertices must have
+** kept their parts.
 ** It exits on error.
 */
 
@@ -83,8 +85,9 @@ void
 checkMap (
 const SCOTCH_Num            vertnbr,
 const SCOTCH_Num * const    parttab,
+const SCOTCH_Num * const    pfixtab,              /* Fixed part array, or NULL if no fixed vertices          */
 const SCOTCH_Num            partnbr,
-const int                   flagval)              /* If true, fixed vertices may have larger indices */
+const int                   flagval)              /* If true, variable-sized architecture: parts not bounded */
 {
   SCOTCH_Num          vertnum;
 
@@ -92,16 +95,21 @@ const int                   flagval)              /* If true, fixed vertices may
     SCOTCH_Num          partval;
 
     partval = parttab[vertnum];
-    if (partval == -1)                            /* Unmapped vertex */
-      continue;
-    if (partval < 0) {                            /* Other negative values are invalid */
+    if (partval < 0) {                            /* Unmapped vertices and other negative values are invalid */
       SCOTCH_errorPrint ("checkMap: invalid mapping (1)");
       exit (EXIT_FAILURE);
     }
 
     if ((flagval == 0) &&
-        (partval >= partnbr)) {                   /* For fixed mappings, check against partnbr */
+        (partval >= partnbr)) {                   /* For fixed-size architectures, check against partnbr */
       SCOTCH_errorPrint ("checkMap: invalid mapping (2)");
+      exit (EXIT_FAILURE);
+    }
+
+    if ((pfixtab != NULL) &&                      /* If fixed vertex did not keep its part */
+        (pfixtab[vertnum] != -1) &&
+        (pfixtab[vertnum] != partval)) {
+      SCOTCH_errorPrint ("checkMap: invalid mapping (3)");
       exit (EXIT_FAILURE);
     }
   }
@@ -132,6 +140,8 @@ char *              argv[])
   SCOTCH_Num          vertnum;
   SCOTCH_Num *        parttab;
   SCOTCH_Num *        parotab;
+  SCOTCH_Num *        pfixtab;                    /* Fixed part array   */
+  SCOTCH_Num *        pfixptr;                    /* pfixtab or NULL    */
   SCOTCH_Num *        vmlotab;
   SCOTCH_Num *        vmloptr;                    /* vmlotab or NULL    */
   int                 o;
@@ -171,7 +181,8 @@ char *              argv[])
 
   if (((parttab = malloc (vertnbr * sizeof (SCOTCH_Num))) == NULL) ||
       ((parotab = malloc (vertnbr * sizeof (SCOTCH_Num))) == NULL) ||
-      ((vmlotab = malloc (vertnbr * sizeof (SCOTCH_Num))) == NULL)) {
+      ((vmlotab = malloc (vertnbr * sizeof (SCOTCH_Num))) == NULL) ||
+      ((pfixtab = malloc (vertnbr * sizeof (SCOTCH_Num))) == NULL)) {
     SCOTCH_errorPrint ("main: out of memory");
     exit (EXIT_FAILURE);
   }
@@ -246,13 +257,17 @@ char *              argv[])
 
         printf ("Strat %d, arch %d, type %d\n", stranum, archnum, typenum);
 
+        memcpy (pfixtab, parttab, vertnbr * sizeof (SCOTCH_Num)); /* Save fixed parts to check them afterwards */
+
         vmloptr = vmlotab;
+        pfixptr = NULL;                           /* Assume no fixed vertices */
         switch (typenum) {
           case 0 :                                /* Plain mapping */
             o = SCOTCH_graphMapCompute (&grafdat, &mappdat, &stratab[stranum]);
             memcpy (parotab, parttab, vertnbr * sizeof (SCOTCH_Num)); /* Use plain mapping as old mapping in the following */
             break;
           case 1 :                                /* Plain mapping with fixed vertices */
+            pfixptr = pfixtab;
             o = SCOTCH_graphMapFixedCompute (&grafdat, &mappdat, &stratab[stranum]);
             break;
           case 2 :                                /* Remapping without vertex migration load array */
@@ -267,6 +282,7 @@ char *              argv[])
           case 5 :                                /* Remapping with fixed vertices and without vertex migration load array */
             vmloptr = NULL;
           case 6 :                                /* Remapping with fixed vertices and with vertex migration load array */
+            pfixptr = pfixtab;
             o = SCOTCH_graphRemapFixedCompute (&grafdat, &mappdat, &mapodat, 0.2, vmloptr, &stratab[stranum]);
             break;
         }
@@ -276,7 +292,7 @@ char *              argv[])
           exit (EXIT_FAILURE);
         }
 
-        checkMap (vertnbr, parttab, archsiz, (archnum == (ARCHNBR - 1)) ? 1 : 0);
+        checkMap (vertnbr, parttab, pfixptr, archsiz, (archnum == (ARCHNBR - 1)) ? 1 : 0);
       }
 
       if (SCOTCH_graphMapSave (&grafdat, &mappdat, fileptr) != 0) {
@@ -297,6 +313,7 @@ char *              argv[])
   for (stranum = 0; stranum < STRANBR; stranum ++)
     SCOTCH_stratExit (&stratab[stranum]);
 
+  free (pfixtab);
   free (vmlotab);
   free (parotab);
   free (parttab);
