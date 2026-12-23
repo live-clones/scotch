@@ -45,7 +45,7 @@
 /**                # Version 6.1  : from : 02 apr 2021     **/
 /**                                 to   : 19 jun 2021     **/
 /**                # Version 7.0  : from : 28 aug 2019     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code derives from tht of         **/
 /**                  dgraphFold().                         **/
@@ -282,14 +282,14 @@ fail1:
 #else /* SCOTCH_DEBUG_HDGRAPH1 */
   chekglbval = cheklocval;
 #endif /* SCOTCH_DEBUG_HDGRAPH1 */
-  if (chekglbval != 0) {
+  if (chekglbval != 0) {                          /* Everything can be freed as no communication posted yet */
+    if (fldvertidxtab != NULL)
+      memFree (fldvertidxtab);                    /* Free group leader */
+    if (fldcommdattab != NULL)
+      memFree (fldcommdattab);
     if ((fldcommtypval & DGRAPHFOLDCOMMRECV) != 0) {
       if (fldvhalloctax != NULL)
         memFree (fldvhalloctax + orggrafptr->s.baseval);
-      if (fldvertidxtab != NULL)
-        memFree (fldvertidxtab);                  /* Free group leader */
-      if (fldcommdattab != NULL)
-        memFree (fldcommdattab);
       hdgraphExit (fldgrafptr);
     }
     return (1);
@@ -897,9 +897,12 @@ fail3:
 #else /* SCOTCH_DEBUG_DGRAPH1 */
     chekglbval = cheklocval;
 #endif /* SCOTCH_DEBUG_DGRAPH1 */
-    cheklocval = 1;                               /* Assume an error for receivers            */
-    if (chekglbval != 0)                          /* All receivers fail before checking graph */
+    cheklocval = 1;                               /* Assume an error for receivers                                 */
+    if (chekglbval != 0) {                        /* All receivers fail before checking graph                      */
+      if ((fldcommtypval & DGRAPHFOLDCOMMSEND) == 0) /* Make pure receivers complete all their receives            */
+        MPI_Waitall (commmax * HDGRAPHFOLDTAGNBR, requtab, MPI_STATUSES_IGNORE); /* Senders will always match them */
       goto fail4;
+    }
 
 #ifdef SCOTCH_DEBUG_HDGRAPH2
     if (hdgraphCheck (fldgrafptr) != 0) {         /* Check graph consistency; vnumloctab is not checked so no need to wait for it */
@@ -920,7 +923,8 @@ fail3:
     cheklocval = 1;
   }
 
-  memFree (fldvertidxtab);                        /* Free group leader including request array */
+  memFree (fldvertidxtab);                        /* Free group leader including request array    */
+  fldvertidxtab = NULL;                           /* Record array has been freed in case of error */
 
 fail4:
 #ifdef SCOTCH_DEBUG_HDGRAPH1                      /* Communication cannot be merged with a useful one */
@@ -932,6 +936,11 @@ fail4:
   chekglbval = cheklocval;
 #endif /* SCOTCH_DEBUG_HDGRAPH1 */
   if (chekglbval != 0) {
+    if (fldcommdattab != NULL)
+      memFree (fldcommdattab);
+    if (((fldcommtypval & DGRAPHFOLDCOMMSEND) == 0) && /* Pure receivers have completed all their requests */
+        (fldvertidxtab != NULL))                  /* But senders may still have sends in progress          */
+      memFree (fldvertidxtab);
     if ((fldcommtypval & DGRAPHFOLDCOMMRECV) != 0)
       hdgraphExit (fldgrafptr);
   }
