@@ -1244,3 +1244,92 @@ the based index of the column block in the \texttt{treeglbtax} and
 provides the index of block data in \texttt{dataglbtab}. The two user
 arrays are filled in with the global column block number of their
 father, and the size of the subtree, respectively.
+
+\subsection{\texttt{vgraphSeparateGg()}}
+
+The \texttt{vgraphSeparateGg()} routine computes a vertex separator of
+a \texttt{Vgraph} by greedy graph growing. It performs as many passes
+as requested by the \texttt{pass} parameter of the method, and keeps
+the best separator found, that is, the one of smallest separator
+load and, in case of equality, of best balance.
+
+\subsubsection{Growing a part}
+
+At the beginning of each pass, all vertices are in part~$0$. Part~$1$
+is grown from a randomly chosen root vertex. The state of each vertex
+is kept in the \texttt{gainlink.next} field of its
+\texttt{Vgraph\lbt Separate\lbt Gg\lbt Vertex} cell: values
+\texttt{VGRAPH\lbt SEPAGG\lbt STATE\lbt PART0},
+\texttt{VGRAPH\lbt SEPAGG\lbt STATE\lbt PART1} and
+\texttt{VGRAPH\lbt SEPAGG\lbt STATE\lbt PART2} denote vertices in
+part~$0$, in part~$1$, and in the separator, respectively, while
+higher values are pointers to the gain table, for separator vertices
+which are linked in it.
+
+The root vertex is first moved to the separator. Then, at each step,
+the separator vertex of best gain is moved to part~$1$, and its
+neighbors which were in part~$0$ are moved to the separator. The gain
+of a separator vertex is the variation of the separator load if it is
+moved to part~$1$, that is, the load of its neighbors in part~$0$,
+which will enter the separator, minus its own load, as it will leave
+it. When the gain table becomes empty, which happens when the
+connected component of the root has been entirely swallowed, a new
+root is searched for, in order, in the \texttt{permtab} array, among
+the vertices still in part~$0$. This array holds a random permutation
+of the vertices that can be roots, which is computed once per pass,
+the first time a new root is needed. When there are no isolated
+vertices, the \texttt{permtab} array itself is only allocated and
+filled at that time.
+
+The balance of the separation is tracked by \texttt{comploaddlt},
+which is equal to
+$\mathtt{compload[0]}\times\mathtt{dwgttab[1]}-\mathtt{compload[1]}
+\times\mathtt{dwgttab[0]}$, that is, to the load imbalance between
+both parts with respect to their domain weights. Growth stops as soon
+as moving the next vertex to part~$1$ would make the absolute value of
+this imbalance larger than its current value.
+
+\subsubsection{Processing isolated vertices}
+
+Isolated vertices, that is, vertices without neighbors, cannot be
+reached by graph growing. Yet, their loads count for balance. If they
+were only processed as random roots, a heavy isolated vertex chosen as
+root could stop growth, or remain in the separator if moving it to
+part~$1$ were refused for balance reasons. Hence, isolated vertices
+are placed before growing starts, and are never chosen as roots.
+
+Before the first pass, the isolated vertices are counted. If there
+are some, the permutation array \texttt{permtab} is allocated at once,
+together with a temporary array \texttt{sorttab} of (load, vertex)
+pairs. The first \texttt{permnbr} cells of \texttt{permtab} receive
+the non-isolated vertices, which are the only possible roots, while
+the isolated vertices are recorded in \texttt{sorttab}. When vertices
+are weighted, \texttt{sorttab} is sorted by ascending load and vertex
+number, so that ties are broken deterministically.
+
+The isolated vertices are then traversed by decreasing load, and each
+of them is assigned to the part which remains the least loaded with
+respect to its domain weight once the vertex is added: it goes to
+part~$0$ if
+$(\mathtt{cpi0val}+\mathtt{veloval})\times\mathtt{dwg1val}\leq
+(\mathtt{cpi1val}+\mathtt{veloval})\times\mathtt{dwg0val}$, and to
+part~$1$ otherwise. This is a ``largest first'' heuristic, which
+places the heaviest vertices while there is still room to compensate
+with lighter ones. The vertices assigned to part~$1$ are recorded in
+\texttt{permtab}, after the possible roots, up to index
+\texttt{veisnnd}, and the corresponding variation of the balance,
+\texttt{cpisdlt}, is computed once.
+
+At the beginning of each pass, the recorded vertices are set to
+part~$1$, and \texttt{comploaddlt} is decreased by \texttt{cpisdlt}.
+Graph growing then starts from this state, and balances the remaining
+vertices accordingly. The first root is drawn among the
+\texttt{permnbr} possible roots, and the random permutation used to
+find subsequent roots only covers them. If all vertices are isolated,
+no growth takes place.
+
+When there are no isolated vertices, \texttt{permtab} is only
+allocated when a second root is needed, as in the original
+algorithm, and the first root is drawn among all vertices, so that the
+sequence of random numbers, and hence the results, are the same as
+without this processing.
