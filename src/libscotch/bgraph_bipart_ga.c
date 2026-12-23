@@ -48,7 +48,7 @@
 /**                  anchor of part 1.                     **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 15 feb 2023     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -123,6 +123,9 @@ BgraphBipartGaData * restrict const loopptr)
   GraphPart *         demeptr[2];                 /* Pointers to current parent and offspring sub-arrays */
   INT                 passnum;
   Gnum                partnum;
+  Context             contdat;                    /* Local context, only used for its random section     */
+  Context *           contptr;                    /* Pointer to active local context                     */
+  IntRandContext      randdat;                    /* Local random context                                */
 
 #ifndef BGRAPHBIPARTGANOTHREAD
   const int                           thrdnbr = threadNbr (descptr);
@@ -162,6 +165,15 @@ BgraphBipartGaData * restrict const loopptr)
     return;
   }
 
+  if (thrdnum == 0)                               /* If master thread     */
+    contptr = grafptr->contptr;                   /* Use provided context */
+  else {
+    intRandProc (&randdat, thrdnum);              /* Create fake local context */
+    intRandSeed (&randdat, loopptr->thrdtab[thrdnum].seedval);
+    contdat.randptr = &randdat;
+    contptr = &contdat;
+  }
+
   demeptr[0] = demetab;                           /* Point to initial and future demes */
   demeptr[1] = demetab + demesiz;
 
@@ -174,8 +186,8 @@ BgraphBipartGaData * restrict const loopptr)
     UINT                randval;                  /* Integer random value to slice into bits       */
     Gnum                randnbr;                  /* Number of slices to use in a random value     */
 
-    randval = contextIntRandVal2 (grafptr->contptr); /* Get UINT random value */
-    randnbr = MIN (sizeof (UINT), partnum);       /* Compute useable slices   */
+    randval = contextIntRandVal2 (contptr);       /* Get UINT random value  */
+    randnbr = MIN (sizeof (UINT), partnum);       /* Compute useable slices */
     while (randnbr -- > 0) {
       demetab[-- partnum] = (GraphPart) (randval & 1); /* Use lowest bit value as part value */
       randval >>= 1;                              /* Shift to next bit                       */
@@ -236,17 +248,21 @@ BgraphBipartGaData * restrict const loopptr)
       Gnum                vecridx;                /* Crossover point for individuals to be mated          */
       Gnum                vemuidx;                /* Mutation point for individuals                       */
 
-      vecridx = 1 + contextIntRandVal (grafptr->contptr, vertnbr - 2); /* Crossing-over preserves at least one vertex in each segment */
+      vecridx = 1 + contextIntRandVal (contptr, vertnbr - 2); /* Crossing-over preserves at least one vertex in each segment */
 
       memCpy (parttab, sorttab[matetab[sortnum]].parttab, vecridx);
       memCpy (parttab + vecridx, sorttab[matetab[sortnum + 1]].parttab + vecridx, vertnbr - vecridx);
       parttab += vertnbr;                         /* Move to next offspring */
       memCpy (parttab, sorttab[matetab[sortnum + 1]].parttab, vecridx);
       memCpy (parttab + vecridx, sorttab[matetab[sortnum]].parttab + vecridx, vertnbr - vecridx);
-      vemuidx = contextIntRandVal (grafptr->contptr, vertnbr); /* Perform mutation on every other offspring */
+      vemuidx = contextIntRandVal (contptr, vertnbr); /* Perform mutation on every other offspring */
       parttab[vemuidx] ^= 1;
       parttab += vertnbr;                         /* Move to next offspring */
     }
+
+#ifndef BGRAPHBIPARTGANOTHREAD
+    threadBarrier (descptr);                      /* Parents of all threads must have been read before sorttab is rewritten */
+#endif /* BGRAPHBIPARTGANOTHREAD */
 
     demetmp    = demeptr[0];                      /* Swap pointers for current and new demes */
     demeptr[0] = demeptr[1];
@@ -281,6 +297,7 @@ Bgraph * restrict const           grafptr,        /* Active graph      */
 const BgraphBipartGaParam * const paraptr)        /* Method parameters */
 {
   BgraphBipartGaData  loopdat;
+  int                 thrdnum;
 
 #ifndef BGRAPHBIPARTGANOTHREAD
   const int                 thrdnbr = contextThreadNbr (grafptr->contptr);
@@ -305,6 +322,9 @@ const BgraphBipartGaParam * const paraptr)        /* Method parameters */
   loopdat.passnbr = paraptr->passnbr;
   loopdat.popunbr = paraptr->popunbr;
   loopdat.abrtval = 0;                            /* No reason to abort (yet) */
+
+  for (thrdnum = 1; thrdnum < thrdnbr; thrdnum ++) /* Initialize random seeds */
+    loopdat.thrdtab[thrdnum].seedval = contextIntRandVal2 (grafptr->contptr);
 
 #ifndef BGRAPHBIPARTGANOTHREAD
   contextThreadLaunch (grafptr->contptr, (ThreadFunc) bgraphBipartGaLoop, (void *) &loopdat);

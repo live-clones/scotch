@@ -1,4 +1,4 @@
-/* Copyright 2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -41,7 +41,7 @@
 /**                bipartitioning method.                  **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 15 feb 2023     **/
-/**                                 to   : 31 may 2023     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -71,6 +71,7 @@ typedef struct BgraphBipartGaThread_ {
   Gnum                      commgainextn[2];
   Gnum                      veexsum;              /*+ Area for reducing sums of external gains       +*/
   Gnum                      veexsum1;
+  UINT64                    seedval;              /*+ Seed of thread-local random generator          +*/
 } BgraphBipartGaThread;
 
 /*+ The sort structure. +*/
