@@ -44,7 +44,7 @@
 /**                # Version 5.0  : from : 12 sep 2007     **/
 /**                                 to   : 03 apr 2008     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 07 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This routine differs from the         **/
 /**                  standard mesh induction routine by    **/
@@ -177,19 +177,19 @@ Mesh * restrict const             indmeshptr)     /* Pointer to induced submesh 
   hashmsk = hashmsk * 4 + 3;                      /* Compute size of node hash table */
 
   indvertnbr = indvelmnbr + orgsepanbr;           /* Upper bound on number of all vertices */
-  if (orgmeshptr->velotax != NULL) {
+  if (orgmeshptr->vnlotax != NULL) {
     p = memAllocGroup ((void **) (void *)
-          &indmeshptr->verttax, (size_t) (indvertnbr * sizeof (Gnum)), /* verttab is not compact */
-          &indmeshptr->vendtax, (size_t) (indvertnbr * sizeof (Gnum)),
-          &indmeshptr->vnumtax, (size_t) (orgsepanbr * sizeof (Gnum)), /* vnumtab is of size indnodenbr                */
-          &indmeshptr->velotax, (size_t) (orgsepanbr * sizeof (Gnum)), NULL); /* Element vertices assumed not weighted */
-    indmeshptr->velotax -= indmeshptr->vnodbas;
+                       &indmeshptr->verttax, (size_t) (indvertnbr * sizeof (Gnum)), /* verttab is not compact */
+                       &indmeshptr->vendtax, (size_t) (indvertnbr * sizeof (Gnum)),
+                       &indmeshptr->vnumtax, (size_t) (orgsepanbr * sizeof (Gnum)), /* vnumtab is of size indnodenbr                */
+                       &indmeshptr->vnlotax, (size_t) (orgsepanbr * sizeof (Gnum)), NULL); /* Element vertices assumed not weighted */
+    indmeshptr->vnlotax -= indmeshptr->vnodbas;
   }
   else
     p = memAllocGroup ((void **) (void *)
-          &indmeshptr->verttax, (size_t) (indvertnbr * sizeof (Gnum)),
-          &indmeshptr->vendtax, (size_t) (indvertnbr * sizeof (Gnum)),
-          &indmeshptr->vnumtax, (size_t) (orgsepanbr * sizeof (Gnum)), NULL); /* vnumtab is of size indnodenbr */
+                       &indmeshptr->verttax, (size_t) (indvertnbr * sizeof (Gnum)),
+                       &indmeshptr->vendtax, (size_t) (indvertnbr * sizeof (Gnum)),
+                       &indmeshptr->vnumtax, (size_t) (orgsepanbr * sizeof (Gnum)), NULL); /* vnumtab is of size indnodenbr */
   orgvertnbr = orgmeshptr->velmnbr + orgmeshptr->vnodnbr;
   if (p != 0) {
     indmeshptr->verttax -= indmeshptr->baseval;
@@ -197,10 +197,10 @@ Mesh * restrict const             indmeshptr)     /* Pointer to induced submesh 
     indmeshptr->vnumtax -= indmeshptr->vnodbas;   /* vnumtab is of size indmeshptr->vnodnbr */
 
     p = memAllocGroup ((void **) (void *)
-          &indedgetax, (size_t) (indedgenbr    * sizeof (Gnum)),
-          &indvneltax, (size_t) (indvelmnbr    * sizeof (Gnum)),
-          &orgindxtax, (size_t) (orgvertnbr    * sizeof (Gnum)),
-          &hashtab,    (size_t) ((hashmsk + 1) * sizeof (MeshInduceSepaHash)), NULL);
+                       &indedgetax, (size_t) (indedgenbr    * sizeof (Gnum)),
+                       &indvneltax, (size_t) (indvelmnbr    * sizeof (Gnum)),
+                       &orgindxtax, (size_t) (orgvertnbr    * sizeof (Gnum)),
+                       &hashtab,    (size_t) ((hashmsk + 1) * sizeof (MeshInduceSepaHash)), NULL);
   }
   if (p == 0) {
     errorPrint ("meshInduceSepa: out of memory (2)"); /* Allocate induced mesh graph structure */
@@ -224,12 +224,12 @@ Mesh * restrict const             indmeshptr)     /* Pointer to induced submesh 
       orgindxtax[orgvnodnum] = indvnodnum ++;     /* One more node vertex created                */
     indmeshptr->verttax[orgindxtax[orgvnodnum]] = indedgenum; /* Set beginning of edge sub-array */
     indmeshptr->vnumtax[orgindxtax[orgvnodnum]] = orgvnodnum - (orgmeshptr->vnodbas - orgmeshptr->baseval);
-    if (indmeshptr->velotax != NULL) {
+    if (indmeshptr->vnlotax != NULL) {
       Gnum                indvnloval;
 
-      indvnloval  = orgmeshptr->velotax[orgvnodnum];
+      indvnloval  = orgmeshptr->vnlotax[orgvnodnum];
       indvnlosum += indvnloval;
-      indmeshptr->velotax[orgindxtax[orgvnodnum]] = indvnloval;
+      indmeshptr->vnlotax[orgindxtax[orgvnodnum]] = indvnloval;
     }
 
     indenodnum  = indedgenum;                     /* Record position of node edge sub-array */
@@ -344,7 +344,7 @@ Mesh * restrict const             indmeshptr)     /* Pointer to induced submesh 
   indmeshptr->edgetax -= indmeshptr->baseval;
 
   indmeshptr->velosum = indmeshptr->velmnbr;      /* TODO: account for element weights */
-  indmeshptr->vnlosum = (indmeshptr->velotax == NULL) ? orgsepanbr : indvnlosum;
+  indmeshptr->vnlosum = (indmeshptr->vnlotax == NULL) ? orgsepanbr : indvnlosum;
   indmeshptr->degrmax = orgmeshptr->degrmax;      /* Rough estimate */
 
   if (orgmeshptr->vnumtax != NULL) {              /* If mesh is a submesh */
