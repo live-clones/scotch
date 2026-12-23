@@ -248,8 +248,9 @@ BgraphBipartGaData * restrict const loopptr)
       Gnum                vecridx;                /* Crossover point for individuals to be mated          */
       Gnum                vemuidx;                /* Mutation point for individuals                       */
 
-      vecridx = 1 + contextIntRandVal (contptr, vertnbr - 2); /* Crossing-over preserves at least one vertex in each segment */
-
+      vecridx = (vertnbr > 2)                     /* Crossing-over preserves at least one vertex in each segment */
+                ? (1 + contextIntRandVal (contptr, vertnbr - 2))
+                : 1;                              /* With two vertices, only one crossover point exists */
       memCpy (parttab, sorttab[matetab[sortnum]].parttab, vecridx);
       memCpy (parttab + vecridx, sorttab[matetab[sortnum + 1]].parttab + vecridx, vertnbr - vecridx);
       parttab += vertnbr;                         /* Move to next offspring */
