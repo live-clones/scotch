@@ -1,4 +1,4 @@
-/* Copyright 2004,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**                # Version 6.0  : from : 15 may 2018     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 20 jan 2023     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -91,8 +91,9 @@ const char * const          dataptr)
   Gnum              degrmax;                      /* Maximum degree                            */
   int               c;
 
-  if (((habmattag = atol (dataptr)) == 0) &&      /* Get tag value */
-      (dataptr[0] != '0') && (dataptr[0] != '\0')) {
+  if ((((habmattag = atol (dataptr)) == 0) &&     /* Get tag value */
+       (dataptr[0] != '0') && (dataptr[0] != '\0')) ||
+      (habmattag < 0)) {                          /* One matrix header should be read at least */
     errorPrint ("meshGeomLoadHabo: bad input (1)");
     return (1);
   }
@@ -160,6 +161,11 @@ const char * const          dataptr)
     errorPrint ("meshGeomLoadHabo: rectangular matrices not supported");
     return (1);
   }
+  if ((habeltnbr < 0) || (habvarnbr < 0) || (habvixnbr < 0) ||
+      (habcolsiz < 1) || (habnzrsiz < 1)) {
+    errorPrint ("meshGeomLoadHabo: bad input (11)");
+    return (1);
+  }
 
   if (((meshptr->verttax = (Gnum *) memAlloc ((habeltnbr + habvarnbr + 1) * sizeof (Gnum))) == NULL) ||
       ((meshptr->edgetax = (Gnum *) memAlloc (habvixnbr * 2               * sizeof (Gnum))) == NULL)) {
@@ -183,6 +189,7 @@ const char * const          dataptr)
   meshptr->vnodnbr = habvarnbr;
   meshptr->vnodbas = 1;
   meshptr->vnodnnd = meshptr->velmbas;
+  meshptr->velosum = habeltnbr;
   meshptr->vnlosum = habvarnbr;
 
   for (velmnum = meshptr->velmbas; velmnum <= meshptr->velmnnd; velmnum ++) { /* Read ELTPTR as second part of vertex array */
@@ -200,12 +207,12 @@ const char * const          dataptr)
       meshFree   (meshptr);
       return (1);
     }
-#ifdef SCOTCH_DEBUG_MESH2
-    if ((habcolval < 1) || (habcolval > (habvixnbr + 1))) {
+    if ((habcolval < ((velmnum == meshptr->velmbas) ? 1 : (meshptr->verttax[velmnum - 1] - habvixnbr))) || /* ELTPTR must start at 1 and not decrease */
+        (habcolval > ((velmnum == meshptr->velmbas) ? 1 : (habvixnbr + 1)))) {
       errorPrint ("meshGeomLoadHabo: bad input (7)");
+      meshFree   (meshptr);
       return (1);
     }
-#endif /* SCOTCH_DEBUG_MESH2 */
 
     meshptr->verttax[velmnum] = habcolval + habvixnbr;
   }
@@ -232,12 +239,11 @@ const char * const          dataptr)
       meshFree   (meshptr);
       return (1);
     }
-#ifdef SCOTCH_DEBUG_MESH2
     if ((habnodval < 1) || (habnodval > habvarnbr)) {
       errorPrint ("meshGeomLoadHabo: bad input (10)");
+      meshFree   (meshptr);
       return (1);
     }
-#endif /* SCOTCH_DEBUG_MESH2 */
     meshptr->edgetax[edgenum] = habnodval;
     meshptr->verttax[habnodval] ++;
   }
