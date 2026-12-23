@@ -1,4 +1,4 @@
-/* Copyright 2010,2011,2012,2014,2015,2018,2021,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2010,2011,2012,2014,2015,2018,2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 25 feb 2018     **/
 /**                # Version 7.0  : from : 03 aug 2018     **/
-/**                                 to   : 19 jul 2024     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -227,16 +227,16 @@ Kgraph * restrict const         finegrafptr,      /*+ Finer graph               
 Kgraph * restrict const         coargrafptr,      /*+ Coarser graph              +*/
 const GraphCoarsenMulti * const coarmulttab)      /*+ Pointer to multinode array +*/
 {
-  const Anum * restrict coarparttax;              /* Only known when coagrafptr is not NULL      */
-  Gnum                  coarvertnnd;
-  Gnum                  coarvertnum;
-  Gnum * restrict       coarfrontab;              /* Coarse and fine frontiers arrays are merged */
-  Gnum                  coarfronnbr;
-  Gnum                  coarfronnum;
-  Gnum                  finefronnum;
-  Anum * restrict       fineparttax;              /* May not have been allocated yet             */
+  const Anum * restrict               coarparttax; /* Only known when coagrafptr is not NULL      */
+  Gnum                                coarvertnnd;
+  Gnum                                coarvertnum;
+  Gnum * restrict                     coarfrontab; /* Coarse and fine frontiers arrays are merged */
+  Gnum                                coarfronnbr;
+  Gnum                                coarfronnum;
+  Gnum                                finefronnum;
+  Anum * restrict                     fineparttax; /* May not have been allocated yet             */
+  const GraphCoarsenMulti * restrict  coarmulttax; /* Based only when coarse graph provided       */
 
-  const GraphCoarsenMulti * restrict const coarmulttax = coarmulttab - finegrafptr->s.baseval;
   const Gnum * restrict const              fineverttax = finegrafptr->s.verttax;
   const Gnum * restrict const              finevendtax = finegrafptr->s.vendtax;
   const Gnum * restrict const              fineedgetax = finegrafptr->s.edgetax;
@@ -261,6 +261,7 @@ const GraphCoarsenMulti * const coarmulttab)      /*+ Pointer to multinode array
   coargrafptr->comploadavg = NULL;                /* No need to free coarse graph load array as it has been transferred */
 
   fineparttax = finegrafptr->m.parttax;           /* Fine part array is now allocated */
+  coarmulttax = coarmulttab - finegrafptr->s.baseval; /* Multinode array exists       */
   coarparttax = coargrafptr->m.parttax;
   coarfrontab = coargrafptr->frontab;
   for (coarvertnum = coargrafptr->s.baseval, coarvertnnd = coargrafptr->s.vertnnd;

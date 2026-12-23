@@ -1,4 +1,4 @@
-/* Copyright 1995,1996,1998,1999,2001,2003-2005,2008-2011,2014,2015,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1995,1996,1998,1999,2001,2003-2005,2008-2011,2014,2015,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -55,7 +55,7 @@
 /**                # Version 6.0  : from : 09 mar 2011     **/
 /**                                 to   : 16 aug 2015     **/
 /**                # Version 7.0  : from : 08 jun 2018     **/
-/**                                 to   : 17 jan 2023     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -182,6 +182,7 @@ Bgraph * restrict const         finegrafptr,      /*+ Finer graph               
 const Bgraph * const            coargrafptr,      /*+ Coarser graph                       +*/
 const GraphCoarsenMulti * const coarmulttab)      /*+ Pointer to un-based multinode array +*/
 {
+  const GraphCoarsenMulti *   coarmulttax;
   Gnum                        coarvertnnd;
   Gnum                        coarvertnum;
   Gnum                        coarfronnbr;
@@ -191,11 +192,9 @@ const GraphCoarsenMulti * const coarmulttab)      /*+ Pointer to un-based multin
   GraphPart * restrict        fineparttax;
   Gnum                        finefronnbr;
   Gnum                        finecompsize1;
-
-  const GraphCoarsenMulti * const coarmulttax = coarmulttab - finegrafptr->s.baseval;
-  const Gnum * restrict const     fineverttax = finegrafptr->s.verttax; /* Fast accesses */
-  const Gnum * restrict const     finevendtax = finegrafptr->s.vendtax;
-  const Gnum * restrict const     fineedgetax = finegrafptr->s.edgetax;
+  const Gnum * restrict const fineverttax = finegrafptr->s.verttax; /* Fast accesses */
+  const Gnum * restrict const finevendtax = finegrafptr->s.vendtax;
+  const Gnum * restrict const fineedgetax = finegrafptr->s.edgetax;
 
   if (finegrafptr->parttax == NULL) {             /* If partition array not yet allocated */
     if ((finegrafptr->parttax = (GraphPart *) memAlloc (finegrafptr->s.vertnbr * sizeof (GraphPart))) == NULL) {
@@ -210,6 +209,7 @@ const GraphCoarsenMulti * const coarmulttab)      /*+ Pointer to un-based multin
     return (0);
   }
 
+  coarmulttax   = coarmulttab - finegrafptr->s.baseval;
   coarparttax   = coargrafptr->parttax;
   coarfrontab   = coargrafptr->frontab;           /* TRICK: also equal to finefrontab */
   fineparttax   = finegrafptr->parttax;
