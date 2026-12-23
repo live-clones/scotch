@@ -125,8 +125,8 @@ esmumps				:	scotch
 escheck				:	esmumps
 					(cd check ; $(MAKE) escheck)
 
-ptesmumps			:	scotch	ptscotch
-					(cd esmumps ; $(MAKE) ptscotch && $(MAKE) ptinstall)
+ptesmumps			:	esmumps	ptscotch
+					(cd esmumps ; $(MAKE) ptinstall)
 
 install				:	required	$(bindir)	$(includedir)	$(libdir)	$(mandir)/man1
 					-$(CP) -f ../bin/[agm]*$(EXE) $(bindir)
