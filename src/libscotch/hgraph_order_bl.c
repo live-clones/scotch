@@ -1,4 +1,4 @@
-/* Copyright 2002,2004,2005,2007,2020,2021,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2002,2004,2005,2007,2020,2021,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -48,7 +48,7 @@
 /**                # Version 6.1  : from : 18 jan 2020     **/
 /**                                 to   : 18 jan 2020     **/
 /**                # Version 7.0  : from : 26 apr 2021     **/
-/**                                 to   : 10 oct 2025     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -112,7 +112,7 @@ const HgraphOrderBlParam * restrict const paraptr)
     cblksiz = MIN (cblknbr, grafptr->vnohnbr);    /* No more column blocks than columns  */
 
     if ((cblkptr->cblktab = (OrderCblk *) memAlloc (cblksiz * sizeof (OrderCblk))) == NULL) {
-      errorPrint ("hgraphOrderBl: out of memory");
+      errorPrint ("hgraphOrderBl: out of memory (1)");
       return (1);
     }
 
@@ -127,12 +127,52 @@ const HgraphOrderBlParam * restrict const paraptr)
       }
     }
     else {
-      Gnum                vnlomax;                /* Maxumum weight to reach for this subblock      */
-      Gnum                vnlosum;                /* Current accumulated weight                     */
-      Gnum                vnodnum;                /* Current permuted node index                    */
-      Gnum                vnodbas;                /* Starting permuted node index for current block */
-      Gnum                cblknum;                /* Current number of column subblocks             */
-      Gnum                cblkidx;                /* Ghost column block index for even splitting    */
+      Gnum                  vnlomax;              /* Maxumum weight to reach for this subblock        */
+      Gnum                  vnlosum;              /* Current accumulated weight                       */
+      Gnum                  vnodnum;              /* Current permuted node index                      */
+      Gnum                  vnodbas;              /* Starting permuted node index for current block   */
+      Gnum                  cblknum;              /* Current number of column subblocks               */
+      Gnum                  cblkidx;              /* Ghost column block index for even splitting      */
+      Gnum * restrict       vnlotab;              /* Node loads in ordering order                     */
+      Gnum * restrict       vsrttab;              /* Sort array of (vertex number, load) pairs        */
+      Gnum * restrict       psrttab;              /* Sort array of (vertex number, permutation) pairs */
+      Gnum                  vnohnum;
+      const Gnum * restrict vnumtax;
+
+      if (memAllocGroup ((void **) (void *)
+                         &vnlotab, (size_t) (grafptr->vnohnbr     * sizeof (Gnum)),
+                         &vsrttab, (size_t) (grafptr->vnohnbr * 2 * sizeof (Gnum)),
+                         &psrttab, (size_t) (grafptr->vnohnbr * 2 * sizeof (Gnum)), NULL) == NULL) {
+        errorPrint ("hgraphOrderBl: out of memory (2)");
+        memFree    (cblkptr->cblktab);
+        cblkptr->cblktab = NULL;
+        return (1);
+      }
+
+      vnumtax = grafptr->s.vnumtax;
+      for (vnohnum = 0; vnohnum < grafptr->vnohnbr; vnohnum ++) { /* Pair vertex numbers with loads and with ordering positions */
+        Gnum                vertnum;
+
+        vertnum = vnohnum + grafptr->s.baseval;
+        vsrttab[2 * vnohnum]     = (vnumtax != NULL) ? vnumtax[vertnum] : vertnum;
+        vsrttab[2 * vnohnum + 1] = grafptr->s.velotax[vertnum];
+        psrttab[2 * vnohnum]     = ordeptr->peritab[ordenum + vnohnum];
+        psrttab[2 * vnohnum + 1] = vnohnum;
+      }
+
+      intSort2asc1 (vsrttab, grafptr->vnohnbr);
+      intSort2asc1 (psrttab, grafptr->vnohnbr);
+
+      for (vnohnum = 0; vnohnum < grafptr->vnohnbr; vnohnum ++) {
+#ifdef SCOTCH_DEBUG_HGRAPH2
+        if (vsrttab[2 * vnohnum] != psrttab[2 * vnohnum]) { /* Both arrays hold the same vertex numbers */
+          errorPrint ("hgraphOrderBl: internal error (3)");
+          memFree    (vnlotab);                   /* Free group leader */
+          return (1);
+        }
+#endif /* SCOTCH_DEBUG_HGRAPH2 */
+        vnlotab[psrttab[2 * vnohnum + 1]] = vsrttab[2 * vnohnum + 1]; /* Load of node at ordering position */
+      }
 
       vnlomax =
       vnlosum = 0;
@@ -140,7 +180,7 @@ const HgraphOrderBlParam * restrict const paraptr)
       vnodnum = grafptr->s.baseval;
       cblknum =
       cblkidx = 0;
-      do {                                        /* Go on filling column blocks    */
+      do {                                        /* Go on filling column blocks */
 #ifdef SCOTCH_DEBUG_HGRAPH2
         if (cblknum >= cblksiz) {                 /* No more column blocks than those allocated */
           errorPrint ("hgraphOrderBl: internal error (1)");
@@ -159,7 +199,7 @@ const HgraphOrderBlParam * restrict const paraptr)
         } while (vnlomax <= vnlosum);             /* Next bound must be higher than current state */
 
         do {                                      /* Accumulate weights until bound is reached */
-          vnlosum += grafptr->s.velotax[vnodnum];
+          vnlosum += vnlotab[vnodnum - grafptr->s.baseval];
           vnodnum ++;
         } while (vnlosum < vnlomax);
 
@@ -170,6 +210,8 @@ const HgraphOrderBlParam * restrict const paraptr)
         cblknum ++;                               /* One more effective column block */
         vnodbas = vnodnum;                        /* Reset base for next block       */
       } while (vnlosum < grafptr->vnlosum);       /* As long as columns remain       */
+
+      memFree (vnlotab);                          /* Free group leader */
 
       cblknbr = cblknum;                          /* Use effective number of blocks */
     }
