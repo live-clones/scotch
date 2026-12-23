@@ -1,4 +1,4 @@
-/* Copyright 2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -39,7 +39,7 @@
 /**                partitions.                             **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 16 jun 2023     **/
-/**                                 to   : 16 jun 2023     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -73,8 +73,6 @@ Kgraph * restrict const     grafptr)
   Gnum                      vertnum;
   Gnum * restrict           compload;
   Gnum                      commload;
-  double                    fdomwgt;
-  Gnum                      fvelsum;
   Gnum                      velosum;
   Anum                      domnnum;
   ArchDom                   domndat;
@@ -141,39 +139,9 @@ Kgraph * restrict const     grafptr)
   }
   grafptr->commload = commload;
 
-  fdomwgt = 0;
-  fvelsum = 0;
-  if ((grafptr->s.flagval & KGRAPHHASANCHORS) != 0) {
-    const Gnum                  vertancnnd = grafptr->s.vertnnd - domnnbr;
-    Gnum                        veloval;
-
-    for (domnnum = 0; domnnum < domnnbr; domnnum ++)
-      if ((grafptr->s.verttax[vertancnnd + domnnum + 1] - grafptr->s.verttax[vertancnnd + domnnum]) != 0)
-        continue;
-
-    if (domnnum != domnnbr) {
-      for (domnnum = 0; domnnum < domnnbr; domnnum ++) {
-        if ((grafptr->s.verttax[vertancnnd + domnnum + 1] - grafptr->s.verttax[vertancnnd + domnnum]) == 0) {
-          veloval = grafptr->s.velotax[vertancnnd + domnnum];
-
-          fdomwgt += (double) archDomWght (archptr, &domntab[domnnum]);
-          fvelsum += veloval;
-          compload[domnnum] -=
-          grafptr->comploadavg[domnnum] = veloval;
-#ifdef SCOTCH_DEBUG_KGRAPH2
-          if (compload[domnnum] != 0) {
-            errorPrint ("kgraphCost: invalid load difference");
-            return;
-          }
-#endif /* SCOTCH_DEBUG_KGRAPH2 */
-        }
-      }
-    }
-  }
   archDomFrst (archptr, &domndat);
   domnrat = (double) archDomWght (archptr, &domndat);
-  domnrat -= fdomwgt;
-  velosum = grafptr->s.velosum - fvelsum;
+  velosum = grafptr->s.velosum;
   for (domnnum = 0; domnnum < domnnbr; domnnum ++) {
     compload[domnnum]            -=
     grafptr->comploadavg[domnnum] = (Gnum) ((double) velosum * ((double) archDomWght (archptr, &domntab[domnnum]) / domnrat));
