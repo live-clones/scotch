@@ -67,7 +67,7 @@ Installation
 
 Two flavors of installation are available:
 
-* With CMake, using version 3.10 or higher:
+* With CMake, using version 3.14 or higher:
 
 ```bash
 mkdir build && cd build && cmake .. && make -j5

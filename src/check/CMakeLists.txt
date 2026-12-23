@@ -287,9 +287,22 @@ add_test(NAME test_scotch_graph_diam_4 COMMAND test_scotch_graph_diam ${dat}/bum
 add_custom_command(OUTPUT m16x16_b1.c
   COMMAND $<TARGET_FILE:gdump> -ptest ${dat}/m16x16_b1.grf ${CMAKE_CURRENT_BINARY_DIR}/m16x16_b1.c)
 
+# Concatenation script ("cmake -E cat" requires CMake 3.18)
+file(WRITE
+  "${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/cmake_cat_test_scotch_graph_dump2.cmake"
+"
+file(READ \"${CMAKE_CURRENT_SOURCE_DIR}/test_scotch_graph_dump.c\" FILE_CONTENTS)
+file(READ \"${CMAKE_CURRENT_BINARY_DIR}/m16x16_b1.c\" FILE_CONTENTS_2)
+file(WRITE \"${CMAKE_CURRENT_BINARY_DIR}/test_scotch_graph_dump2.c\" \"\${FILE_CONTENTS}\${FILE_CONTENTS_2}\")
+"
+)
+
 add_custom_command(OUTPUT test_scotch_graph_dump2.c
-  COMMAND ${CMAKE_COMMAND} -E cat ${CMAKE_CURRENT_SOURCE_DIR}/test_scotch_graph_dump.c m16x16_b1.c > test_scotch_graph_dump2.c
-  DEPENDS m16x16_b1.c)
+  COMMAND ${CMAKE_COMMAND} -P ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/cmake_cat_test_scotch_graph_dump2.cmake
+  DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/test_scotch_graph_dump.c
+    ${CMAKE_CURRENT_BINARY_DIR}/m16x16_b1.c
+    ${CMAKE_BINARY_DIR}${CMAKE_FILES_DIRECTORY}/CMakeTmp/cmake_cat_test_scotch_graph_dump2.cmake)
 
 add_test_scotch(test_scotch_graph_dump2)
 

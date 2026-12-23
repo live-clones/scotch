@@ -37,11 +37,11 @@
 ##   FUNCTION   : Top-level CMake configuration file      ##
 ##                                                        ##
 ##   DATES      : # Version 7.0  : from : 18 jan 2022     ##
-##                                 to     03 oct 2026     ##
+##                                 to     21 dec 2026     ##
 ##                                                        ##
 ############################################################
 
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.14)
 
 project(SCOTCH LANGUAGES C)
 
