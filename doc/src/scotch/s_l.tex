@@ -1630,7 +1630,10 @@ This method has only one parameter.
 Set the number of sweeps performed by the algorithm.
 \end{itemize}
 \iteme[{\tt h}]
-Vertex greedy-graph-growing method. This method has only one parameter.
+Vertex greedy-graph-growing method. In case isolated vertices are
+present in the graph, they are first distributed among the two parts
+by decreasing loads, before growing starts, because they cannot be
+reached by graph growing. This method has only one parameter.
 \begin{itemize}
 \iteme[{\tt pass=}{\it nbr}]
 Set the number of runs performed by the algorithm.
