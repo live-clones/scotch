@@ -56,7 +56,7 @@
 /**                # Version 6.1  : from : 09 feb 2021     **/
 /**                                 to   : 22 jun 2021     **/
 /**                # Version 7.0  : from : 25 aug 2019     **/
-/**                                 to   : 15 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -389,10 +389,11 @@ char *                      argv[])
       }
     }
 #ifdef SCOTCH_NAME_SUFFIX
-    if (suffptr[0] != '\0') {                     /* If suffix provided                     */
-      if (regexec (&regedat, chartab, 1, &matcdat, 0) == 0) { /* If matched a function name */
-        strcpy (chartmp, chartab + matcdat.rm_eo); /* Save remaining of line                */
-        sprintf (chartab + matcdat.rm_eo, "%s%s", suffptr, chartmp); /* Add suffix to name  */
+    if (suffptr[0] != '\0') {                     /* If suffix provided                                               */
+      if ((regexec (&regedat, chartab, 1, &matcdat, 0) == 0) && /* If matched a function name                         */
+          (strncmp (chartab + matcdat.rm_so + 1, "SCOTCH_error", 12) != 0)) { /* Never rename error handling routines */
+        strcpy  (chartmp, chartab + matcdat.rm_eo); /* Save remaining of line                                         */
+        sprintf (chartab + matcdat.rm_eo, "%s%s", suffptr, chartmp); /* Add suffix to name                            */
       }
     }
 #endif /* SCOTCH_NAME_SUFFIX */
