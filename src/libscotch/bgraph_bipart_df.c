@@ -53,7 +53,7 @@
 /**                # Version 6.0  : from : 07 nov 2011     **/
 /**                                 to   : 08 aug 2013     **/
 /**                # Version 7.0  : from : 08 jun 2018     **/
-/**                                 to   : 07 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -209,8 +209,16 @@ BgraphBipartDfData * restrict const loopptr)
                      &frontab, (size_t) (fronsiz * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("bgraphBipartDfLoop: out of memory");
     loopptr->abrtval = 1;
-    goto skip;
   }
+#ifndef BGRAPHBIPARTDFNOTHREAD
+  threadBarrier (descptr);                        /* Check that all allocations went well */
+#endif /* BGRAPHBIPARTDFNOTHREAD */
+  if (loopptr->abrtval == 1) {                    /* If any thread could not allocate its arrays */
+    if (ielstax != NULL)                          /* Free local array if necessary (not based)   */
+      memFree (ielstax);
+    return;
+  }
+
   if (thrdnum == 0)                               /* Thread 0 will write directly in frontab */
     frontab = grafptr->frontab;
 
@@ -272,14 +280,12 @@ BgraphBipartDfData * restrict const loopptr)
     difotax[vertnnd - 1] = loopptr->vanctab[1] * ielstax[vertnnd - 1];
   }
 
-skip:
 #ifndef BGRAPHBIPARTDFNOTHREAD
   threadBarrier (descptr);                        /* Wait until all array values have been computed */
 #endif /* BGRAPHBIPARTDFNOTHREAD */
 
-  if (loopptr->abrtval == 1) {                    /* If any process decided to quit */
-    if (ielstax != NULL)                          /* Free local array if necessary  */
-      memFree (ielstax + vertbas);
+  if (loopptr->abrtval == 1) {                    /* If any thread decided to quit */
+    memFree (ielstax + vertbas);
     return;
   }
 
@@ -357,8 +363,9 @@ skip:
 #ifdef SCOTCH_DEBUG_BGRAPH2
           errorPrintW ("bgraphBipartDfLoop: overflow");
 #endif /* SCOTCH_DEBUG_BGRAPH2 */
-          loopptr->abrtval = 1;                   /* Threads need to halt                      */
-          vertnum = vancnnt;                      /* Skip regular computations but synchronize */
+          loopptr->abrtval = 2;                   /* Threads need to halt after this pass            */
+          vertnum = vancnnt;                      /* Skip regular computations but synchronize       */
+          break;                                  /* Do not store the value nor go past vertex range */
         }
 
         difntax[vertnum] = diffval * ielstax[vertnum];
@@ -388,7 +395,7 @@ skip:
     threadBarrier (descptr);
 #endif /* BGRAPHBIPARTDFNOTHREAD */
 
-    if (loopptr->abrtval == 1) {                  /* If all threads need to abort       */
+    if (loopptr->abrtval != 0) {                  /* If all threads need to abort       */
       difotax = difntax;                          /* Roll-back to keep last valid array */
       break;
     }
@@ -515,6 +522,11 @@ const BgraphBipartDfParam * const paraptr)        /*+ Method parameters +*/
 #else /* BGRAPHBIPARTDFNOTHREAD */
   bgraphBipartDfLoop (NULL, &loopdat);
 #endif /* BGRAPHBIPARTDFNOTHREAD */
+
+  if (loopdat.abrtval == 1) {                     /* If threads aborted before computing anything */
+    memFree (loopdat.thrdtab);                    /* Exit without updating the graph              */
+    return  (1);
+  }
 
   grafptr->fronnbr      = loopdat.thrdtab[thrdlst].fronnnd[0]; /* Get data after scan-reduction */
   grafptr->compload0    = grafptr->s.velosum - loopdat.thrdtab[thrdlst].compload1[0];
