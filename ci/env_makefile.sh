@@ -5,12 +5,10 @@ echo ${JOBNAME}
 export JOBBUILDFLAGS="-O0 -g -fPIC -DCOMMON_FILE_COMPRESS_LZMA"
 
 case "${JOB_INT}" in
-     32 )
+     h )
        export JOBBUILDFLAGS="${JOBBUILDFLAGS}" ;;
-     32-64 )
-       export JOBBUILDFLAGS="${JOBBUILDFLAGS} -DINTSIZE64 -DIDXSIZE64" ;;
      64 )
-       export JOBBUILDFLAGS="${JOBBUILDFLAGS}" ;;
+       export JOBBUILDFLAGS="${JOBBUILDFLAGS} -DINTSIZE64 -DIDXSIZE64" ;;
 esac
 
 case "${JOB_THREAD}" in

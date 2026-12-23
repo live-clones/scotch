@@ -4,7 +4,7 @@ stages:
   - test
   - sonar
 
-# JOB_INT: [ 32 | 64 | 32-64 ]
+# JOB_INT: [ h | 64 ]: host word size, or 64 INT & IDX
 # JOB_THREAD: [ n | c | k | s | m ]
 # JOB_DETERMINISTIC: [ n | d ]
 # JOB_DEBUG: [ n | a | f ]
@@ -12,17 +12,17 @@ stages:
 .matrix_32: &matrix_32
   parallel:
     matrix:
-      - JOB_INT: [32, 32-64]
+      - JOB_INT: [h, 64]
         JOB_THREAD: [n]
         JOB_DETERMINISTIC: [n]
         JOB_DEBUG: [n]
         JOB_RENAME: [n]
-      - JOB_INT: [32-64]
+      - JOB_INT: [64]
         JOB_THREAD: [n, k]
         JOB_DETERMINISTIC: [d]
         JOB_DEBUG: [a]
         JOB_RENAME: [n]
-      - JOB_INT: [32]
+      - JOB_INT: [h]
         JOB_THREAD: [n, c, m]
         JOB_DETERMINISTIC: [n]
         JOB_DEBUG: [f]
@@ -31,21 +31,26 @@ stages:
 .matrix_64: &matrix_64
   parallel:
     matrix:
-      - JOB_INT: [64]
+      - JOB_INT: [h]
         JOB_THREAD: [n]
         JOB_DETERMINISTIC: [n]
         JOB_DEBUG: [n]
         JOB_RENAME: [n]
-      - JOB_INT: [64]
+      - JOB_INT: [h]
         JOB_THREAD: [n, c, s, m]
         JOB_DETERMINISTIC: [d]
         JOB_DEBUG: [a]
         JOB_RENAME: [n]
-      - JOB_INT: [64]
+      - JOB_INT: [h]
         JOB_THREAD: [m]
         JOB_DETERMINISTIC: [n]
         JOB_DEBUG: [a]
         JOB_RENAME: [r]
+      - JOB_INT: [64]
+        JOB_THREAD: [n, m]
+        JOB_DETERMINISTIC: [d]
+        JOB_DEBUG: [a]
+        JOB_RENAME: [n]
 
 
 # GNU Makefile pipeline
@@ -175,6 +180,14 @@ build_cmake_gcc:
     FC: "gfortran"
     GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_RUNNER_SHORT_TOKEN/cmake_gcc
 
+build_cmake_gcc_2:                                # Non-default options: 64-bit integers, symbol suffix, full determinism
+  <<: *build_cmake
+  variables:
+    CC: "gcc"
+    FC: "gfortran"
+    JOB_CMAKE_FLAGS: "-DINTSIZE=64 -DIDXSIZE=64 -DSCOTCH_DETERMINISTIC=FULL"
+    GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_RUNNER_SHORT_TOKEN/cmake_gcc_2
+
 build_cmake_clang:
   <<: *build_cmake
   variables:
@@ -222,6 +235,15 @@ test_cmake_gcc:
     CC: "gcc"
     FC: "gfortran"
     GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_RUNNER_SHORT_TOKEN/cmake_gcc
+
+test_cmake_gcc_2:
+  <<: *test_cmake
+  needs:
+    - build_cmake_gcc_2
+  variables:
+    CC: "gcc"
+    FC: "gfortran"
+    GIT_CLONE_PATH: $CI_BUILDS_DIR/$CI_RUNNER_SHORT_TOKEN/cmake_gcc_2
 
 test_cmake_clang:
   <<: *test_cmake

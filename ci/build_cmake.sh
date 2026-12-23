@@ -8,5 +8,5 @@ fatal() {
 source ci/env_cmake.sh
 mkdir -p build
 cd build
-cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_SHARED_LIBS=ON .. || fatal
+cmake -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_SHARED_LIBS=ON ${JOB_CMAKE_FLAGS} .. || fatal # JOB_CMAKE_FLAGS: optional extra options
 make -j16 || fatal
