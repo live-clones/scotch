@@ -41,7 +41,7 @@
 ##   DATES      : # Version 6.0  : from : 01 sep 2014     ##
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
-##                                 to     19 nov 2026     ##
+##                                 to     23 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -74,7 +74,7 @@ add_custom_command(OUTPUT ${GENERATED_INCLUDE_DIR}/scotch.h
 add_custom_command(OUTPUT ${GENERATED_INCLUDE_DIR}/scotchf.h
   COMMAND $<TARGET_FILE:dummysizes>  "-s${SCOTCH_NAME_SUFFIX}"
   ${CMAKE_CURRENT_SOURCE_DIR}/library_f.h ${GENERATED_INCLUDE_DIR}/scotchf.h DEPENDS dummysizes
-  DEPENDS library.h
+  DEPENDS library_f.h
   COMMENT "Generate scotchf.h")
 
 ################
@@ -95,7 +95,7 @@ if(BUILD_PTSCOTCH)
   add_custom_command(OUTPUT ${GENERATED_INCLUDE_DIR}/ptscotchf.h
     COMMAND $<TARGET_FILE:ptdummysizes> "-s${SCOTCH_NAME_SUFFIX}"
     ${CMAKE_CURRENT_SOURCE_DIR}/library_pt_f.h ${GENERATED_INCLUDE_DIR}/ptscotchf.h DEPENDS ptdummysizes
-    DEPENDS library.h
+    DEPENDS library_pt_f.h
     COMMENT "Generate ptscotchf.h")
 endif()
 
