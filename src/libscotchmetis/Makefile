@@ -107,6 +107,8 @@ metisf.h			:	../libscotch/dummysizes$(EXE)			\
 metis_graph_dual_$(V)$(OBJ)	:	metis_graph_dual.c				\
 					../libscotch/module.h				\
 					../libscotch/common.h				\
+					../libscotch/graph.h				\
+					../libscotch/mesh.h				\
 					$(SCOTCHINCLUDEDIR)/scotch.h			\
 					metis.h						\
 					metis_graph_dual.h
@@ -145,6 +147,8 @@ metis_graph_part_f_$(V)$(OBJ)	:	metis_graph_part_f.c				\
 metis_graph_part_dual_$(V)$(OBJ):	metis_graph_part_dual.c				\
 					../libscotch/module.h				\
 					../libscotch/common.h				\
+					../libscotch/graph.h				\
+					../libscotch/mesh.h				\
 					$(SCOTCHINCLUDEDIR)/scotch.h			\
 					metis.h						\
 					metis_graph_dual.h				\
@@ -205,7 +209,8 @@ parmetis_dgraph_dual_$(V)$(OBJ):  	parmetis_dgraph_dual.c				\
 parmetis_dgraph_dual_f_$(V)$(OBJ):	parmetis_dgraph_dual_f.c			\
 					../libscotch/module.h				\
 					../libscotch/common.h				\
-					$(SCOTCHINCLUDEDIR)/ptscotch.h
+					$(SCOTCHINCLUDEDIR)/ptscotch.h			\
+					parmetis.h
 
 
 
