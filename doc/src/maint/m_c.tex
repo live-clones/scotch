@@ -1245,6 +1245,115 @@ provides the index of block data in \texttt{dataglbtab}. The two user
 arrays are filled in with the global column block number of their
 father, and the size of the subtree, respectively.
 
+\subsection{\texttt{graphCoarsen()}}
+\label{sec-code-graphcoarsen}
+
+The \texttt{graphCoarsen()} routine creates a coarse graph from a
+fine graph, by merging pairs of fine vertices into multinodes. It is
+used by all the multilevel methods of \scotch. Its variants
+\texttt{graph\lbt Coarsen\lbt Match()} and
+\texttt{graph\lbt Coarsen\lbt Build()} only compute the matching, or
+only build the coarse graph from a given matching, respectively. All
+of them fill a \texttt{Graph\lbt Coarsen\lbt Data} structure, and call
+\texttt{graph\lbt Coarsen2()}, which launches
+\texttt{graph\lbt Coarsen3()} on all the threads of the execution
+context. The routine returns $0$ if the coarse graph has been created,
+$1$ if it could not be created because it would have been too large
+(\ie, the coarsening ratio was not met), and $2$ on error.
+
+\subsubsection{Matching}
+
+Unless a matching is provided (flag \texttt{GRAPH\lbt COARSEN\lbt
+USEMATE}), \texttt{graph\lbt Coarsen3()} starts by calling
+\texttt{graph\lbt Match()}. Matching is computed on a queue of fine
+vertices sorted by increasing degree. In the concurrent version,
+threads mate vertices of their own sub-range, a lock array
+\texttt{finelocktax} preventing two threads from mating the same
+vertex, after which a pseudo-reduction resolves the remaining
+conflicts. In the deterministic version, \texttt{finelocktax} is
+\texttt{NULL}: only thread~$0$ computes the matching, while the other
+threads wait at the end-of-routine barrier of \texttt{graph\lbt
+Match()}. In both cases, once \texttt{graph\lbt Match()} returns, the
+number of coarse vertices, \texttt{coarvertnbr}, is known to all
+threads. If it is greater than or equal to \texttt{coarvertmax}, all
+threads return at once, and \texttt{graph\lbt Coarsen2()} will return
+$1$.
+
+\subsubsection{Building the coarse graph}
+
+The building of the coarse graph is performed in several phases, each
+of which is closed by a synchronization barrier:
+\begin{itemize}
+\iteme[$0$]
+  Matching, closed by the last barrier of \texttt{graph\lbt Match()};
+\iteme[$1$]
+  Checking of the matching (in debug mode) and allocation of the
+  coarse graph arrays, by thread~$0$; this phase is closed by the
+  \texttt{threadScan()} that computes the start indices of the
+  multinodes of each thread;
+\iteme[$2$]
+  Filling of the multinode array, closed by the following barrier;
+\iteme[$3$]
+  Allocation of the per-thread hash tables used to merge edges that
+  lead to the same coarse vertex, closed by the following barrier;
+\iteme[$4$]
+  Counting of the coarse edges, closed by the \texttt{threadScan()}
+  that computes the start indices of the coarse edge sub-arrays of
+  each thread;
+\iteme[$5$]
+  Building of the coarse edges, closed by the final
+  \texttt{threadReduce()}, after which thread~$0$ completes the coarse
+  graph data, and shrinks its edge array to its exact size. If this
+  shrinking fails, the larger array is kept.
+\end{itemize}
+In the single-threaded case, the same steps are performed by
+thread~$0$ only, without barriers. When the code is compiled with
+\texttt{GRAPH\lbt COARSEN\lbt NOTHREAD}, only thread~$0$ works, the
+other threads waiting at the end-of-routine barrier, which thread~$0$
+must reach on all of its exit paths.
+
+\subsubsection{Handling errors}
+
+Since threads may be at different points of their execution, a
+single shared error flag would not be reliable. If a thread tested
+the flag after the barrier closing phase~$p$, it might see an error
+set by a faster thread which has already entered phase~$(p+1)$, and
+return alone, while the other threads would wait for it forever at
+the next barrier. Hence, errors are recorded in the
+\texttt{retutab[2]} array of the \texttt{Graph\lbt Coarsen\lbt Data}
+structure, by way of the \texttt{GRAPH\lbt COARSEN\lbt ERROR\lbt
+SLOT(}$p$\texttt{)} macro, which yields the slot $(p \bmod 2)$ of
+phase~$p$. The rules are the following:
+\begin{itemize}
+\iteme[$\bullet$]
+  both slots are set to $0$ by \texttt{graph\lbt Coarsen2()}, before
+  the threads are launched, and are never reset by threads;
+\iteme[$\bullet$]
+  a thread which detects an error during phase~$p$ sets the slot of
+  phase~$p$ to $1$, and keeps reaching all the barriers of the
+  phase, possibly with empty loop ranges, so that it does not write
+  anything out of bounds;
+\iteme[$\bullet$]
+  after the barrier that closes phase~$p$, all threads test the slot of
+  phase~$p$, and return together if it is set. Before returning, they
+  free their own work arrays (queues, hash tables), and thread~$0$
+  frees the lock array.
+\end{itemize}
+Since threads can be at most one phase apart, a faster thread can only
+write to the other slot, and cannot mask nor be mistaken for an error
+of phase~$p$. The slots of phases~$0$ to $3$ are tested after their
+closing barriers. Nothing can fail during phase~$4$. Errors of
+phase~$5$, which can only be detected in debug mode, are taken into
+account once all threads have completed.
+
+Once all threads have completed, \texttt{graph\lbt Coarsen2()}
+computes the return value. If any of the two slots is set, it frees
+the coarse graph, if it has been allocated (its \texttt{verttax} array
+is set to \texttt{NULL} before the threads are launched, so that this
+test is reliable), as well as the mating array if it was allocated
+internally, and returns $2$. Else, if the coarse graph would have been
+too large, it returns $1$. Else, it returns $0$.
+
 \subsection{\texttt{vgraphSeparateGg()}}
 
 The \texttt{vgraphSeparateGg()} routine computes a vertex separator of
