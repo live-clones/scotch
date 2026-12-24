@@ -47,7 +47,7 @@
 /**                # Version 6.1  : from : 18 jun 2021     **/
 /**                                 to   : 19 jun 2021     **/
 /**                # Version 7.0  : from : 14 sep 2021     **/
-/**                                 to   : 29 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -192,6 +192,8 @@ MPI_Datatype                  datatype)
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
     memSet (fldgrafptr, 0, sizeof (Dgraph));      /* Pre-initialize graph fields */
+    if (orgdataptr != NULL)                       /* In case of error            */
+      *flddataptr = NULL;
 
     fldgrafptr->baseval    = orggrafptr->baseval; /* Set base early in case dgraphExit() is called */
     fldgrafptr->proccomm   = fldproccomm;
@@ -296,12 +298,18 @@ fail1:
 #else /* SCOTCH_DEBUG_DGRAPH1 */
   chekglbval = cheklocval;
 #endif /* SCOTCH_DEBUG_DGRAPH1 */
-  if (chekglbval != 0) {
+  if (chekglbval != 0) {                          /* No communication posted yet, so everything can be freed */
+    if (fldvertidxtab != NULL)
+      memFree (fldvertidxtab);                    /* Free group leader */
+    if (fldcommdattab != NULL)
+      memFree (fldcommdattab);
+    if (orgvertloctax != orggrafptr->vertloctax)  /* If compacted copy of graph made */
+      memFree (orgvertloctax + orggrafptr->baseval);
     if ((fldcommtypval & DGRAPHFOLDCOMMRECV) != 0) {
-      if (fldvertidxtab != NULL)
-        memFree (fldvertidxtab);                  /* Free group leader */
-      if (fldcommdattab != NULL)
-        memFree (fldcommdattab);
+      if ((orgdataptr != NULL) && (*flddataptr != NULL)) {
+        memFree (*flddataptr);
+        *flddataptr = NULL;
+      }
       dgraphExit (fldgrafptr);
     }
     return (1);
@@ -768,9 +776,12 @@ fail3:
 #else /* SCOTCH_DEBUG_DGRAPH1 */
     chekglbval = cheklocval;
 #endif /* SCOTCH_DEBUG_DGRAPH1 */
-    cheklocval = 1;                               /* Assume an error for receivers            */
-    if (chekglbval != 0)                          /* All receivers fail before checking graph */
+    cheklocval = 1;                               /* Assume an error for receivers                            */
+    if (chekglbval != 0) {                        /* All receivers fail before checking graph                 */
+      if ((fldcommtypval & DGRAPHFOLDCOMMSEND) == 0) /* Pure receivers complete all the receives they posted, */
+        MPI_Waitall (commmax * DGRAPHFOLDTAGNBR, requtab, MPI_STATUSES_IGNORE); /* which senders always match */
       goto fail4;
+    }
 
 #ifdef SCOTCH_DEBUG_DGRAPH2
     if (dgraphCheck (fldgrafptr) != 0) {          /* Check graph consistency; vnumloctab is not checked so no need to wait for it */
@@ -792,8 +803,11 @@ fail3:
   }
 
   memFree (fldvertidxtab);                        /* Free group leader including request array */
-  if (orgvertloctax != orggrafptr->vertloctax)
+  fldvertidxtab = NULL;
+  if (orgvertloctax != orggrafptr->vertloctax) {
     memFree (orgvertloctax + orggrafptr->baseval);
+    orgvertloctax = orggrafptr->vertloctax;
+  }
 
 fail4:
 #ifdef SCOTCH_DEBUG_DGRAPH1                       /* Communication cannot be merged with a useful one */
@@ -805,8 +819,21 @@ fail4:
   chekglbval = cheklocval;
 #endif /* SCOTCH_DEBUG_DGRAPH1 */
   if (chekglbval != 0) {
-    if ((fldcommtypval & DGRAPHFOLDCOMMRECV) != 0)
+    if (fldcommdattab != NULL)
+      memFree (fldcommdattab);
+    if ((fldcommtypval & DGRAPHFOLDCOMMSEND) == 0) { /* Pure receivers have completed all their requests */
+      if (fldvertidxtab != NULL)                  /* Senders may still have sends in progress, so their  */
+        memFree (fldvertidxtab);                  /* send buffers are left as is (best effort)           */
+      if (orgvertloctax != orggrafptr->vertloctax)
+        memFree (orgvertloctax + orggrafptr->baseval);
+    }
+    if ((fldcommtypval & DGRAPHFOLDCOMMRECV) != 0) { /* Only pure receivers receive into the data array */
+      if ((orgdataptr != NULL) && (*flddataptr != NULL)) {
+        memFree (*flddataptr);
+        *flddataptr = NULL;
+      }
       dgraphExit (fldgrafptr);
+    }
   }
 
   return (chekglbval);
