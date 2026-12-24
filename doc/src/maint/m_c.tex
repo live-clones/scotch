@@ -385,6 +385,70 @@ required a hash table on the send side. The actual merging will be
 performed once, on the receive side, in the next stage of the
 algorithm.
 
+\subsubsection{Building the coarse adjacency with threads}
+
+When all processes have at least two threads, the coarse adjacency is
+built concurrently by the \texttt{dgraph\lbt Coarsen\lbt Build\lbt
+Thr()} routine, using $\texttt{thrdmin}$ threads per process, where
+\texttt{thrdmin} is the minimum number of threads across all
+processes, so that the thread slots of the data sent by a process
+match those of its receivers. The coarse graph is then not compact.
+Each thread works on its own range of coarse vertices, with its own
+hash table, and records its partial results (vertex load sum, number
+of edges, maximum degree and return value) in its cell of the
+\texttt{thrdtab} array. These cells are combined by a single final
+\texttt{threadReduce()}, which is the only synchronization point of
+the threads. Since each thread only writes to its own cell before
+this reduction, no error can be missed nor masked by another thread.
+The \texttt{thrdtab} array is allocated by
+\texttt{dgraph\lbt Coarsen\lbt Init()}, with as many cells as there
+are threads on the process, since all of them take part in the
+reduction. When \texttt{thrdmin} is equal to $1$, the adjacency is
+built sequentially by \texttt{dgraph\lbt Coarsen\lbt Build\lbt
+Seq()}, and the coarse graph is compact.
+
+\subsubsection{Handling errors}
+
+Since \texttt{dgraph\lbt Coarsen()} is a collective routine, a
+process must never return on error while the other processes enter a
+collective communication that it will not join, else they would wait
+for it forever. In accordance with the ``best effort'' policy of
+\ptscotch\ regarding errors, no collective communication is added for
+the sole purpose of propagating errors: whenever possible, error flags
+are carried by collective communications which exist anyway, and
+otherwise by collective communications that are only performed in
+debug mode.
+
+Failures of \texttt{dgraph\lbt Coarsen\lbt Init()} and of
+\texttt{dgraph\lbt Match\lbt Init()} are carried by the
+\texttt{MPI\_\lbt Allreduce()} that computes \texttt{thrdmin}, the
+local number of threads being replaced by $-1$ on error.
+\texttt{dgraph\lbt Match\lbt Init()} is only called if
+\texttt{dgraph\lbt Coarsen\lbt Init()} succeeded, as it needs the
+data that the latter sets up, and each initialization routine frees
+its own data on error. After the collective communication, a process
+only frees the data that it has itself initialized.
+
+The failure of the allocation of the coarse graph arrays in
+\texttt{dgraph\lbt Coarsen\lbt Build()} is only propagated in debug
+mode, by a dedicated \texttt{MPI\_\lbt Allreduce()}.
+
+Failures of the computation of the coarse adjacency, either
+threaded or sequential, are recorded in \texttt{cheklocval}, which
+is carried by a maximum slot of the final reduction that computes
+the global graph properties. If any process failed, all processes
+free their partly built coarse graph and return $1$, after which
+\texttt{dgraph\lbt Coarsen()} returns $2$. Callers treat any non-zero
+value as ``could not coarsen'', and proceed with the fine graph.
+\\
+
+Once the private arrays of the coarse graph have been transferred to
+it, every error exit of \texttt{dgraph\lbt Coarsen\lbt Build()} frees
+the partly built coarse graph. The edge arrays are shrunk to their
+actual size only when they are valid, and a failed shrinking keeps
+the larger arrays, as for the multinode array in
+\texttt{dgraph\lbt Coarsen()}.
+
 \subsection{\texttt{dgraphFold()} and \texttt{dgraphFoldDup()}}
 
 The \texttt{dgraph\lbt Fold()} routine creates a ``folded''
