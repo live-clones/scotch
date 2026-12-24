@@ -51,6 +51,6 @@ src/libscotchmetis/metisf.h
 src/libscotchmetis/parmetis.h
 src/scotch/*
 !src/scotch/*[.][ch]
-!src/check/CMakeLists.txt
+!src/scotch/CMakeLists.txt
 !src/scotch/Makefile
 build*/
