@@ -1,4 +1,4 @@
-/* Copyright 1997-2000,2005,2007-2010,2012,2014,2019,2020,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1997-2000,2005,2007-2010,2012,2014,2019,2020,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -57,7 +57,7 @@
 /**                # Version 6.0  : from : 29 sep 2012     **/
 /**                                 to   : 31 aug 2019     **/
 /**                # Version 7.0  : from : 03 may 2019     **/
-/**                                 to   : 29 sep 2025     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -303,21 +303,27 @@ const Dgraph * restrict const grafptr)
     }
     edgelocnbr += vendloctax[vertlocnum] - vertloctax[vertlocnum];
 
-    if ((grafptr->flagval & DGRAPHHASEDGEGST) != 0) { /* If ghost edge array is valid */
-      for (edgelocnum = vertloctax[vertlocnum]; edgelocnum < vendloctax[vertlocnum]; edgelocnum ++) {
-        if ((edgegsttax[edgelocnum] < grafptr->baseval) ||
-            (edgegsttax[edgelocnum] >= grafptr->vertgstnnd)) {
-          errorPrint ("dgraphCheck: inconsistent ghost edge array");
-          cheklocval = 1;
-          goto fail;
-        }
+    for (edgelocnum = vertloctax[vertlocnum]; edgelocnum < vendloctax[vertlocnum]; edgelocnum ++) {
+      if ((edgeloctax[edgelocnum] < grafptr->baseval) || /* End vertex must belong to global vertex range */
+          (edgeloctax[edgelocnum] >= grafptr->procvrttab[procglbnbr])) {
+        errorPrint ("dgraphCheck: invalid edge end");
+        cheklocval = 1;
+        goto fail;
+      }
 
-        if ((edloloctax != NULL) &&
-            (edloloctax[edgelocnum] <= 0)) {
-          errorPrint ("dgraphCheck: invalid edge load");
-          cheklocval = 1;
-          goto fail;
-        }
+      if ((edloloctax != NULL) &&                 /* Edge loads are checked even without ghost edge array */
+          (edloloctax[edgelocnum] <= 0)) {
+        errorPrint ("dgraphCheck: invalid edge load");
+        cheklocval = 1;
+        goto fail;
+      }
+
+      if (((grafptr->flagval & DGRAPHHASEDGEGST) != 0) && /* If ghost edge array is valid */
+          ((edgegsttax[edgelocnum] < grafptr->baseval) ||
+           (edgegsttax[edgelocnum] >= grafptr->vertgstnnd))) {
+        errorPrint ("dgraphCheck: inconsistent ghost edge array");
+        cheklocval = 1;
+        goto fail;
       }
     }
   }
@@ -463,6 +469,11 @@ fail:
           Gnum                edgengbnnd;
           Gnum                edgengbsum;
 
+          if ((vertglbend - vertngbmin) >= grafptr->proccnttab[procngbnum]) { /* If end vertex lies in a numbering hole */
+            cheklocval |= 8;
+            continue;
+          }
+
           for (edgengbnum = vertngbptr[vertglbend - vertngbmin],
                edgengbnnd = vendngbptr[vertglbend - vertngbmin], edgengbsum = 0;
                edgengbnum < edgengbnnd; edgengbnum ++) {
@@ -470,25 +481,27 @@ fail:
               edgengbsum ++;                      /* Account for it               */
               if ((edlongbptr != NULL) &&         /* If edge weights do not match */
                   (edlongbptr[edgengbnum] != edloloctax[edgelocnum]))
-                cheklocval = 3;
+                cheklocval |= 4;
             }
           }
           if (edgengbsum < 1)                     /* If matching edge not found */
-            cheklocval = 1;
+            cheklocval |= 1;
           else if (edgengbsum > 1)                /* If duplicate edge */
-            cheklocval = 2;
+            cheklocval |= 2;
         }
       }
     }
-    MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, proccomm);
+    MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_BOR, proccomm); /* Gather all error bits */
 
-    if (chekglbval != 0) {                        /* Error number ranges from 1 to 3 */
-      if (chekglbval == 1)
+    if (chekglbval != 0) {
+      if ((chekglbval & 1) != 0)
         errorPrint ("dgraphCheck: arc data do not match");
-      else if (chekglbval == 2)
+      if ((chekglbval & 2) != 0)
         errorPrint ("dgraphCheck: duplicate arc");
-      else
+      if ((chekglbval & 4) != 0)
         errorPrint ("dgraphCheck: arc load data do not match");
+      if ((chekglbval & 8) != 0)
+        errorPrint ("dgraphCheck: arc end in numbering hole");
       memFree (vertngbtab[0]);                    /* Free group leader */
       return  (1);
     }
