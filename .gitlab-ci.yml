@@ -131,7 +131,7 @@ scotch_sonar:
   tags: ['sonar']
   script:
     - ci/analysis.sh
-    - sonar-scanner -X > sonar.log
+    - SONAR_TOKEN="$SONARQUBE_LOGIN" sonar-scanner > sonar.log # Token never written to artifacts; no "-X" debug log
   allow_failure: true
   coverage: /^\s*lines:\s*\d+.\d+\%/
   artifacts:

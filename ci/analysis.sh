@@ -23,9 +23,10 @@ rats -w 3 --xml `cat filelist.txt` > scotch-rats.xml
 # sonar.branch.name=$CI_COMMIT_REF_NAME
 # sonar.exclusions=build/**,cmake_modules/**,doc/**,tools/**,**/*.xml
 # "sonar.lang.patterns.c++=**/*.cpp,**/*.hpp" : needed so that C files are not considered as C++ files
+# The authentication token must never be written to this file, which is kept as a job artifact:
+# it is passed to sonar-scanner through the SONAR_TOKEN environment variable (see .gitlab-ci.yml)
 cat > sonar-project.properties << EOF
 sonar.host.url=https://sonarqube.inria.fr/sonarqube
-sonar.login=$SONARQUBE_LOGIN
 
 sonar.links.homepage=$CI_PROJECT_URL
 sonar.links.scm=$CI_REPOSITORY_URL
