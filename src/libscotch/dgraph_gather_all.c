@@ -1,4 +1,4 @@
-/* Copyright 2006-2008,2010,2012,2018,2021,2023,2025 Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2006-2008,2010,2012,2018,2021,2023,2025,2026 Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -49,7 +49,7 @@
 /**                # Version 6.1  : from : 18 jun 2021     **/
 /**                                 to   : 04 dec 2021     **/
 /**                # Version 7.0  : from : 04 aug 2018     **/
-/**                                 to   : 29 sep 2025     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # The definitions of MPI_Gather and     **/
 /**                  MPI_Gatherv indicate that elements in **/
@@ -151,6 +151,7 @@ const int                     protnum)            /* -1 means allgather */
 
   baseval = dgrfptr->baseval;
 
+  recvcnttab = NULL;                              /* In case of error */
   cheklocval = 0;
   if (cgrfptr != NULL) {                          /* If root process */
     Gnum                velonbr;
@@ -209,10 +210,17 @@ const int                     protnum)            /* -1 means allgather */
   if (chekglbval != 0) {
     if (recvcnttab != NULL)
       memFree (recvcnttab);
-    if (cgrfptr->verttax != NULL) {
+    if ((cgrfptr != NULL) &&                      /* If root process (cgrfptr is NULL on non-roots) */
+        (cgrfptr->verttax != NULL)) {
       if (cgrfptr->edgetax != NULL)
         memFree (cgrfptr->edgetax);               /* Arrays are not based yet */
       memFree (cgrfptr->verttax);
+      cgrfptr->verttax =                          /* Clean-up fields so that caller can free the centralized graph */
+      cgrfptr->velotax =
+      cgrfptr->vnumtax =
+      cgrfptr->vlbltax =
+      cgrfptr->edgetax =
+      cgrfptr->edlotax = NULL;
     }
     return (1);
   }
