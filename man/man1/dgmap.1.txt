@@ -110,8 +110,8 @@ NOTE
   At the time being (version 7.0), dgmap cannot compute full static
   mappings as gmap(1) does, but only partitions (that is, mappings
   onto unweighted or weighted complete graphs). Target architectures
-  other than the 'cmplt' and 'wcmplt' ones will lead to an error
-  message.
+  other than the 'cmplt', 'cmpltw', 'cmpltws' and 'varcmplt' ones
+  will lead to an error message.
 
 EXAMPLES
   Run dgpart on 5 processing elements to compute a partition into 7

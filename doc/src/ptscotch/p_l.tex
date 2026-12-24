@@ -2928,9 +2928,11 @@ target vertex to which the corresponding source vertex is mapped.
 The numbering of target values is {\em not\/} based: target vertices
 are numbered from $0$ to the number of target vertices minus $1$.
 
-{\bf Attention}: version {\sc 6.0} of \scotch\ does not yet allow one to
-map distributed graphs onto target architectures which are not
-complete graphs. This restriction will be removed in the next release.
+{\bf Attention}: version {\sc 7.0} of \ptscotch\ does not yet allow one
+to map distributed graphs onto target architectures which are not
+complete graphs, that is, other than {\tt cmplt}, {\tt cmpltw},
+{\tt cmpltws} and {\tt varcmplt}. For any other target architecture,
+an error message is printed and the routine returns $1$.
 
 \progret
 
@@ -2971,9 +2973,11 @@ vertex to which the corresponding source vertex is mapped. The
 numbering of target values is {\em not\/} based: target vertices are
 numbered from $0$ to the number of target vertices, minus $1$.
 
-{\bf Attention}: version {\sc 6.0} of \scotch\ does not yet allow one to
-map distributed graphs onto target architectures which are not
-complete graphs. This restriction will be removed in the next release.
+{\bf Attention}: version {\sc 7.0} of \ptscotch\ does not yet allow one
+to map distributed graphs onto target architectures which are not
+complete graphs, that is, other than {\tt cmplt}, {\tt cmpltw},
+{\tt cmpltws} and {\tt varcmplt}. For any other target architecture,
+an error message is printed and the routine returns $1$.
 
 \progret
 
