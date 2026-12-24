@@ -1,4 +1,4 @@
-/* Copyright 1992-1996,1998,2001,2004,2011-2013,2015,2018-2020,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1992-1996,1998,2001,2004,2011-2013,2015,2018-2020,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -57,7 +57,7 @@
 /**                # Version 6.0  : from : 09 mar 2011     **/
 /**                                 to   : 30 aug 2020     **/
 /**                # Version 7.0  : from : 28 jul 2018     **/
-/**                                 to   : 19 jan 2023     **/
+/**                                 to   : 23 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -82,6 +82,25 @@
 #define GRAPHCOARSENNOCOMPACT       0x1000        /* Create a non-compact graph                         */
 #define GRAPHCOARSENDETERMINISTIC   0x2000        /* Use deterministic algorithms only                  */
 #define GRAPHCOARSENNOMERGE         0x4000        /* Do not merge isolated vertices                     */
+
+/*+ Error slot of the given phase. The threaded
+    coarsening process is a sequence of phases,
+    each closed by a synchronization barrier. A
+    thread which detects an error during phase p
+    sets slot GRAPHCOARSENERRORSLOT(p), which is
+    tested by all threads after the barrier that
+    closes phase p. Since threads may be at most
+    one phase apart, a faster thread which has
+    already entered phase (p + 1) can only write
+    to the other slot, and will not mask nor be
+    mistaken for the error of phase p. Slots are
+    only set to 1 by threads, and are reset by
+    the master thread only, before the threads
+    are launched; hence, any error flag persists
+    until all threads have completed. Phase
+    numbers are given in graphCoarsen3().        +*/
+
+#define GRAPHCOARSENERRORSLOT(p)    ((p) & 1)
 
 /*+ Prime number for hashing vertex numbers. +*/
 
@@ -159,7 +178,7 @@ typedef struct GraphCoarsenData_ {
   int *                     finelocktax;          /*+ Global matching lock array (if any)             +*/
   GraphCoarsenThread *      thrdtab;              /*+ Array of thread-specific data                   +*/
   int                       fumaval;              /*+ Index of mating routine in function array       +*/
-  volatile int              retuval;              /*+ Return value                                    +*/
+  volatile int              retutab[2];           /*+ Error flags, one per phase parity               +*/
   Context *                 contptr;              /*+ Execution context                               +*/
 } GraphCoarsenData;
 

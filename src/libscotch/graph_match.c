@@ -1,4 +1,4 @@
-/* Copyright 2012,2015,2018-2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2012,2015,2018-2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 05 oct 2012     **/
 /**                                 to   : 30 aug 2020     **/
 /**                # Version 7.0  : from : 28 jul 2018     **/
-/**                                 to   : 19 jan 2023     **/
+/**                                 to   : 23 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -267,7 +267,7 @@ GraphCoarsenThread * restrict const tremptr)      /* Pointer to remote block */
 void
 graphMatch (
 ThreadDescriptor * restrict const descptr,
-GraphCoarsenData * const          coarptr)        /* [norestrict] because of retuval in threaded contexts */
+GraphCoarsenData * const          coarptr)        /* [norestrict] because of retutab in threaded contexts */
 {
   Gnum                finevertbas;
   Gnum                finevertnnd;
@@ -304,7 +304,7 @@ GraphCoarsenData * const          coarptr)        /* [norestrict] because of ret
   thrdptr->finequeudlt = 2;                       /* For sort queue */
   if ((thrdptr->finequeutab = memAlloc (finevertsiz * thrdptr->finequeudlt * sizeof (Gnum))) == NULL) { /* Allocate (local or global) processing queue */
     errorPrint ("graphMatch: out of memory");
-    coarptr->retuval = 2;
+    coarptr->retutab[GRAPHCOARSENERRORSLOT (0)] = 1; /* Phase 0: matching        */
     if (coarptr->finelocktax == NULL) {           /* If only thread 0 is working */
 #ifdef SCOTCH_PTHREAD
       threadBarrier (descptr);                    /* End-of-routine synchronization barrier */
@@ -317,11 +317,15 @@ GraphCoarsenData * const          coarptr)        /* [norestrict] because of ret
   if (coarptr->finelocktax != NULL) {
     memSet (coarptr->finelocktax + finevertbas, 0, finevertsiz * sizeof (int)); /* Initialize local part of lock array for concurrent acces */
 
-    threadBarrier (descptr);                      /* Synchronization for mating arrays and retuval */
+    threadBarrier (descptr);                      /* Synchronization for mating arrays and error flags */
 
-    if (coarptr->retuval != 0) {
-      if (thrdptr->finequeutab != NULL)           /* If someone else's allocation failed */
-        memFree (thrdptr->finequeutab);           /* Free our own queue                  */
+    if (coarptr->retutab[GRAPHCOARSENERRORSLOT (0)] != 0) { /* If some queue allocation failed */
+      if (thrdptr->finequeutab != NULL)           /* If someone else's allocation failed       */
+        memFree (thrdptr->finequeutab);           /* Free our own queue                        */
+#ifdef SCOTCH_PTHREAD
+      if (thrdnum == 0)                           /* Thread 0 frees the lock array, which no longer is used */
+#endif /* SCOTCH_PTHREAD */
+        memFree (coarptr->finelocktax + coarptr->finegrafptr->baseval);
       return;
     }
   }
@@ -365,9 +369,14 @@ GraphCoarsenData * const          coarptr)        /* [norestrict] because of ret
   for (finevertnum = finevertbas; finevertnum < finevertnnd; finevertnum ++) {
     if (coarptr->finematetax[finevertnum] == ~0) { /* If matching not aborted, this should not happen */
       errorPrint ("graphMatch: internal error");
-      coarptr->coarvertnbr = coarptr->coarvertmax;
+      coarptr->retutab[GRAPHCOARSENERRORSLOT (0)] = 1; /* Phase 0: matching */
+      break;
     }
   }
+#ifdef SCOTCH_PTHREAD
+  if (coarptr->finelocktax != NULL)               /* If concurrent matching, checks are performed after last barrier */
+    threadBarrier (descptr);                      /* Make error flags of all checks known to all threads             */
+#endif /* SCOTCH_PTHREAD */
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
 #ifdef SCOTCH_PTHREAD

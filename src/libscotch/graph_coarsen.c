@@ -1,4 +1,4 @@
-/* Copyright 1992-1996,1998,2001,2004-2009,2011-2016,2018-2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1992-1996,1998,2001,2004-2009,2011-2016,2018-2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -59,7 +59,7 @@
 /**                # Version 6.0  : from : 09 mar 2011     **/
 /**                                 to   : 29 apr 2019     **/
 /**                # Version 7.0  : from : 28 jul 2018     **/
-/**                                 to   : 19 jan 2023     **/
+/**                                 to   : 23 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -147,6 +147,32 @@ const void * const          globptr)              /* Unused                  */
 
 /* This routine is the threaded core of the building
 ** of the coarse graph from the fine graph.
+** Errors are recorded in the error slots of the
+** phases during which they occur (see the comment
+** of GRAPHCOARSENERRORSLOT in graph_coarsen.h).
+** In the multi-threaded case, phases are:
+** - 0 : matching, closed by the last barrier of
+**       graphMatch();
+** - 1 : checking of the matching and allocation
+**       of the coarse graph by thread 0, closed
+**       by the multinode index scan;
+** - 2 : filling of the multinode array, closed
+**       by the following barrier;
+** - 3 : allocation of the hash tables, closed by
+**       the following barrier;
+** - 4 : counting of the coarse edges, closed by
+**       the coarse edge index scan;
+** - 5 : building of the coarse edges, closed by
+**       the final reduction.
+** After the barrier closing phases 0 to 3, all
+** threads test the slot of the closed phase, and
+** return together if it is set. Errors of phase 5
+** are only taken into account by graphCoarsen2(),
+** once all threads have completed. In the single-
+** threaded case, only thread 0 works, and it
+** tests the slots after the same steps, and
+** returns after having reached the end-of-routine
+** barrier if other (idle) threads wait for it.
 ** It returns:
 ** - void: in all cases.
 */
@@ -185,18 +211,13 @@ GraphCoarsenData * restrict const coarptr)
   if ((coarptr->flagval & GRAPHCOARSENUSEMATE) == 0) { /* If matching data not provided */
     graphMatch (descptr, coarptr);                /* Perform threaded matching          */
 
-    if ((coarptr->retuval != 0) ||                /* If matching failed                    */
+    if ((coarptr->retutab[GRAPHCOARSENERRORSLOT (0)] != 0) || /* If matching failed        */
         (coargrafptr == NULL))                    /* Or if only matching wanted, stop here */
       return;
 
-    coarvertnbr = coarptr->coarvertnbr;           /* Get number of vertices actually created    */
-    if (coarvertnbr >= coarptr->coarvertmax) {    /* If coarsened graph is too large, stop here */
-#ifdef SCOTCH_PTHREAD
-      if (thrdnum == 0)                           /* Thread 0 sets the return value */
-#endif /* SCOTCH_PTHREAD */
-        coarptr->retuval = 1;
-      return;
-    }
+    coarvertnbr = coarptr->coarvertnbr;           /* Get number of vertices actually created         */
+    if (coarvertnbr >= coarptr->coarvertmax)      /* If coarsened graph is too large, stop here      */
+      return;                                     /* All threads know it, as well as graphCoarsen2() */
   }
   else
     coarvertnbr = coarptr->coarvertnbr;           /* Get provided number of vertices */
@@ -228,11 +249,13 @@ GraphCoarsenData * restrict const coarptr)
       finematenum = finecoartax[finevertnum];
       if ((finematenum < baseval) || (finematenum >= finegrafptr->vertnnd)) {
         errorPrint ("graphCoarsen3: invalid matching (1)");
-        return;
+        coarptr->retutab[GRAPHCOARSENERRORSLOT (1)] = 1; /* Phase 1: checking of matching and allocation of coarse graph */
+        break;
       }
       if (finecoartax[finematenum] != finevertnum) {
         errorPrint ("graphCoarsen3: invalid matching (2)");
-        return;
+        coarptr->retutab[GRAPHCOARSENERRORSLOT (1)] = 1;
+        break;
       }
     }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
@@ -253,15 +276,11 @@ GraphCoarsenData * restrict const coarptr)
                         &coarmulttab,          (size_t) (coarmultsiz * sizeof (GraphCoarsenMulti)), NULL) == NULL) ||
         ((coargrafptr->edgetax = memAlloc (finegrafptr->edgenbr * 2 * sizeof (Gnum))) == NULL)) { /* "* 2" for edlotab */
       errorPrint ("graphCoarsen3: out of memory (1)");
-      if (coargrafptr->verttax != NULL)
+      if (coargrafptr->verttax != NULL) {
         memFree (coargrafptr->verttax);
-      coarptr->retuval = 2;
-#ifdef GRAPHCOARSENNOTHREAD
-#ifdef SCOTCH_PTHREAD
-      threadBarrier (descptr);                    /* End-of-routine synchronization barrier for thread 0 */
-#endif /* SCOTCH_PTHREAD */
-      return;                                     /* Thread 0 returns */
-#endif /* GRAPHCOARSENNOTHREAD */
+        coargrafptr->verttax = NULL;              /* Coarse graph does not exist for graphCoarsen2() */
+      }
+      coarptr->retutab[GRAPHCOARSENERRORSLOT (1)] = 1; /* Phase 1 */
     }
     else {
       coargrafptr->verttax -= baseval;            /* Base coarse graph arrays */
@@ -293,14 +312,16 @@ GraphCoarsenData * restrict const coarptr)
     thrdptr->scantab[0] = coarvertnum;
     threadScan (descptr, (void * const) &thrdptr->scantab[0], sizeof (GraphCoarsenThread), (ThreadScanFunc) graphCoarsenScan, NULL); /* Compute start indices for multinodes; barrier for coarptr->coarmulttab */
 
-    if (coarptr->retuval != 0)                    /* After scan barrier, in case memory allocation failed */
+    if (coarptr->retutab[GRAPHCOARSENERRORSLOT (1)] != 0) /* After scan barrier, in case phase 1 failed */
       return;
 
 #ifdef SCOTCH_DEBUG_GRAPH2
-    if ((thrdnum == (thrdnbr - 1)) &&
-        (thrdptr->scantab[0] != coarvertnbr)) {
+    if ((thrdptr->scantab[0] > coarvertnbr) ||    /* If local multinode range would be out of bounds */
+        ((thrdnum == (thrdnbr - 1)) &&            /* Or if multinode count is wrong                  */
+         (thrdptr->scantab[0] != coarvertnbr))) {
       errorPrint ("graphCoarsen3: internal error (1)");
-      return;
+      coarptr->retutab[GRAPHCOARSENERRORSLOT (2)] = 1; /* Phase 2: filling of multinode array */
+      finevertnnd = thrdptr->finevertbas;         /* Do not write to multinode array          */
     }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
     coarmulttax = coarptr->coarmulttab - baseval; /* All threads know coarptr->coarmulttab after scan barrier       */
@@ -322,6 +343,11 @@ GraphCoarsenData * restrict const coarptr)
 
     threadBarrier (descptr);                      /* Ensure all of coarmulttax has been written */
 
+#ifdef SCOTCH_DEBUG_GRAPH2
+    if (coarptr->retutab[GRAPHCOARSENERRORSLOT (2)] != 0) /* After barrier, in case phase 2 failed */
+      return;
+#endif /* SCOTCH_DEBUG_GRAPH2 */
+
     for (coarvertnum = thrdptr->coarvertbas, coarvertnnd = thrdptr->coarvertnnd;
          coarvertnum < coarvertnnd; coarvertnum ++) {
       finecoartax[coarmulttax[coarvertnum].vertnum[0]] = /* Build fine-to-coarse array */
@@ -335,10 +361,14 @@ GraphCoarsenData * restrict const coarptr)
     Gnum                finevertnum;
     Gnum                coarvertnum;
 
-#ifndef GRAPHCOARSENNOTHREAD
-    if (coarptr->retuval != 0)                    /* In case memory allocation failed */
-      return;
+    if (coarptr->retutab[GRAPHCOARSENERRORSLOT (1)] != 0) { /* In case phase 1 failed */
+#ifdef GRAPHCOARSENNOTHREAD
+#ifdef SCOTCH_PTHREAD
+      threadBarrier (descptr);                    /* End-of-routine synchronization barrier for thread 0 */
+#endif /* SCOTCH_PTHREAD */
 #endif /* GRAPHCOARSENNOTHREAD */
+      return;
+    }
 
     coarmulttax = coarptr->coarmulttab - baseval; /* Only thread 0 knows coarptr->coarmulttab */
     for (finevertnum = thrdptr->finevertbas, finevertnnd = thrdptr->finevertnnd, coarvertnum = baseval; /* Finalize finecoartab array */
@@ -357,6 +387,12 @@ GraphCoarsenData * restrict const coarptr)
 #ifdef SCOTCH_DEBUG_GRAPH2
     if (coarvertnum != (coarvertnbr + baseval)) {
       errorPrint ("graphCoarsen3: internal error (2)");
+      coarptr->retutab[GRAPHCOARSENERRORSLOT (2)] = 1; /* Phase 2 */
+#ifdef GRAPHCOARSENNOTHREAD
+#ifdef SCOTCH_PTHREAD
+      threadBarrier (descptr);                    /* End-of-routine synchronization barrier for thread 0 */
+#endif /* SCOTCH_PTHREAD */
+#endif /* GRAPHCOARSENNOTHREAD */
       return;
     }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
@@ -368,13 +404,7 @@ GraphCoarsenData * restrict const coarptr)
   coarhashnbr = coarptr->coarhashmsk + 1;
   if ((thrdptr->coarhashtab = memAlloc (coarhashnbr * sizeof (GraphCoarsenHash))) == NULL) { /* Allocate local thread memory */
     errorPrint ("graphCoarsen3: out of memory (2)");
-    coarptr->retuval = 2;                         /* No problem if concurrent writes */
-#ifdef GRAPHCOARSENNOTHREAD
-#ifdef SCOTCH_PTHREAD
-    threadBarrier (descptr);                      /* End-of-routine synchronization barrier */
-#endif /* SCOTCH_PTHREAD */
-    return;                                       /* Thread 0 returns */
-#endif /* GRAPHCOARSENNOTHREAD */
+    coarptr->retutab[GRAPHCOARSENERRORSLOT (3)] = 1; /* Phase 3: allocation of hash tables; concurrent writes allowed */
   }
   else
     memSet (thrdptr->coarhashtab, ~0, coarhashnbr * sizeof (GraphCoarsenHash)); /* Initialize (local) hash table */
@@ -383,8 +413,11 @@ GraphCoarsenData * restrict const coarptr)
   if (thrdnbr > 1) {                              /* If more than one thread                                      */
     threadBarrier (descptr);                      /* Ensure all of finecoartax has been written (or memory error) */
 
-    if (coarptr->retuval != 0)                    /* After barrier, in case memory allocation failed */
+    if (coarptr->retutab[GRAPHCOARSENERRORSLOT (3)] != 0) { /* After barrier, in case phase 3 failed */
+      if (thrdptr->coarhashtab != NULL)           /* If someone else's allocation failed             */
+        memFree (thrdptr->coarhashtab);           /* Free our own hash table                         */
       return;
+    }
 
     if ((coarptr->flagval & GRAPHCOARSENNOCOMPACT) != 0) { /* If willing to have faster a non-compact graph */
       Gnum                coarvertnnd;
@@ -418,13 +451,14 @@ GraphCoarsenData * restrict const coarptr)
 #ifdef SCOTCH_DEBUG_GRAPH2
     if (thrdptr->scantab[0] > finegrafptr->edgenbr) {
       errorPrint ("graphCoarsen3: internal error (3)");
-      return;
+      coarptr->retutab[GRAPHCOARSENERRORSLOT (5)] = 1; /* Phase 5: building of coarse edges */
+      thrdptr->coarvertnnd = thrdptr->coarvertbas; /* Do not write to coarse edge arrays    */
     }
     if (((coarptr->flagval & GRAPHCOARSENNOCOMPACT) != 0) &&
         (thrdnum == (thrdnbr - 1)) &&
         (thrdptr->scantab[0] != finegrafptr->edgenbr)) {
       errorPrint ("graphCoarsen3: internal error (4)");
-      return;
+      coarptr->retutab[GRAPHCOARSENERRORSLOT (5)] = 1;
     }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
     thrdptr->coaredgebas = thrdptr->scantab[0] - thrdptr->coaredgebas + baseval; /* Adjust value to have real edge start index */
@@ -432,10 +466,14 @@ GraphCoarsenData * restrict const coarptr)
   else
 #endif /* GRAPHCOARSENNOTHREAD */
   {
-#ifndef GRAPHCOARSENNOTHREAD
-    if (coarptr->retuval != 0)                    /* In case memory allocation failed */
-      return;
+    if (coarptr->retutab[GRAPHCOARSENERRORSLOT (3)] != 0) { /* In case phase 3 failed */
+#ifdef GRAPHCOARSENNOTHREAD
+#ifdef SCOTCH_PTHREAD
+      threadBarrier (descptr);                    /* End-of-routine synchronization barrier for thread 0 */
+#endif /* SCOTCH_PTHREAD */
 #endif /* GRAPHCOARSENNOTHREAD */
+      return;
+    }
 
     thrdptr->coaredgebas = baseval;               /* Start from the beginning */
   }
@@ -467,9 +505,10 @@ GraphCoarsenData * restrict const coarptr)
       coargrafptr->verttax[coargrafptr->vertnnd] = coargrafptr->edgenbr + finegrafptr->baseval; /* Mark end of edge array */
 
       coaredlooft = (byte *) coargrafptr->edlotax - (byte *) coargrafptr->edgetax;
-      coaredgetab = memRealloc (coargrafptr->edgetax + baseval, coaredlooft + (coargrafptr->edgenbr * sizeof (Gnum)));
-      coargrafptr->edgetax = (Gnum *) coaredgetab - baseval;
-      coargrafptr->edlotax = (Gnum *) (coaredgetab + coaredlooft) - baseval;
+      if ((coaredgetab = memRealloc (coargrafptr->edgetax + baseval, coaredlooft + (coargrafptr->edgenbr * sizeof (Gnum)))) != NULL) { /* If shrinking failed, keep larger array */
+        coargrafptr->edgetax = (Gnum *) coaredgetab - baseval;
+        coargrafptr->edlotax = (Gnum *) (coaredgetab + coaredlooft) - baseval;
+      }
     }
   }
 
@@ -524,8 +563,11 @@ GraphCoarsenData * restrict const     coarptr)
     coarptr->flagval &= ~GRAPHCOARSENNOCOMPACT;   /* Non-compact graphs always imply more than one thread */
 
   if ((coarptr->flagval & GRAPHCOARSENUSEMATE) == 0) { /* If mating array not provided          */
-    if (graphMatchInit (coarptr, thrdnbr) != 0)   /* Initialize global data needed for matching */
+    if (graphMatchInit (coarptr, thrdnbr) != 0) { /* Initialize global data needed for matching */
+      if (finematetab != NULL)
+        memFree (finematetab);
       return (2);
+    }
   }
 
   if (coarptr->coarmulttab != NULL)               /* Record that multinode array was provided */
@@ -533,32 +575,50 @@ GraphCoarsenData * restrict const     coarptr)
 
   if ((coarptr->thrdtab = memAlloc (thrdnbr * sizeof (GraphCoarsenThread))) == NULL) {
     errorPrint ("graphCoarsen2: out of memory (2)");
+    if (((coarptr->flagval & GRAPHCOARSENUSEMATE) == 0) && /* If lock array allocated for matching */
+        (coarptr->finelocktax != NULL))
+      memFree (coarptr->finelocktax + baseval);
     if (finematetab != NULL)
       memFree (finematetab);
     return (2);
   }
-  coarptr->retuval = 0;                           /* Assume no error */
+  coarptr->retutab[0] =                           /* Assume no error in any phase */
+  coarptr->retutab[1] = 0;
+  if (coargrafptr != NULL)                        /* Coarse graph does not exist yet */
+    coargrafptr->verttax = NULL;
 
   contextThreadLaunch (coarptr->contptr, (ThreadFunc) graphCoarsen3, (void *) coarptr);
 
   memFree (coarptr->thrdtab);
 
+  if ((coarptr->retutab[0] | coarptr->retutab[1]) != 0) { /* If an error occurred in any phase */
+    if ((coargrafptr != NULL) &&                  /* If coarse graph was created               */
+        (coargrafptr->verttax != NULL))
+      graphFree (coargrafptr);
+    if (finematetab != NULL)                      /* Mating array is useless */
+      memFree (finematetab);
+    return (2);
+  }
+
+  if (coarptr->coarvertnbr >= coarptr->coarvertmax) { /* If coarsened graph is said to be too small, return here */
+    if (finematetab != NULL)                      /* Mating array is useless                                     */
+      memFree (finematetab);
+    return (1);
+  }
+
   if ((coarptr->flagval & GRAPHCOARSENDSTMATE) == 0) /* If mating array destination not provided */
     memFree (finematetab);                        /* Do not keep mating data array               */
 
-  if (coarptr->coarvertnbr >= coarptr->coarvertmax) /* If coarsened graph is said to be too small, return here */
-    return (coarptr->retuval);
-
   if (coargrafptr == NULL)                        /* If coarse graph not wanted */
     return (0);
-
-  if (coargrafptr->verttax == NULL)               /* If graph could not be created */
-    return (coarptr->retuval);
 
 #ifdef SCOTCH_DEBUG_GRAPH2
   if (graphCheck (coargrafptr) != 0) {            /* Check graph consistency */
     errorPrint ("graphCoarsen2: inconsistent graph data");
     graphFree  (coargrafptr);
+    if (((coarptr->flagval & GRAPHCOARSENDSTMATE) != 0) && /* If mating array allocated here and kept */
+        (finematetab != NULL))                    /* It will not be given back, so free it            */
+      memFree (finematetab);
     return (2);
   }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
