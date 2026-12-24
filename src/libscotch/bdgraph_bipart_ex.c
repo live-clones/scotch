@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 11 sep 2011     **/
 /**                                 to   : 31 aug 2014     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -488,8 +488,8 @@ loop_exit : ;
   grafptr->compglbload0     = reduglbtab[1];
   grafptr->compglbload0dlt  = reduglbtab[1] - grafptr->compglbload0avg;
   grafptr->compglbsize0     = reduglbtab[2];
-  grafptr->commglbload     += reduglbtab[3] / 2 + reduglbtab[4]; /* Add modifications, counted twice for internal gain */
-  grafptr->commglbgainextn -= reduglbtab[4];      /* Account for modifications in external gain                        */
+  grafptr->commglbload     += (reduglbtab[3] + reduglbtab[4]) / 2; /* Add modifications, both sent doubled */
+  grafptr->commglbgainextn -= reduglbtab[4];      /* Account for modifications in external gain            */
   grafptr->bbalglbval       = (double) ((grafptr->compglbload0dlt < 0) ? (- grafptr->compglbload0dlt) : grafptr->compglbload0dlt) / (double) grafptr->compglbload0avg;
 
 #ifdef SCOTCH_DEBUG_BDGRAPH2

@@ -44,7 +44,7 @@
 /**              : # Version 6.0  : from : 11 sep 2011     **/
 /**                                 to   : 31 aug 2019     **/
 /**              : # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 31 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -90,6 +90,13 @@ const BdgraphBipartMlParam * const    paraptr)    /*+ Method parameters         
 {
   int                 foldval;
 
+  if (finegrafptr->veexloctax != NULL) {          /* External gains of remote mates are not exchanged by dgraphCoarsen() */
+#ifdef SCOTCH_DEBUG_BDGRAPH2
+    errorPrintW ("bdgraphBipartMlCoarsen: external gains not supported by distributed coarsening");
+#endif /* SCOTCH_DEBUG_BDGRAPH2 */
+    return (1);                                   /* Do not coarsen; low-level method is applied to this graph */
+  }
+
   switch (paraptr->foldval) {
     case 0 :
       foldval = DGRAPHCOARSENNONE;
@@ -125,34 +132,7 @@ const BdgraphBipartMlParam * const    paraptr)    /*+ Method parameters         
     return (0);
   }
 
-  if (finegrafptr->veexloctax != NULL) {          /* Merge external gains for coarsened vertices */
-    DgraphCoarsenMulti * restrict coarmulttax;
-    Gnum * restrict               coarveexloctax;
-    Gnum                          coarvertlocnum;
-
-    if ((coarveexloctax = (Gnum *) memAlloc (coargrafptr->s.vertlocnbr * sizeof (Gnum))) == NULL) {
-      errorPrint ("bdgraphBipartMlCoarsen: out of memory");
-      dgraphExit (&coargrafptr->s);               /* Only free Dgraph since veexloctax not allocated */
-      memFree    (*coarmultptr + coargrafptr->s.baseval);
-      return (1);
-    }
-    coarveexloctax -= coargrafptr->s.baseval;
-    coargrafptr->veexloctax = coarveexloctax;
-    coarmulttax = *coarmultptr;
-
-    for (coarvertlocnum = coargrafptr->s.baseval; coarvertlocnum < coargrafptr->s.vertlocnnd; coarvertlocnum++) {
-      Gnum              finevertnum0;             /* First multinode vertex  */
-      Gnum              finevertnum1;             /* Second multinode vertex */
-
-      finevertnum0 = coarmulttax[coarvertlocnum].vertglbnum[0];
-      finevertnum1 = coarmulttax[coarvertlocnum].vertglbnum[1];
-      coarveexloctax[coarvertlocnum] = (finevertnum0 != finevertnum1)
-                                       ? finegrafptr->veexloctax[finevertnum0] + finegrafptr->veexloctax[finevertnum1]
-                                       : finegrafptr->veexloctax[finevertnum0];
-    }
-  }
-  else                                            /* If fine graph does not have external gains */
-    coargrafptr->veexloctax = NULL;               /* Coarse graph does not have external gains  */
+  coargrafptr->veexloctax = NULL;                 /* Fine graph does not have external gains (see above) */
 
   coargrafptr->veexglbsum       = finegrafptr->veexglbsum;
   coargrafptr->compglbload0min  = finegrafptr->compglbload0min; /* Only set constant partition parameters as others will be set on uncoarsening */
