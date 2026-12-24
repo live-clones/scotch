@@ -1,4 +1,4 @@
-/* Copyright 2008-2010,2012,2013,2019,2020,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2008-2010,2012,2013,2019,2020,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 03 oct 2012     **/
 /**                                 to   : 10 oct 2013     **/
 /**                # Version 7.0  : from : 12 sep 2019     **/
-/**                                 to   : 17 jan 2023     **/
+/**                                 to   : 24 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -98,7 +98,8 @@ const float                         probval)
 
   if (memAllocGroup ((void **) (void *)
                      &mateptr->procvgbtab, (size_t) ((grafptr->procngbnbr + 1) * sizeof (Gnum)),
-                     &mateptr->queuloctab, (size_t) (vertlocnbr * sizeof (Gnum)), NULL) == NULL) {
+                     &mateptr->queuloctab, (size_t) (vertlocnbr * sizeof (Gnum)),
+                     &mateptr->vsnddsptab, (size_t) (4 * grafptr->procglbnbr * sizeof (int)), NULL) == NULL) { /* Allocated before the error collective of the caller */
     errorPrint ("dgraphMatchInit: out of memory");
     return (1);
   }

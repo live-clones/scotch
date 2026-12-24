@@ -1,4 +1,4 @@
-/* Copyright 2009,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2009,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**                # Version 6.1  : from : 27 dec 2021     **/
 /**                                 to   : 27 dec 2021     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 30 mar 2023     **/
+/**                                 to   : 24 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -118,11 +118,8 @@ DgraphMatchData * restrict  mateptr)              /* [norestrict:async] */
   }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
 
-  if ((vsnddsptab = memAlloc (4 * grafptr->procglbnbr * sizeof (int))) == NULL) {
-    errorPrint ("dgraphMatchSyncColl: out of memory");
-    return (1);
-  }
-  vsndcnttab = vsnddsptab + grafptr->procglbnbr;  /* TRICK: put vsnddsptab, vsndcnttab, vrcvdsptab in order for memSet() */
+  vsnddsptab = mateptr->vsnddsptab;               /* Allocated by dgraphMatchInit(), so no error can occur before collectives */
+  vsndcnttab = vsnddsptab + grafptr->procglbnbr;  /* TRICK: put vsnddsptab, vsndcnttab, vrcvdsptab in order for memSet()      */
   vrcvdsptab = vsndcnttab + grafptr->procglbnbr;
   vrcvcnttab = vrcvdsptab + grafptr->procglbnbr;
 
@@ -428,8 +425,6 @@ DgraphMatchData * restrict  mateptr)              /* [norestrict:async] */
     return (1);
   }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
-
-  memFree (vsnddsptab);
 
   return (0);
 }

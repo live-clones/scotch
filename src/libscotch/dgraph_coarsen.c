@@ -52,7 +52,7 @@
 /**                # Version 6.1  : from : 17 jun 2021     **/
 /**                                 to   : 27 dec 2021     **/
 /**                # Version 7.0  : from : 14 jan 2020     **/
-/**                                 to   : 12 dec 2026     **/
+/**                                 to   : 24 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -167,6 +167,13 @@ Dgraph * restrict const             coargrafptr)  /*+ Coarse graph to build     
     dgraphCoarsenExit (coarptr);
     return (1);
   }
+#if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
+  if ((coarptr->thrdtab = memAlloc (contextThreadNbr (coarptr->contptr) * sizeof (DgraphCoarsenThread))) == NULL) { /* TRICK: thrdnbr and not thrdmin for reduction across all threads */
+    errorPrint        ("dgraphCoarsenInit: out of memory (5)");
+    dgraphCoarsenExit (coarptr);
+    return (1);
+  }
+#endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
   coarptr->nrcvreqtab = (MPI_Request *) (void *) bufftab; /* TRICK: point-to-point requests and collective arrays share same space */
   coarptr->nsndreqtab = coarptr->nrcvreqtab + procngbnbr;
   coarptr->vrcvcnttab = (int *) (void *) bufftab;
@@ -808,7 +815,7 @@ fail2:
 ** inspired by src/libscotch/graph_coarsen_edge.c.
 */
 
-DGRAPHALLREDUCEMAXSUMOP (4, 1)
+DGRAPHALLREDUCEMAXSUMOP (5, 1)
 
 static
 int
@@ -833,8 +840,8 @@ DgraphCoarsenData * restrict const  coarptr)
   Gnum                          coarhashnbr;      /* Size of adjacency hash table            */
   int                           vertmltval;
   int                           edgemltval;
-  Gnum                          reduloctab[5];
-  Gnum                          reduglbtab[5];
+  Gnum                          reduloctab[6];
+  Gnum                          reduglbtab[6];
   int                           cheklocval;
   int                           chekglbval;
 #ifdef SCOTCH_DEBUG_DGRAPH2
@@ -849,7 +856,6 @@ DgraphCoarsenData * restrict const  coarptr)
 #endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
 
 #if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
-  const int                                 thrdnbr     = contextThreadNbr (coarptr->contptr);
   const int                                 thrdmin     = coarptr->thrdmin;
 #endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
   MPI_Comm                                  proccomm    = coarptr->finegrafptr->proccomm;
@@ -880,11 +886,6 @@ DgraphCoarsenData * restrict const  coarptr)
     nsndidxtab[procngbnum] = coarptr->vsnddsptab[procngbtab[procngbnum]];
 
 #if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
-  if ((coarptr->thrdtab = memAlloc (thrdnbr * sizeof (DgraphCoarsenThread))) == NULL) { /* TRICK: thrdnbr and not thrdmin for reduction across all threads */
-    errorPrint ("dgraphCoarsenBuild: out of memory (1)");
-    return (1);                                   /* TODO: cleaner exit */
-  }
-
   coarptr->thrdtab[0].edgelocsum = 0;             /* No local edges exist before thread 0 */
   thrdnum = 1;
   coarlocnnd = DATASCAN (coarptr->multlocnbr, thrdmin, 1); /* Compute first thread slot boundary */
@@ -1174,7 +1175,7 @@ DgraphCoarsenData * restrict const  coarptr)
 #ifdef SCOTCH_DEBUG_DGRAPH2
       if ((esnddspidx + vertmltval + edgemltval * (edgelocnnd - edgelocnum)) > esnddatsiz) {
         errorPrint ("dgraphCoarsenBuild: internal error (7)");
-        return (1);
+        goto fail;
       }
       esnddattab[esnddspidx ++] = vertlocnum + vertlocadj; /* Write global fine vertex number; accounted for in computation just above */
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
@@ -1208,25 +1209,27 @@ DgraphCoarsenData * restrict const  coarptr)
 #ifdef SCOTCH_DEBUG_DGRAPH2
   if (esnddspidx != esnddatsiz) {                 /* Check that all expected data has been encoded */
     errorPrint ("dgraphCoarsenBuild: internal error (8)");
-    return (1);
+    goto fail;
   }
-#endif /* SCOTCH_DEBUG_DGRAPH2 */
 
-#ifdef SCOTCH_DEBUG_DGRAPH2
   if (MPI_Alltoall (esndcnttab, 1, MPI_INT, ercvdbgtab, 1, MPI_INT, proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphCoarsenBuild: communication error (3)");
-    return (1);
+    goto fail;
   }
   for (procnum = 0; procnum < finegrafptr->procglbnbr; procnum ++) {
     if (ercvdbgtab[procnum] != ercvcnttab[procnum]) {
       errorPrint ("dgraphCoarsenBuild: internal error (9)");
-      return (1);
+      goto fail;
     }
   }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
   if (MPI_Alltoallv (esnddattab, esndcnttab, esnddsptab, GNUM_MPI,
                      ercvdattab, ercvcnttab, ercvdsptab, GNUM_MPI, proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphCoarsenBuild: communication error (4)");
+#ifdef SCOTCH_DEBUG_DGRAPH2
+fail:
+#endif /* SCOTCH_DEBUG_DGRAPH2 */
+    dgraphFree (coargrafptr);                     /* Free partly built coarse graph */
     return (1);
   }
 
@@ -1248,9 +1251,9 @@ DgraphCoarsenData * restrict const  coarptr)
 #if (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD)
   if (thrdmin > 1) {                              /* If multithreading, coarse graph shall not be compact */
     contextThreadLaunch (coarptr->contptr, (ThreadFunc) dgraphCoarsenBuildThr, (void *) coarptr);
-    if (coarptr->thrdtab[0].retuval != 0) {
+    if (coarptr->thrdtab[0].retuval != 0) {       /* Error is carried by final reduction, to be known by all processes */
       errorPrint ("dgraphCoarsenBuild: could not compute adjacency (1)");
-      return (1);
+      cheklocval = 1;
     }
 
     coargrafptr->velolocsum = coarptr->thrdtab[0].velolocsum; /* Get reduced vertex load sum       */
@@ -1261,25 +1264,35 @@ DgraphCoarsenData * restrict const  coarptr)
   else
 #endif /* (defined SCOTCH_PTHREAD) && (! defined DGRAPHCOARSENNOTHREAD) */
   {
-    if (dgraphCoarsenBuildSeq (coarptr)) {
+    if (dgraphCoarsenBuildSeq (coarptr)) {        /* Error is carried by final reduction, to be known by all processes */
       errorPrint ("dgraphCoarsenBuild: could not compute adjacency (2)");
-      return (1);
+      cheklocval = 1;
     }
   }
 
-  coargrafptr->edgeloctax  = memRealloc (coargrafptr->edgeloctax + coargrafptr->baseval, coargrafptr->edgelocsiz * sizeof (Gnum));
-  coargrafptr->edgeloctax -= coargrafptr->baseval;
-  coargrafptr->edloloctax  = memRealloc (coargrafptr->edloloctax + coargrafptr->baseval, coargrafptr->edgelocsiz * sizeof (Gnum));
-  coargrafptr->edloloctax -= coargrafptr->baseval;
+  if (cheklocval == 0) {                          /* If edge arrays are valid, shrink them to their actual size */
+    Gnum * restrict     edgeloctab;
+
+    if ((edgeloctab = memRealloc (coargrafptr->edgeloctax + coargrafptr->baseval, coargrafptr->edgelocsiz * sizeof (Gnum))) != NULL) /* If shrinking failed, keep larger array */
+      coargrafptr->edgeloctax = edgeloctab - coargrafptr->baseval;
+    if ((edgeloctab = memRealloc (coargrafptr->edloloctax + coargrafptr->baseval, coargrafptr->edgelocsiz * sizeof (Gnum))) != NULL)
+      coargrafptr->edloloctax = edgeloctab - coargrafptr->baseval;
+  }
 
   reduloctab[0] = coargrafptr->vertlocnbr;        /* Compute maximum of local vertices across all processes  */
   reduloctab[1] = coargrafptr->edgelocnbr;        /* Compute maximum of local edges across all processes     */
   reduloctab[2] = coargrafptr->edgelocsiz;        /* Compute maximum of edge array size across all processes */
   reduloctab[3] = coargrafptr->degrglbmax;        /* Compute maximum vertex degree across all processes      */
-  reduloctab[4] = coargrafptr->edgelocnbr;        /* Compute sum of edges across all processes               */
+  reduloctab[4] = (Gnum) cheklocval;              /* Compute maximum of error flags across all processes     */
+  reduloctab[5] = coargrafptr->edgelocnbr;        /* Compute sum of edges across all processes               */
 
-  if (dgraphAllreduceMaxSum (reduloctab, reduglbtab, 4, 1, proccomm) != 0) {
+  if (dgraphAllreduceMaxSum (reduloctab, reduglbtab, 5, 1, proccomm) != 0) {
     errorPrint ("dgraphCoarsenBuild: communication error (5)");
+    dgraphFree (coargrafptr);
+    return (1);
+  }
+  if (reduglbtab[4] != 0) {                       /* If adjacency could not be computed on some process */
+    dgraphFree (coargrafptr);                     /* All processes free their partly built coarse graph */
     return (1);
   }
 
@@ -1287,7 +1300,7 @@ DgraphCoarsenData * restrict const  coarptr)
   coargrafptr->edgeglbmax = reduglbtab[1];
   coargrafptr->edgeglbsmx = reduglbtab[2];
   coargrafptr->degrglbmax = reduglbtab[3];        /* It is now a real global maximum degree */
-  coargrafptr->edgeglbnbr = reduglbtab[4];
+  coargrafptr->edgeglbnbr = reduglbtab[5];
 
   memFree (coarptr->thrdtab);
   coarptr->thrdtab = NULL;
@@ -1357,17 +1370,24 @@ Context * restrict const              contptr)    /*+ Execution context         
   matedat.c.flagval    = flagval;
   matedat.c.multloctab = *multlocptr;             /* Propagate the provided multinode array or NULL if it has to be allocated */
   matedat.c.contptr    = contptr;                 /* Set execution context as it might be needed for initialization           */
-  cheklocval  = dgraphCoarsenInit (&matedat.c, finegrafptr, coargrafptr);
-  cheklocval |= dgraphMatchInit   (&matedat, 0.5F);
+  cheklocval = dgraphCoarsenInit (&matedat.c, finegrafptr, coargrafptr); /* Frees its own data on error                       */
+  if (cheklocval == 0) {                          /* Matching data can only be initialized after coarsening data              */
+    if (dgraphMatchInit (&matedat, 0.5F) != 0) {
+      dgraphCoarsenExit (&matedat.c);
+      cheklocval = 1;
+    }
+  }
 
   thrdlocmin = (cheklocval != 0) ? -1 : contextThreadNbr (contptr); /* TRICK: negative value on error */
   if (MPI_Allreduce (&thrdlocmin, &thrdglbmin, 1, MPI_INT, MPI_MIN, finegrafptr->proccomm) != MPI_SUCCESS) {
     errorPrint ("dgraphCoarsen: communication error (1)");
     return (2);
   }
-  if (thrdglbmin < 0) {                           /* On error */
-    dgraphMatchExit   (&matedat);
-    dgraphCoarsenExit (&matedat.c);
+  if (thrdglbmin < 0) {                           /* On error                               */
+    if (cheklocval == 0) {                        /* If local data was initialized, free it */
+      dgraphMatchExit   (&matedat);
+      dgraphCoarsenExit (&matedat.c);
+    }
     return (2);
   }
   matedat.c.thrdmin = thrdglbmin;                 /* Minimum number of threads across all processes */
@@ -1406,7 +1426,8 @@ Context * restrict const              contptr)    /*+ Execution context         
   matedat.c.edgesndnbr = edgesndnbr;
 
   if (MPI_Alltoall (matedat.c.dcntloctab, 3, GNUM_MPI, matedat.c.dcntglbtab, 3, GNUM_MPI, finegrafptr->proccomm) != MPI_SUCCESS) {
-    errorPrint ("dgraphCoarsen: communication error (2)");
+    errorPrint        ("dgraphCoarsen: communication error (2)");
+    dgraphCoarsenExit (&matedat.c);
     return (2);
   }
 
@@ -1433,8 +1454,11 @@ Context * restrict const              contptr)    /*+ Execution context         
   }
 
   if (matedat.c.multloctmp != NULL) {             /* If we allocated the multinode array */
-    matedat.c.multloctmp =
-    matedat.c.multloctab = memRealloc (matedat.c.multloctab, matedat.c.multlocnbr * sizeof (DgraphCoarsenMulti)); /* Resize multinode array */
+    DgraphCoarsenMulti *  multloctab;
+
+    if ((multloctab = memRealloc (matedat.c.multloctab, matedat.c.multlocnbr * sizeof (DgraphCoarsenMulti))) != NULL) /* Resize multinode array; if shrinking failed, keep larger array */
+      matedat.c.multloctmp =
+      matedat.c.multloctab = multloctab;
   }
 
   if (dgraphCoarsenBuild (&matedat.c) != 0) {     /* Build coarse graph */
@@ -1444,8 +1468,9 @@ Context * restrict const              contptr)    /*+ Execution context         
 
 #ifdef SCOTCH_DEBUG_DGRAPH2
   if (dgraphCheck (coargrafptr) != 0) {           /* Check graph consistency */
-    errorPrint ("dgraphCoarsen: inconsistent graph data");
-    dgraphFree (coargrafptr);
+    errorPrint        ("dgraphCoarsen: inconsistent graph data");
+    dgraphFree        (coargrafptr);
+    dgraphCoarsenExit (&matedat.c);
     return (2);
   }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
