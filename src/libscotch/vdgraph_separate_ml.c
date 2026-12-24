@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 11 sep 2012     **/
 /**                                 to   : 28 sep 2014     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 31 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -450,7 +450,8 @@ const DgraphCoarsenMulti * restrict const coarmulttax) /*+ Based multinode array
 #ifdef SCOTCH_DEBUG_BDGRAPH2
     errorPrintW ("vdgraphSeparateMlUncoarsen: no valid partition");
 #endif /* SCOTCH_DEBUG_BDGRAPH2 */
-    return (1);                                   /* All invalid partitions will lead to low method be applied at upper level */
+    memFree (vsndcnttab);                         /* Free group leader of exchange buffers                                    */
+    return  (1);                                  /* All invalid partitions will lead to low method be applied at upper level */
   }
 
   finevertlocadj = finegrafptr->s.procvrttab[finegrafptr->s.proclocnum] - finegrafptr->s.baseval;
