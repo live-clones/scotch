@@ -54,7 +54,7 @@
 /**                # Version 6.0  : from : 23 dec 2013     **/
 /**                                 to   : 03 jun 2018     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 28 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -400,11 +400,14 @@ const Gnum                  degrlocmax)
       return (1);
     }
 
-    for (edsolocptr = edsoloctab, edsoloctnd = edsoloctab + edgelocnbr, edgelocnum = baseval;
-         edsolocptr < edsoloctnd; edsolocptr ++, edgelocnum ++) {
-      edsolocptr->vlblglbnum = edgeloctax[edgelocnum];
-      edsolocptr->edgelocnum = edgelocnum;
+    for (vertlocnum = baseval, edsolocptr = edsoloctab; /* Graph may not be compact, so follow vertex sub-arrays */
+         vertlocnum < grafptr->vertlocnnd; vertlocnum ++) {
+      for (edgelocnum = vertloctax[vertlocnum]; edgelocnum < vendloctax[vertlocnum]; edgelocnum ++, edsolocptr ++) {
+        edsolocptr->vlblglbnum = edgeloctax[edgelocnum];
+        edsolocptr->edgelocnum = edgelocnum;
+      }
     }
+    edsoloctnd = edsolocptr;                      /* Number of entries is edgelocnbr */
     intSort2asc2 (edsoloctab, grafptr->edgelocnbr);
 
     procrcvnum = (grafptr->proclocnum + 1) % procglbnbr; /* Compute indices of neighbors */
@@ -455,6 +458,13 @@ const Gnum                  degrlocmax)
       }
     }
 
+    for (edsolocptr = edsoloctab; edsolocptr < edsoloctnd; edsolocptr ++) { /* Check that all edge ends have been translated */
+      if (edsolocptr->edgelocnum != -1) {
+        cheklocval |= 2;
+        break;
+      }
+    }
+
     memFree (vesongbtab[0]);
 
 #ifdef SCOTCH_DEBUG_DGRAPH1                       /* Communication cannot be merged with a useful one */
@@ -463,7 +473,10 @@ const Gnum                  degrlocmax)
     chekglbval = cheklocval;
 #endif /* SCOTCH_DEBUG_DGRAPH1 */
     if (chekglbval != 0) {
-      errorPrint ("dgraphBuild3: duplicate vertex label (2)");
+      if ((chekglbval & 1) != 0)
+        errorPrint ("dgraphBuild3: duplicate vertex label (2)");
+      if ((chekglbval & 2) != 0)
+        errorPrint ("dgraphBuild3: invalid edge end label");
       return (1);
     }
   }
