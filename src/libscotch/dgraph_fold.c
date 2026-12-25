@@ -47,7 +47,7 @@
 /**                # Version 6.1  : from : 18 jun 2021     **/
 /**                                 to   : 19 jun 2021     **/
 /**                # Version 7.0  : from : 14 sep 2021     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 24 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -288,6 +288,24 @@ MPI_Datatype                  datatype)
   for (requnum = 0, requnbr = commmax * DGRAPHFOLDTAGNBR; requnum < requnbr; requnum ++) /* In case of error */
     requtab[requnum] = MPI_REQUEST_NULL;
 
+  if ((fldcommtypval & DGRAPHFOLDCOMMSEND) != 0) { /* If process is (also) a sender, check message sizes before any communication */
+    Gnum                vertsndbas;
+    Gnum                vertsndnbr;
+    int                 commnum;
+
+    vertsndnbr = ((fldcommtypval & DGRAPHFOLDCOMMRECV) != 0) ? (fldcommvrttab[0] - orgprocvrtbas) : 0; /* Same traversal as in send loop */
+    for (commnum = 0, vertsndbas = orggrafptr->baseval;
+         (commnum < commmax) && (fldcommdattab[commnum].procnum != -1); commnum ++) {
+      vertsndbas += vertsndnbr;
+      vertsndnbr  = fldcommdattab[commnum].vertnbr;
+      if ((vertsndnbr > INT_MAX) ||               /* Data message sizes are MPI int counts */
+          ((orgvertloctax[vertsndbas + vertsndnbr] - orgvertloctax[vertsndbas]) > INT_MAX)) {
+        errorPrint ("dgraphFold2: too many vertices or edges to send");
+        goto fail1;
+      }
+    }
+  }
+
   cheklocval = 0;                                 /* Everything went well */
 fail1:
 #ifdef SCOTCH_DEBUG_DGRAPH1                       /* Communication cannot be merged with a useful one */
@@ -458,7 +476,10 @@ fail2:                                            /* Receivers must fail collect
         }
       }
 
-      MPI_Waitall (commnbr, &requtab[DGRAPHFOLDTAGESIZ * commmax], MPI_STATUSES_IGNORE); /* Wait until all edge counts received */
+      if (MPI_Waitall (commnbr, &requtab[DGRAPHFOLDTAGESIZ * commmax], MPI_STATUSES_IGNORE) != MPI_SUCCESS) { /* Wait until all edge counts received */
+        errorPrint ("dgraphFold2: communication error (23)");
+        goto fail3;
+      }
 
       for (commnum = 0, fldedgelocbas = orgvertloctax[orggrafptr->vertlocnnd]; commnum < commnbr; commnum ++) {
         fldedgeidxtab[commnum] = fldedgelocbas;
