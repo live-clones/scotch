@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 25 aug 2012     **/
 /**                                 to   : 18 nov 2012     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 29 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -443,8 +443,11 @@ const int                   protnum)              /* Root process number        
             errorPrint ("dgraphLoadCent: communication error (8)");
             return (1);
           }
-          if (stattab[0].MPI_TAG != TAGOK)        /* If receiver could not allocate memory for edge arrays */
+          if (stattab[0].MPI_TAG != TAGOK) {      /* If receiver could not allocate memory for edge arrays */
+            MPI_Waitall (requnbr, &requtab[0], &stattab[0]); /* Vertex arrays sent are matched by receiver */
+            procnum ++;                           /* Skip process in abortion loop to come                 */
             cheklocval = 1;
+          }
           else {
             if (MPI_Isend (edgeredtax + baseval, edgerednum - baseval, GNUM_MPI,
                            procnum, TAGEDGELOCTAB, grafptr->proccomm, &requtab[requnbr ++]) != MPI_SUCCESS) {
