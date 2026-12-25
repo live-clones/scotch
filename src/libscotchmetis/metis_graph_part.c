@@ -49,7 +49,7 @@
 /**                # Version 6.1  : from : 20 jun 2021     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 20 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -203,6 +203,7 @@ SCOTCH_Num * const          cvolptr)
 */
 
 #define EPSILON 1e-6
+#define DOUBADJMAX 1e6                            /* Maximum renormalization factor, to keep integers small */
 
 void
 _SCOTCH_METIS_doubleToInt (
@@ -222,11 +223,25 @@ SCOTCH_Num * const          intetab)
     doubtmp  = doubval - floor (doubval + EPSILON); /* Determine its possible fractional part */
     if (fabs (doubtmp) >= EPSILON) {              /* If a residual fractional part exists     */
       doubtmp = doubadj / doubtmp;                /* Incorporate it in renormalization factor */
-      doubadj = (doubadj * doubtmp) / (double) intGcd ((int) round (doubadj), (int) round (doubtmp));
+      if (doubtmp > DOUBADJMAX) {                 /* If no small common denominator exists    */
+        doubadj = DOUBADJMAX;                     /* Use fixed resolution instead             */
+        break;
+      }
+      doubadj = (doubadj * doubtmp) / (double) intGcd ((SCOTCH_Num) round (doubadj), (SCOTCH_Num) round (doubtmp));
+      if (doubadj > DOUBADJMAX) {
+        doubadj = DOUBADJMAX;
+        break;
+      }
     }
   }
-  for (i = 0; i < valunbr; i ++)
-    intetab[i] = (SCOTCH_Num) round (doubtab[i] * doubadj);
+  for (i = 0; i < valunbr; i ++) {
+    SCOTCH_Num          inteval;
+
+    inteval = (SCOTCH_Num) round (doubtab[i] * doubadj);
+    if ((inteval <= 0) && (doubtab[i] > 0.0))     /* Rounding must not cancel a non-zero weight */
+      inteval = 1;
+    intetab[i] = inteval;
+  }
 }
 
 /* This routine is the interface between MeTiS

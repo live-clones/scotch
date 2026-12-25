@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 13 sep 2012     **/
 /**                                 to   : 18 may 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 20 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -73,6 +73,7 @@
 */
 
 #define EPSILON 1e-6F
+#define FLOTADJMAX 1e6F                           /* Maximum renormalization factor, to keep integers small */
 
 static
 void
@@ -100,7 +101,15 @@ SCOTCH_Num * const          intetab)
     flottmp  = flotval - floorf (flotval + EPSILON); /* Determine its possible fractional part */
     if (fabs (flottmp) >= EPSILON) {              /* If a residual fractional part exists      */
       flottmp = flotadj / flottmp;                /* Incorporate it in renormalization factor  */
+      if (flottmp > FLOTADJMAX) {                 /* If no small common denominator exists     */
+        flotadj = FLOTADJMAX;                     /* Use fixed resolution instead              */
+        break;
+      }
       flotadj = (flotadj * flottmp) / (float) intGcd ((SCOTCH_Num) round (flotadj), (SCOTCH_Num) round (flottmp));
+      if (flotadj > FLOTADJMAX) {
+        flotadj = FLOTADJMAX;
+        break;
+      }
     }
   }
 
@@ -113,6 +122,8 @@ SCOTCH_Num * const          intetab)
     if (flotval != flotold) {                     /* If not same value  */
       flotold = flotval;                          /* Remember old value */
       inteold = (SCOTCH_Num) round (flotval * flotadj);
+      if ((inteold <= 0) && (flotval > 0.0F))     /* Rounding must not cancel a non-zero weight */
+        inteold = 1;
     }
     intetab[i] = inteold;
   }
