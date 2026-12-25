@@ -265,6 +265,7 @@ CHECKPTSCOTCH = 	check_strat_par				\
 			check_scotch_dgraph_redist		\
 			check_libparmetis_v3			\
 			check_libparmetis_dual          	\
+			check_prog_dgmap			\
 			check_prog_dgord			\
 			check_prog_dgpart			\
 			check_prog_dgscat-dggath		\
@@ -831,6 +832,9 @@ check_prog_dgord		:
 					$(EXECP3) $(SCOTCHBINDIR)/dgord data/bump.grf /dev/null -Cu -vt
 					$(EXECP3) $(SCOTCHBINDIR)/dgord data/bump_b100000.grf /dev/null -Cd -vt
 					$(EXECP4) $(SCOTCHBINDIR)/dgord data/small1-%r.grf $(TMPDIR)/small1.ord -vt
+
+check_prog_dgmap		:
+					$(EXECP3) $(SCOTCHBINDIR)/dgmap data/bump.grf $(SCOTCHTGTDIR)/k32.tgt /dev/null -vmt
 
 check_prog_dgpart		:
 					$(EXECP3) $(SCOTCHBINDIR)/dgpart 9 data/bump.grf /dev/null -Cu -vmt

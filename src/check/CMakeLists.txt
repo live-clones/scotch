@@ -835,6 +835,10 @@ if(BUILD_PTSCOTCH AND SCOTCH_BUILD_EXECUTABLES)
 
   add_test(NAME dgord_3 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:SCOTCH::dgord> ${dat}/small1-%r.grf small1.ord -vt)
 
+  # check_prog_dgmap
+
+  add_test(NAME dgmap_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgmap> ${dat}/bump.grf ${tgt}/k32.tgt ${dev_null} -vmt)
+
   # check_prog_dgpart
 
   add_test(NAME dgpart_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgpart> 9 ${dat}/bump.grf ${dev_null} -vmt)

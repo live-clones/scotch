@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 17 apr 2019     **/
 /**                # Version 7.0  : from : 03 sep 2020     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -376,10 +376,10 @@ char *                      argv[])
     else                                          /* Program is run as plain graph partitioner */
       SCOTCH_archCmplt (&archdat, C_partNbr);     /* Create a complete graph of proper size    */
   }
-  else {
-    if (C_filepntrtgtinp == NULL)
-      errorPrint ("main: target architecture file not provided");
-    SCOTCH_archLoad (&archdat, C_filepntrtgtinp); /* Read target architecture         */
+  else {                                          /* Read target architecture on all processes, from one or all streams */
+    if (SCOTCH_archLoadMpi (&archdat, C_filepntrtgtinp, MPI_COMM_WORLD) != 0)
+      errorPrint ("main: cannot load target architecture");
+
     if ((flagval & C_FLAGCLUSTER) == 0)           /* If part size not to be preserved */
       C_partNbr = SCOTCH_archSize (&archdat);
     else {
