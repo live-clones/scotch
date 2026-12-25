@@ -40,7 +40,7 @@
 /**                the libscotchmetis routines.            **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 17 aug 2026     **/
-/**                                 to   : 11 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -118,6 +118,11 @@ MPI_Comm                    proccomm)
   permcntnbr = (int) vertlocnbr;                  /* Potential SCOTCH_Num truncation */
   if (((SCOTCH_Num) permcntnbr) != vertlocnbr) {
     SCOTCH_errorPrint ("checkOrder: value overflow");
+    if (proclocnum == 0) {
+      free (permtab);
+      free (permdsptab);
+    }
+    exit (EXIT_FAILURE);                          /* Terminate locally; MPI runtime will stop the other processes */
   }
   MPI_Gather (&permcntnbr, 1, MPI_INT, permcnttab, 1, MPI_INT, 0, proccomm);
 
