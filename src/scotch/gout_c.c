@@ -1,4 +1,4 @@
-/* Copyright 1994-1996,1998-2001,2004,2007,2008,2010-2012,2014,2018,2019,2021,2023-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1994-1996,1998-2001,2004,2007,2008,2010-2012,2014,2018,2019,2021,2023-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -61,7 +61,7 @@
 /**                # Version 6.1  : from : 04 apr 2021     **/
 /**                                 to   : 28 aug 2021     **/
 /**                # Version 7.0  : from : 31 aug 2021     **/
-/**                                 to   : 13 jul 2025     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -705,8 +705,8 @@ char * const                strgptr)              /* Pointer to the string to pa
       int                 argunum;
       int                 flagval;
 
-      argeptr = strpbrk (argbptr, ",}\0");        /* Search for the argument end  */
-      if (*argeptr == '\0')                       /* If there is no end delimiter */
+      argeptr = strpbrk (argbptr, ",}");          /* Search for the argument end  */
+      if (argeptr == NULL)                        /* If there is no end delimiter */
         return (3);                               /* Return syntax error value    */
 
       argusiz = ((argeptr - argbptr) < 127)       /* Get argument bounded length */
