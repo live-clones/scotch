@@ -1,4 +1,4 @@
-/* Copyright 1999,2004,2022,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1999,2004,2022,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**                # Version 2.0  : from : 28 feb 2004     **/
 /**                                 to   : 28 feb 2004     **/
 /**                # Version 7.0  : from : 21 apr 2022     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -80,6 +80,7 @@ FILE * const                stream)
   INT                 vertnbr;
   INT                 vertnum;
   INT                 vertnnd;
+  INT                 baseval;
   INT *               permtax;
   INT *               peritax;
   int                 i;
@@ -88,6 +89,7 @@ FILE * const                stream)
        intLoad (stream, &cblknbr) +
        intLoad (stream, &vertnbr) != 3) ||
       (versval != 0)                    ||
+      (cblknbr < 0)                     ||
       (cblknbr > vertnbr)) {
     errorPrint ("orderLoad: bad input (1)");
     return (1);
@@ -111,16 +113,43 @@ FILE * const                stream)
 
   if (i != 1) {
     errorPrint ("orderLoad: bad input (2)");
+fail:
     orderExit  (ordeptr);
     orderInit  (ordeptr);
     return (1);
   }
 
-  permtax = ordeptr->permtab - ordeptr->rangtab[0];
-  peritax = ordeptr->peritab - ordeptr->rangtab[0];
-  for (vertnum = ordeptr->rangtab[0], vertnnd = vertnum + vertnbr; /* Build inverse permutation */
-       vertnum < vertnnd; vertnum ++)
-    peritax[permtax[vertnum]] = vertnum;
+  baseval = ordeptr->rangtab[0];
+  vertnnd = ordeptr->rangtab[cblknbr];
+  if ((baseval < 0) ||                            /* Range array must be based, strictly increasing, and span all vertices */
+      ((vertnnd - baseval) != vertnbr)) {
+    errorPrint ("orderLoad: bad input (3)");
+    goto fail;
+  }
+  for (cblknum = 0; cblknum < cblknbr; cblknum ++) {
+    if (ordeptr->rangtab[cblknum] >= ordeptr->rangtab[cblknum + 1]) {
+      errorPrint ("orderLoad: bad input (4)");
+      goto fail;
+    }
+  }
+
+  memSet (ordeptr->peritab, ~0, vertnbr * sizeof (INT)); /* Mark all inverse permutation slots as unused */
+  permtax = ordeptr->permtab - baseval;
+  peritax = ordeptr->peritab - baseval;
+  for (vertnum = baseval; vertnum < vertnnd; vertnum ++) { /* Build inverse permutation */
+    INT                 permval;
+
+    permval = permtax[vertnum];
+    if ((permval < baseval) || (permval >= vertnnd)) {
+      errorPrint ("orderLoad: bad input (5)");
+      goto fail;
+    }
+    if (peritax[permval] != ~0) {                 /* If permutation value already used */
+      errorPrint ("orderLoad: bad input (6)");
+      goto fail;
+    }
+    peritax[permval] = vertnum;
+  }
 
   return (0);
 }
@@ -155,26 +184,20 @@ FILE * const                stream)
   vertnbr = ordeptr->rangtab[ordeptr->cblknbr] -  /* Get number of nodes */
             ordeptr->rangtab[0];
 
-  if (fprintf (stream, "0\n%ld\t%ld\n",
-               (long) ordeptr->cblknbr,
-               (long) vertnbr) == EOF) {
+  if (fprintf (stream, "0\n" INTSTRING "\t" INTSTRING "\n",
+               (INT) ordeptr->cblknbr,
+               (INT) vertnbr) == EOF) {
     errorPrint ("orderSave: bad output (1)");
     return (1);
   }
 
-  for (cblknum = 0, o = 1; (o == 1) && (cblknum < ordeptr->cblknbr); cblknum ++) { /* Save column-block range array */
-    o = intSave (stream, ordeptr->rangtab[cblknum]);
-    putc (((cblknum & 7) == 7) ? '\n' : '\t', stream);
-  }
-  o = intSave (stream, ordeptr->rangtab[cblknum]);
-  putc ('\n', stream);
+  for (cblknum = 0, o = 1; (o == 1) && (cblknum <= ordeptr->cblknbr); cblknum ++) /* Save column-block range array */
+    o = ((intSave (stream, ordeptr->rangtab[cblknum]) == 1) &&
+         (putc ((((cblknum & 7) == 7) || (cblknum == ordeptr->cblknbr)) ? '\n' : '\t', stream) != EOF)) ? 1 : 0;
 
-  for (vertnum = 0; (o == 1) && (vertnum < (vertnbr - 1)); vertnum ++) { /* Save direct permutation */
-    o = intSave (stream, ordeptr->permtab[vertnum]);
-    putc (((vertnum & 7) == 7) ? '\n' : '\t', stream);
-  }
-  o = intSave (stream, ordeptr->permtab[vertnum]);
-  putc ('\n', stream);
+  for (vertnum = 0; (o == 1) && (vertnum < vertnbr); vertnum ++) /* Save direct permutation */
+    o = ((intSave (stream, ordeptr->permtab[vertnum]) == 1) &&
+         (putc ((((vertnum & 7) == 7) || (vertnum == (vertnbr - 1))) ? '\n' : '\t', stream) != EOF)) ? 1 : 0;
 
   if (o != 1)
     errorPrint ("orderSave: bad output (2)");
