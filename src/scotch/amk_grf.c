@@ -1,4 +1,4 @@
-/* Copyright 1995-2001,2004,2005,2007,2008,2010-2012,2014,2018,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1995-2001,2004,2005,2007,2008,2010-2012,2014,2018,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -57,7 +57,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 24 sep 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -189,6 +189,9 @@ char *                      argv[])
     for (listnum = 0; listnum < listnbr; listnum ++) { /* Read list data */
       if (intLoad (C_filepntrvrtinp, &listtab[listnum]) != 1)
         errorPrint ("main: bad list input (2)");
+      if ((vlbltab == NULL) &&                    /* If list values are (based) vertex numbers, check their range */
+          ((listtab[listnum] < baseval) || (listtab[listnum] >= (baseval + vertnbr))))
+        errorPrint ("main: list vertex '" SCOTCH_NUMSTRING "' not in graph", (SCOTCH_Num) listtab[listnum]);
     }
     intSort1asc1 (listtab, listnbr);
     for (listnum = 0; listnum < listnbr - 1; listnum ++) { /* Search for duplicates */
@@ -215,7 +218,7 @@ char *                      argv[])
             (sorttab[vertnum].vlblnum > listtab[listnum]))
           errorPrint ("main: list label '" SCOTCH_NUMSTRING "' not in graph", (SCOTCH_Num) listtab[listnum]);
 
-        listtab[listnum] = sorttab[vertnum ++].vertnum; /* Replace label by number */
+        listtab[listnum] = sorttab[vertnum ++].vertnum + baseval; /* Replace label by (based) vertex number */
       }
       memFree (sorttab);                          /* Free sort area */
     }
