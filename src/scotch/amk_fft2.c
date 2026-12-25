@@ -1,4 +1,4 @@
-/* Copyright 1994,1995,1997,1998,2000,2007,2008,2010-2012,2014,2018,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1994,1995,1997,1998,2000,2007,2008,2010-2012,2014,2018,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -57,7 +57,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 24 sep 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -149,10 +149,13 @@ char *                      argv[])
     }
   }
 
+  if (fdim > (((SCOTCH_Num) (sizeof (SCOTCH_Num) << 3) - 4) / 2)) /* Terminal values must fit in a SCOTCH_Num */
+    errorPrint ("main: dimension too large");
+
   fileBlockOpen (C_fileTab, C_FILENBR);           /* Open all files */
 
-  fnbr = (fdim + 1) * (1 << fdim);                /* Compute number of vertices      */
-  fmsk = (1 << fdim) - 1;                         /* Get maximum position number     */
+  fnbr = (fdim + 1) * ((SCOTCH_Num) 1 << fdim);   /* Compute number of vertices      */
+  fmsk = ((SCOTCH_Num) 1 << fdim) - 1;            /* Get maximum position number     */
   for (i = fdim, fmax = 1; i > 0; i --)           /* Compute maximum terminal number */
     fmax = (fmax << 2) | 2;
   fmax  |= 1;
@@ -165,19 +168,19 @@ char *                      argv[])
     for (v.pos = 0; v.pos <= fmsk; v.pos ++) {
       SCOTCH_Num          b;                      /* Bitmask value */
 
-      for (i = v.lvl, b = 1 << (fdim - 1), t = 1; /* Recurse through the vertical + horizontal cuts */
+      for (i = v.lvl, b = (SCOTCH_Num) 1 << (fdim - 1), t = 1; /* Recurse through the vertical + horizontal cuts */
            i <= fdim;
            i ++, b >>= 1) {
         t <<= 1;                                  /* Vertical cut: tell if vertex is in left or...   */
         t |= (v.pos & b) ? 1 : 0;                 /* right part from the position heaviest bits      */
         t <<= 1;                                  /* Vertex is still in upper part of horizontal cut */
       }
-      if (v.lvl == 0)                             /* If vertex is in the first level...              */
-        t >>= 2;                                  /* We have gone one step too far                   */
-      else {                                      /* Else                                            */
-        t |= 1;                                   /* This time vertex is in the lower part           */
-        t <<= (v.lvl - 1);                        /* Make space for the chain bipartition            */
-        t |= v.pos & ((1 << (v.lvl - 1)) - 1);    /* Bipartition the chain following the lowest bits */
+      if (v.lvl == 0)                             /* If vertex is in the first level...                        */
+        t >>= 2;                                  /* We have gone one step too far                             */
+      else {                                      /* Else                                                      */
+        t |= 1;                                   /* This time vertex is in the lower part                     */
+        t <<= (v.lvl - 1);                        /* Make space for the chain bipartition                      */
+        t |= v.pos & (((SCOTCH_Num) 1 << (v.lvl - 1)) - 1); /* Bipartition the chain following the lowest bits */
       }
 
       fprintf (C_filepntrarcout, SCOTCH_NUMSTRING "\t1\t" SCOTCH_NUMSTRING "\n",
@@ -210,7 +213,7 @@ char *                      argv[])
           x.lvl = w.lvl - 1;
           x.pos = w.pos;
           C_distaPut (&x, d);
-          x.pos = w.pos ^ (1 << (w.lvl - 1));
+          x.pos = w.pos ^ ((SCOTCH_Num) 1 << (w.lvl - 1));
           C_distaPut (&x, d);
         }
         if (w.lvl < fdim) {
@@ -219,7 +222,7 @@ char *                      argv[])
           x.lvl = w.lvl + 1;
           x.pos = w.pos;
           C_distaPut (&x, d);
-          x.pos = w.pos ^ (1 << w.lvl);
+          x.pos = w.pos ^ ((SCOTCH_Num) 1 << w.lvl);
           C_distaPut (&x, d);
         }
       }

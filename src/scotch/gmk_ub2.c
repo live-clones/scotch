@@ -1,4 +1,4 @@
-/* Copyright 1994,1995,1997,1999,2000,2008,2010-2012,2014,2018,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1994,1995,1997,1999,2000,2008,2010-2012,2014,2018,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -59,7 +59,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 24 sep 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -159,10 +159,13 @@ char *                      argv[])
     }
   }
 
+  if (ubdim > ((SCOTCH_Num) (sizeof (SCOTCH_Num) << 3) - 4)) /* Number of arcs must fit in a SCOTCH_Num */
+    errorPrint ("main: dimension too large");
+
   fileBlockOpen (C_fileTab, C_FILENBR);           /* Open all files */
 
-  ubnbr = 1 <<  ubdim;                            /* Compute number of vertices */
-  ubbit = 1 << (ubdim - 1);                       /* Bit to add on the left     */
+  ubnbr = (SCOTCH_Num) 1 <<  ubdim;               /* Compute number of vertices */
+  ubbit = (SCOTCH_Num) 1 << (ubdim - 1);          /* Bit to add on the left     */
 
   fprintf (C_filepntrsrcout, "0\n" SCOTCH_NUMSTRING "\t" SCOTCH_NUMSTRING "\n0\t000\n",
            (SCOTCH_Num) ubnbr,                    /* Print number of vertices     */

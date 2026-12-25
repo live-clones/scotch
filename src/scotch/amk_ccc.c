@@ -1,4 +1,4 @@
-/* Copyright 1994,1995,1997,1998,2000,2007,2008,2010-2012,2014,2018,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1994,1995,1997,1998,2000,2007,2008,2010-2012,2014,2018,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -59,7 +59,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 24 sep 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -152,11 +152,16 @@ char *                      argv[])
     }
   }
 
+  for (i = ccdim - 1, j = ccdim + 1; i != 0; i >>= 1) /* Compute number of bits of biggest terminal value */
+    j ++;
+  if (j > ((SCOTCH_Num) (sizeof (SCOTCH_Num) << 3) - 1)) /* Biggest terminal value must fit in a SCOTCH_Num */
+    errorPrint ("main: dimension too large");
+
   fileBlockOpen (C_fileTab, C_FILENBR);           /* Open all files */
 
-  ccnbr = ccdim * (1 << ccdim);                   /* Compute number of vertices           */
-  ccbit = (1 << ccdim) - 1;                       /* Get maximum position number          */
-  for (ccmax = ((1 << (ccdim + 1)) - 1), i = ccdim - 1; /* Compute biggest terminal value */
+  ccnbr = ccdim * ((SCOTCH_Num) 1 << ccdim);      /* Compute number of vertices                        */
+  ccbit = ((SCOTCH_Num) 1 << ccdim) - 1;          /* Get maximum position number                       */
+  for (ccmax = (((SCOTCH_Num) 1 << (ccdim + 1)) - 1), i = ccdim - 1; /* Compute biggest terminal value */
        i != 0;
        i >>= 1)
     ccmax = (ccmax << 1) | (i & 1);
@@ -167,7 +172,7 @@ char *                      argv[])
 
   for (v.lvl = 0; v.lvl < ccdim; v.lvl ++) {      /* For all levels                    */
     for (v.pos = 0; v.pos <= ccbit; v.pos ++) {   /* For all positions in these levels */
-      t = (1 << ccdim) | v.pos;                   /* Perform the hypercube cuts        */
+      t = ((SCOTCH_Num) 1 << ccdim) | v.pos;      /* Perform the hypercube cuts        */
       for (i = v.lvl, j = ccdim; j != 1; ) {      /* Perform the cycle cuts            */
         t <<= 1;
         k = (j + 1) >> 1;
@@ -201,7 +206,7 @@ char *                      argv[])
 
         d ++;                                     /* Search for neighbors at next level */
         x.lvl = w.lvl;                            /* Add neighbors to queue             */
-        x.pos = w.pos ^ (1 << x.lvl);
+        x.pos = w.pos ^ ((SCOTCH_Num) 1 << x.lvl);
         C_distaPut (&x, d);
         x.lvl = (w.lvl == 0) ? (ccdim - 1) : (w.lvl - 1);
         x.pos = w.pos;
