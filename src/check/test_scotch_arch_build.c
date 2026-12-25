@@ -42,7 +42,7 @@
 /**                SCOTCH_archBuild0().                    **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 04 jul 2026     **/
-/**                                 to   : 20 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This test builds a "deco 0"           **/
 /**                  architecture a from weighted path     **/
@@ -86,6 +86,9 @@
 #endif /* (((defined __STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)) || (defined HAVE_STDINT_H)) */
 #include <stdlib.h>
 #include <string.h>
+
+#include "../libscotch/module.h"
+#include "../libscotch/common.h"
 
 #include "scotch.h"
 
