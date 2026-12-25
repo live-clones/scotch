@@ -1,4 +1,4 @@
-/* Copyright 2012,2014,2015,2018,2019,2021 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2012,2014,2015,2018,2019,2021,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 04 nov 2012     **/
 /**                                 to   : 10 jul 2018     **/
 /**                # Version 7.0  : from : 21 aug 2019     **/
-/**                                 to   : 31 aug 2021     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -102,8 +102,10 @@ TestData * restrict const   vlocptr,              /* Pointer to local value  */
 TestData * restrict const   vremptr,              /* Pointer to remote value */
 void *                      dataptr)              /* Pointer to shared data  */
 {
-  if (dataptr != &C_erroval)
+  if (dataptr != &C_erroval) {
     errorPrint ("testReduce: invalid data pointer");
+    C_erroval = 1;
+  }
 
   vlocptr->reduval += vremptr->reduval;
 }
@@ -117,8 +119,10 @@ const int                   srcpval,              /* Source phase value      */
 const int                   dstpval,              /* Destination phase value */
 void *                      dataptr)              /* Pointer to shared data  */
 {
-  if (dataptr != &C_erroval)
+  if (dataptr != &C_erroval) {
     errorPrint ("testScan: invalid data pointer");
+    C_erroval = 1;
+  }
 
   vlocptr->scanval[dstpval] = vlocptr->scanval[srcpval] + ((vremptr == NULL) ? 0 : vremptr->scanval[srcpval]);
 }
