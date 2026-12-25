@@ -600,13 +600,14 @@ SCOTCH_Num * const          part)
   }
   kbalval = (ubvec != NULL) ? (ubvec[0] - 1.0L) : 0.01L;
 
-  return ((vsize == NULL)
-          ? _SCOTCH_METIS_PartGraph (nvtxs, ncon, xadj, adjncy, vwgt, adjwgt,
-                                     &baseval, nparts, tpwgts, options, objval, part,
-                                     SCOTCH_STRATDEFAULT, &kbalval)
-          : _SCOTCH_METIS_PartGraph_Volume (nvtxs, ncon, xadj, adjncy, vwgt, vsize,
+  return (((options != NULL) && (options != xadj) && /* Objective is chosen by OBJTYPE, edge cut by default (-1) */
+           (options[METIS_OPTION_OBJTYPE] == METIS_OBJTYPE_VOL))
+          ? _SCOTCH_METIS_PartGraph_Volume (nvtxs, ncon, xadj, adjncy, vwgt, vsize, /* Unit sizes if vsize is NULL */
                                             &baseval, nparts, tpwgts, options, objval, part,
-                                            SCOTCH_STRATDEFAULT, &kbalval));
+                                            SCOTCH_STRATDEFAULT, &kbalval)
+          : _SCOTCH_METIS_PartGraph (nvtxs, ncon, xadj, adjncy, vwgt, adjwgt, /* Vertex sizes not used for edge cut */
+                                     &baseval, nparts, tpwgts, options, objval, part,
+                                     SCOTCH_STRATDEFAULT, &kbalval));
 }
 
 /*
@@ -644,13 +645,14 @@ SCOTCH_Num * const          part)
   }
   kbalval = (ubvec != NULL) ? (ubvec[0] - 1.0L) : 0.01L;
 
-  return ((vsize == NULL)
-          ? _SCOTCH_METIS_PartGraph (nvtxs, ncon, xadj, adjncy, vwgt, adjwgt,
-                                     &baseval, nparts, tpwgts, options, objval, part,
-                                     SCOTCH_STRATRECURSIVE, &kbalval)
-          : _SCOTCH_METIS_PartGraph_Volume (nvtxs, ncon, xadj, adjncy, vwgt, vsize,
+  return (((options != NULL) && (options != xadj) && /* Objective is chosen by OBJTYPE, edge cut by default (-1) */
+           (options[METIS_OPTION_OBJTYPE] == METIS_OBJTYPE_VOL))
+          ? _SCOTCH_METIS_PartGraph_Volume (nvtxs, ncon, xadj, adjncy, vwgt, vsize, /* Unit sizes if vsize is NULL */
                                             &baseval, nparts, tpwgts, options, objval, part,
-                                            SCOTCH_STRATRECURSIVE, &kbalval));
+                                            SCOTCH_STRATRECURSIVE, &kbalval)
+          : _SCOTCH_METIS_PartGraph (nvtxs, ncon, xadj, adjncy, vwgt, adjwgt, /* Vertex sizes not used for edge cut */
+                                     &baseval, nparts, tpwgts, options, objval, part,
+                                     SCOTCH_STRATRECURSIVE, &kbalval));
 }
 
 /*******************/
