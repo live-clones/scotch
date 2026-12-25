@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 10 may 2010     **/
 /**                                 to   : 13 sep 2012     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 24 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -239,8 +239,8 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
   Gnum                      dstedgelocnum;
   Gnum *                    dstedloloctax;        /* Pointer to destination edge load array [norestrict] */
   Gnum                      dstedlolocsiz;
-  int                       dstvertloctmp;        /* Vertex and edge numbers, as (int)s                  */
-  int                       dstedgeloctmp;
+  Gnum                      dstvertloctmp;        /* Vertex and edge numbers                             */
+  Gnum                      dstedgeloctmp;
   Gnum                      procdspval;
   int                       procglbnbr;
   int                       cheklocval;
@@ -292,10 +292,21 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
   for (srcvertlocnum = baseval, srcvertlocnnd = srcgrafptr->vertlocnnd;
        srcvertlocnum < srcvertlocnnd; srcvertlocnum ++) {
     Gnum                procngbnum;
+    Gnum                degrval;
 
     procngbnum = srcpartloctax[srcvertlocnum];
+    degrval    = srcvendloctax[srcvertlocnum] - srcvertloctax[srcvertlocnum];
+    if ((dsndcnttab[2 * procngbnum] >= INT_MAX) || /* If counts would not fit in MPI int counts */
+        (degrval > (Gnum) (INT_MAX - dsndcnttab[2 * procngbnum + 1]))) {
+      cheklocval = 1;
+      break;
+    }
     dsndcnttab[2 * procngbnum] ++;                /* One more vertex */
-    dsndcnttab[2 * procngbnum + 1] += (int) (srcvendloctax[srcvertlocnum] - srcvertloctax[srcvertlocnum]); /* More edges */
+    dsndcnttab[2 * procngbnum + 1] += (int) degrval; /* More edges   */
+  }
+  if (cheklocval != 0) {                          /* TRICK: negative counts tell all processes to abort */
+    errorPrint ("dgraphRedist2: too many vertices or edges to send (1)");
+    memSet (dsndcnttab, ~0, procglbnbr * 2 * sizeof (int));
   }
 
   if (MPI_Alltoall (dsndcnttab, 2, MPI_INT,       /* Get amounts of vertex and edge data to receive */
@@ -304,50 +315,68 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
     return (1);
   }
 
+  for (procnum = 0; procnum < procglbnbr; procnum ++) { /* If some process sent an abort marker */
+    if ((drcvcnttab[2 * procnum] < 0) || (drcvcnttab[2 * procnum + 1] < 0)) {
+      dgraphFree (dstgrafptr);
+      return (1);
+    }
+  }
+
   fledval = ((srcgrafptr->edloloctax != NULL) ? 1 : 0) + 1; /* Amount of data to exchange per edge  */
   flveval = ((srcgrafptr->veloloctax != NULL) ? 1 : 0) + 3; /* Number, degree and label count for 3 */
 
   for (procnum = 0, drcvdatidx = dsnddatidx = 0, dstvertloctmp = dstedgeloctmp = 0;
        procnum < procglbnbr; procnum ++) {        /* Compute start indices for data send and receive arrays */
-    int                 dsndcntval;
-    int                 drcvcntval;
+    Gnum                dsndcntval;
+    Gnum                drcvcntval;
 
-    dsndcntval = dsndcnttab[2 * procnum] * flveval + dsndcnttab[2 * procnum + 1] * fledval;
-    drcvcntval = drcvcnttab[2 * procnum] * flveval + drcvcnttab[2 * procnum + 1] * fledval;
+    dsndcntval = (Gnum) dsndcnttab[2 * procnum] * flveval + (Gnum) dsndcnttab[2 * procnum + 1] * fledval;
+    drcvcntval = (Gnum) drcvcnttab[2 * procnum] * flveval + (Gnum) drcvcnttab[2 * procnum + 1] * fledval;
     dstvertloctmp += drcvcnttab[2 * procnum];     /* Accumulate number of vertices and edges */
     dstedgeloctmp += drcvcnttab[2 * procnum + 1];
 
+    if ((dsndcntval > (Gnum) (INT_MAX - dsnddatidx)) || /* If data displacements would not fit in MPI int displacements */
+        (drcvcntval > (Gnum) (INT_MAX - drcvdatidx))) {
+      errorPrint ("dgraphRedist2: too many vertices or edges to send (2)");
+      cheklocval = 1;                             /* Reported along with memory allocation errors */
+      break;
+    }
+
     dsnddsptab[procnum] = dsnddatidx;
-    dsnddatidx += dsndcntval;
+    dsnddatidx += (int) dsndcntval;
     drcvdsptab[procnum] = drcvdatidx;
-    drcvdatidx += drcvcntval;
+    drcvdatidx += (int) drcvcntval;
   }
 
   dsnddatnbr = dsnddatidx;                        /* Preserve amount of data to allocate for sending and receiving */
   drcvdatnbr = drcvdatidx;
 
-  for (procnum = procglbnbr - 1; procnum >= 0; procnum --) { /* Compute count arrays for data send and receive arrays */
-    int                 dsnddspval;
-    int                 drcvdspval;
+  if (cheklocval == 0) {                          /* If displacement arrays are complete                                */
+    for (procnum = procglbnbr - 1; procnum >= 0; procnum --) { /* Compute count arrays for data send and receive arrays */
+      int                 dsnddspval;
+      int                 drcvdspval;
 
-    dsnddspval = dsnddsptab[procnum];
-    dsndcnttab[procnum] = dsnddatidx - dsnddspval;
-    dsnddatidx = dsnddspval;
-    drcvdspval = drcvdsptab[procnum];
-    drcvcnttab[procnum] = drcvdatidx - drcvdspval;
-    drcvdatidx = drcvdspval;
+      dsnddspval = dsnddsptab[procnum];
+      dsndcnttab[procnum] = dsnddatidx - dsnddspval;
+      dsnddatidx = dsnddspval;
+      drcvdspval = drcvdsptab[procnum];
+      drcvcnttab[procnum] = drcvdatidx - drcvdspval;
+      drcvdatidx = drcvdspval;
+    }
   }
 
-  dstvertlocnbr = (Gnum) dstvertloctmp;
-  dstedgelocnbr = (Gnum) dstedgeloctmp;
+  dstvertlocnbr = dstvertloctmp;
+  dstedgelocnbr = dstedgeloctmp;
   dstedgelocsiz = dstedgelocnbr + dstedgelocdlt;
   dstvelolocsiz = (srcgrafptr->veloloctax != NULL) ? dstvertlocnbr + dstvertlocdlt : 0;
   dstedlolocsiz = (srcgrafptr->edloloctax != NULL) ? dstedgelocsiz : 0;
-  if (memAllocGroup ((void **) (void *)
-                     &dstvertloctax, (size_t) ((dstvertlocnbr + dstvertlocdlt + 1) * sizeof (Gnum)), /* Create compact array */
-                     &dstveloloctax, (size_t) ( dstvelolocsiz                      * sizeof (Gnum)),
-                     &dstvlblloctax, (size_t) ((dstvertlocnbr + dstvertlocdlt)     * sizeof (Gnum)), NULL) == NULL) { /* Vertex labels always present */
-    errorPrint ("dgraphRedist2: out of memory (2)");
+  if ((cheklocval != 0) ||                        /* If data too large, do not try to allocate */
+      (memAllocGroup ((void **) (void *)
+                      &dstvertloctax, (size_t) ((dstvertlocnbr + dstvertlocdlt + 1) * sizeof (Gnum)), /* Create compact array */
+                      &dstveloloctax, (size_t) ( dstvelolocsiz                      * sizeof (Gnum)),
+                      &dstvlblloctax, (size_t) ((dstvertlocnbr + dstvertlocdlt)     * sizeof (Gnum)), NULL) == NULL)) { /* Vertex labels always present */
+    if (cheklocval == 0)
+      errorPrint ("dgraphRedist2: out of memory (2)");
     cheklocval = 1;
   }
   else if (dstvertloctax -= baseval,
