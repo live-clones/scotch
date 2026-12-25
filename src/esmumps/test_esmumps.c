@@ -1,4 +1,4 @@
-/* Copyright 2001,2005,2009,2012,2015,2018,2020,2022,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2001,2005,2009,2012,2015,2018,2020,2022,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 01 dec 2012     **/
 /**                                 to   : 22 jan 2020     **/
 /**                # Version 7.0  : from : 10 dec 2022     **/
-/**                                 to   : 10 sep 2024     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -144,7 +144,7 @@ char *                      argv[])
   graphExit (&grafdat);
 
   if (ncmpa < 0) {
-    errorPrint ("test_esmumps: error in ESMUMPSF (%d)", ncmpa);
+    errorPrint ("test_esmumps: error in ESMUMPSF (" INTSTRING ")", ncmpa);
     exit       (EXIT_FAILURE);
   }
 

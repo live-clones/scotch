@@ -52,7 +52,7 @@
 /**                # Version 6.1  : from : 28 aug 2020     **/
 /**                                 to   : 05 sep 2020     **/
 /**                # Version 7.0  : from : 01 dec 2022     **/
-/**                                 to   : 20 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -131,7 +131,7 @@ INT * restrict const        lasttab)              /*+ Permutations computed for 
 
   if ((vendtab = memAlloc (n * sizeof (INT))) == NULL) {
     errorPrint ("esmumps2: out of memory");
-    return (1);
+    return (-1);
   }
   for (vertnum = 0; vertnum < n; vertnum ++)
     vendtab[vertnum] = petab[vertnum] + lentab[vertnum];
@@ -147,7 +147,7 @@ fail:
     orderExit  (&ordedat);
     graphExit  (&grafdat);
     memFree    (vendtab);
-    return (1);
+    return (-1);
   }
 
   if (orderGraph (&ordedat, &grafdat) != 0) {     /* Compute ordering with Scotch */
