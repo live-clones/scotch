@@ -45,13 +45,15 @@
 /**                # Version 5.1  : from : 11 aug 2010     **/
 /**                                 to   : 11 aug 2010     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 07 oct 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
 /*
 **  The defines and includes.
 */
+
+#define SCOTCH_MESH_IO
 
 #include "module.h"
 #include "common.h"
@@ -66,8 +68,71 @@
 /*                                        */
 /******************************************/
 
+/* This routine renames the edge ends of the
+** vertices in [edgebas, edgennd), which are
+** labels of vertices in [vlblbas, vlblnnd),
+** into vertex numbers. In a mesh, elements
+** and nodes have separate label spaces, as
+** edge ends always refer to the other kind.
+** It returns:
+** - 0   : on success.
+** - !0  : on error.
+*/
+
+static
+int
+meshLoad2 (
+const Gnum                  vlblbas,              /* First vertex holding the target labels  */
+const Gnum                  vlblnnd,              /* After-last vertex holding target labels */
+const Gnum                  vlblmax,              /* Maximum value of target labels          */
+const Gnum                  edgebas,              /* First vertex whose edge ends to rename  */
+const Gnum                  edgennd,              /* After-last such vertex                  */
+const Gnum * const          verttax,
+const Gnum * const          vendtax,
+Gnum * restrict const       edgetax,
+const Gnum * const          vlbltax)
+{
+  Gnum                vertnum;                    /* Number of current vertex        */
+  Gnum * restrict     indxtab;                    /* Vertex label/number index table */
+
+  if ((indxtab = (Gnum *) memAlloc ((vlblmax + 1) * sizeof (Gnum))) == NULL) {
+    errorPrint ("meshLoad2: out of memory");
+    return (1);
+  }
+
+  memSet (indxtab, ~0, (vlblmax + 1) * sizeof (Gnum)); /* Assume labels not used */
+  for (vertnum = vlblbas; vertnum < vlblnnd; vertnum ++) {
+    if (indxtab[vlbltax[vertnum]] != ~0) {        /* If vertex label already used by a vertex of same kind */
+      errorPrint ("meshLoad2: duplicate vertex label");
+      memFree    (indxtab);
+      return (1);
+    }
+    indxtab[vlbltax[vertnum]] = vertnum;          /* Set vertex number index */
+  }
+  for (vertnum = edgebas; vertnum < edgennd; vertnum ++) {
+    Gnum                edgenum;                  /* Number of current edge */
+
+    for (edgenum = verttax[vertnum]; edgenum < vendtax[vertnum]; edgenum ++) {
+      if ((edgetax[edgenum] < 0) ||               /* If invalid edge end label */
+          (edgetax[edgenum] > vlblmax) ||
+          (indxtab[edgetax[edgenum]] == ~0)) {
+        errorPrint ("meshLoad2: invalid arc end label");
+        memFree    (indxtab);
+        return (1);
+      }
+      edgetax[edgenum] = indxtab[edgetax[edgenum]]; /* Replace label by number */
+    }
+  }
+
+  memFree (indxtab);                              /* Free index array */
+
+  return (0);
+}
+
 /* This routine loads a source mesh from
 ** the given stream.
+** Vertex labels are kept as read, element
+** and node labels being in separate spaces.
 ** Edge loads, whenever present, are
 ** always discarded.
 ** It returns:
@@ -84,17 +149,17 @@ const Gnum                  baseval)              /* Base value (-1 means keep f
   Gnum                edgenum;                    /* Number of edges really allocated */
   Gnum                edgennd;
   Gnum                vertnbr;
-  Gnum                velmnbr;                    /* Number of elements in mesh       */
-  Gnum                velmbas;                    /* Base index for element vertices  */
-  Gnum                vnodnbr;                    /* Number of nodes in mesh          */
-  Gnum                vnodbas;                    /* Base index for node vertices     */
-  Gnum                vlblmax;                    /* Maximum vertex label number      */
-  Gnum                vlblval;                    /* Value where to read vertex label */
-  Gnum                velonbr;                    /* Size of vertex load array        */
-  Gnum                veloval;                    /* Value where to read vertex load  */
-  Gnum                vlblnbr;                    /* Size of vertex label array       */
-  Gnum                edloval;                    /* Value where to read edge load    */
-  Gnum                edgeval;                    /* Value where to read edge end     */
+  Gnum                velmnbr;                    /* Number of elements in mesh        */
+  Gnum                velmbas;                    /* Base index for element vertices   */
+  Gnum                vnodnbr;                    /* Number of nodes in mesh           */
+  Gnum                vnodbas;                    /* Base index for node vertices      */
+  Gnum                vlbmtab[2];                 /* Maximum label of each vertex kind */
+  Gnum                vlblval;                    /* Value where to read vertex label  */
+  Gnum                velonbr;                    /* Size of vertex load array         */
+  Gnum                veloval;                    /* Value where to read vertex load   */
+  Gnum                vlblnbr;                    /* Size of vertex label array        */
+  Gnum                edloval;                    /* Value where to read edge load     */
+  Gnum                edgeval;                    /* Value where to read edge end      */
   Gnum                baseadj;
   Gnum                versval;
   Gnum                degrmax;
@@ -176,8 +241,9 @@ const Gnum                  baseval)              /* Base value (-1 means keep f
 
   degrmax = 0;
   edgennd = meshptr->edgenbr + meshptr->baseval;
-  edgenum = meshptr->baseval;                     /* No edges allocated yet */
-  vlblmax = vertnbr + meshptr->baseval - 1;       /* No vertex labels known */
+  edgenum = meshptr->baseval;                     /* No edges allocated yet     */
+  vlbmtab[0] =                                    /* No vertex labels known yet */
+  vlbmtab[1] = 0;
 
   if (meshptr->velmbas <= meshptr->vnodbas) {     /* If elements first */
     vertbastab[0] = meshptr->velmbas;
@@ -213,14 +279,15 @@ const Gnum                  baseval)              /* Base value (-1 means keep f
       Gnum                degrval;
 
       if (meshptr->vlbltax != NULL) {             /* If must read label */
-        if (intLoad (stream, &vlblval) != 1) {    /* Read label data    */
+        if ((intLoad (stream, &vlblval) != 1) ||  /* Read label data    */
+            (vlblval < 0)) {
           errorPrint ("meshLoad: bad input (3)");
           meshFree   (meshptr);
           return (1);
         }
-        meshptr->vlbltax[vertnum] = vlblval + vertbas + baseadj; /* Adjust vertex label */
-        if (meshptr->vlbltax[vertnum] > vlblmax)  /* Get maximum vertex label           */
-          vlblmax = meshptr->vlbltax[vertnum];
+        meshptr->vlbltax[vertnum] = vlblval;      /* Keep vertex label as read */
+        if (vlblval > vlbmtab[i])                 /* Get maximum label of kind */
+          vlbmtab[i] = vlblval;
       }
       if (proptab[2] != 0) {                      /* If must read vertex load */
         if ((intLoad (stream, &veloval) != 1) ||  /* Read vertex load data    */
@@ -263,7 +330,7 @@ const Gnum                  baseval)              /* Base value (-1 means keep f
           meshFree   (meshptr);
           return (1);
         }
-        meshptr->edgetax[edgenum] = edgeval + edgeadj;
+        meshptr->edgetax[edgenum] = (meshptr->vlbltax != NULL) ? edgeval : (edgeval + edgeadj); /* Labels are renamed afterwards */
       }
     }
 
@@ -290,9 +357,11 @@ const Gnum                  baseval)              /* Base value (-1 means keep f
 
   meshptr->degrmax = degrmax;
 
-  if (meshptr->vlbltax != NULL) {                 /* If vertex label renaming necessary                 */
-    if (graphLoad2 (meshptr->baseval, vertnbr + meshptr->baseval, meshptr->verttax, /* Rename edge ends */
-                    meshptr->vendtax, meshptr->edgetax, vlblmax, meshptr->vlbltax) != 0) {
+  if (meshptr->vlbltax != NULL) {                 /* If vertex label renaming necessary                            */
+    if ((meshLoad2 (vertbastab[1], vertnndtab[1], vlbmtab[1], /* Edge ends of first kind are labels of second kind */
+                    vertbastab[0], vertnndtab[0], meshptr->verttax, meshptr->vendtax, meshptr->edgetax, meshptr->vlbltax) != 0) ||
+        (meshLoad2 (vertbastab[0], vertnndtab[0], vlbmtab[0], /* And conversely */
+                    vertbastab[1], vertnndtab[1], meshptr->verttax, meshptr->vendtax, meshptr->edgetax, meshptr->vlbltax) != 0)) {
       errorPrint ("meshLoad: cannot relabel vertices");
       meshFree   (meshptr);
       return (1);

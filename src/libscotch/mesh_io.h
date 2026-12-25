@@ -1,4 +1,4 @@
-/* Copyright 2002,2018 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2002,2018,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,6 +43,8 @@
 /**                                 to   : 14 nov 2002     **/
 /**                # Version 6.0  : from : 06 jun 2018     **/
 /**                                 to   : 06 jun 2018     **/
+/**                # Version 7.0  : from : 21 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -50,4 +52,6 @@
 **  The function prototypes.
 */
 
-int                         meshLoad2           (const Gnum, const Gnum, const Gnum * const, const Gnum * const, Gnum * const, const Gnum, const Gnum * const);
+#ifdef SCOTCH_MESH_IO
+static int                  meshLoad2           (const Gnum, const Gnum, const Gnum, const Gnum, const Gnum, const Gnum * const, const Gnum * const, Gnum * restrict const, const Gnum * const);
+#endif /* SCOTCH_MESH_IO */
