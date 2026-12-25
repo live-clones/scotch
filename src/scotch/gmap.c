@@ -68,7 +68,7 @@
 /**                # Version 6.0  : from : 29 may 2010     **/
 /**                                 to   : 26 aug 2020     **/
 /**                # Version 7.0  : from : 10 oct 2021     **/
-/**                                 to   : 13 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -102,7 +102,7 @@ static File                 C_fileTab[C_FILENBR] = { /* File array              
 static const char *         C_usageList[] = {     /* Usage */
   "gmap [<input source file> [<input target file> [<output mapping file> [<output log file>]]]] <options>",
   "gpart [<nparts/pwght>] [<input source file> [<output mapping file> [<output log file>]]] <options>",
-  "  -b<val>    : Load imbalance tolerance (default: 0.05)",
+  "  -b<val>    : Load imbalance tolerance (default: 0.01)",
   "  -C<opt>    : Choose execution context options according to one or several of <opt>:",
   "                 d  : deterministic behavior (even across multiple threads; implies 'f')",
   "                 f  : fixed random seed",
@@ -247,7 +247,7 @@ char *                      argv[])
                 straval |= SCOTCH_STRATSAFETY;
                 break;
               default :
-                errorPrint ("main: invalid strategy selection option '%c' after '-C'", argv[i][j]);
+                errorPrint ("main: invalid strategy selection option '%c' after '-c'", argv[i][j]);
             }
           }
           break;
