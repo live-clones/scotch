@@ -1,4 +1,4 @@
-/* Copyright 2006,2010,2014,2018,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2006,2010,2014,2018,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 28 sep 2014     **/
 /**                                 to   : 07 jun 2018     **/
 /**                # Version 7.0  : from : 26 sep 2021     **/
-/**                                 to   : 17 jan 2023     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -67,7 +67,7 @@ typedef struct DgraphFoldDupSplit_ {
   Dgraph *                  fldgrafptr;           /*+ Pointer to folded graph                       +*/
   void *                    flddataptr;           /*+ Data associated to vertices, e.g. coarmulttab +*/
   MPI_Datatype              datatype;             /*+ MPI type of associated information            +*/
-  int *                     revaptr;              /*+ Pointer to return value                       +*/
+  int *                     revatab;              /*+ Return values of both halves; -1 if not run   +*/
 } DgraphFoldDupSplit;
 
 /*

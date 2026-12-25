@@ -1,4 +1,4 @@
-/* Copyright 2006-2009,2014,2020,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2006-2009,2014,2020,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 28 sep 2014     **/
 /**                                 to   : 28 sep 2014     **/
 /**                # Version 7.0  : from : 03 sep 2020     **/
-/**                                 to   : 12 sep 2024     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -92,8 +92,7 @@ const DgraphFoldDupSplit * const  spltptr)
   o = dgraphFold2 (spltptr->splttab[spltnum].orggrafptr, spltnum, spltptr->fldgrafptr,
                    spltptr->splttab[spltnum].fldproccomm, spltptr->orgdataptr, spltptr->flddataptr, spltptr->datatype);
 
-  if (o != 0)
-    *spltptr->revaptr = 1;                        /* No mutex protection */
+  spltptr->revatab[spltnum] = o;                  /* No mutex protection needed since each half has its own slot */
 }
 
 int
@@ -115,6 +114,7 @@ Context * restrict const      contptr)            /*+ Context                   
   int                 fldprocnum;
   int                 fldproccol;
   DgraphFoldDupSplit  fldspltdat;
+  int                 revatab[2];                 /* Return values of both halves */
   int                 o;
 
   fldprocnbr = (orggrafptr->procglbnbr + 1) / 2;  /* Median cut on number of processors     */
@@ -137,10 +137,11 @@ Context * restrict const      contptr)            /*+ Context                   
   fldspltdat.flddataptr = flddataptr;
   fldspltdat.fldgrafptr = fldgrafptr;
   fldspltdat.datatype   = datatype;
-  fldspltdat.revaptr    = &o;
+  fldspltdat.revatab    = revatab;
 
-  o = 0;                                          /* Assume splitting will go well       */
-  thrdval = 0;                                    /* Assume splitting will be sequential */
+  revatab[0] =                                    /* No half run yet                     */
+  revatab[1] = -1;
+  thrdval    = 0;                                 /* Assume splitting will be sequential */
 
 #ifdef SCOTCH_PTHREAD_MPI
   MPI_Query_thread (&thrdprolvl);                 /* Get thread level of MPI implementation */
@@ -164,7 +165,7 @@ Context * restrict const      contptr)            /*+ Context                   
 
 #ifndef DGRAPHFOLDDUPNOTHREAD
       if (contextThreadLaunchSplit (contptr, (ContextSplitFunc) dgraphFoldDup2, &fldspltdat) == 0) /* If context could be split to run concurrently */
-        thrdval = 1;                              /* No need to go through sequantial run */
+        thrdval = 1;                              /* No need to go through sequential run */
 #endif /* DGRAPHFOLDDUPNOTHREAD */
     }
   }
@@ -174,7 +175,7 @@ Context * restrict const      contptr)            /*+ Context                   
     fldspltdat.splttab[1].orggrafptr = orggrafptr; /* No need for separate graph with separate communicator */
 
     dgraphFoldDup2 (contptr, 0, &fldspltdat);     /* Run tasks in sequence */
-    if (o == 0)
+    if (revatab[0] == 0)
       dgraphFoldDup2 (contptr, 1, &fldspltdat);
   }
 #ifdef SCOTCH_PTHREAD_MPI
@@ -184,7 +185,19 @@ Context * restrict const      contptr)            /*+ Context                   
   }
 #endif /* SCOTCH_PTHREAD_MPI */
 
+  o = ((revatab[0] == 0) && (revatab[1] == 0)) ? 0 : 1;
+  if (o != 0) {                                   /* If folding failed                                             */
+    if (revatab[fldproccol] == 0) {               /* If own folded graph was built, but other half failed, free it */
+      dgraphExit (fldgrafptr);
+      if ((orgdataptr != NULL) && (*flddataptr != NULL)) {
+        memFree (*flddataptr);
+        *flddataptr = NULL;
+      }
+    }
+    return (1);
+  }
+
   fldgrafptr->pkeyglbval = fldproccol;            /* Discriminate between folded communicators at same level */
 
-  return (o);
+  return (0);
 }
