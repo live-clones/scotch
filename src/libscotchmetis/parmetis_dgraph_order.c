@@ -1,4 +1,4 @@
-/* Copyright 2007,2009,2010,2012,2018,2019,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2009,2010,2012,2018,2019,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,7 +46,7 @@
 /**                # Version 6.0  : from : 13 sep 2012     **/
 /**                                 to   : 18 may 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 11 aug 2024     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -147,14 +147,14 @@ MPI_Comm *                  commptr)
         SCOTCH_Num          bitsnbr;
         SCOTCH_Num          proctmp;
 
-        SCOTCH_dgraphOrderCompute (&grafdat, &ordedat, &stradat);
-        SCOTCH_dgraphOrderPerm    (&grafdat, &ordedat, order);
+        o = ((SCOTCH_dgraphOrderCompute (&grafdat, &ordedat, &stradat) == 0) && /* Status depends only on ordering itself */
+             (SCOTCH_dgraphOrderPerm    (&grafdat, &ordedat, order)    == 0)) ? METIS_OK : METIS_ERROR;
 
         for (levlmax = -1, bitsnbr = 0, proctmp = procglbnbr; /* Count number of bits set to 1 in procglbnbr */
              proctmp != 0; levlmax ++, proctmp >>= 1)
           bitsnbr += proctmp & 1;
 
-        if (bitsnbr == 1) {
+        if ((o == METIS_OK) && (bitsnbr == 1)) {  /* Filling separator sizes is best effort */
           SCOTCH_Num          cblkglbnbr;
 
           if ((cblkglbnbr = SCOTCH_dgraphOrderCblkDist (&grafdat, &ordedat)) >= 0) {
@@ -206,7 +206,6 @@ MPI_Comm *                  commptr)
                 if ((rootnum >= 0) && (sizes != NULL)) { /* If no error above, go on processing separator tree         */
                   memSet (sizes, 0, (2 * procglbnbr - 1) * sizeof (SCOTCH_Num)); /* Set array of sizes to 0 by default */
                   _SCOTCH_ParMETIS_V3_NodeNDTree (sizes + (2 * procglbnbr - 1), sizeglbtab, sepaglbtab, levlmax, 0, rootnum, 1);
-                  o = METIS_OK;
                 }
               }
 
