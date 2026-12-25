@@ -59,7 +59,7 @@
 /**                # Version 6.1  : from : 04 apr 2021     **/
 /**                                 to   : 28 aug 2021     **/
 /**                # Version 7.0  : from : 31 aug 2021     **/
-/**                                 to   : 18 nov 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -921,13 +921,14 @@ FILE * const                fileptr)              /* Output stream              
   const SCOTCH_Num * restrict const verttax = grafptr->verttax;
   const SCOTCH_Num * restrict const vendtax = grafptr->vendtax;
   const SCOTCH_Num * restrict const edgetax = grafptr->edgetax;
-  const C_GeoVert * restrict const  coortax = geomptr->coortab - baseval;
   const SCOTCH_Num * restrict const parttax = mappptr->labltab - baseval;
+  const C_GeoVert * restrict        coortax;
 
-  if (coortax == NULL) {
+  if (geomptr->coortab == NULL) {                 /* Test un-based array, as based one would not be NULL */
     errorPrint ("outDrawTulMesh: geometry not provided");
     return (1);
   }
+  coortax = geomptr->coortab - baseval;           /* Base array only once known to exist */
 
   time (&timedat);                                /* Get current time */
   strncpy (timestr, ctime (&timedat), 63);
