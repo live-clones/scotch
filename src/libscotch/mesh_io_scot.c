@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 28 apr 2019     **/
 /**                                 to   : 28 apr 2019     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 25 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -110,8 +110,8 @@ const char * const          dataptr)              /* No use           */
   }
   geomptr->dimnnbr = dimnnbr;
 
-  if ((filesrcptr != NULL) && (meshptr->vnodnbr != coornbr)) {
-    errorPrint ("meshGeomLoadScot: inconsistent number of vertices");
+  if ((filesrcptr != NULL) && (meshptr->vnodnbr > coornbr)) { /* File may hold more coordinates than vertices */
+    errorPrint ("meshGeomLoadScot: not enough geometry data");
     return (1);
   }
 

@@ -49,7 +49,7 @@
 /**                # Version 5.1  : from : 11 aug 2010     **/
 /**                                 to   : 11 aug 2010     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 17 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -112,8 +112,8 @@ const char * const          dataptr)              /* No use           */
   }
   geomptr->dimnnbr = dimnnbr;
 
-  if ((filesrcptr != NULL) && (grafptr->vertnbr != coornbr)) {
-    errorPrint ("graphGeomLoadScot: inconsistent number of vertices");
+  if ((filesrcptr != NULL) && (grafptr->vertnbr > coornbr)) { /* File may hold more coordinates than vertices */
+    errorPrint ("graphGeomLoadScot: not enough geometry data");
     return (1);
   }
 
