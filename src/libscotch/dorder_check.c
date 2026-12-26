@@ -177,7 +177,7 @@ const char * const          typestr)
       return (1);
     }
 
-    for (sortrcvnum = 0; sortrcvnum < sortrcvnbr; ) {
+    for (sortrcvnum = 0; (sortrcvnum < sortrcvnbr) && (cheklocval == 0); ) { /* Process received data unless already in error */
       Gnum                perxlocnum;
 
       perxlocnum = sortrcvtab[sortrcvnum ++];
@@ -185,14 +185,14 @@ const char * const          typestr)
       if ((perxlocnum <  perxlocbas) ||
           (perxlocnum >= perxlocnnd)) {
         errorPrint ("dorderCheck2: internal error");
-        cheklocval = 1;                           /* We can exit nicely */
-        goto fail;
+        cheklocval = 1;                           /* Keep on communicating with other processes */
+        break;
       }
 #endif /* SCOTCH_DEBUG_DORDER2 */
       if (flagloctax[perxlocnum] != ~0) {         /* If permutation index already assigned */
         errorPrint ("dorderCheck2: duplicate global %s permutation index", typestr);
-        cheklocval = 1;                           /* We can exit nicely */
-        goto fail;
+        cheklocval = 1;                           /* Keep on communicating with other processes */
+        break;
       }
       flagloctax[perxlocnum] = sortrcvtab[sortrcvnum ++]; /* Record index in inverse permutation */
     }
@@ -203,7 +203,7 @@ const char * const          typestr)
     }
   }
 
-  for (perxlocnum = perxlocbas; perxlocnum < perxlocnnd; perxlocnum ++) { /* For all indices in local permutation array */
+  for (perxlocnum = perxlocbas; (perxlocnum < perxlocnnd) && (cheklocval == 0); perxlocnum ++) { /* For all indices in local permutation array */
     if (flagloctax[perxlocnum] == ~0) {           /* Unused index */
       errorPrint ("dorderCheck2: missing global %s permutation index", typestr);
       cheklocval = 1;                             /* We can exit nicely */
