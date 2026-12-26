@@ -44,7 +44,7 @@
 /**                # Version 6.1  : from : 28 dec 2021     **/
 /**                                 to   : 28 dec 2021     **/
 /**                # Version 7.0  : from : 14 jan 2020     **/
-/**                                 to   : 11 oct 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -75,7 +75,7 @@ char *              argv[])
   MPI_Comm            proccomm;
   int                 procglbnbr;                 /* Number of processes sharing graph data */
   int                 proclocnum;                 /* Number of this process                 */
-  long                vertlocadj;
+  SCOTCH_Num          vertlocadj;
   SCOTCH_Num          vertglbnbr;
   SCOTCH_Num          vertlocnbr;
   SCOTCH_Num          vertlocnum;
@@ -213,20 +213,20 @@ char *              argv[])
       }
 
       if (procnum == 0) {
-        fprintf (file, "%ld\n", (long) vertglbnbr);
-        vertlocadj = (long) baseval;
+        fprintf (file, SCOTCH_NUMSTRING "\n", vertglbnbr);
+        vertlocadj = baseval;
       }
       else
-        MPI_Recv (&vertlocadj, 1, MPI_LONG, procnum - 1, 0, MPI_COMM_WORLD, &statdat);
+        MPI_Recv (&vertlocadj, 1, SCOTCH_NUM_MPI, procnum - 1, 0, MPI_COMM_WORLD, &statdat);
 
       for (vertlocnum = 0; vertlocnum < vertlocnbr; vertlocnum ++)
-        fprintf (file, "%ld\t%ld\n", vertlocadj + (long) vertlocnum, (long) partgsttab[vertlocnum]);
+        fprintf (file, SCOTCH_NUMSTRING "\t" SCOTCH_NUMSTRING "\n", vertlocadj + vertlocnum, partgsttab[vertlocnum]);
 
       fclose (file);
 
       if (procnum < (procglbnbr - 1)) {
-        vertlocadj += (long) vertlocnbr;
-        MPI_Send (&vertlocadj, 1, MPI_LONG, procnum + 1, 0, MPI_COMM_WORLD);
+        vertlocadj += vertlocnbr;
+        MPI_Send (&vertlocadj, 1, SCOTCH_NUM_MPI, procnum + 1, 0, MPI_COMM_WORLD);
       }
     }
   }

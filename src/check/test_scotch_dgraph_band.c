@@ -44,7 +44,7 @@
 /**                # Version 6.1  : from : 28 dec 2021     **/
 /**                                 to   : 28 dec 2021     **/
 /**                # Version 7.0  : from : 03 jul 2023     **/
-/**                                 to   : 11 oct 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -197,10 +197,10 @@ char *              argv[])
       }
 
       if (procnum == 0)
-        fprintf (file, "%ld\n", (long) bandvertglbnbr);
+        fprintf (file, SCOTCH_NUMSTRING "\n", bandvertglbnbr);
 
       for (bandvertlocnum = 0; bandvertlocnum < bandvertlocnbr; bandvertlocnum ++)
-        fprintf (file, "%ld\t1\n", (long) bandvlblloctab[bandvertlocnum]);
+        fprintf (file, SCOTCH_NUMSTRING "\t1\n", bandvlblloctab[bandvertlocnum]);
 
       fclose (file);
     }

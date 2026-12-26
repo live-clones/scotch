@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 06 jan 2012     **/
 /**                                 to   : 22 may 2018     **/
 /**                # Version 7.0  : from : 04 jul 2025     **/
-/**                                 to   : 10 apr 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -177,15 +177,15 @@ char *              argv[])
     exit (EXIT_FAILURE);
   }
 
-  printf ("Number of colors: %ld\n", (long) colonbr);
+  printf ("Number of colors: " SCOTCH_NUMSTRING "\n", colonbr);
 
   for (vertnum = 0; vertnum < vertnbr; vertnum ++) /* Sum-up color histogram */
     cnbrtab[colotab[vertnum]] ++;
 
   for (colonum = 0; colonum < colonbr; colonum ++)
-    printf ("Color %5ld: %ld\n",
-            (long) colonum,
-            (long) cnbrtab[colonum]);
+    printf ("Color " SCOTCH_NUMSTRING ": " SCOTCH_NUMSTRING "\n",
+            colonum,
+            cnbrtab[colonum]);
 
   free (cnbrtab);
   free (colotab);

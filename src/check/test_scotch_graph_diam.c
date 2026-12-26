@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 26 jan 2017     **/
 /**                                 to   : 22 may 2018     **/
 /**                # Version 7.0  : from : 17 jan 2020     **/
-/**                                 to   : 12 apr 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -116,7 +116,7 @@ char *              argv[])
     exit (EXIT_FAILURE);
   }
 
-  printf ("Graph pseudo-diameter: %ld\n", (long) diamval);
+  printf ("Graph pseudo-diameter: " SCOTCH_NUMSTRING "\n", diamval);
 
   SCOTCH_graphExit (&grafdat);
 

@@ -1,4 +1,4 @@
-/* Copyright 2014,2018,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2014,2018,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 20 sep 2014     **/
 /**                                 to   : 22 may 2018     **/
 /**                # Version 7.0  : from : 04 jul 2025     **/
-/**                                 to   : 04 jul 2025     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -202,9 +202,9 @@ char *              argv[])
     if (loadtab[partnum] < loadmin)
       loadmin = loadtab[partnum];
 
-    printf ("M\tCompload[%02ld]\t%ld\n",
-            (long) partnum,
-            (long) loadtab[partnum]);
+    printf ("M\tCompload[" SCOTCH_NUMSTRING "]\t" SCOTCH_NUMSTRING "\n",
+            partnum,
+            loadtab[partnum]);
   }
 
   loadavg = (double) loadsum / (double) partnbr;
@@ -218,15 +218,15 @@ char *              argv[])
     exit (EXIT_FAILURE);
   }
 
-  if (fprintf (fileptr, "%ld\n", (long) vertnbr) == EOF) {
+  if (fprintf (fileptr, SCOTCH_NUMSTRING "\n", vertnbr) == EOF) {
     SCOTCH_errorPrint ("main: bad output (1)");
     exit (EXIT_FAILURE);
   }
 
   for (vertnum = 0; vertnum < vertnbr; vertnum ++) {
-    if (fprintf (fileptr, "%ld\t%ld\n",
-                 (long) ((vlbltab == NULL) ? vertnum : vlbltab[vertnum]),
-                 (long) parttax[vertnum + baseval]) == EOF) {
+    if (fprintf (fileptr, SCOTCH_NUMSTRING "\t" SCOTCH_NUMSTRING "\n",
+                 (vlbltab == NULL) ? vertnum : vlbltab[vertnum],
+                 parttax[vertnum + baseval]) == EOF) {
       SCOTCH_errorPrint ("main: bad output (2)");
       exit (EXIT_FAILURE);
     }

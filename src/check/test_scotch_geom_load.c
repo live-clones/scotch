@@ -95,33 +95,33 @@ GeomFile * const            fileptr,
 const char * const          nameptr)
 {
   FILE *              streptr;
-  long                dimnval;
-  long                coorval;
+  SCOTCH_Num          dimnval;
+  SCOTCH_Num          coorval;
   SCOTCH_Num          coornum;
 
   if ((streptr = fopen (nameptr, "r")) == NULL)
     return (1);
-  if ((fscanf (streptr, "%ld%ld", &dimnval, &coorval) != 2) ||
+  if ((fscanf (streptr, SCOTCH_NUMSTRING SCOTCH_NUMSTRING, &dimnval, &coorval) != 2) ||
       (dimnval < 1) || (dimnval > 3) || (coorval < 0)) {
     fclose (streptr);
     return (1);
   }
-  fileptr->dimnnbr = (SCOTCH_Num) dimnval;
-  fileptr->coornbr = (SCOTCH_Num) coorval;
+  fileptr->dimnnbr = dimnval;
+  fileptr->coornbr = coorval;
   if (((fileptr->lbltab  = malloc ((coorval + 1) * sizeof (SCOTCH_Num))) == NULL) ||
       ((fileptr->coortab = malloc ((coorval * dimnval + 1) * sizeof (double))) == NULL)) {
     fclose (streptr);
     return (1);
   }
   for (coornum = 0; coornum < fileptr->coornbr; coornum ++) {
-    long                lblval;
+    SCOTCH_Num          lblval;
     SCOTCH_Num          dimnnum;
 
-    if (fscanf (streptr, "%ld", &lblval) != 1) {
+    if (fscanf (streptr, SCOTCH_NUMSTRING, &lblval) != 1) {
       fclose (streptr);
       return (1);
     }
-    fileptr->lbltab[coornum] = (SCOTCH_Num) lblval;
+    fileptr->lbltab[coornum] = lblval;
     for (dimnnum = 0; dimnnum < fileptr->dimnnbr; dimnnum ++) {
       if (fscanf (streptr, "%lf", &fileptr->coortab[coornum * fileptr->dimnnbr + dimnnum]) != 1) {
         fclose (streptr);
@@ -235,11 +235,11 @@ char *              argv[])
     }
     for (vertnum = 0; vertnum < vertnbr; vertnum ++) {
       if (geomFileCheck (&geofdat, (vlbltab != NULL) ? vlbltab[vertnum] : vertnum, geomtab + vertnum * dimnnbr) != 0) {
-        SCOTCH_errorPrint ("main: invalid graph vertex coordinates (%ld)", (long) vertnum);
+        SCOTCH_errorPrint ("main: invalid graph vertex coordinates (" SCOTCH_NUMSTRING ")", vertnum);
         exit (EXIT_FAILURE);
       }
     }
-    printf ("Graph: %ld vertices, %ld coordinate lines\n", (long) vertnbr, (long) geofdat.coornbr);
+    printf ("Graph: " SCOTCH_NUMSTRING " vertices, " SCOTCH_NUMSTRING " coordinate lines\n", vertnbr, geofdat.coornbr);
 
     SCOTCH_graphExit (&grafdat);
   }
@@ -267,11 +267,11 @@ char *              argv[])
     for (vertnum = 0; vertnum < vnodnbr; vertnum ++) { /* Node labels are node numbers when mesh is not labeled */
       if (geomFileCheck (&geofdat, (vlbltab != NULL) ? vlbltab[vnodbas - ((velmbas < vnodbas) ? velmbas : vnodbas) + vertnum] : (vnodbas + vertnum),
                          geomtab + vertnum * dimnnbr) != 0) {
-        SCOTCH_errorPrint ("main: invalid mesh node coordinates (%ld)", (long) vertnum);
+        SCOTCH_errorPrint ("main: invalid mesh node coordinates (" SCOTCH_NUMSTRING ")", vertnum);
         exit (EXIT_FAILURE);
       }
     }
-    printf ("Mesh: %ld nodes, %ld coordinate lines\n", (long) vnodnbr, (long) geofdat.coornbr);
+    printf ("Mesh: " SCOTCH_NUMSTRING " nodes, " SCOTCH_NUMSTRING " coordinate lines\n", vnodnbr, geofdat.coornbr);
 
     SCOTCH_meshExit (&meshdat);
   }
