@@ -57,7 +57,7 @@
 /**                # Version 6.1  : from : 02 apr 2021     **/
 /**                                 to   : 02 apr 2021     **/
 /**                # Version 7.0  : from : 02 apr 2021     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # The vertices of the (dX,dY) mesh are  **/
 /**                  numbered as terminals so that         **/
@@ -197,7 +197,7 @@ char *                      argv[])
   if ((flagval & C_FLAGTORUS) != 0) {             /* Build a torus */
     int                 cbitval;
     int                 cbitnum;
-    int                 degrval;
+    SCOTCH_Num          degrval;
 
     cbitval = cbitmsk;                            /* All vertices have the same neighbors */
     if (d[0] <= 2) {                              /* Remove ascending arcs if duplicates  */
@@ -288,7 +288,7 @@ const int                   cbitval,
 FILE * const                fileptr)
 {
   SCOTCH_Num          n[2];                       /* Neighbor loop indices */
-  int                 degrval;
+  SCOTCH_Num          degrval;
   int                 cbitnum;
 
   for (cbitnum = 256, degrval = 0; cbitnum != 0; cbitnum >>= 1) { /* Count effective number of neighbors */
@@ -296,7 +296,7 @@ FILE * const                fileptr)
       degrval ++;
   }
 
-  fprintf (fileptr, "%d", degrval);               /* Write number of neighbors */
+  fprintf (fileptr, SCOTCH_NUMSTRING, degrval);   /* Write number of neighbors */
 
   for (n[1] = c[1] - 1, cbitnum = 1; n[1] <= c[1] + 1; n[1] ++) { /* Output the effective neighbors */
     for (n[0] = c[0] - 1; n[0] <= c[0] + 1; n[0] ++, cbitnum <<= 1) {

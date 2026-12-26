@@ -59,7 +59,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 24 sep 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -73,10 +73,10 @@
 #include "gmk_ub2.h"
 
 #define ngbadd(v)                 do {                              \
-                                    int                 t;          \
+                                    SCOTCH_Num          t;          \
                                     t = (v);                        \
                                     if (t != vertnum) {             \
-                                      int                 k;        \
+                                      SCOTCH_Num          k;        \
                                       for (k = 0; k < ngbnbr; k ++) \
                                         if (t == ngbtab[k])         \
                                           break;                    \
@@ -116,7 +116,7 @@ char *                      argv[])
   SCOTCH_Num          ubnbr;                      /* Number of vertices          */
   SCOTCH_Num          ubbit;                      /* Most significant bit        */
   SCOTCH_Num          ngbtab[4];                  /* Array of neighbors          */
-  int                 ngbnbr;                     /* Current number of neighbors */
+  SCOTCH_Num          ngbnbr;                     /* Current number of neighbors */
   SCOTCH_Num          vertnum;                    /* Current vertex number       */
   int                 i, j;
 
@@ -178,7 +178,7 @@ char *                      argv[])
     ngbadd  ((vertnum >> 1) & (ubnbr - 1));
     ngbadd (((vertnum >> 1) & (ubnbr - 1)) | ubbit);
 
-    fprintf (C_filepntrsrcout, "%d", ngbnbr);     /* Output number of neighbors */
+    fprintf (C_filepntrsrcout, SCOTCH_NUMSTRING, ngbnbr); /* Output number of neighbors */
     for (j = 0; j < ngbnbr; j ++)
       fprintf (C_filepntrsrcout, "\t" SCOTCH_NUMSTRING,
                (SCOTCH_Num) ngbtab[j]);

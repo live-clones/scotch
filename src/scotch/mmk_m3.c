@@ -1,4 +1,4 @@
-/* Copyright 2002,2004,2007,2008,2010-2012,2014,2018,2019,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2002,2004,2007,2008,2010-2012,2014,2018,2019,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 24 sep 2019     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # The nodes and elements of the         **/
 /**                  (dX,dY,dZ) mesh are numbered so that  **/
@@ -77,7 +77,7 @@ static File                 C_fileTab[C_FILENBR] = { /* The file array          
                               { FILEMODEW },
                               { FILEMODEW } };
 
-static const int            C_nghbTab[4] = { 8, 4, 2, 1 };
+static const SCOTCH_Num     C_nghbTab[4] = { 8, 4, 2, 1 };
 
 static const char *         C_usageList[] = {
   "mmk_m3 <dimX> [<dimY> [<dimZ> [<output mesh file>]]] <options>",
@@ -183,7 +183,7 @@ char *                      argv[])
   for (c[2] = 0; c[2] < n[2]; c[2] ++) {          /* Output node neighbor list */
     for (c[1] = 0; c[1] < n[1]; c[1] ++) {
       for (c[0] = 0; c[0] < n[0]; c[0] ++) {
-        fprintf (C_filepntrmshout, "%d",          /* Output number of neighboring elements */
+        fprintf (C_filepntrmshout, SCOTCH_NUMSTRING, /* Output number of neighboring elements */
                   C_nghbTab[(((c[0] != 0) && (c[0] != e[0])) ? 0 : 1) +
                             (((c[1] != 0) && (c[1] != e[1])) ? 0 : 1) +
                             (((c[2] != 0) && (c[2] != e[2])) ? 0 : 1)]);

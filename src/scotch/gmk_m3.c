@@ -47,7 +47,7 @@
 /**                # Version 6.0  : from : 01 jan 2012     **/
 /**                                 to   : 24 sep 2019     **/
 /**                # Version 7.0  : from : 02 apr 2021     **/
-/**                                 to   : 13 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # The vertices of the (dX,dY,dZ) mesh   **/
 /**                  are numbered as terminals so that     **/
@@ -305,7 +305,7 @@ const int                   cbitval,
 FILE * const                fileptr)
 {
   SCOTCH_Num          n[3];                       /* Neighbor loop indices */
-  int                 degrval;
+  SCOTCH_Num          degrval;
   int                 cbitnum;
 
   for (cbitnum = (1 << 26), degrval = 0; cbitnum != 0; cbitnum >>= 1) { /* Count effective number of neighbors */
@@ -313,7 +313,7 @@ FILE * const                fileptr)
       degrval ++;
   }
 
-  fprintf (fileptr, "%d", degrval);               /* Write number of neighbors */
+  fprintf (fileptr, SCOTCH_NUMSTRING, degrval);   /* Write number of neighbors */
 
   for (n[2] = c[2] - 1, cbitnum = 1; n[2] <= c[2] + 1; n[2] ++) { /* Output the effective neighbors */
     for (n[1] = c[1] - 1; n[1] <= c[1] + 1; n[1] ++) {
