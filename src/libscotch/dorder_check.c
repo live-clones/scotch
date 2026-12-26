@@ -1,4 +1,4 @@
-/* Copyright 2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -40,7 +40,7 @@
 /**                distributed orderings.                  **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 29 sep 2025     **/
-/**                                 to   : 30 dec 2025     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -140,18 +140,22 @@ const char * const          typestr)
       while ((sortsndbas > 0) && (sortsndtab[sortsndbas - 2] >= perxsndbas)) /* Search for first instance */
         sortsndbas -= 2;
 
-      for (sortsndmin = sortsndbas, sortsndnnd = sortsndnbr; /* Find after-end index by dichotomy  */
-           sortsndnnd - sortsndmin > 2; ) {       /* Dichotomy on array of number pairs; hence "2" */
-        Gnum                sortsndmed;
+      if (sortsndtab[sortsndbas] >= perxsndnnd)   /* If no value in range, segment is empty */
+        sortsndnnd = sortsndbas;
+      else {                                      /* First value is in range                        */
+        for (sortsndmin = sortsndbas, sortsndnnd = sortsndnbr; /* Find after-end index by dichotomy */
+             sortsndnnd - sortsndmin > 2; ) {     /* Dichotomy on array of number pairs; hence "2"  */
+          Gnum                sortsndmed;
 
-        sortsndmed = ((sortsndmin + sortsndnnd + 2) / 4) * 2; /* TRICK: Allow for dichotomy on multiples of 2 (zero last bit) */
-        if (sortsndtab[sortsndmed] < perxsndnnd)
-          sortsndmin = sortsndmed;
-        else
-          sortsndnnd = sortsndmed;
+          sortsndmed = ((sortsndmin + sortsndnnd + 2) / 4) * 2; /* TRICK: Allow for dichotomy on multiples of 2 (zero last bit) */
+          if (sortsndtab[sortsndmed] < perxsndnnd)
+            sortsndmin = sortsndmed;
+          else
+            sortsndnnd = sortsndmed;
+        }
+        while ((sortsndnnd < sortsndnbr) && (sortsndtab[sortsndnnd] < perxsndnnd)) /* Search for last instance */
+          sortsndnnd += 2;
       }
-      while ((sortsndnnd < sortsndnbr) && (sortsndtab[sortsndnnd] < perxsndnnd)) /* Search for last instance */
-        sortsndnnd += 2;
     }
 
     if (MPI_Irecv (sortrcvtab, (int) sortrcvsiz, GNUM_MPI,
