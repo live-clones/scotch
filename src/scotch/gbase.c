@@ -1,4 +1,4 @@
-/* Copyright 2006-2008,2010-2012,2014,2018,2019,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2006-2008,2010-2012,2014,2018,2019,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -49,7 +49,7 @@
 /**                # Version 6.1  : from : 31 may 2021     **/
 /**                                 to   : 31 may 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -90,7 +90,8 @@ int                         argc,
 char *                      argv[])
 {
   SCOTCH_Graph        grafdat;                    /* Source graph */
-  int                 baseval;
+  SCOTCH_Num          baseval;
+  char                charval;
   int                 i;
 
   errorProg ("gbase");
@@ -108,8 +109,8 @@ char *                      argv[])
     if ((argv[i][0] != '-') || (argv[i][1] == '\0') || (argv[i][1] == '.')) { /* If found a file name */
       if (C_paraNum < 1) {                        /* If number of parameters not reached              */
         C_paraNum ++;                             /* One more parameter                               */
-        baseval = atoi (argv[i]);                 /* Get the base value                               */
-        if (baseval < 0)
+        if ((sscanf (argv[i], SCOTCH_NUMSTRING "%c", &baseval, &charval) != 1) || /* Get base value   */
+            (baseval < 0))
           errorPrint ("main: invalid base value '%s'", argv[i]);
 #ifdef SCOTCH_DEBUG_ALL
         if (baseval > 1)
