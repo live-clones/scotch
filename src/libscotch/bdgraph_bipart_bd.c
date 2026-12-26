@@ -48,7 +48,7 @@
 /**                # Version 6.0  : from : 11 sep 2011     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 14 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # Since only edges from local vertices  **/
 /**                  to local anchors are created in       **/
@@ -137,6 +137,7 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
   int                     orgprocsidnbr;
   int                     orgprocsidnum;
   int                     orgprocsidval;
+  Gnum                    orgbaseval;
   Gnum                    complocsizeadj0;
   Gnum                    commlocloadintn;
   Gnum                    commlocloadintn2;       /* Twice twice (4 times) the internal communication load of last layer */
@@ -257,7 +258,7 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
   reduloctab[1] = (Gnum) bndgrafdat.partgsttax[bndvertancnnd + 1];
   reduloctab[2] = complocsizeadj0;
   reduloctab[3] = 0;                              /* Assume memory allocation is all right */
-  if ((orgflagloctab = memAlloc (flagSize (orggrafptr->s.vertlocnnd) * sizeof (int))) == NULL) { /* Eventually keep space for based indices */
+  if ((orgflagloctab = memAlloc (flagSize (orggrafptr->s.vertlocnbr) * sizeof (int))) == NULL) { /* Flag array is indexed by unbased vertex indices */
     errorPrint ("bdgraphBipartBd: out of memory (2)");
     reduloctab[3] = 1;
   }
@@ -386,8 +387,9 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
     }
   }
 
-  memSet (orgflagloctab, 0, flagSize (orggrafptr->s.vertlocnnd) * sizeof (int)); /* Set vertices as not already considered */
+  memSet (orgflagloctab, 0, flagSize (orggrafptr->s.vertlocnbr) * sizeof (int)); /* Set vertices as not already considered */
 
+  orgbaseval = orggrafptr->s.baseval;
   for (bndfronlocnum = orgfronlocnum = 0; bndfronlocnum < bndgrafdat.fronlocnbr; bndfronlocnum ++) { /* Project back separator except for last layer */
     Gnum                bndvertlocnum;
 
@@ -396,7 +398,7 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
       Gnum                orgvertlocnum;
 
       orgvertlocnum = bndgrafdat.s.vnumloctax[bndvertlocnum];
-      flagSet (orgflagloctab, orgvertlocnum);     /* Set vertex as processed */
+      flagSet (orgflagloctab, orgvertlocnum - orgbaseval); /* Set vertex as processed */
       orggrafptr->fronloctab[orgfronlocnum ++] = orgvertlocnum;
     }
   }
@@ -433,15 +435,15 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
         orgedlolocval = orggrafptr->s.edloloctax[orgedgelocnum];
       orgflagval       |= orgflagtmp;
       commlocloadintn2 += orgflagtmp * orgedlolocval; /* Internal load to band and original graph vertices are accounted for twice */
-      if ((orgflagtmp != 0) && (orgvertlocend < orggrafptr->s.vertlocnnd) && (flagVal (orgflagloctab, orgvertlocend) == 0)) {
+      if ((orgflagtmp != 0) && (orgvertlocend < orggrafptr->s.vertlocnnd) && (flagVal (orgflagloctab, orgvertlocend - orgbaseval) == 0)) {
         orggrafptr->fronloctab[orgfronlocnum ++] = orgvertlocend;
-        flagSet (orgflagloctab, orgvertlocend);
+        flagSet (orgflagloctab, orgvertlocend - orgbaseval);
       }
     }
-    if ((orgflagval != 0) && (flagVal (orgflagloctab, orgvertlocnum) == 0))
+    if ((orgflagval != 0) && (flagVal (orgflagloctab, orgvertlocnum - orgbaseval) == 0))
       orggrafptr->fronloctab[orgfronlocnum ++] = orgvertlocnum;
 
-    flagSet (orgflagloctab, orgvertlocnum);       /* Set vertex as processed anyway */
+    flagSet (orgflagloctab, orgvertlocnum - orgbaseval); /* Set vertex as processed anyway */
   }
   commlocloadintn += 2 * commlocloadintn2;        /* Add twice the internal load of original graph edges and once the one of band edges (one removed before) */
 
@@ -462,7 +464,7 @@ const BdgraphBipartBdParam * const  paraptr)      /*+ Method parameters +*/
       orgprocsidval  = orgprocsidtab[orgprocsidnum ++];
     }
 
-    if (flagVal (orgflagloctab, orgvertlocnum) == 0) { /* If vertex not already processed */
+    if (flagVal (orgflagloctab, orgvertlocnum - orgbaseval) == 0) { /* If vertex not already processed */
       Gnum                orgedgelocnum;
       Gnum                orgedgelocnnd;
       GraphPart           orgpartval;
