@@ -193,7 +193,7 @@ const char * const          dataptr)              /* No use           */
     while ((coornum < coornbr) && (coorsorttab[coornum].labl < vnodsorttab[vnodnum].labl))
       coornum ++;                                 /* Search geometry vertex with same label                           */
     if ((coornum >= coornbr) || (coorsorttab[coornum].labl > vnodsorttab[vnodnum].labl)) { /* If label does not exist */
-      errorPrint ("meshGeomLoadScot: vertex geometry data not found (%d)",
+      errorPrint ("meshGeomLoadScot: vertex geometry data not found (" GNUMSTRING ")",
                   vnodsorttab[vnodnum].labl);
       memFree    (coorfiletab);                   /* Free group leader */
       return (1);

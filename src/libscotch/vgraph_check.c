@@ -49,7 +49,7 @@
 /**                # Version 6.1  : from : 21 nov 2021     **/
 /**                                 to   : 21 nov 2021     **/
 /**                # Version 7.0  : from : 16 jan 2023     **/
-/**                                 to   : 17 apr 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -154,7 +154,7 @@ const Vgraph * const        grafptr)
 
     if (partnum != 2) {                           /* If vertex not in separator           */
       if (commcut[1 - partnum] != 0) {            /* And has a neighbor in the other part */
-        errorPrint ("vgraphCheck: vertex should be in separator (%ld)", (long) vertnum);
+        errorPrint ("vgraphCheck: vertex should be in separator (" GNUMSTRING ")", vertnum);
         return (1);
       }
     }
@@ -162,9 +162,9 @@ const Vgraph * const        grafptr)
     else {                                        /* Vertex belongs to separator           */
       if ((commcut[0] == 0) ||
           (commcut[1] == 0))
-        errorPrintW ("vgraphCheck: no-use separator vertex%s (%ld)", /* Warning only */
+        errorPrintW ("vgraphCheck: no-use separator vertex%s (" GNUMSTRING ")", /* Warning only */
                      ((grafptr->levlnum == 0) ? " at level 0" : ""),
-                     (long) vertnum);
+                     vertnum);
     }
 #endif /* SCOTCH_DEBUG_VGRAPH_CHECK */
   }

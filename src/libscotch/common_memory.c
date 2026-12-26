@@ -51,7 +51,7 @@
 /**                # Version 6.1  : from : 24 jun 2021     **/
 /**                                 to   : 24 jun 2021     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 06 oct 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -111,9 +111,9 @@ void *            blokptr)
        zoneend = (char *) blokptr + MEMORY_CHECK_BORDER, zoneidx = 0;
        zoneptr < zoneend; ) {
     if (*zoneptr ++ != memorycheckmagktab[zoneidx ++ % 16]) {
-      errorPrintW ("memoryCheck: error before block at %p, real size %ld",
+      errorPrintW ("memoryCheck: error before block at %p, real size %zu",
                    (char *) blokptr + MEMORY_CHECK_BORDER,
-                   (long) bloksiz);
+                   bloksiz);
       o = 1;                                      /* Error detected */
       break;
     }
@@ -123,9 +123,9 @@ void *            blokptr)
        zoneend = (char *) zoneptr + MEMORY_CHECK_BORDER, zoneidx = 0;
        zoneptr < zoneend; ) {
     if (*zoneptr ++ != memorycheckmagktab[zoneidx ++ % 16]) {
-      errorPrintW ("memoryCheck: error after block at %p, real size %ld",
+      errorPrintW ("memoryCheck: error after block at %p, real size %zu",
                    (char *) blokptr + MEMORY_CHECK_BORDER,
-                   (long) bloksiz);
+                   bloksiz);
       o = 1;                                      /* Error detected */
       break;
     }

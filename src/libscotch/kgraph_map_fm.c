@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 06 jun 2018     **/
 /**                # Version 7.0  : from : 03 aug 2018     **/
-/**                                 to   : 20 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -370,7 +370,8 @@ Gnum * const                                chektab)
 
           vertndd = edgetax[edgenum];
           for (vexxndd = 0; (vexxtab[vexxndd].vertnum != vertndd) && (vexxndd <= hashmsk); vexxndd ++) ; /* For all vertex slots */
-          errorPrint ("kgraphMapFmCheck: no link for migration of vertex %d to domain %d", vexxtab[vexxidx].vertnum, domnend);
+          errorPrint ("kgraphMapFmCheck: no link for migration of vertex " GNUMSTRING " to domain " ANUMSTRING,
+                      vexxtab[vexxidx].vertnum, domnend);
           return (1);
         }
       }
@@ -380,11 +381,13 @@ Gnum * const                                chektab)
       }
     }
     if (edlosum != vexxtab[vexxidx].edlosum) {
-      errorPrint ("kgraphMapFmCheck: invalid edge load sum for vertex %d", vexxtab[vexxidx].vertnum);
+      errorPrint ("kgraphMapFmCheck: invalid edge load sum for vertex " GNUMSTRING,
+                  vexxtab[vexxidx].vertnum);
       return (1);
     }
     if (edgenbr != vexxtab[vexxidx].edgenbr) {
-      errorPrint ("kgraphMapFmCheck: invalid edge number for vertex %d", vexxtab[vexxidx].vertnum);
+      errorPrint ("kgraphMapFmCheck: invalid edge number for vertex " GNUMSTRING,
+                  vexxtab[vexxidx].vertnum);
       return (1);
     }
     commloadtmp += commloadloctmp;
@@ -416,7 +419,8 @@ Gnum * const                                chektab)
                                 archDomDist (grafptr->m.archptr, &grafptr->m.domntab[domncur], &grafptr->m.domntab[domnend]);
       }
       if (domnflg == 0) {
-        errorPrint ("kgraphMapFmCheck: extra link for migration of vertex %d to domain %d", vexxtab[vexxidx].vertnum, domncur);
+        errorPrint ("kgraphMapFmCheck: extra link for migration of vertex " GNUMSTRING " to domain " GNUMSTRING,
+                    vexxtab[vexxidx].vertnum, domncur);
         return (1);
       }
     }

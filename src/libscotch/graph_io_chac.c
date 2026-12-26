@@ -53,7 +53,7 @@
 /**                # Version 6.0  : from : 10 oct 2013     **/
 /**                                 to   : 03 aug 2016     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -82,10 +82,10 @@ FILE * const                filegeoptr,           /* No use           */
 const char * const          dataptr)              /* No use           */
 {
   char              chalinetab[80];               /* Header line                */
-  long              chavertnbr;                   /* Number of vertices         */
+  Gnum              chavertnbr;                   /* Number of vertices         */
   Gnum              chavertnum;                   /* Number of vertex read      */
-  long              chaedgenbr;                   /* Number of edges            */
-  long              chaflagval;                   /* Flag on numeric form       */
+  Gnum              chaedgenbr;                   /* Number of edges            */
+  Gnum              chaflagval;                   /* Flag on numeric form       */
   char              chaflagstr[4];                /* Flag for optional data     */
   int               chabuffcar;                   /* Buffer for line processing */
   Gnum              vertnum;
@@ -105,7 +105,7 @@ const char * const          dataptr)              /* No use           */
 
   chaflagval = 0;
   if ((fscanf (filesrcptr, "%79[^\n]%*[^\n]", chalinetab) != 1) || /* Read graph header */
-      (sscanf (chalinetab, "%ld%ld%ld",
+      (sscanf (chalinetab, GNUMSTRING GNUMSTRING GNUMSTRING,
                &chavertnbr,
                &chaedgenbr,
                &chaflagval) < 2)) {

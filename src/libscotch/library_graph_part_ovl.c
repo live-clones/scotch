@@ -44,7 +44,7 @@
 /**                # Version 6.1  : from : 02 dec 2021     **/
 /**                                 to   : 20 dec 2021     **/
 /**                # Version 7.0  : from : 07 may 2019     **/
-/**                                 to   : 17 nov 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -174,7 +174,7 @@ const double                balrat)               /*+ Desired imbalance ratio   
   if ((flagval & SCOTCH_STRATRECURSIVE) != 0)
     strcpy (bufftab, "<RECU>");                   /* Use only the recursive bipartitioning framework */
   else
-    sprintf (bufftab, "m{vert=%ld,low=<RECU>,asc=f{bal=<KBAL>}}", (long) (20 * partnbr));
+    sprintf (bufftab, "m{vert=" GNUMSTRING ",low=<RECU>,asc=f{bal=<KBAL>}}", (Gnum) (20 * partnbr));
   stringSubst (bufftab, "<RECU>", "r{sep=m{rat=0.7,vert=100,low=h{pass=10},asc=b{width=3,bnd=f{bal=<KBAL>},org=(|h{pass=10})f{bal=<KBAL>}}}|m{rat=0.7,vert=100,low=h{pass=10},asc=b{width=3,bnd=f{bal=<KBAL>},org=(|h{pass=10})f{bal=<KBAL>}}}}");
   stringSubst (bufftab, "<KBAL>", kbaltab);
 

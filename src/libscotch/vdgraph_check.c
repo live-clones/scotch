@@ -1,4 +1,4 @@
-/* Copyright 2006-2008,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2006-2008,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,7 +42,7 @@
 /**   DATES      : # Version 5.0  : from : 07 feb 2006     **/
 /**                                 to   : 01 mar 2008     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 31 oct 2023     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -220,7 +220,7 @@ const Vdgraph * const       grafptr)
     }
     if (partnum != 2) {
       if (commcut[1 - partnum] != 0) {
-        errorPrint ("vdgraphCheck: vertex should be in separator (%ld)", (long) vertnum);
+        errorPrint ("vdgraphCheck: vertex should be in separator (" GNUMSTRING ")", vertnum);
         cheklocval = 1;
         break;
       }

@@ -1,4 +1,4 @@
-/* Copyright 2003,2004,2014,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2003,2004,2014,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -43,7 +43,7 @@
 /**                # Version 6.0  : from : 02 jun 2014     **/
 /**                                 to   : 21 may 2018     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 20 jan 2023     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -121,7 +121,7 @@ const Vmesh * const         meshptr)
       edgecut[meshptr->parttax[meshptr->m.edgetax[eelmnum]]] ++;
 
     if (edgecut[1 - partnum] != 0) {
-      errorPrint ("vmeshCheck: element connected to nodes in other part (%ld)", (long) velmnum);
+      errorPrint ("vmeshCheck: element connected to nodes in other part (" GNUMSTRING ")", velmnum);
       return (1);
     }
   }
@@ -162,16 +162,16 @@ const Vmesh * const         meshptr)
     if (partnum == 2) {
       if ((edgecut[0] == 0) ||
           (edgecut[1] == 0))
-        errorPrint ("vmeshCheck: no-use separator vertex%s (%ld)", /* Warning only */
+        errorPrint ("vmeshCheck: no-use separator vertex%s (" GNUMSTRING ")", /* Warning only */
                     ((meshptr->levlnum == 0) ? " at level 0" : ""),
-                    (long) vnodnum);
+                    vnodnum);
     }
     else {
 #else
     if (partnum != 2) {
 #endif /* SCOTCH_DEBUG_VMESH3 */
       if (edgecut[1 - partnum] != 0) {
-        errorPrint ("vmeshCheck: node should be in separator (%ld)", (long) vnodnum);
+        errorPrint ("vmeshCheck: node should be in separator (" GNUMSTRING ")", vnodnum);
         return (1);
       }
     }
