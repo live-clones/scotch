@@ -43,7 +43,7 @@
 /**                # Version 7.0  : from : 17 jan 2023     **/
 /**                                 to   : 24 dec 2026     **/
 /**                # Version 7.1  : from : 02 oct 2026     **/
-/**                                 to   : 03 oct 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -300,8 +300,8 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
 
     procngbnum = srcpartloctax[srcvertlocnum];
     degrval    = srcvendloctax[srcvertlocnum] - srcvertloctax[srcvertlocnum];
-    if ((dsndcnttab[2 * procngbnum] >= INT_MAX) || /* If counts would not fit in MPI int counts */
-        (degrval > (Gnum) (INT_MAX - dsndcnttab[2 * procngbnum + 1]))) {
+    if ((dsndcnttab[2 * procngbnum] >= CNUMMAX) || /* If counts would not fit in MPI counts */
+        (degrval > (Gnum) (CNUMMAX - dsndcnttab[2 * procngbnum + 1]))) {
       cheklocval = 1;
       break;
     }
@@ -339,8 +339,8 @@ Dgraph * restrict const     dstgrafptr)           /* Destination distributed gra
     dstvertloctmp += drcvcnttab[2 * procnum];     /* Accumulate number of vertices and edges */
     dstedgeloctmp += drcvcnttab[2 * procnum + 1];
 
-    if ((dsndcntval > (Gnum) (INT_MAX - dsnddatidx)) || /* If data displacements would not fit in MPI int displacements */
-        (drcvcntval > (Gnum) (INT_MAX - drcvdatidx))) {
+    if ((dsndcntval > (Gnum) (CNUMMAX - dsnddatidx)) || /* If data displacements would not fit in MPI displacements */
+        (drcvcntval > (Gnum) (CNUMMAX - drcvdatidx))) {
       errorPrint ("dgraphRedist2: too many vertices or edges to send (2)");
       cheklocval = 1;                             /* Reported along with memory allocation errors */
       break;

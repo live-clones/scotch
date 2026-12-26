@@ -63,7 +63,7 @@
 /**                # Version 7.0  : from : 03 may 2019     **/
 /**                                 to   : 29 sep 2025     **/
 /**                # Version 7.1  : from : 02 oct 2026     **/
-/**                                 to   : 30 nov 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -112,6 +112,7 @@
 #ifndef CNUM_MPI
 typedef COMM_MPI_CNT        Cnum;                 /* Communication integer index */
 #define CNUM_MPI                    COMM_CNUM
+#define CNUMMAX                     COMM_CNUMMAX  /* Maximum Cnum value          */
 #endif /* CNUM_MPI */
 
 #ifndef GNUMMAX                                   /* If graph.h not included    */

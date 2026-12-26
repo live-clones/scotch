@@ -49,7 +49,7 @@
 /**                # Version 7.0  : from : 14 sep 2021     **/
 /**                                 to   : 24 dec 2026     **/
 /**                # Version 7.1  : from : 02 oct 2026     **/
-/**                                 to   : 05 oct 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -301,8 +301,8 @@ MPI_Datatype                  datatype)
          (commnum < commmax) && (fldcommdattab[commnum].procnum != -1); commnum ++) {
       vertsndbas += vertsndnbr;
       vertsndnbr  = fldcommdattab[commnum].vertnbr;
-      if ((vertsndnbr > INT_MAX) ||               /* Data message sizes are MPI int counts */
-          ((orgvertloctax[vertsndbas + vertsndnbr] - orgvertloctax[vertsndbas]) > INT_MAX)) {
+      if ((vertsndnbr > CNUMMAX) ||               /* Data message sizes are MPI counts */
+          ((orgvertloctax[vertsndbas + vertsndnbr] - orgvertloctax[vertsndbas]) > CNUMMAX)) {
         errorPrint ("dgraphFold2: too many vertices or edges to send");
         goto fail1;
       }
