@@ -43,7 +43,7 @@
 ##   DATES      : # Version 6.0  : from : 01 sep 2014     ##
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
-##                                 to     23 dec 2026     ##
+##                                 to     26 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -488,6 +488,8 @@ if(BUILD_PTSCOTCH)
   add_test_ptscotch(test_scotch_dgraph_order ${dat}/bump_b100000.grf)
 
   add_test_ptscotch(test_scotch_dgraph_order ${dat}/m4x4_b1.grf)
+
+  add_test(NAME test_scotch_dgraph_order_bump_np8 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 8 $<TARGET_FILE:test_scotch_dgraph_order> ${dat}/bump.grf)
 
   # test_scotch_dgraph_check
 

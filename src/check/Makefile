@@ -87,6 +87,7 @@ EXECS			?=
 # EXECS			+= valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes
 EXECP3			?= $(EXECPPROG) -n 3 $(EXECPFLAGS)
 EXECP4			?= $(EXECPPROG) -n 4 $(EXECPFLAGS)
+EXECP8			?= $(EXECPPROG) -n 8 $(EXECPFLAGS)
 
 PROGDIFF		?= diff -q
 PROGSED			?= sed
@@ -591,6 +592,7 @@ check_scotch_dgraph_order	:	test_scotch_dgraph_order
 					$(EXECP3) ./test_scotch_dgraph_order data/bump.grf
 					$(EXECP3) ./test_scotch_dgraph_order data/bump_b100000.grf
 					$(EXECP3) ./test_scotch_dgraph_order data/m4x4_b1.grf
+					$(EXECP8) ./test_scotch_dgraph_order data/bump.grf
 
 test_scotch_dgraph_order	:	test_scotch_dgraph_order.c	\
 					$(SCOTCHLIBDIR)/libptscotch$(LIB)
