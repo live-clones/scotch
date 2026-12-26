@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 02 may 2015     **/
 /**                                 to   : 22 feb 2018     **/
 /**                # Version 7.0  : from : 03 aug 2016     **/
-/**                                 to   : 22 aug 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # The code of the main routine derives  **/
 /**                  from that of archSubArchBuild().      **/
@@ -606,7 +606,7 @@ Context * const             contptr)              /*+ Execution context         
     else if (treetab[vertnum].domnsiz != 0)
       messptr = "archDeco2ArchBuild: duplicate vertex number in vertex list";
     if (messptr != NULL) {
-      errorPrint (messptr);
+      errorPrint ("%s", messptr);
       if (velotmp != NULL)
         memFree (velotmp);
       memFree (treetab - 1);

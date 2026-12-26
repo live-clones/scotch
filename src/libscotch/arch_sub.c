@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 13 mar 2015     **/
 /**                                 to   : 15 may 2018     **/
 /**                # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 15 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -444,7 +444,7 @@ const Anum * const          vnumtab)              /*+ Ordered list of remaining 
     else if (treetab[orgtermnum].domnsiz != 0)
       messptr = "archSubArchBuild: duplicate vertex number in vertex list";
     if (messptr != NULL) {
-      errorPrint (messptr);
+      errorPrint ("%s", messptr);
 fail1:
       orgarchptr->clasptr->matchExit (&matcdat);  /* Free matching structure */
 fail2:
