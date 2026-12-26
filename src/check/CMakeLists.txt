@@ -325,6 +325,16 @@ if(Threads_FOUND)
   target_link_libraries(test_scotch_context PRIVATE Threads::Threads ${THREADS_PTHREADS_WIN32_LIBRARY})
 endif(Threads_FOUND)
 
+# test_geom_load
+
+add_test_scotch(test_scotch_geom_load)
+
+add_test(NAME test_scotch_geom_load_1 COMMAND test_scotch_geom_load g ${dat}/bump.grf ${dat}/bump.xyz)
+
+add_test(NAME test_scotch_geom_load_2 COMMAND test_scotch_geom_load g ${dat}/bump_sub.grf ${dat}/bump.xyz)
+
+add_test(NAME test_scotch_geom_load_3 COMMAND test_scotch_geom_load m ${dat}/m2_3_2.msh ${dat}/m2_3_2.xyz)
+
 # test_graph_coarsen
 
 add_test_scotch(test_scotch_graph_coarsen)

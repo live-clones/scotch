@@ -169,6 +169,7 @@ realclean			:	clean
 					test_scotch_arch_build			\
 					test_scotch_arch_deco			\
 					test_scotch_context			\
+					test_scotch_geom_load			\
 					test_scotch_graph_coarsen		\
 					test_scotch_graph_color			\
 					test_scotch_graph_diam			\
@@ -207,6 +208,7 @@ CHECKSCOTCH = 		check_common_file_compress		\
 			check_scotch_arch_build			\
 			check_scotch_arch_deco			\
 			check_scotch_context			\
+			check_scotch_geom_load			\
 			check_scotch_graph_coarsen		\
 			check_scotch_graph_color		\
 			check_scotch_graph_diam			\
@@ -443,6 +445,16 @@ check_scotch_context		:	test_scotch_context
 					$(EXECS) ./test_scotch_context data/bump_b1.grf
 
 test_scotch_context		:	test_scotch_context.c		\
+					$(SCOTCHLIBDIR)/libscotch$(LIB)
+
+##
+
+check_scotch_geom_load		:	test_scotch_geom_load
+					$(EXECS) ./test_scotch_geom_load g data/bump.grf data/bump.xyz
+					$(EXECS) ./test_scotch_geom_load g data/bump_sub.grf data/bump.xyz
+					$(EXECS) ./test_scotch_geom_load m data/m2_3_2.msh data/m2_3_2.xyz
+
+test_scotch_geom_load		:	test_scotch_geom_load.c		\
 					$(SCOTCHLIBDIR)/libscotch$(LIB)
 
 ##
