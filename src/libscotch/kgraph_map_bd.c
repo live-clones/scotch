@@ -50,7 +50,7 @@
 /**                # Version 6.1  : from : 30 jun 2021     **/
 /**                                 to   : 16 jul 2021     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 17 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # Anchor vertices are locked in their   **/
 /**                  parts by a fixed part array created   **/
@@ -124,7 +124,7 @@ const KgraphMapBdParam * const      paraptr)      /*+ Method parameters +*/
   Gnum                      bndvertnum;
   Gnum                      bndvertlvlnum;        /* Based number of first band vertex in last layer                     */
   Gnum                      orgfronnum;
-  int * restrict            orgflagtab;
+  unsigned int * restrict   orgflagtab;
   Gnum                      commload;
   Gnum                      commload2;            /* Twice twice (4 times) the internal communication load of last layer */
   Anum                      domnnum;
@@ -133,6 +133,7 @@ const KgraphMapBdParam * const      paraptr)      /*+ Method parameters +*/
   Gnum                      vertnum;
   int                       o;
 
+  const Gnum                  orgbaseval = orggrafptr->s.baseval;
   const Gnum * restrict const orgverttax = orggrafptr->s.verttax;
   const Gnum * restrict const orgvendtax = orggrafptr->s.vendtax;
   const Gnum * restrict const orgedgetax = orggrafptr->s.edgetax;
@@ -158,7 +159,7 @@ fail:
     return (1);
   }
   memSet (vertnbrtab, 0, domnnbr * sizeof (Gnum));
-  for (vertnum = orggrafptr->s.baseval; vertnum < orggrafptr->s.vertnnd; vertnum ++)
+  for (vertnum = orgbaseval; vertnum < orggrafptr->s.vertnnd; vertnum ++)
     vertnbrtab[orgparttax[vertnum]] ++;           /* TODO check optimize? */
 
   bndvertancnnd = bndgrafdat.s.vertnnd - domnnbr;
@@ -289,12 +290,12 @@ fail:
     }
   }
 
-  if ((orgflagtab = memAlloc (kgraphMapBdFlagSize (orggrafptr->s.vertnnd) * sizeof (unsigned int))) == NULL) {
+  if ((orgflagtab = memAlloc (kgraphMapBdFlagSize (orggrafptr->s.vertnbr) * sizeof (unsigned int))) == NULL) { /* Flag array is indexed by unbased vertex indices */
     errorPrint ("kgraphMapBd: out of memory (3)");
     goto fail;
   }
 
-  memSet (orgflagtab, 0, kgraphMapBdFlagSize (orggrafptr->s.vertnnd) * sizeof (unsigned int)); /* Set vertices as not already considered */
+  memSet (orgflagtab, 0, kgraphMapBdFlagSize (orggrafptr->s.vertnbr) * sizeof (unsigned int)); /* Set vertices as not already considered */
 
   orgfronnum = 0;
 
@@ -323,29 +324,29 @@ fail:
       if (orgpartval != orgpartend) {
         orgflagval = 1;
         commload2 += ((orgedlotax != NULL) ? orgedlotax[orgedgenum] : 1) * orgdistval; /* Internal load to band and original graph vertices are accounted for twice */
-        if ((orgvertend < orggrafptr->s.vertnnd) && (kgraphMapBdFlagVal (orgflagtab, orgvertend) == 0)) {
+        if ((orgvertend < orggrafptr->s.vertnnd) && (kgraphMapBdFlagVal (orgflagtab, orgvertend - orgbaseval) == 0)) {
           orgfrontab[orgfronnum ++] = orgvertend;
-          kgraphMapBdFlagSet (orgflagtab, orgvertend);
+          kgraphMapBdFlagSet (orgflagtab, orgvertend - orgbaseval);
         }
       }
     }
-    if ((orgflagval != 0) && (kgraphMapBdFlagVal (orgflagtab, orgvertnum) == 0))
+    if ((orgflagval != 0) && (kgraphMapBdFlagVal (orgflagtab, orgvertnum - orgbaseval) == 0))
       orgfrontab[orgfronnum ++] = orgvertnum;
 
-    kgraphMapBdFlagSet (orgflagtab, orgvertnum);  /* Set vertex as processed anyway */
+    kgraphMapBdFlagSet (orgflagtab, orgvertnum - orgbaseval); /* Set vertex as processed anyway */
   }
   commload += 2 * commload2;                      /* Add twice the communication load of original graph edges and once the one of band edges (one removed before) */
 
   if (orggrafptr->pfixtax != NULL) {              /* Add fixed vertices with fixed neighbours only in the frontier array */
     Gnum                  vertnum;
 
-    for (vertnum = orggrafptr->s.baseval; vertnum < orggrafptr->s.vertnnd; vertnum ++) {
+    for (vertnum = orgbaseval; vertnum < orggrafptr->s.vertnnd; vertnum ++) {
       Gnum                partval;
       Gnum                edgenum;
 
-      if ((orggrafptr->pfixtax[vertnum] == -1) || /* If it is not a fixed vertex            */
-          (kgraphMapBdFlagVal (orgflagtab, vertnum) != 0)) /* Or has already been processed */
-        continue;                                 /* Skip it                                */
+      if ((orggrafptr->pfixtax[vertnum] == -1) || /* If it is not a fixed vertex                         */
+          (kgraphMapBdFlagVal (orgflagtab, vertnum - orgbaseval) != 0)) /* Or has already been processed */
+        continue;                                 /* Skip it */
 
       partval = orgparttax[vertnum];
 
