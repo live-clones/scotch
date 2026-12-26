@@ -41,7 +41,7 @@
 /**    DATES     : # Version 5.1  : from : 30 jul 2010     **/
 /**                                 to   : 30 jul 2010     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 17 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -62,6 +62,53 @@
 /*                                  */
 /************************************/
 
+/* This routine converts count and displacement
+** arrays into int arrays for MPI. Displacements
+** are made relative to their minimum value, so
+** that only the extent of the data must fit in
+** an int, and not the possibly based indices
+** themselves (e.g. procdsptab, which holds based
+** values). The data pointer is moved accordingly.
+** It returns:
+** - 0   : if all values fit in an int.
+** - !0  : on error.
+*/
+
+static
+int
+commConvert (
+const Gnum * const          datacnttab,
+const Gnum * const          datadsptab,
+const int                   procglbnbr,
+int * const                 idatcnttab,
+int * const                 idatdsptab,
+MPI_Datatype                typeval,
+void ** const               datptr)
+{
+  MPI_Aint            typelbval;
+  MPI_Aint            typeextval;
+  Gnum                idatdspmin;
+  int                 procnum;
+
+  for (procnum = 1, idatdspmin = datadsptab[0]; procnum < procglbnbr; procnum ++) {
+    if (datadsptab[procnum] < idatdspmin)
+      idatdspmin = datadsptab[procnum];
+  }
+
+  for (procnum = 0; procnum < procglbnbr; procnum ++) {
+    idatcnttab[procnum] = (int) datacnttab[procnum];
+    idatdsptab[procnum] = (int) (datadsptab[procnum] - idatdspmin);
+    if (((Gnum) idatcnttab[procnum] != datacnttab[procnum]) ||
+        ((Gnum) idatdsptab[procnum] != (datadsptab[procnum] - idatdspmin)))
+      return (1);
+  }
+
+  MPI_Type_get_extent (typeval, &typelbval, &typeextval);
+  *datptr = (void *) ((byte *) *datptr + idatdspmin * (Gnum) typeextval);
+
+  return (0);
+}
+
 /*
 **
 */
@@ -77,10 +124,10 @@ const Gnum * const          recvdsptab,
 MPI_Datatype                recvtypval,
 MPI_Comm                    comm)
 {
+  void *              recvdatptr;
   int * restrict      ircvcnttab;
   int * restrict      ircvdsptab;
   int                 procglbnbr;
-  int                 procnum;
   int                 o;
 
   if (sizeof (Gnum) == sizeof (int))              /* If no integer size issue, directly call the MPI routine */
@@ -96,19 +143,15 @@ MPI_Comm                    comm)
     return     (MPI_ERR_OTHER);
   }
 
-  for (procnum = 0; procnum < procglbnbr; procnum ++) {
-    ircvcnttab[procnum] = (int) recvcnttab[procnum];
-    ircvdsptab[procnum] = (int) recvdsptab[procnum];
-    if (((Gnum) ircvcnttab[procnum] != recvcnttab[procnum]) ||
-        ((Gnum) ircvdsptab[procnum] != recvdsptab[procnum])) {
-      errorPrint ("commAllgatherv: communication indices out of range");
-      memFree    (ircvcnttab);
-      return     (MPI_ERR_ARG);
-    }
+  recvdatptr = recvdattab;
+  if (commConvert (recvcnttab, recvdsptab, procglbnbr, ircvcnttab, ircvdsptab, recvtypval, &recvdatptr) != 0) {
+    errorPrint ("commAllgatherv: communication indices out of range");
+    memFree    (ircvcnttab);
+    return     (MPI_ERR_ARG);
   }
 
   o = MPI_Allgatherv (senddattab, sendcntnbr, sendtypval,
-                      recvdattab, ircvcnttab, ircvdsptab, recvtypval, comm);
+                      recvdatptr, ircvcnttab, ircvdsptab, recvtypval, comm);
 
   memFree (ircvcnttab);
 
@@ -131,6 +174,7 @@ MPI_Datatype                recvtypval,
 const int                   rootnum,
 MPI_Comm                    comm)
 {
+  void *              recvdatptr;
   int                 isndcntnbr;
   int * restrict      ircvcnttab;
   int * restrict      ircvdsptab;
@@ -144,12 +188,12 @@ MPI_Comm                    comm)
 
   MPI_Comm_rank (comm, &proclocnum);
 
+  recvdatptr = recvdattab;
   ircvcnttab = NULL;
   o = MPI_ERR_ARG;                                /* Assume a parameter overflow error */
 
   if (rootnum == proclocnum) {
     int                 procglbnbr;
-    int                 procnum;
 
     MPI_Comm_size (comm, &procglbnbr);
     if (memAllocGroup ((void **) (void *)
@@ -159,14 +203,9 @@ MPI_Comm                    comm)
       return     (MPI_ERR_OTHER);
     }
 
-    for (procnum = 0; procnum < procglbnbr; procnum ++) {
-      ircvcnttab[procnum] = (int) recvcnttab[procnum];
-      ircvdsptab[procnum] = (int) recvdsptab[procnum];
-      if (((Gnum) ircvcnttab[procnum] != recvcnttab[procnum]) ||
-          ((Gnum) ircvdsptab[procnum] != recvdsptab[procnum])) {
-        errorPrint ("commGatherv: communication indices out of range (1)");
-        goto fail;
-      }
+    if (commConvert (recvcnttab, recvdsptab, procglbnbr, ircvcnttab, ircvdsptab, recvtypval, &recvdatptr) != 0) {
+      errorPrint ("commGatherv: communication indices out of range (1)");
+      goto fail;
     }
   }
 
@@ -177,7 +216,7 @@ MPI_Comm                    comm)
   }
 
   o = MPI_Gatherv (senddattab, isndcntnbr, sendtypval,
-                   recvdattab, ircvcnttab, ircvdsptab, recvtypval, rootnum, comm);
+                   recvdatptr, ircvcnttab, ircvdsptab, recvtypval, rootnum, comm);
 
 fail:
   if (ircvcnttab != NULL)
@@ -202,6 +241,7 @@ MPI_Datatype                recvtypval,
 const int                   rootnum,
 MPI_Comm                    comm)
 {
+  void *              senddatptr;
   int                 ircvcntnbr;
   int * restrict      isndcnttab;
   int * restrict      isnddsptab;
@@ -215,12 +255,12 @@ MPI_Comm                    comm)
 
   MPI_Comm_rank (comm, &proclocnum);
 
+  senddatptr = senddattab;
   isndcnttab = NULL;
   o = MPI_ERR_ARG;                                /* Assume a parameter overflow error */
 
   if (rootnum == proclocnum) {
     int                 procglbnbr;
-    int                 procnum;
 
     MPI_Comm_size (comm, &procglbnbr);
     if (memAllocGroup ((void **) (void *)
@@ -230,14 +270,9 @@ MPI_Comm                    comm)
       return     (MPI_ERR_OTHER);
     }
 
-    for (procnum = 0; procnum < procglbnbr; procnum ++) {
-      isndcnttab[procnum] = (int) sendcnttab[procnum];
-      isnddsptab[procnum] = (int) senddsptab[procnum];
-      if (((Gnum) isndcnttab[procnum] != sendcnttab[procnum]) ||
-          ((Gnum) isnddsptab[procnum] != senddsptab[procnum])) {
-        errorPrint ("commScatterv: communication indices out of range (1)");
-        goto fail;
-      }
+    if (commConvert (sendcnttab, senddsptab, procglbnbr, isndcnttab, isnddsptab, sendtypval, &senddatptr) != 0) {
+      errorPrint ("commScatterv: communication indices out of range (1)");
+      goto fail;
     }
   }
 
@@ -247,7 +282,7 @@ MPI_Comm                    comm)
     goto fail;
   }
 
-  o = MPI_Scatterv (senddattab, isndcnttab, isnddsptab, sendtypval,
+  o = MPI_Scatterv (senddatptr, isndcnttab, isnddsptab, sendtypval,
                     recvdattab, ircvcntnbr, recvtypval, rootnum, comm);
 
 fail:
