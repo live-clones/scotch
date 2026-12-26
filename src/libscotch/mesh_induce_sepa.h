@@ -36,8 +36,8 @@
 /**   AUTHOR     : Francois PELLEGRINI                     **/
 /**                                                        **/
 /**   FUNCTION   : These lines are the data declarations   **/
-/**                for the improved Fiduccia-Mattheyses    **/
-/**                graph separation routine.               **/
+/**                for the mesh separator induction        **/
+/**                routine.                                **/
 /**                                                        **/
 /**   DATES      : # Version 4.0  : from : 04 feb 2003     **/
 /**                                 to   : 09 feb 2003     **/
