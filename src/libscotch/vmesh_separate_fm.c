@@ -49,7 +49,7 @@
 /**                # Version 6.1  : from : 05 dec 2021     **/
 /**                                 to   : 05 dec 2021     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 08 oct 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -70,16 +70,22 @@
 #include "vmesh_separate_gg.h"
 #include "vmesh_separate_fm.h"
 
-/* This routine resizes the hash arrays
-** as well as the associated structures.
-** In the group of allocated arrays,
-** the element array must be put before
-** the node array, because the element
+/* This routine doubles the size of the
+** hash arrays, and updates the associated
+** structures. In the group of allocated
+** arrays, the element array must be put
+** before the node array, and the node array
+** before the move array. Since the element
 ** structure is larger than the node
-** structure, such that the old and new
-** node arrays can never overlap after
-** the doubling in size of the element
-** array. The same for the move array.
+** structure, the old node array, which lies
+** in the upper half of the new element array,
+** never overlaps with the new node array,
+** so that it can be re-hashed into it. Then,
+** the element array is re-hashed in place.
+** As elements move in the hash array, the
+** gain table and the lists of used elements,
+** which are chained by their previous gain
+** links, are rebuilt.
 ** It returns:
 ** - 0   : if resize succeeded.
 ** - !0  : in case of error.
@@ -88,31 +94,35 @@
 static
 int
 vmeshSeparateFmResize (
-GainTabl * restrict const                 tablptr, /*+ Pointer to gain table                         +*/
-VmeshSeparateFmElement * restrict * const helmptr, /*+ Pointer to pointer to element hash table      +*/
-VmeshSeparateFmNode * restrict * const    hnodptr, /*+ Pointer to pointer to node hash table         +*/
-VmeshSeparateFmSave * restrict * const    saveptr, /*+ Pointer to pointer to move array              +*/
-const Gnum                                savenbr, /*+ Current number of items in save array         +*/
-VmeshSeparateFmElement **                 lockptr, /*+ Pointer to list of locked elements            +*/
-VmeshSeparateFmElement **                 sepaptr, /*+ Pointer to list of separator elements, if any +*/
-const Gnum                                hashold) /*+ Maximum number of vertices in hash structures +*/
+GainTabl * restrict const                 tablptr, /*+ Pointer to gain table                             +*/
+VmeshSeparateFmElement * restrict * const helmptr, /*+ Pointer to pointer to element hash table          +*/
+VmeshSeparateFmNode * restrict * const    hnodptr, /*+ Pointer to pointer to node hash table             +*/
+VmeshSeparateFmSave * restrict * const    saveptr, /*+ Pointer to pointer to move array                  +*/
+const Gnum                                savenbr, /*+ Current number of items in save array             +*/
+VmeshSeparateFmElement **                 lockptr, /*+ Pointer to list of locked elements                +*/
+VmeshSeparateFmElement **                 sepaptr, /*+ Pointer to list of separator elements, if any     +*/
+const Gnum                                hashold) /*+ Old maximum number of vertices in hash structures +*/
 {
-  Gnum                              hashsiz;      /* Size of hash table                   */
-  Gnum                              hashmsk;      /* Mask for access to hash table        */
-  Gnum                              hashmax;      /* Maximum number of objects in tables  */
-  VmeshSeparateFmSave * restrict    movetab;      /* Pointer to move array                */
-  VmeshSeparateFmElement * restrict helmtab;      /* Element hash table                   */
-  VmeshSeparateFmNode *             hnodtab;      /* Node hash table                      */
-  size_t                            addradj;      /* Address adjustment                   */
-  Gnum                              helmold;
-  VmeshSeparateFmNode *             hnodtld;
-  Gnum                              hnodold;
-  VmeshSeparateFmSave * restrict    savetab;
+  Gnum                              hashsiz;      /* Size of hash tables                             */
+  Gnum                              hashmsk;      /* Mask for access to hash tables                  */
+  Gnum                              hashmax;      /* Maximum number of objects in tables             */
+  Gnum                              haolsiz;      /* Size of old hash tables (half of new)           */
+  VmeshSeparateFmSave * restrict    savetab;      /* Pointer to old move array                       */
+  VmeshSeparateFmSave * restrict    movetab;      /* Pointer to new move array                       */
+  VmeshSeparateFmElement * restrict helmtab;      /* New element hash table                          */
+  VmeshSeparateFmNode * restrict    hnodtab;      /* New node hash table                             */
+  VmeshSeparateFmNode * restrict    hnodtld;      /* Old node hash table, in new memory block        */
+  VmeshSeparateFmElement *          velmptr;
+  Gnum                              helmbas;      /* Start index of range of hash indices to move    */
+  Gnum                              helmnnd;      /* End index of range of hash indices to move      */
+  Gnum                              helmnum;
+  Gnum                              hnodnum;
   Gnum                              savenum;
 
   hashmax = 2 * hashold;                          /* Set new number */
   hashsiz = 4 * hashmax;                          /* Set new size   */
   hashmsk = hashsiz - 1;
+  haolsiz = 4 * hashold;
 
   savetab = *saveptr;                             /* Point to old move array                  */
   for (savenum = 0; savenum < savenbr; savenum ++) { /* Turn hash indices into vertex indices */
@@ -122,90 +132,118 @@ const Gnum                                hashold) /*+ Maximum number of vertice
     savetab[savenum].hertnum = (hertnum >= 0) ? (*helmptr)[hertnum].velmnum : (-1 - (*hnodptr)[-1 - hertnum].vnodnum);
   }
 
-  if (memReallocGroup ((void *) *helmptr,         /* Get old group leader */
-        &helmtab, (size_t) (hashsiz * sizeof (VmeshSeparateFmElement)),
-        &hnodtab, (size_t) (hashsiz * sizeof (VmeshSeparateFmNode)),
-        &movetab, (size_t) (hashmax * sizeof (VmeshSeparateFmSave)), NULL) == NULL) {
-    errorPrint ("vmeshSeparateFmResize: cannot resize arrays");
-    return (1);                                   /* If cannot reallocate */
+  for (velmptr = *lockptr; velmptr != NULL; ) {   /* Tag elements of locked list, as it will be rebuilt */
+    VmeshSeparateFmElement *          velmnxt;
+
+    velmnxt = (VmeshSeparateFmElement *) velmptr->gainlink.prev;
+    velmptr->gainlink.prev = VMESHSEPAFMLISTLOCK;
+    velmptr = velmnxt;
   }
+  if (sepaptr != NULL) {                          /* Tag elements of separator list, if any */
+    for (velmptr = *sepaptr; velmptr != NULL; ) {
+      VmeshSeparateFmElement *          velmnxt;
+
+      velmnxt = (VmeshSeparateFmElement *) velmptr->gainlink.prev;
+      velmptr->gainlink.prev = VMESHSEPAFMLISTSEPA;
+      velmptr = velmnxt;
+    }
+  }
+
+  if (memReallocGroup ((void *) *helmptr,         /* Get old group leader */
+                       &helmtab, (size_t) (hashsiz * sizeof (VmeshSeparateFmElement)),
+                       &hnodtab, (size_t) (hashsiz * sizeof (VmeshSeparateFmNode)),
+                       &movetab, (size_t) (hashmax * sizeof (VmeshSeparateFmSave) * 2), NULL) == NULL) { /* Elements and nodes can all be recorded */
+    errorPrint ("vmeshSeparateFmResize: cannot resize arrays");
+    return (1);
+  }
+
+  hnodtld = (VmeshSeparateFmNode *) ((byte *) helmtab + ((byte *) *hnodptr - (byte *) *helmptr)); /* Point to old node array */
 #ifdef SCOTCH_DEBUG_VMESH2
-  if (((byte *) hnodtab - (byte *) helmtab) < ((byte *) (*saveptr) - (byte *) (*helmptr))) { /* If cannot simply copy node hash array */
+  if (((byte *) (hnodtld + haolsiz) > (byte *) hnodtab) || /* If old node array overlaps new node array */
+      ((byte *) hnodtld < (byte *) (helmtab + haolsiz))) { /* Or old element array                      */
     errorPrint ("vmeshSeparateFmResize: internal error (1)");
     return (1);
   }
 #endif /* SCOTCH_DEBUG_VMESH2 */
 
-  memMov (movetab, ((byte *) helmtab) + ((byte *) *saveptr - (byte *) *helmptr), savenbr * sizeof (VmeshSeparateFmSave)); /* Old array may have moved but arrays cannot overlap */
+  memMov (movetab, (byte *) helmtab + ((byte *) *saveptr - (byte *) *helmptr), savenbr * sizeof (VmeshSeparateFmSave)); /* Move array is after all old arrays */
 
-  memSet (hnodtab, ~0, hashsiz * sizeof (VmeshSeparateFmNode)); /* Cannot overlap */
-  hnodtld = (VmeshSeparateFmNode *) ((byte *) helmtab) + ((byte *) *hnodptr - (byte *) *helmptr); /* Point to old node array */
-  for (hnodold = 0; hnodold < (hashold * 4); hnodold ++) { /* For all old allocated nodes */
+  memSet (hnodtab, ~0, hashsiz * sizeof (VmeshSeparateFmNode)); /* Old move array no longer needed */
+  for (hnodnum = 0; hnodnum < haolsiz; hnodnum ++) { /* For all old node slots                     */
     Gnum                              hnodnew;
 
-    if (hnodtld[hnodold].vnodnum == ~0)           /* If unallocated slot */
+    if (hnodtld[hnodnum].vnodnum == ~0)           /* If unallocated slot */
       continue;                                   /* Skip to next slot   */
 
-    for (hnodnew = (hnodtld[hnodold].vnodnum * VMESHSEPAFMHASHPRIME) & hashmsk;
+    for (hnodnew = (hnodtld[hnodnum].vnodnum * VMESHSEPAFMHASHPRIME) & hashmsk;
          hnodtab[hnodnew].vnodnum != ~0; hnodnew = (hnodnew + 1) & hashmsk) ;
-    hnodtab[hnodnew] = hnodtld[hnodold];          /* Move node data to new position */
+    hnodtab[hnodnew] = hnodtld[hnodnum];          /* Move node data to new position */
   }
 
-/* TODO */
-  fprintf (stderr, "hertnum no longer valid !\n");
-  exit    (1);
-
-  addradj = (byte *) helmtab - (byte *) (*helmptr); /* Compute address difference */
+  memSet (helmtab + haolsiz, ~0, haolsiz * sizeof (VmeshSeparateFmElement)); /* Old node array no longer needed */
 
   gainTablFree (tablptr);                         /* Reset gain table */
-  memSet (helmtab + hashold, ~0, hashold * 2 * sizeof (VmeshSeparateFmElement));
-  for (helmold = 0; helmold < (hashold * 4); helmold ++) { /* For all old allocated elements */
-    Gnum                helmnew;
+  *lockptr = NULL;                                /* Rebuild lists    */
+  if (sepaptr != NULL)
+    *sepaptr = NULL;
 
-    if (helmtab[helmold].velmnum == ~0)           /* If unallocated slot */
-      continue;                                   /* Skip to next slot   */
+  for (helmbas = haolsiz - 1; helmtab[helmbas].velmnum != ~0; helmbas --) ; /* Find start index of last block     */
+  helmnnd = haolsiz;                              /* First segment to reconsider ends at the end of the old array */
 
-    for (helmnew = (helmtab[helmold].velmnum * VMESHSEPAFMHASHPRIME) & hashmsk; ; helmnew = (helmnew + 1) & hashmsk) {
-      if (helmtab[helmnew].velmnum == ~0) {
-        helmtab[helmnew].velmnum     = helmtab[helmold].velmnum;
-        helmtab[helmnew].vertpart    = helmtab[helmold].vertpart;
-        helmtab[helmnew].ncmpcut2    = helmtab[helmold].ncmpcut2;
-        helmtab[helmnew].ncmpgain2   = helmtab[helmold].ncmpgain2;
-        helmtab[helmnew].ncmpgaindlt = helmtab[helmold].ncmpgaindlt;
-        helmtab[helmnew].mswpnum     = helmtab[helmold].mswpnum;
-        helmtab[helmold].velmnum     = ~0;        /* Free old slot      */
-        helmtab[helmold].mswpnum     = ~0;        /* Reset sweep number */
-        break;
+  while (helmnnd != helmbas) {                    /* For each of the two segments to consider                */
+    for (helmnum = helmbas; helmnum < helmnnd; helmnum ++) { /* Re-compute position of elements in new table */
+      Gnum                              velmnum;
+      Gnum                              helmnew;
+
+      velmnum = helmtab[helmnum].velmnum;
+      if (velmnum == ~0)                          /* If unallocated slot */
+        continue;                                 /* Skip to next slot   */
+
+      for (helmnew = (velmnum * VMESHSEPAFMHASHPRIME) & hashmsk; ; helmnew = (helmnew + 1) & hashmsk) {
+        if (helmnew == helmnum)                   /* If hash slot is the same */
+          break;                                  /* There is nothing to do   */
+        if (helmtab[helmnew].velmnum == ~0) {     /* If new slot is empty     */
+#ifdef SCOTCH_DEBUG_VMESH2
+          if ((helmnew > helmnum) && (helmnew < helmnnd)) { /* If element is not moved either before its old position or after the end of the segment */
+            errorPrint ("vmeshSeparateFmResize: internal error (2)");
+            return (1);
+          }
+#endif /* SCOTCH_DEBUG_VMESH2 */
+          helmtab[helmnew] = helmtab[helmnum];    /* Copy data to new slot         */
+          helmtab[helmnum].mswpnum = ~0;          /* TRICK: not tested at creation */
+          helmtab[helmnum].velmnum = ~0;          /* Make old slot empty           */
+          break;
+        }
       }
-      if (helmtab[helmnew].velmnum != helmtab[helmold].velmnum) /* If element not found */
-        continue;                                 /* Go on searching                    */
-    }
-    if (helmtab[helmold].gainlink.next >= VMESHSEPAFMSTATELINK) /* If element was linked               */
-      gainTablAdd (tablptr, (GainLink *) &helmtab[helmnew], helmtab[helmnew].ncmpgain2); /* Re-link it */
-    else {                                        /* Element may be chained in some list               */
-      helmtab[helmnew].gainlink.next = helmtab[helmold].gainlink.next; /* Save it                      */
-      helmtab[helmnew].gainlink.prev = (GainLink *) ((byte *) helmtab[helmold].gainlink.prev + addradj);
-    }
-  }
 
-  if (*lockptr != NULL)
-    *lockptr = (VmeshSeparateFmElement *) ((byte *) (*lockptr) + addradj);
-  if (sepaptr != NULL) {
-    if (*sepaptr != NULL)
-      *sepaptr = (VmeshSeparateFmElement *) ((byte *) (*sepaptr) + addradj);
-  }
+      velmptr = &helmtab[helmnew];
+      if (velmptr->gainlink.next >= VMESHSEPAFMSTATELINK) /* If element was linked, re-link it */
+        gainTablAdd (tablptr, (GainLink *) velmptr, velmptr->ncmpgain2);
+      else if (velmptr->gainlink.next == VMESHSEPAFMSTATEUSED) { /* If element was chained in some list */
+        if (velmptr->gainlink.prev == VMESHSEPAFMLISTSEPA) { /* If element was in separator list        */
+          velmptr->gainlink.prev = (GainLink *) *sepaptr;
+          *sepaptr = velmptr;
+        }
+        else {                                    /* Element was locked */
+          velmptr->gainlink.prev = (GainLink *) *lockptr;
+          *lockptr = velmptr;
+        }
+      }
+    }
+
+    helmnnd = helmbas;                            /* End of second segment to consider is start of first one    */
+    helmbas = 0;                                  /* Start of second segment is beginning of array              */
+  }                                               /* After second segment, helmbas = helmnnd = 0 and loop stops */
 
   for (savenum = 0; savenum < savenbr; savenum ++) { /* Turn vertex indices back into hash indices */
     Gnum                vertnum;
 
     vertnum = movetab[savenum].hertnum;           /* Read vertex index */
     if (vertnum >= 0) {                           /* If element vertex */
-      Gnum                helmnum;
-
       for (helmnum = (vertnum * VMESHSEPAFMHASHPRIME) & hashmsk; ; helmnum = (helmnum + 1) & hashmsk) {
 #ifdef SCOTCH_DEBUG_VMESH2
         if (helmtab[helmnum].velmnum == ~0) {     /* We should always find the elements */
-          errorPrint ("vmeshSeparateFmResize: internal error (2)");
+          errorPrint ("vmeshSeparateFmResize: internal error (3)");
           return (1);
         }
 #endif /* SCOTCH_DEBUG_VMESH2 */
@@ -215,22 +253,24 @@ const Gnum                                hashold) /*+ Maximum number of vertice
       movetab[savenum].hertnum = helmnum;         /* Save element hash index */
     }
     else {                                        /* If node vertex */
-      Gnum                hnodnum;
-
       vertnum = -1 - vertnum;
       for (hnodnum = (vertnum * VMESHSEPAFMHASHPRIME) & hashmsk; ; hnodnum = (hnodnum + 1) & hashmsk) {
 #ifdef SCOTCH_DEBUG_VMESH2
         if (hnodtab[hnodnum].vnodnum == ~0) {     /* We should always find the nodes */
-          errorPrint ("vmeshSeparateFmResize: internal error (3)");
+          errorPrint ("vmeshSeparateFmResize: internal error (4)");
           return (1);
         }
 #endif /* SCOTCH_DEBUG_VMESH2 */
-        if (hnodtab[hnodnum].vnodnum == vertnum)  /* If element found */
+        if (hnodtab[hnodnum].vnodnum == vertnum)  /* If node found */
           break;
       }
       movetab[savenum].hertnum = -1 - hnodnum;    /* Save node hash index */
     }
   }
+
+  *helmptr = helmtab;                             /* Return new arrays */
+  *hnodptr = hnodtab;
+  *saveptr = movetab;
 
   return (0);
 }
@@ -344,8 +384,6 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 
   ncmploaddltmat = (paraptr->deltrat > 0.0L) ? ((Gnum) (paraptr->deltrat * meshptr->m.vnlosum) + 1) : 0;
 
-/* printf ("FM Mbal=%ld\n", (long) ncmploaddltmat); */
-
   if ((meshptr->fronnbr == 0) &&                  /* If imbalance in graph with no frontier */
       (ABS (meshptr->ncmploaddlt) > ncmploaddltmat)) {
     VmeshSeparateGgParam  paramdat;
@@ -359,7 +397,6 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
   if (hashnbr > vertnbr)                          /* Set bound on hash table */
     hashnbr = vertnbr;
   for (hashmax = 256; hashmax < hashnbr; hashmax <<= 1) ; /* Get upper power of two */
-/* TODO */ hashmax *= 4;
   hashsiz = 4 * hashmax;
   hashmsk = hashsiz - 1;
 
@@ -367,7 +404,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
       (memAllocGroup ((void **) (void *)
                       &helmtab, (size_t) (hashsiz * sizeof (VmeshSeparateFmElement)),
                       &hnodtab, (size_t) (hashsiz * sizeof (VmeshSeparateFmNode)),
-                      &movetab, (size_t) (hashmax * sizeof (VmeshSeparateFmSave)), NULL) == NULL)) {
+                      &movetab, (size_t) (hashmax * sizeof (VmeshSeparateFmSave) * 2), NULL) == NULL)) { /* Elements and nodes can all be recorded */
     if (tablptr != NULL) {
       errorPrint   ("vmeshSeparateFm: out of memory (1)");
       gainTablExit (tablptr);
@@ -445,17 +482,14 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
             hashmax <<= 1;
             hashsiz <<= 1;
             hashmsk   = (hashmsk << 1) | 1;
-#ifdef SCOTCH_DEBUG_VMESH3
-            if (vmeshSeparateFmCheck (meshptr, helmtab, hnodtab, hashmsk, ncmpload2, ncmploaddlt) != 0) {
-              errorPrint ("vmeshSeparateFm: internal error (3)");
-              return (1);
-            }
-#endif /* SCOTCH_DEBUG_VMESH3 */
 
-            for (helmnum = (velmnum * VMESHSEPAFMHASHPRIME) & hashmsk; /* Re-compute position in table */
+            for (hnodnum = (vnodnum * VMESHSEPAFMHASHPRIME) & hashmsk; /* Re-compute positions in tables */
+                 hnodtab[hnodnum].vnodnum != vnodnum; hnodnum = (hnodnum + 1) & hashmsk) ;
+            for (helmnum = (velmnum * VMESHSEPAFMHASHPRIME) & hashmsk;
                  helmtab[helmnum].velmnum != ~0; helmnum = (helmnum + 1) & hashmsk) ;
           }
-          helmtab[helmnum].gainlink.prev = (GainLink *) lockptr; /* Link it */
+          helmtab[helmnum].gainlink.next = VMESHSEPAFMSTATEUSED; /* Lock it */
+          helmtab[helmnum].gainlink.prev = (GainLink *) lockptr;
           lockptr = &helmtab[helmnum];
           helmtab[helmnum].velmnum  = velmnum;    /* Insert it */
           helmtab[helmnum].vertpart = meshptr->parttax[velmnum] & 1; /* Separator elements to part 0 */
@@ -518,7 +552,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
           else {                                  /* Vertex not in separator */
 #ifdef SCOTCH_DEBUG_VMESH2
             if (vnodpart != velmptr->vertpart) {  /* Node should be in same part as element */
-              errorPrint ("vmeshSeparateFm: internal error (4)");
+              errorPrint ("vmeshSeparateFm: internal error (3)");
               return (1);
             }
 #endif /* SCOTCH_DEBUG_VMESH2 */
@@ -539,7 +573,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
           vnloval  = (meshptr->m.vnlotax == NULL) ? 1 : meshptr->m.vnlotax[vnodnum];
 #ifdef SCOTCH_DEBUG_VMESH2
           if (vnodpart != meshptr->parttax[vnodnum]) { /* Node should be in same part as element */
-            errorPrint ("vmeshSeparateFm: internal error (5)");
+            errorPrint ("vmeshSeparateFm: internal error (4)");
             return (1);
           }
 #endif /* SCOTCH_DEBUG_VMESH2 */
@@ -561,7 +595,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 
 #ifdef SCOTCH_DEBUG_VMESH3
   if (vmeshSeparateFmCheck (meshptr, helmtab, hnodtab, hashmsk, ncmpload2, ncmploaddlt) != 0) {
-    errorPrint ("vmeshSeparateFm: internal error (6)");
+    errorPrint ("vmeshSeparateFm: internal error (5)");
     return (1);
   }
 #endif /* SCOTCH_DEBUG_VMESH3 */
@@ -584,8 +618,6 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
       if (velmptr->ncmpcut2 > 0)                  /* If element has nodes in separator      */
         gainTablAdd (tablptr, (GainLink *) velmptr, velmptr->ncmpgain2); /* Put it in table */
     }
-
-/* fprintf (stderr, "LOOP %ld\t(%ld,\t%ld)\n", (long) passnbr, (long) ncmpload2bst, (long) ncmploaddltbst); */
 
     moveflag = 0;                                 /* No moves to date                          */
     movenbr  = 0;                                 /* No uneffective moves yet                  */
@@ -642,7 +674,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
           if (hnodtab[hnodnum].vnodnum == ~0) {   /* If node not yet inserted */
 #ifdef SCOTCH_DEBUG_VMESH2
             if (meshptr->parttax[vnodnum] != velmpart) {
-              errorPrint ("vmeshSeparateFm: internal error (7)");
+              errorPrint ("vmeshSeparateFm: internal error (6)");
               return (1);
             }
 #endif /* SCOTCH_DEBUG_VMESH2 */
@@ -656,12 +688,6 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
               hashmax <<= 1;
               hashsiz <<= 1;
               hashmsk   = (hashmsk << 1) | 1;
-#ifdef SCOTCH_DEBUG_VMESH3
-              if (vmeshSeparateFmCheck (meshptr, helmtab, hnodtab, hashmsk, ncmpload2, ncmploaddlt) != 0) {
-                errorPrint ("vmeshSeparateFm: internal error (8)");
-                return (1);
-              }
-#endif /* SCOTCH_DEBUG_VMESH3 */
               for (helmnum = (velmnum * VMESHSEPAFMHASHPRIME) & hashmsk; /* Re-compute positions in tables */
                    helmtab[helmnum].velmnum != velmnum; helmnum = (helmnum + 1) & hashmsk) ;
               velmptr = helmtab + helmnum;
@@ -690,7 +716,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
         if (vnoddeg <= 1) {                       /* If node only has one neighbor */
 #ifdef SCOTCH_DEBUG_VMESH2
           if (hnodtab[hnodnum].vertpart != velmpart) {
-            errorPrint ("vmeshSeparateFm: internal error (9)");
+            errorPrint ("vmeshSeparateFm: internal error (7)");
             return (1);
           }
 #endif /* SCOTCH_DEBUG_VMESH2 */
@@ -705,11 +731,11 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 #ifdef SCOTCH_DEBUG_VMESH2
         if ((hnodtab[hnodnum].ecmpsize0 < 0) ||
             (hnodtab[hnodnum].ecmpsize0 > vnoddeg)) {
-          errorPrint ("vmeshSeparateFm: internal error (10)");
+          errorPrint ("vmeshSeparateFm: internal error (8)");
           return (1);
         }
         if (hnodtab[hnodnum].vertpart == (1 - velmpart)) {
-          errorPrint ("vmeshSeparateFm: internal error (11)");
+          errorPrint ("vmeshSeparateFm: internal error (9)");
           return (1);
         }
 #endif /* SCOTCH_DEBUG_VMESH2 */
@@ -742,11 +768,11 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 
 #ifdef SCOTCH_DEBUG_VMESH2
               if (vnodpartold == 2) {             /* Elements neighboring the frontier should exist */
-                errorPrint ("vmeshSeparateFm: internal error (12)");
+                errorPrint ("vmeshSeparateFm: internal error (10)");
                 return (1);
               }
               if (vnodpartold != meshptr->parttax[velmend]) { /* Unexisting elements should be in same part as their neighboring nodes */
-                errorPrint ("vmeshSeparateFm: internal error (13)");
+                errorPrint ("vmeshSeparateFm: internal error (11)");
                 return (1);
               }
 #endif /* SCOTCH_DEBUG_VMESH2 */
@@ -760,12 +786,6 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
                 hashmax <<= 1;
                 hashsiz <<= 1;
                 hashmsk   = (hashmsk << 1) | 1;
-#ifdef SCOTCH_DEBUG_VMESH3
-                if (vmeshSeparateFmCheck (meshptr, helmtab, hnodtab, hashmsk, ncmpload2, ncmploaddlt) != 0) {
-                  errorPrint ("vmeshSeparateFm: internal error (14)");
-                  return (1);
-                }
-#endif /* SCOTCH_DEBUG_VMESH3 */
                 for (helmnum = (velmnum * VMESHSEPAFMHASHPRIME) & hashmsk; /* Re-compute positions in tables */
                      helmtab[helmnum].velmnum != velmnum; helmnum = (helmnum + 1) & hashmsk) ;
                 velmptr = helmtab + helmnum;
@@ -889,7 +909,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 
 #ifdef SCOTCH_DEBUG_VMESH3
       if (vmeshSeparateFmCheck (meshptr, helmtab, hnodtab, hashmsk, ncmpload2, ncmploaddlt) != 0) {
-        errorPrint ("vmeshSeparateFm: internal error (15)");
+        errorPrint ("vmeshSeparateFm: internal error (12)");
         return (1);
       }
 #endif /* SCOTCH_DEBUG_VMESH3 */
@@ -961,7 +981,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 
 #ifdef SCOTCH_DEBUG_VMESH3
     if (vmeshSeparateFmCheck (meshptr, helmtab, hnodtab, hashmsk, ncmpload2, ncmploaddlt) != 0) {
-      errorPrint ("vmeshSeparateFm: internal error (16)");
+      errorPrint ("vmeshSeparateFm: internal error (13)");
       return (1);
     }
 #endif /* SCOTCH_DEBUG_VMESH3 */
@@ -977,7 +997,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 #ifdef SCOTCH_DEBUG_VMESH2
       if ((helmtab[helmnum].vertpart < 0) ||      /* Separator elements should have been removed */
           (helmtab[helmnum].vertpart > 1)) {
-        errorPrint ("vmeshSeparateFm: internal error (17)");
+        errorPrint ("vmeshSeparateFm: internal error (14)");
         return (1);
       }
 #endif /* SCOTCH_DEBUG_VMESH2 */
@@ -990,7 +1010,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 
 #ifdef SCOTCH_DEBUG_VMESH2
   if ((meshptr->ecmpsize[0] + meshptr->ecmpsize[1]) != meshptr->m.velmnbr) { /* Separator elements should have been removed */
-    errorPrint ("vmeshSeparateFm: internal error (18)");
+    errorPrint ("vmeshSeparateFm: internal error (15)");
     return (1);
   }
 #endif /* SCOTCH_DEBUG_VMESH2 */
@@ -1007,7 +1027,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 #ifdef SCOTCH_DEBUG_VMESH2
       if ((hnodtab[hnodnum].vertpart < 0) ||
           (hnodtab[hnodnum].vertpart > 2)) {
-        errorPrint ("vmeshSeparateFm: internal error (19)");
+        errorPrint ("vmeshSeparateFm: internal error (16)");
         return (1);
       }
 #endif /* SCOTCH_DEBUG_VMESH2 */
@@ -1030,7 +1050,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
   }
 #ifdef SCOTCH_DEBUG_VMESH2
   if ((meshptr->fronnbr + ncmpsize2) != fronnum) {
-    errorPrint ("vmeshSeparateFm: internal error (20)");
+    errorPrint ("vmeshSeparateFm: internal error (17)");
     return (1);
   }
 #endif /* SCOTCH_DEBUG_VMESH2 */
@@ -1047,7 +1067,7 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 
 #ifdef SCOTCH_DEBUG_VMESH2
   if (vmeshCheck (meshptr) != 0) {
-    errorPrint ("vmeshSeparateFm: internal error (21)");
+    errorPrint ("vmeshSeparateFm: internal error (18)");
     return (1);
   }
 #endif /* SCOTCH_DEBUG_VMESH2 */

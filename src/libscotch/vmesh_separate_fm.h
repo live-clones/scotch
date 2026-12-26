@@ -1,4 +1,4 @@
-/* Copyright 2003,2004,2018,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2003,2004,2018,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,7 +44,7 @@
 /**                # Version 6.0  : from : 31 may 2018     **/
 /**                                 to   : 31 may 2018     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 20 jan 2023     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -62,9 +62,15 @@
 
 /*+ Gain table vertex status. +*/
 
-#define VMESHSEPAFMSTATEFREE        ((GainLink *) 0) /*+ Element is free or separator-chained +*/
-#define VMESHSEPAFMSTATEUSED        ((GainLink *) 1) /*+ Element already swapped              +*/
-#define VMESHSEPAFMSTATELINK        ((GainLink *) 2) /*+ Currently in gain table if higher    +*/
+#define VMESHSEPAFMSTATEFREE        ((GainLink *) 0) /*+ Element is free                            +*/
+#define VMESHSEPAFMSTATEUSED        ((GainLink *) 1) /*+ Element swapped, locked or separator-chained +*/
+#define VMESHSEPAFMSTATELINK        ((GainLink *) 2) /*+ Currently in gain table if higher          +*/
+
+/*+ Temporary tags of used elements, set in
+    their previous link during resizing.     +*/
+
+#define VMESHSEPAFMLISTLOCK         ((GainLink *) 0) /*+ Element is in locked list    +*/
+#define VMESHSEPAFMLISTSEPA         ((GainLink *) 1) /*+ Element is in separator list +*/
 
 /*
 **  The type and structure definitions.
