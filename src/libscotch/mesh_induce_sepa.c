@@ -44,7 +44,7 @@
 /**                # Version 5.0  : from : 12 sep 2007     **/
 /**                                 to   : 03 apr 2008     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This routine differs from the         **/
 /**                  standard mesh induction routine by    **/
@@ -118,8 +118,8 @@ const Gnum * restrict const       orgsepatab,     /* Array of node indices      
 Mesh * restrict const             indmeshptr)     /* Pointer to induced submesh           */
 {
   Gnum                          orgvertnbr;       /* Number of vertices in original mesh                        */
-  Gnum                          orgbitssiz;       /* Size of int array holding as many bits as element vertices */
-  unsigned int * restrict       orgbitstab;       /* Array of bit flags for mesh elements                       */
+  Gnum                          orgflagsiz;       /* Size of int array holding one flag per element vertex      */
+  unsigned int * restrict       orgflagtab;       /* Array of flags for mesh elements                           */
   Gnum                          indvnumnum;       /* Current vertex number index in separator node list         */
   Gnum * restrict               indvneltax;       /* Array of original numbers for induced elements             */
   Gnum                          indvelmnbr;       /* (Approximate) number of element vertices in induced mesh   */
@@ -135,12 +135,12 @@ Mesh * restrict const             indmeshptr)     /* Pointer to induced submesh 
   MeshInduceSepaHash * restrict hashtab;          /* Node hash array                                            */
   Gnum                          hashmsk;          /* Mask for hash array                                        */
 
-  orgbitssiz = (orgmeshptr->velmnbr + (INTSIZEBITS - 1)) / INTSIZEBITS; /* Compute size of element bit array */
-  if ((orgbitstab = (unsigned int *) memAlloc (orgbitssiz * sizeof (unsigned int))) == NULL) {
+  orgflagsiz = meshInduceSepaFlagSize (orgmeshptr->velmnbr); /* Compute size of element flag array */
+  if ((orgflagtab = (unsigned int *) memAlloc (orgflagsiz * sizeof (unsigned int))) == NULL) {
     errorPrint ("meshInduceSepa: out of memory (1)");
     return (1);
   }
-  memSet (orgbitstab, ~0, orgbitssiz * sizeof (unsigned int));
+  memSet (orgflagtab, 0, orgflagsiz * sizeof (unsigned int)); /* No element accounted for yet */
 
   for (indvnumnum = 0, indvelmnbr = 0, indedgenbr = 0; /* For all separator nodes in list */
        indvnumnum < orgsepanbr; indvnumnum ++) {
@@ -151,18 +151,17 @@ Mesh * restrict const             indmeshptr)     /* Pointer to induced submesh 
 
     for (orgenodnum = orgmeshptr->verttax[orgvnodnum], indedgenbr += (orgmeshptr->vendtax[orgvnodnum] - orgenodnum);
          orgenodnum < orgmeshptr->vendtax[orgvnodnum]; orgenodnum ++) {
-      Gnum                orgvelmidx;             /* Index of incident element in bit array */
-      Gnum                orgvelmbit;             /* Bit to update in element bit array     */
+      Gnum                orgvelmidx;             /* Index of incident element in flag array */
 
-      orgvelmidx  = orgmeshptr->edgetax[orgenodnum] - orgmeshptr->velmbas;
-      orgvelmbit  = orgvelmidx & (INTSIZEBITS - 1);
-      orgvelmidx /= INTSIZEBITS;
-      indvelmnbr += (orgbitstab[orgvelmidx] >> orgvelmbit) & 1; /* Count element vertex if not yet accounted for */
-      orgbitstab[orgvelmidx] &= ~(1U << orgvelmbit);
+      orgvelmidx = orgmeshptr->edgetax[orgenodnum] - orgmeshptr->velmbas;
+      if (meshInduceSepaFlagVal (orgflagtab, orgvelmidx) == 0) { /* If element vertex not yet accounted for */
+        meshInduceSepaFlagSet (orgflagtab, orgvelmidx);
+        indvelmnbr ++;                            /* Count it */
+      }
     }
   }
   indedgenbr *= 2;                                /* Number of arcs is twice number of edges */
-  memFree (orgbitstab);
+  memFree (orgflagtab);
 
   memSet (indmeshptr, 0, sizeof (Mesh));          /* Initialize mesh fields */
   indmeshptr->baseval = orgmeshptr->baseval;

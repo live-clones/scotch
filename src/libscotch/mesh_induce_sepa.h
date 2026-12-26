@@ -1,4 +1,4 @@
-/* Copyright 2003 ENSEIRB, INRIA & CNRS
+/* Copyright 2003,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -41,6 +41,8 @@
 /**                                                        **/
 /**   DATES      : # Version 4.0  : from : 04 feb 2003     **/
 /**                                 to   : 09 feb 2003     **/
+/**                # Version 7.0  : from : 26 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -51,6 +53,12 @@
 /*+ Prime number for hashing vertex numbers. +*/
 
 #define MESHINDUCESEPAHASHPRIME     17            /*+ Prime number for hashing +*/
+
+/*+ Flag array accessors. +*/
+
+#define meshInduceSepaFlagSize(n)   (((n) + (sizeof (unsigned int) << 3) - 1) / (sizeof (unsigned int) << 3))
+#define meshInduceSepaFlagVal(a,n)  (((a)[(n) / (sizeof (unsigned int) << 3)] >> ((n) & ((sizeof (unsigned int) << 3) - 1))) & 1)
+#define meshInduceSepaFlagSet(a,n)  (a)[(n) / (sizeof (unsigned int) << 3)] |= (1U << ((n) & ((sizeof (unsigned int) << 3) - 1)))
 
 /*
 **  The type and structure definitions.
