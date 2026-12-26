@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 11 sep 2011     **/
 /**                                 to   : 31 aug 2014     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -107,7 +107,8 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
   size_t                sortsiz;
   Gnum                  reduloctab[5];
   Gnum                  reduglbtab[5];
-  Gnum                  domndist;
+  Gnum                  baseval;
+  Gnum                  dodival;
   Gnum                  partval;
 
   const Gnum * restrict const vertloctax = grafptr->s.vertloctax; /* Fast accesses */
@@ -149,8 +150,8 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
                      &frstloctab, (size_t) (gainsiz * sizeof (Gnum)),
                      &nextloctab, (size_t) (grafptr->fronlocnbr   * sizeof (Gnum)),
                      &loadglbtab, (size_t) (grafptr->s.procglbnbr * sizeof (Gnum)),
-                     &movegsttab, (size_t) (flagSize (grafptr->s.vertgstnbr + grafptr->s.baseval) * sizeof (int)), /* TRICK: use based vertices as flag array indices */
-                     &flagloctab, (size_t) (flagSize (grafptr->s.vertlocnbr + grafptr->s.baseval) * sizeof (int)),
+                     &movegsttab, (size_t) (flagSize (grafptr->s.vertgstnbr) * sizeof (int)), /* Flag arrays are indexed by unbased vertex indices */
+                     &flagloctab, (size_t) (flagSize (grafptr->s.vertlocnbr) * sizeof (int)),
                      &sorttab,    (size_t) (sortsiz), NULL) == NULL) {
     errorPrint ("bdgraphBipartEx: out of memory");
     cheklocval = 1;
@@ -159,8 +160,8 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
     memSet (gainloctab,  0, gainsiz * sizeof (Gnum)); /* Initialize gain array  */
     memSet (frstloctab, ~0, gainsiz * sizeof (Gnum)); /* Initialize linked list */
     memSet (nextloctab, ~0, grafptr->fronlocnbr * sizeof (Gnum));
-    memSet (movegsttab,  0, flagSize (grafptr->s.vertgstnbr + grafptr->s.baseval) * sizeof (int)); /* TRICK: based sizes */
-    memSet (flagloctab,  0, flagSize (grafptr->s.vertlocnbr + grafptr->s.baseval) * sizeof (int));
+    memSet (movegsttab,  0, flagSize (grafptr->s.vertgstnbr) * sizeof (int));
+    memSet (flagloctab,  0, flagSize (grafptr->s.vertlocnbr) * sizeof (int));
   }
 
 #ifdef SCOTCH_DEBUG_BDGRAPH1
@@ -177,7 +178,7 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
     return (1);
   }
 
-  domndist = (Gnum) grafptr->domndist;
+  dodival = (Gnum) grafptr->domndist;
 
   edgegsttax = grafptr->s.edgegsttax;
   edlolocval = 1;                                 /* Assume no edge loads */
@@ -209,7 +210,7 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
       partdlt   = partval ^ partend;              /* Inverse of partdlt, because "partval" is the opposite */
       commgain += (2 * partdlt - 1) * edlolocval; /* Since partdlt has reversed meaning, reverse gain too  */
     }
-    commgain *= domndist;                         /* Adjust internal gains with respect to external gains */
+    commgain *= dodival;                          /* Adjust internal gains with respect to external gains */
     if (veexloctax != NULL)
       commgain += (2 * partval - 1) * veexloctax[vertlocnum]; /* Partval has reversed meaning */
 
@@ -359,7 +360,8 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
   }
   grafptr->complocload0 -= (2 * partval - 1) * complocloaddlt; /* Update according to load of moved vertices */
 
-  if (dgraphHaloSync (&grafptr->s, partgsttax + grafptr->s.baseval, GRAPHPART_MPI) != 0) {
+  baseval = grafptr->s.baseval;
+  if (dgraphHaloSync (&grafptr->s, partgsttax + baseval, GRAPHPART_MPI) != 0) {
     errorPrint ("bdgraphBipartEx: communication error (4)");
     return (1);
   }
@@ -368,7 +370,7 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
        vertgstnum < grafptr->s.vertgstnnd; vertgstnum ++) {
     if ((partgsttax[vertgstnum] & 2) != 0) {      /* If ghost vertex changed part */
       partgsttax[vertgstnum] &= 1;                /* Put it back in normal state  */
-      flagSet (movegsttab, vertgstnum);           /* While recording state change */
+      flagSet (movegsttab, vertgstnum - baseval); /* While recording state change */
     }
   }
 
@@ -379,10 +381,10 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
 
     vertlocnum = fronloctab[fronlocnum];
 
-    flagSet (flagloctab, vertlocnum);             /* Record vertex as already seen   */
+    flagSet (flagloctab, vertlocnum - baseval);   /* Record vertex as already seen   */
     if ((partgsttax[vertlocnum] & 2) != 0) {      /* If frontier vertex changed part */
       partgsttax[vertlocnum] &= 1;                /* Put it back in normal state     */
-      flagSet (movegsttab, vertlocnum);           /* While recording state change    */
+      flagSet (movegsttab, vertlocnum - baseval); /* While recording state change    */
       complocsizedlt ++;                          /* One more vertex changed of part */
     }
   }
@@ -396,7 +398,7 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
 
     const int * restrict const  procsidtab = grafptr->s.procsidtab;
 
-    vertlocnum = grafptr->s.baseval;
+    vertlocnum = baseval;
     procsidnbr = grafptr->s.procsidnbr;
     procsidnum = 0;
     procsidval = procsidtab[procsidnum ++];
@@ -407,8 +409,8 @@ const BdgraphBipartExParam * restrict const paraptr) /*+ Method parameters +*/
         procsidval  = procsidtab[procsidnum ++];
       }
 
-      if (flagVal (flagloctab, vertlocnum) == 0) { /* If vertex not already processed */
-        flagSet (flagloctab, vertlocnum);
+      if (flagVal (flagloctab, vertlocnum - baseval) == 0) { /* If vertex not already processed */
+        flagSet (flagloctab, vertlocnum - baseval);
         fronloctab[fronlocnbr ++] = vertlocnum;   /* Record candidate frontier vertex */
       }
 
@@ -432,7 +434,7 @@ loop_exit : ;
 
     vertlocnum = fronloctab[fronlocnum];
     partval    = partgsttax[vertlocnum];
-    flagval    = flagVal (movegsttab, vertlocnum);
+    flagval    = flagVal (movegsttab, vertlocnum - baseval);
 
     for (edgelocnum = vertloctax[vertlocnum], commcut = 0;
          edgelocnum < vendloctax[vertlocnum]; edgelocnum ++) {
@@ -443,18 +445,18 @@ loop_exit : ;
 
       vertlocend = edgegsttax[edgelocnum];
       partend = (Gnum) partgsttax[vertlocend];
-      flagend = (Gnum) flagVal (movegsttab, vertlocend);
+      flagend = (Gnum) flagVal (movegsttab, vertlocend - baseval);
       if (edloloctax != NULL)
         edlolocval = edloloctax[edgelocnum];
 
       partdlt  = partval ^ partend;               /* Compute difference between new parts */
       commcut |= partdlt;                         /* Accumulate difference                */
 
-      if ((partdlt != 0) &&                       /* If vertices belong to different parts */
-          (vertlocend < vertlocnnd) &&            /* And end vertex is local               */
-          (flagVal (flagloctab, vertlocend) == 0)) { /* And end vertex not already queued  */
-        fronloctab[fronlocnbr ++] = vertlocend;   /* Add end vertex to frontier queue      */
-        flagSet (flagloctab, vertlocend);         /* Flag it to avoid multiple insertions  */
+      if ((partdlt != 0) &&                       /* If vertices belong to different parts          */
+          (vertlocend < vertlocnnd) &&            /* And end vertex is local                        */
+          (flagVal (flagloctab, vertlocend - baseval) == 0)) { /* And end vertex not already queued */
+        fronloctab[fronlocnbr ++] = vertlocend;   /* Add end vertex to frontier queue               */
+        flagSet (flagloctab, vertlocend - baseval); /* Flag it to avoid multiple insertions         */
       }
 
       commlocgain += (((- partdlt) & edlolocval) - /* Compute difference between new and old communication loads */
@@ -478,7 +480,7 @@ loop_exit : ;
   reduloctab[0] = grafptr->fronlocnbr;
   reduloctab[1] = grafptr->complocload0;
   reduloctab[2] = grafptr->complocsize0;
-  reduloctab[3] = commlocgain * domndist;         /* Send internal gain */
+  reduloctab[3] = commlocgain * dodival;          /* Send internal gain */
   reduloctab[4] = commlocgainextn * 2;            /* Send external gain */
   if (MPI_Allreduce (reduloctab, reduglbtab, 5, GNUM_MPI, MPI_SUM, grafptr->s.proccomm) != MPI_SUCCESS) {
     errorPrint ("bdgraphBipartEx: communication error (5)");
