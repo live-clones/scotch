@@ -1,4 +1,4 @@
-/* Copyright 2003,2007,2008,2020,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2003,2007,2008,2020,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -50,7 +50,7 @@
 /**                # Version 6.1  : from : 05 sep 2020     **/
 /**                                 to   : 05 sep 2020     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -104,36 +104,36 @@ char * const                straptr)
   hamxval = (leorval == 0) ? 'h' : 'f';           /* HAMD if 0, HAMF if 1 */
 
   if (verbval != 0) {
-    fprintf (stream, "Scotch strategy:\n- %ld levels of ND are necessary for %ld processors\n",
-             (long) levlval,
-             (long) procnbr);
-    fprintf (stream, "- If compressed (0.7) graph, then perform %ld levels of ND, then switch to HAM(%c)\n",
-             (long) levlval,
+    fprintf (stream, "Scotch strategy:\n- " SCOTCH_NUMSTRING " levels of ND are necessary for " SCOTCH_NUMSTRING " processors\n",
+             levlval,
+             procnbr);
+    fprintf (stream, "- If compressed (0.7) graph, then perform " SCOTCH_NUMSTRING " levels of ND, then switch to HAM(%c)\n",
+             levlval,
              (char) hamxval);
-    fprintf (stream, "- If uncompressed graph, then perform at least %ld levels of ND, and proceed\n  until graph size less than %ld vertices, then switch to HAM(%c)\n",
-             (long) levlval,
-             (long) leafsiz,
+    fprintf (stream, "- If uncompressed graph, then perform at least " SCOTCH_NUMSTRING " levels of ND, and proceed\n  until graph size less than " SCOTCH_NUMSTRING " vertices, then switch to HAM(%c)\n",
+             levlval,
+             leafsiz,
              (char) hamxval);
-    fprintf (stream, "- At the end of HAM(%c), amalgamate if number of columns not greater than %ld,\n  and if either column size is smaller than %ld or fill ratio less than %lf\n",
+    fprintf (stream, "- At the end of HAM(%c), amalgamate if number of columns not greater than " SCOTCH_NUMSTRING ",\n  and if either column size is smaller than " SCOTCH_NUMSTRING " or fill ratio less than %lf\n",
              (char) hamxval,
-             (long) cmaxval,
-             (long) cminval,
+             cmaxval,
+             cminval,
              (double) fratval);
     fprintf (stream, "- During uncoarsening, band graphs of width 3 are used for refinement\n");
     fprintf (stream, "- Separators are not split and are ordered in natural order\n");
   }
 
-  sprintf (straptr, "c{rat=0.7,cpr=n{sep=/((levl<%ld)|(vert>%ld))?m{type=h,rat=0.7,vert=100,low=h{pass=10},asc=b{width=3,bnd=f{bal=0.2},org=h{pass=10}f{bal=0.2}}}|m{type=h,rat=0.7,vert=100,low=h{pass=10},asc=b{width=3,bnd=f{bal=0.2},org=h{pass=10}f{bal=0.2}}};,ole=%c{cmin=%ld,cmax=%ld,frat=%lf},ose=s},unc=n{sep=/(levl<%ld)?(m{type=h,rat=0.7,vert=100,low=h{pass=10},asc=b{width=3,bnd=f{bal=0.2},org=h{pass=10}f{bal=0.2}}})|m{type=h,rat=0.7,vert=100,low=h{pass=10},asc=b{width=3,bnd=f{bal=0.2},org=h{pass=10}f{bal=0.2}}};,ole=%c{cmin=%ld,cmax=%ld,frat=%lf},ose=s}}",
-           (long) levlval,
-           (long) leafsiz,
+  sprintf (straptr, "c{rat=0.7,cpr=n{sep=/((levl<" SCOTCH_NUMSTRING ")|(vert>" SCOTCH_NUMSTRING "))?m{type=h,rat=0.7,vert=100,low=h{pass=10},asc=b{width=3,bnd=f{bal=0.2},org=h{pass=10}f{bal=0.2}}}|m{type=h,rat=0.7,vert=100,low=h{pass=10},asc=b{width=3,bnd=f{bal=0.2},org=h{pass=10}f{bal=0.2}}};,ole=%c{cmin=" SCOTCH_NUMSTRING ",cmax=" SCOTCH_NUMSTRING ",frat=%lf},ose=s},unc=n{sep=/(levl<" SCOTCH_NUMSTRING ")?(m{type=h,rat=0.7,vert=100,low=h{pass=10},asc=b{width=3,bnd=f{bal=0.2},org=h{pass=10}f{bal=0.2}}})|m{type=h,rat=0.7,vert=100,low=h{pass=10},asc=b{width=3,bnd=f{bal=0.2},org=h{pass=10}f{bal=0.2}}};,ole=%c{cmin=" SCOTCH_NUMSTRING ",cmax=" SCOTCH_NUMSTRING ",frat=%lf},ose=s}}",
+           levlval,
+           leafsiz,
            (char) hamxval,
-           (long) cminval,
-           (long) cmaxval,
+           cminval,
+           cmaxval,
            (double) fratval,
-           (long) levlval,
+           levlval,
            (char) hamxval,
-           (long) cminval,
-           (long) cmaxval,
+           cminval,
+           cmaxval,
            (double) fratval);
 
   return (0);
