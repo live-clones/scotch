@@ -60,7 +60,7 @@
 /**                # Version 7.0  : from : 25 aug 2019     **/
 /**                                 to   : 17 dec 2026     **/
 /**                # Version 7.1  : from : 03 dec 2026     **/
-/**                                 to   : 03 dec 2026     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -239,8 +239,13 @@ int                         SCOTCH_contextBindGraph (SCOTCH_Context * const, con
 int                         SCOTCH_contextBindMesh (SCOTCH_Context * const, const SCOTCH_Mesh * const, SCOTCH_Mesh * const);
 
 void                        SCOTCH_errorProg    (const char * const);
+#ifdef __GNUC__                                   /* Have the compiler check format arguments */
+void                        SCOTCH_errorPrint   (const char * const, ...) __attribute__ ((format (printf, 1, 2)));
+void                        SCOTCH_errorPrintW  (const char * const, ...) __attribute__ ((format (printf, 1, 2)));
+#else /* __GNUC__ */
 void                        SCOTCH_errorPrint   (const char * const, ...);
 void                        SCOTCH_errorPrintW  (const char * const, ...);
+#endif /* __GNUC__ */
 
 SCOTCH_Geom *               SCOTCH_geomAlloc    (void);
 int                         SCOTCH_geomSizeof   (void);

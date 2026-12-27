@@ -452,8 +452,13 @@ void                        fileBlockClose      (File * const, const int);
 char *                      fileNameDistExpand  (char * const, const int, const int);
 
 void                        errorProg           (const char * const);
+#ifdef __GNUC__                                   /* Have the compiler check format arguments */
+void                        errorPrint          (const char * const, ...) __attribute__ ((format (printf, 1, 2)));
+void                        errorPrintW         (const char * const, ...) __attribute__ ((format (printf, 1, 2)));
+#else /* __GNUC__ */
 void                        errorPrint          (const char * const, ...);
 void                        errorPrintW         (const char * const, ...);
+#endif /* __GNUC__ */
 
 int                         intLoad             (FILE * const, INT * const);
 int                         intSave             (FILE * const, const INT);
