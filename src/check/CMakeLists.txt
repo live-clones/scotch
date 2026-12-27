@@ -836,6 +836,10 @@ if(SCOTCH_BUILD_EXECUTABLES)
 
   add_test(NAME gpart_4 COMMAND $<TARGET_FILE:SCOTCH::gpart> 5 ${dat}/bump_b100000.grf bump_k5.map -vmt -Mr{bal=0.05,sep=m{vert=120,low=h{pass=10}f{bal=0.05,move=120},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}}}|m{vert=1000,low=r{bal=0.05,sep=m{vert=120,low=h{pass=10}f{bal=0.05,move=120},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}}},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}})
 
+  add_test(NAME gpart_connected_1 COMMAND $<TARGET_FILE:SCOTCH::gpart> 9 ${dat}/compress-coarsen.grf compress-coarsen_k9_cc.map -cc -vmt)
+
+  add_test(NAME gpart_connected_2 COMMAND $<TARGET_FILE:SCOTCH::gpart> 9 ${dat}/bump.grf bump_k9_cbc.map -cbc -vmt)
+
   set_tests_properties(gpart_1 gpart_2 gpart_3 gpart_4 PROPERTIES FIXTURES_SETUP GPART_DEPS)
 
   # check_prog_gout
