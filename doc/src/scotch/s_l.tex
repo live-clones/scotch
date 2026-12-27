@@ -8927,7 +8927,12 @@ adjncy}, {\tt vwgt} and {\tt adjwgt}, using the default
 
 Conforming to the \metis\ API, the base value of the numbering
 can be defined by setting \texttt{options[METIS\_\lbt OPTION\_\lbt
-NUMBERING]}. It is the only option supported by \scotch.
+NUMBERING]}. Setting \texttt{options[METIS\_\lbt OPTION\_\lbt
+CONTIG]} to~$1$ makes \scotch\ try to compute connected parts, by
+using the {\tt SCOTCH\_\lbt STRAT\lbt CONNECTED} strategy flag, at
+the expense of load balance (see method {\tt n} in
+Section~\ref{sec-lib-format-strat-map}). These are the only options
+supported by \scotch.
 The {\tt part} array has the same meaning as the {\tt parttab} array
 of \scotch.
 
@@ -8981,7 +8986,12 @@ mapping strategy.
 
 Conforming to the \metis\ API, the base value of the numbering
 can be defined by setting \texttt{options[METIS\_\lbt OPTION\_\lbt
-NUMBERING]}. It is the only option supported by \scotch.
+NUMBERING]}. Setting \texttt{options[METIS\_\lbt OPTION\_\lbt
+CONTIG]} to~$1$ makes \scotch\ try to compute connected parts, by
+using the {\tt SCOTCH\_\lbt STRAT\lbt CONNECTED} strategy flag, at
+the expense of load balance (see method {\tt n} in
+Section~\ref{sec-lib-format-strat-map}). These are the only options
+supported by \scotch.
 The {\tt part} array has the same meaning as the {\tt parttab} array
 of \scotch. To date, the computation of the {\tt edgecut} field
 requires extra processing, which increases running time to a small
@@ -9112,7 +9122,12 @@ corresponding elements in the mesh.
 
 Conforming to the \metis\ API, the base value of the numbering
 can be defined by setting \texttt{options[METIS\_\lbt OPTION\_\lbt
-NUMBERING]}. It is the only option supported by \scotch.
+NUMBERING]}. Setting \texttt{options[METIS\_\lbt OPTION\_\lbt
+CONTIG]} to~$1$ makes \scotch\ try to compute connected parts, by
+using the {\tt SCOTCH\_\lbt STRAT\lbt CONNECTED} strategy flag, at
+the expense of load balance (see method {\tt n} in
+Section~\ref{sec-lib-format-strat-map}). These are the only options
+supported by \scotch.
 
 On return, the \texttt{epart} and \texttt{npart} arrays contain the
 element and node partitions, respectively.
@@ -9141,8 +9156,10 @@ values that are relevant to the operations of the
 
 The supported options to date are \texttt{METIS\_\lbt OPTION\_\lbt
   NUMBERING} (which allows one to set the \texttt{baseval} value of
-\libscotch\ routines) and \texttt{METIS\_\lbt OPTION\_\lbt OBJTYPE}
+\libscotch\ routines), \texttt{METIS\_\lbt OPTION\_\lbt OBJTYPE}
 (only for computing the partition cost, as \scotch\ does not try
-directly to minimize communication volume).
+directly to minimize communication volume), and
+\texttt{METIS\_\lbt OPTION\_\lbt CONTIG} (which, when set to~$1$,
+makes the partitioning routines try to compute connected parts).
 
 \end{itemize}
