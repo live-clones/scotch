@@ -55,7 +55,7 @@
 /**                # Version 6.1  : from : 24 aug 2020     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 22 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -373,6 +373,7 @@
 #define memCheckSize                SCOTCH_NAME_INTERN (memCheckSize)
 #define memCheckToggle              SCOTCH_NAME_INTERN (memCheckToggle)
 #define memCheckWatch               SCOTCH_NAME_INTERN (memCheckWatch)
+#define memCrc                      SCOTCH_NAME_INTERN (memCrc)
 #define memCur                      SCOTCH_NAME_INTERN (memCur)
 #define memFreeRecord               SCOTCH_NAME_INTERN (memFreeRecord)
 #define memMax                      SCOTCH_NAME_INTERN (memMax)

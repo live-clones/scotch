@@ -610,3 +610,36 @@ void *                      memptr,               /*+ Pointer to base address of
 
   return ((void *) ((byte *) memptr + memoff));
 }
+
+/* This routine computes the CRC-32 checksum
+** (IEEE 802.3 polynomial, reflected) of a
+** memory area. The CRC of the concatenation
+** of several areas is obtained by passing
+** the CRC of the preceding areas as the
+** initial value.
+** It returns:
+** - x  : the CRC of the area, chained with crcval.
+*/
+
+UINT32
+memCrc (
+const void * const          dataptr,              /*+ Pointer to memory area               +*/
+const size_t                datasiz,              /*+ Size of memory area, in bytes        +*/
+const UINT32                crccval)              /*+ CRC of preceding areas, or 0 if none +*/
+{
+  const byte *        byteptr;
+  const byte *        byteend;
+  UINT32              crcctmp;
+
+  crcctmp = ~ crccval;
+  for (byteptr = (const byte *) dataptr, byteend = byteptr + datasiz;
+       byteptr < byteend; byteptr ++) {
+    int                 bitcnum;
+
+    crcctmp ^= (UINT32) *byteptr;
+    for (bitcnum = 0; bitcnum < 8; bitcnum ++)
+      crcctmp = (crcctmp >> 1) ^ (((UINT32) 0xEDB88320) & (((UINT32) 0) - (crcctmp & 1)));
+  }
+
+  return (~ crcctmp);
+}
