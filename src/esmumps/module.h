@@ -1,4 +1,4 @@
-/* Copyright 2009,2018,2020,2022-2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2009,2018,2020,2022-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -45,7 +45,7 @@
 /**                # Version 6.1  : from : 05 sep 2020     **/
 /**                                 to   : 05 sep 2020     **/
 /**                # Version 7.0  : from : 21 apr 2022     **/
-/**                                 to   : 24 nov 2025     **/
+/**                                 to   : 26 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -126,6 +126,10 @@
 #define intLoad                     SCOTCH_NAME_INTERN (intLoad)
 #define intSave                     SCOTCH_NAME_INTERN (intSave)
 #define intSort1asc1                SCOTCH_NAME_INTERN (intSort1asc1)
+
+#define memAllocRecord              SCOTCH_NAME_INTERN (memAllocRecord)
+#define memFreeRecord               SCOTCH_NAME_INTERN (memFreeRecord)
+#define memReallocRecord            SCOTCH_NAME_INTERN (memReallocRecord)
 #endif /* ((defined SCOTCH_COMMON_RENAME) && ! (defined SCOTCH_COMMON_INTERNAL)) */
 
 #ifndef ESMUMPS_NAME_PREFIX_INTERN
