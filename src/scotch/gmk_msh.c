@@ -1,4 +1,4 @@
-/* Copyright 2004,2007,2008,2010-2012,2014,2018,2019,2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2004,2007,2008,2010-2012,2014,2018,2019,2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -50,7 +50,7 @@
 /**                # Version 6.1  : from : 17 feb 2021     **/
 /**                                 to   : 28 feb 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
-/**                                 to   : 21 jan 2023     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -76,6 +76,7 @@ static const char *         C_usageList[] = {
   "gmk_msh [<input mesh file> [<output graph file>]] <options>",
   "  -d<noconbr>  : Build a dual graph instead of a primal graph, based on a minimum number of common neighbors (default: 1)",
   "  -h           : Display this help",
+  "  -l           : Label graph vertices with the numbers of their mesh vertices, if not labeled",
   "  -V           : Print program version and copyright",
   NULL };
 
@@ -93,6 +94,16 @@ char *                      argv[])
   SCOTCH_Mesh         meshdat;
   SCOTCH_Graph        grafdat;
   int                 noconbr;                    /* Flag greater than zero if dual graph wanted */
+  int                 laflval;                    /* Flag set if labeled graph wanted            */
+  SCOTCH_Num          baseval;
+  SCOTCH_Num          vertnbr;
+  SCOTCH_Num *        verttab;
+  SCOTCH_Num *        vendtab;
+  SCOTCH_Num *        velotab;
+  SCOTCH_Num *        vlbltab;                    /* Labels of graph vertices, if any            */
+  SCOTCH_Num          edgenbr;
+  SCOTCH_Num *        edgetab;
+  SCOTCH_Num *        edlotab;
   int                 i;
 
   errorProg ("gmk_msh");
@@ -104,6 +115,7 @@ char *                      argv[])
 
   fileBlockInit (C_fileTab, C_FILENBR);           /* Set default stream pointers */
 
+  laflval = 0;                                    /* No labeled graph by default                      */
   noconbr = 0;                                    /* No dual graph by default                         */
   for (i = 1; i < argc; i ++) {                   /* Loop for all option codes                        */
     if ((argv[i][0] != '-') || (argv[i][1] == '\0') || (argv[i][1] == '.')) { /* If found a file name */
@@ -125,6 +137,10 @@ char *                      argv[])
         case 'h' :
           usagePrint (stdout, C_usageList);
           return     (EXIT_SUCCESS);
+        case 'L' :                                /* Label graph vertices */
+        case 'l' :
+          laflval = 1;
+          break;
         case 'V' :
           fprintf (stderr, "gmk_msh, version " SCOTCH_VERSION_STRING "\n");
           fprintf (stderr, SCOTCH_COPYRIGHT_STRING "\n");
@@ -153,7 +169,35 @@ char *                      argv[])
   if (SCOTCH_graphCheck (&grafdat) != 0)
     errorPrint ("main: bad graph structure");
 #endif /* SCOTCH_DEBUG_ALL */
-  SCOTCH_graphSave (&grafdat, C_filepntrgrfout);
+
+  SCOTCH_graphData (&grafdat, &baseval, &vertnbr, &verttab, &vendtab, &velotab, &vlbltab, &edgenbr, &edgetab, &edlotab);
+  if ((laflval != 0) &&                           /* If graph vertices are to be labeled          */
+      (vlbltab == NULL)) {                        /* And mesh labels not already carried by graph */
+    SCOTCH_Graph        grlbdat;                  /* Labeled graph sharing the graph arrays       */
+    SCOTCH_Num          velmbas;
+    SCOTCH_Num          vnodbas;
+    SCOTCH_Num          vmshbas;                  /* Mesh number of first graph vertex            */
+    SCOTCH_Num          vertnum;
+
+    SCOTCH_meshData (&meshdat, &velmbas, &vnodbas, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+
+    if ((vlbltab = memAlloc (vertnbr * sizeof (SCOTCH_Num))) == NULL)
+      errorPrint ("main: out of memory");
+
+    vmshbas = (noconbr > 0) ? velmbas : vnodbas;  /* Graph vertices are elements of dual graph, else nodes */
+    for (vertnum = 0; vertnum < vertnbr; vertnum ++)
+      vlbltab[vertnum] = vmshbas + vertnum;
+
+    SCOTCH_graphInit (&grlbdat);
+    if (SCOTCH_graphBuild (&grlbdat, baseval, vertnbr, verttab, vendtab, velotab, vlbltab, edgenbr, edgetab, edlotab) != 0)
+      errorPrint ("main: cannot build labeled graph");
+
+    SCOTCH_graphSave (&grlbdat, C_filepntrgrfout);
+    SCOTCH_graphExit (&grlbdat);
+    memFree (vlbltab);
+  }
+  else                                            /* Mesh labels, if any, are kept by graph */
+    SCOTCH_graphSave (&grafdat, C_filepntrgrfout);
 
   fileBlockClose (C_fileTab, C_FILENBR);          /* Always close explicitely to end eventual (un)compression tasks */
 
