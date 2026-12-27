@@ -49,7 +49,7 @@
 /**                # Version 6.1  : from : 05 dec 2021     **/
 /**                                 to   : 05 dec 2021     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 26 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -375,14 +375,12 @@ const VmeshSeparateFmParam * restrict const paraptr) /*+ Method parameters    +*
 
     ncmploaddltmat = (Gnum) (paraptr->deltrat * meshptr->m.vnlosum) + 1;
     ncmploaddlttmp = (Gnum) (((float) meshptr->m.edgenbr * (float) meshptr->m.vnlosum) /
-                             ((float) meshptr->m.velmnbr   * (float) meshptr->m.vnodnbr));
+                             ((float) meshptr->m.velmnbr * (float) meshptr->m.vnodnbr));
     if (ncmploaddltmat < ncmploaddlttmp)
       ncmploaddltmat = ncmploaddlttmp;
   }
   else
     ncmploaddltmat = 0;
-
-  ncmploaddltmat = (paraptr->deltrat > 0.0L) ? ((Gnum) (paraptr->deltrat * meshptr->m.vnlosum) + 1) : 0;
 
   if ((meshptr->fronnbr == 0) &&                  /* If imbalance in graph with no frontier */
       (ABS (meshptr->ncmploaddlt) > ncmploaddltmat)) {
