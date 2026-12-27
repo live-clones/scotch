@@ -180,6 +180,7 @@ realclean			:	clean
 					test_scotch_graph_dump2.c		\
 					test_scotch_graph_induce		\
 					test_scotch_graph_map			\
+					test_scotch_graph_map_cn		\
 					test_scotch_graph_map_copy		\
 					test_scotch_graph_order			\
 					test_scotch_graph_part_ovl		\
@@ -223,6 +224,7 @@ CHECKSCOTCH = 		check_common_crc			\
 			check_scotch_graph_dump			\
 			check_scotch_graph_induce		\
 			check_scotch_graph_map			\
+			check_scotch_graph_map_cn		\
 			check_scotch_graph_map_copy		\
 			check_scotch_graph_order		\
 			check_scotch_graph_part_ovl		\
@@ -550,6 +552,17 @@ check_scotch_graph_map		:	test_scotch_graph_map
 					$(EXECS) ./test_scotch_graph_map data/m16x16_b100000.grf
 
 test_scotch_graph_map		:	test_scotch_graph_map.c		\
+					$(SCOTCHLIBDIR)/libscotch$(LIB)
+
+##
+
+check_scotch_graph_map_cn	:	test_scotch_graph_map_cn
+					$(EXECS) ./test_scotch_graph_map_cn data/bump.grf
+					$(EXECS) ./test_scotch_graph_map_cn data/bump_b100000.grf
+					$(EXECS) ./test_scotch_graph_map_cn data/m16x16_b100000_v.grf
+					$(EXECS) ./test_scotch_graph_map_cn data/compress-coarsen.grf
+
+test_scotch_graph_map_cn	:	test_scotch_graph_map_cn.c	\
 					$(SCOTCHLIBDIR)/libscotch$(LIB)
 
 ##

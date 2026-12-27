@@ -433,6 +433,18 @@ add_test(NAME test_scotch_graph_map_3 COMMAND test_scotch_graph_map ${dat}/m16x1
 
 add_test(NAME test_scotch_graph_map_4 COMMAND test_scotch_graph_map ${dat}/m16x16_b100000.grf)
 
+# test_scotch_graph_map_cn
+
+add_test_scotch(test_scotch_graph_map_cn)
+
+add_test(NAME test_scotch_graph_map_cn_1 COMMAND test_scotch_graph_map_cn ${dat}/bump.grf)
+
+add_test(NAME test_scotch_graph_map_cn_2 COMMAND test_scotch_graph_map_cn ${dat}/bump_b100000.grf)
+
+add_test(NAME test_scotch_graph_map_cn_3 COMMAND test_scotch_graph_map_cn ${dat}/m16x16_b100000_v.grf)
+
+add_test(NAME test_scotch_graph_map_cn_4 COMMAND test_scotch_graph_map_cn ${dat}/compress-coarsen.grf)
+
 # test_scotch_graph_map_copy
 
 add_test_scotch(test_scotch_graph_map_copy)
