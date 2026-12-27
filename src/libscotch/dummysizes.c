@@ -56,7 +56,7 @@
 /**                # Version 6.1  : from : 09 feb 2021     **/
 /**                                 to   : 22 jun 2021     **/
 /**                # Version 7.0  : from : 25 aug 2019     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -247,6 +247,7 @@ char *                      argv[])
   subsFill ("library.h", "scotch.h ");
   subsFill ("library_f.h", "scotchf.h  ");
   subsSuffix ("SCOTCH_H");
+  subsSuffix ("SCOTCH_H_UNIQUE");                 /* Shared part of differently suffixed headers is not shared */
 #endif /* SCOTCH_PTSCOTCH */
   subsFill ("DUMMYIDX", EXPAND (IDX));
   subsFill ("DUMMYINT", EXPAND (INT));
@@ -337,7 +338,7 @@ char *                      argv[])
     subsSuffix ("SCOTCH_DGRAPHHALOREQDIM");
     subsSuffix ("SCOTCH_DMAPDIM");
     subsSuffix ("SCOTCH_DORDERDIM");
-#else /* SCOTCH_PTSCOTCH */
+#endif /* SCOTCH_PTSCOTCH */
     subsSuffix ("SCOTCH_Idx");
     subsSuffix ("SCOTCH_Num");
     subsSuffix ("SCOTCH_NUMMAX");
@@ -352,7 +353,6 @@ char *                      argv[])
     subsSuffix ("SCOTCH_Mapping");
     subsSuffix ("SCOTCH_Ordering");
     subsSuffix ("SCOTCH_Strat");
-#endif /* SCOTCH_PTSCOTCH */
 #ifdef SCOTCH_NAME_SUFFIX
     if (regcomp (&regedat, " SCOTCH_[a-z][0-9a-zA-Z_]*", 0) != 0) {
       fprintf (stderr, "dummysizes: ERROR: cannot compile regular expression\n");
