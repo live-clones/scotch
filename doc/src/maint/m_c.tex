@@ -1653,6 +1653,82 @@ test is reliable), as well as the mating array if it was allocated
 internally, and returns $2$. Else, if the coarse graph would have been
 too large, it returns $1$. Else, it returns $0$.
 
+\subsection{\texttt{graphConnected()}}
+
+The \texttt{graphConnected()} routine computes the connected
+components of a centralized graph. When it is passed a non-\texttt{NULL}
+\texttt{parttax} array, two neighbor vertices are only considered to
+be connected if they have the same \texttt{parttax} value, so that the
+routine computes the connected components of every part of a
+partition. Components are numbered from $0$ to
+$(\mathtt{compnbr} - 1)$, in ascending order of the smallest index of
+their vertices. This numbering is deterministic: it depends neither on
+the number of threads used, nor on their scheduling.
+
+\subsubsection{Union-find forest}
+
+Components are computed by means of a union-find forest, stored in the
+\texttt{roottax} array, of size \texttt{vertnbr}. Each vertex
+\texttt{vertnum} points to its parent \texttt{roottax[vertnum]}, and
+roots point to themselves. Initially, every vertex is the root of its
+own tree. Then, every edge whose two ends are in the same part is
+processed once, from its end of greater index, and the trees of its
+two ends are merged.
+
+Trees are always merged by making the root of greater index a child of
+the root of smaller index. Since links are only created from greater
+to smaller indices, the forest cannot contain cycles, and the root of
+each tree is always the vertex of smallest index of its
+component. Root searches, performed by the
+\texttt{graph\lbt Connected\lbt Find()} routine, apply path halving:
+every vertex traversed is linked to its grandparent, which keeps the
+trees shallow without requiring any additional size or rank array.
+
+Once all edges have been processed, components are numbered in a
+single pass over the vertices, in ascending order. When a root is
+reached, it receives the next component number. Else, the vertex
+receives the number of its root which, having a smaller index, has
+already been numbered.
+
+\subsubsection{Multi-threaded version}
+
+When the context provides more than one thread, and unless
+\texttt{GRAPH\lbt CONNECTED\lbt NOTHREAD} is defined, the work is
+performed by the \texttt{graphConnected2()} routine, in which every
+thread handles a slice of the vertex array, computed by means of the
+\texttt{DATASCAN} macro. The steps are the following:
+\begin{enumerate}
+\item
+initialize the local slice of \texttt{roottax}, then wait on a barrier;
+\item
+process the edges of the local vertices. A root \texttt{rootnum} is
+linked to a root \texttt{rootend} of smaller index by way of an atomic
+\texttt{\_\_sync\_\lbt bool\_\lbt compare\_\lbt and\_\lbt swap()}
+operation, which only succeeds if \texttt{rootnum} is still a root. On
+failure, the roots of both ends are searched again and the operation
+is retried. Path halving, performed by the
+\texttt{graph\lbt Connected\lbt Find\lbt Atom()} routine, writes into
+\texttt{roottax} without atomic operations: this is a benign race,
+since a non-root vertex can only be linked to one of its ancestors,
+and roots are only modified by atomic operations. Then, wait on a
+barrier;
+\item
+flatten the trees of the local vertices, and count the local roots;
+\item
+compute, by means of the \texttt{threadScan()} routine, the number of
+the first component of each thread, which also acts as a barrier;
+\item
+number the local roots, the last thread recording the total number of
+components, then wait on a barrier;
+\item
+set the component number of every local non-root vertex to that of
+its root.
+\end{enumerate}
+Since the linking rule is the same as in the sequential version, the
+roots, and hence the component numbers, are identical in both
+versions. All memory allocations are performed before the threads are
+launched, so that the threaded routine has no error path.
+
 \subsection{\texttt{graphQuotient()}}
 \label{sec-code-graphquotient}
 
