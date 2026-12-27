@@ -42,7 +42,7 @@
 /**                same part.                              **/
 /**                                                        **/
 /**   DATES      : # Version 7.1  : from : 21 dec 2026     **/
-/**                                 to   : 22 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This algorithm comes from:            **/
 /**                  "Worst-case analysis of set union     **/
@@ -282,6 +282,14 @@ GraphConnectedData * restrict const dataptr)
 ** so that the result is deterministic
 ** and does not depend on the number
 ** of threads.
+** Since every edge is only processed
+** from its end of greater index, edge
+** ends not smaller than vertnnd, such
+** as the ghost vertices of a distributed
+** graph, are never accessed.
+** The distributed routine
+** dgraphConnected() relies on this
+** property.
 ** It returns:
 ** - 0   : on success.
 ** - !0  : on error.

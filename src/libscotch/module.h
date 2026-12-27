@@ -795,6 +795,7 @@
 #define dgraphCoarsen               SCOTCH_NAME_INTERN (dgraphCoarsen)
 #define dgraphCoarsenVertLocMax     SCOTCH_NAME_INTERN (dgraphCoarsenVertLocMax)
 #define dgraphCompact2              SCOTCH_NAME_INTERN (dgraphCompact2)
+#define dgraphConnected             SCOTCH_NAME_INTERN (dgraphConnected)
 #define dgraphExit                  SCOTCH_NAME_INTERN (dgraphExit)
 #define dgraphFold                  SCOTCH_NAME_INTERN (dgraphFold)
 #define dgraphFold2                 SCOTCH_NAME_INTERN (dgraphFold2)

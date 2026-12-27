@@ -205,6 +205,7 @@ LIBPTSCOTCHDEPS =	arch_mpi$(OBJ)				\
 			dgraph_check$(OBJ)			\
 			dgraph_coarsen$(OBJ)			\
 			dgraph_compact$(OBJ)			\
+			dgraph_connected$(OBJ)			\
 			dgraph_fold$(OBJ)			\
 			dgraph_fold_comm$(OBJ)			\
 			dgraph_fold_dup$(OBJ)			\
@@ -1166,6 +1167,16 @@ dgraph_compact$(OBJ)		:	dgraph_compact.c			\
 					module.h				\
 					common.h				\
 					dgraph.h
+
+dgraph_connected$(OBJ)		:	dgraph_connected.c			\
+					module.h				\
+					common.h				\
+					comm.h					\
+					graph.h					\
+					graph_connected.h			\
+					dgraph.h				\
+					dgraph_connected.h			\
+					dgraph_quotient.h
 
 dgraph_fold$(OBJ)		:	dgraph_fold.c				\
 					module.h				\

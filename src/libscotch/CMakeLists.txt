@@ -696,6 +696,8 @@ set(PTSCOTCH_C_SOURCES
   dgraph_coarsen.c
   dgraph_coarsen.h
   dgraph_compact.c
+  dgraph_connected.c
+  dgraph_connected.h
   dgraph_fold.c
   dgraph_fold.h
   dgraph_fold_comm.c
