@@ -40,6 +40,8 @@
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 18 feb 2018     **/
 /**                                 to   : 27 dec 2026     **/
+/**                # Version 7.1  : from : 27 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -51,6 +53,7 @@
 
 #include "module.h"
 #include "common.h"
+#include "comm.h"
 #include "graph.h"
 #include "arch.h"
 #include "arch_mpi.h"
@@ -163,7 +166,7 @@ MPI_Comm                    proccomm)             /*+ Communicator              
 {
   FILE *              tempptr;                    /* Temporary stream for architecture data */
   byte *              bufftab;                    /* Buffer for architecture data           */
-  int                 buffnbr;                    /* Size of data, or -1 if root failed     */
+  Cnum                buffnbr;                    /* Size of data, or -1 if root failed     */
   int                 proclocnum;
   int                 o;
 
@@ -207,17 +210,17 @@ MPI_Comm                    proccomm)             /*+ Communicator              
           errorPrint ("archLoadMpiCent: cannot read stream");
           buffnbr = -1;
         }
-        else if (buffsiz > INT_MAX) {
+        else if (buffsiz > (size_t) CNUMMAX) {
           errorPrint ("archLoadMpiCent: stream too large");
           buffnbr = -1;
         }
         else
-          buffnbr = (int) buffsiz;
+          buffnbr = (Cnum) buffsiz;
       }
     }
   }
 
-  if (MPI_Bcast (&buffnbr, 1, MPI_INT, protnum, proccomm) != MPI_SUCCESS) { /* Error flag of root is carried by data size */
+  if (MPI_Bcast (&buffnbr, 1, CNUM_MPI, protnum, proccomm) != MPI_SUCCESS) { /* Error flag of root is carried by data size */
     errorPrint ("archLoadMpiCent: communication error (2)");
     buffnbr = -1;
   }
@@ -228,12 +231,12 @@ MPI_Comm                    proccomm)             /*+ Communicator              
   }
 
   if ((proclocnum != protnum) &&
-      ((bufftab = memAlloc (buffnbr)) == NULL)) {
+      ((bufftab = memAlloc ((size_t) buffnbr)) == NULL)) {
     errorPrint ("archLoadMpiCent: out of memory (3)");
     return (1);
   }
 
-  if (MPI_Bcast (bufftab, buffnbr, MPI_BYTE, protnum, proccomm) != MPI_SUCCESS) { /* Broadcast architecture data */
+  if (commBcast (bufftab, buffnbr, MPI_BYTE, protnum, proccomm) != MPI_SUCCESS) { /* Broadcast architecture data */
     errorPrint ("archLoadMpiCent: communication error (3)");
     memFree    (bufftab);
     return (1);
