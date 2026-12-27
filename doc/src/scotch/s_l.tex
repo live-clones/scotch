@@ -894,6 +894,26 @@ have less than $\mbox{\it nbr}\times\mathtt{domnnbr}$ vertices,
 where $\mathtt{domnnbr}$ is the number of vertices in the target
 architecture.
 \end{itemize}
+\iteme[{\tt n}]
+Part reconnection method. This method moves the vertices of the
+mapping to which it is applied, so that every target domain receives,
+as much as possible, a connected set of vertices. For every domain
+which comprises several connected components, the heaviest component
+is kept, as well as all of the components containing fixed vertices,
+while the other, smaller, components are merged into neighbor domains.
+Components are processed by increasing distance from the kept ones,
+every component being merged into the neighbor domain which is the
+least loaded with respect to its target load, so that small
+components that are only surrounded by other small components are
+handled as well. Fixed vertices are never moved, and components which
+are not connected to any kept component, for instance because the
+graph itself is not connected, are left unchanged. The result does not
+depend on the number of threads.
+Since this method does not take load balance into account, it should
+be used as the last step of a mapping strategy, when connected parts
+matter more than load balance, for instance by appending it to the
+strategy, as in ``{\it strategy\/}{\tt n}''. This method has no
+parameters.
 \iteme[{\tt r}]
 Dual Recursive Bipartitioning mapping algorithm, as defined in
 section~\ref{sec-algo-drb}. The parameters of the DRB mapping method are
