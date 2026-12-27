@@ -5768,7 +5768,8 @@ grafptr} a graph having as many vertices as there are nodes in the
 where there is an edge between any two graph vertices if and only if
 there exists in the mesh an element containing both of the associated
 nodes. Consequently, all of the elements of the mesh are turned into
-cliques in the resulting graph.
+cliques in the resulting graph. The loads and labels of the nodes, if
+any, become the loads and labels of the graph vertices.
 
 In order to save memory space as well as computation time, in the
 current implementation of {\tt SCOTCH\_meshGraph}, some mesh
@@ -5804,19 +5805,28 @@ scotchfmeshgraphdual ( & doubleprecision (*) & meshdat, \\
 
 \progdes
 
-The {\tt SCOTCH\_meshGraphDual} routine builds a dual graph (i.e., an
-element graph) from a mesh. It creates, in the {\tt SCOTCH\_\lbt
-  Graph} structure pointed to by {\tt grafptr}, a graph having as many
-vertices as there are elements in the {\tt SCOTCH\_\lbt Mesh}
-structure pointed to by {\tt meshptr}, and such that there exists an
-edge between any two graph vertices if there are at least
-{\tt nocoval} nodes in common between the two corresponding elements
-in the source mesh, or if an element shares all of its nodes, minus
-one, with another element.
+The \texttt{SCOTCH\_meshGraphDual} routine builds a dual graph (\ie,
+an element graph) from a mesh. It creates, in the
+\texttt{SCOTCH\_\lbt Graph} structure pointed to by \texttt{grafptr},
+a graph having as many vertices as there are elements in the
+\texttt{SCOTCH\_\lbt Mesh} structure pointed to by \texttt{meshptr},
+and such that there exists an edge between any two graph vertices if
+there are at least \texttt{nocoval} nodes in common between the two
+corresponding elements in the source mesh, or if an element shares all
+of its nodes, minus one, with another element. The loads and labels of
+the elements, if any, become the loads and labels of the graph
+vertices.
+
+As for \texttt{SCOTCH\_\lbt meshGraph}, in order to save memory space
+as well as computation time, in the current implementation of
+\texttt{SCOTCH\_\lbt mesh\lbt GraphDual}, some mesh arrays are shared
+with the graph structure. The graph structure can be freed before or
+after the mesh structure, but must not be used after the mesh
+structure is freed.
 
 \progret
 
-{\tt SCOTCH\_meshGraphDual} returns $0$ if the graph structure has
+\texttt{SCOTCH\_meshGraphDual} returns $0$ if the graph structure has
 been successfully allocated and filled, and $1$ else.
 \end{itemize}
 

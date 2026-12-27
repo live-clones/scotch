@@ -720,6 +720,8 @@ is, elements are turned into cliques). When option \texttt{-d} is set,
 the dual graph is built instead: all of the elements of the mesh are
 turned into graph vertices, and edges are created between all pairs of
 elements that share at least a given number of nodes.
+The loads and labels of the mesh vertices, if any, are kept by the
+vertices of the graph they become.
 
 \progopt
 \begin{itemize}
@@ -729,6 +731,15 @@ are linked whenever they have at least \textit{num} nodes in
 common. When \textit{num} is not provided, it is set to $1$.
 \iteme[\texttt{-h}]
 Display the program synopsis.
+\iteme[\texttt{-l}]
+When the mesh vertices are not labeled, label the vertices of the
+graph with the numbers of the mesh vertices they come from, that is,
+nodes for a primal graph and elements for a dual graph. When the mesh
+vertices are labeled, their labels are kept anyway.
+Since the geometry files of meshes, such as the ones produced by
+the \texttt{mmk\_m2} and \texttt{mmk\_m3} programs, are indexed by
+mesh vertex numbers, this allows such files to be used directly with
+the resulting graph, for instance by the \texttt{gout} program.
 \iteme[\texttt{-V}]
 Print the program version and copyright.
 \end{itemize}

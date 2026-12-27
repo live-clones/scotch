@@ -10,6 +10,8 @@ DESCRIPTION
   elements are turned into cliques, that is, there exists an edge
   between two vertices in the graph if there exists at least an
   element in the mesh which comprises the two associated nodes.
+  The loads and labels of the mesh vertices, if any, are kept by the
+  vertices of the graph they become.
 
 OPTIONS
   -dnoconbr  Build a dual graph instead of a primal graph. Elements
@@ -18,16 +20,32 @@ OPTIONS
 
   -h          Display some help.
 
+  -l          When the mesh vertices are not labeled, label the
+              vertices of the graph with the numbers of the mesh
+              vertices they come from (nodes, or elements for a dual
+              graph). When the mesh vertices are labeled, their labels
+              are kept anyway. This allows the geometry files of meshes,
+              which are indexed by mesh vertex numbers, to be used
+              with the graph, e.g. by gout(1).
+
   -V          Display program version and copyright.
 
-EXAMPLE
+EXAMPLES
   Create a source graph brol.grf from a source mesh brol.msh:
 
     $ gmk_msh brol.msh brol.grf
 
+  Create a source mesh brol.msh of a 2D grid, with its geometry file
+  brol.xyz, then a labeled source graph brol.grf, and display it as an
+  Open Inventor file brol.iv, without mapping data:
+
+    $ mmk_m2 10 10 -gbrol.xyz brol.msh
+    $ gmk_msh brol.msh brol.grf -l
+    $ gout -oi -mn brol.grf brol.xyz - brol.iv
+
 SEE ALSO
-  dgmap(1), dgord(1), gbase(1), gmap(1), gord(1), gtst(1), mmk_m2(1),
-  mord(1), mcv(1), mtst(1).
+  dgmap(1), dgord(1), gbase(1), gmap(1), gord(1), gout(1), gtst(1),
+  mmk_m2(1), mord(1), mcv(1), mtst(1).
 
   Scotch user's manual.
 
