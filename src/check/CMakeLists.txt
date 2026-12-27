@@ -45,7 +45,7 @@
 ##                # Version 7.0  : from : 01 sep 2021     ##
 ##                                 to     28 dec 2026     ##
 ##                # Version 7.1  : from : 15 may 2026     ##
-##                                 to     29 sep 2026     ##
+##                                 to     27 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -823,6 +823,18 @@ if(SCOTCH_BUILD_EXECUTABLES)
 
   add_test(NAME gout_4 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gout>' '-Om{e}' -gn '${dat}/bump_b100000.grf' ${dev_null} ${CMAKE_CURRENT_BINARY_DIR}/bump_b100000.ord bump_ord_b100000.eps")
   set_tests_properties(gout_4 PROPERTIES FIXTURES_REQUIRED GORD_DEPS)
+
+  add_test(NAME gout_om_identity COMMAND ${BASH} -c "awk 'NR == 1 { print; next } { print $1 \"\\t\" $1 }' ${CMAKE_CURRENT_BINARY_DIR}/bump_b100000.ord > bump_b100000_id.ord && \
+  '$<TARGET_FILE:SCOTCH::gout>' '-Om{e}' -gn '${dat}/bump_b100000.grf' ${dev_null} bump_b100000_id.ord bump_ord_b100000_id.eps && \
+  '$<TARGET_FILE:SCOTCH::gout>' '-Om{e}' -gn -mn '${dat}/bump_b100000.grf' ${dev_null} ${dev_null} bump_ord_b100000_mn.eps && \
+  grep -v -e CreationDate -e Title bump_ord_b100000_id.eps > bump_ord_b100000_id.cmp && \
+  grep -v -e CreationDate -e Title bump_ord_b100000_mn.eps > bump_ord_b100000_mn.cmp && \
+  '${CMAKE_COMMAND}' -E compare_files bump_ord_b100000_id.cmp bump_ord_b100000_mn.cmp")
+  set_tests_properties(gout_om_identity PROPERTIES FIXTURES_REQUIRED GORD_DEPS)
+
+  add_test(NAME gout_om_duplicate COMMAND ${BASH} -c "awk 'NR == 3 { $2 = prev } { prev = $2; print }' ${CMAKE_CURRENT_BINARY_DIR}/bump.ord > bump_dup.ord && \
+  ! '$<TARGET_FILE:SCOTCH::gout>' '-Om{e}' -gn '${dat}/bump.grf' ${dev_null} bump_dup.ord bump_ord_dup.eps")
+  set_tests_properties(gout_om_duplicate PROPERTIES FIXTURES_REQUIRED GORD_DEPS)
 
   add_test(NAME gout_5 COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gout>' '-Op{d,e,g,r,s}' '${dat}/bump.grf' '${dat}/bump.xyz' ${CMAKE_CURRENT_BINARY_DIR}/bump_k9.map bump_k9.eps")
   set_tests_properties(gout_5 PROPERTIES FIXTURES_REQUIRED GPART_DEPS)

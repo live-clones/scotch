@@ -842,6 +842,14 @@ check_prog_gout			:	check_prog_gord		\
 					$(EXECS) $(SCOTCHBINDIR)/gout '-Oi{g,r}' data/bump_b100000.grf data/bump_b100000.xyz $(TMPDIR)/bump_k9_b100000.map $(TMPDIR)/bump_k9_b100000.iv
 					$(EXECS) $(SCOTCHBINDIR)/gout '-Om{e}' -gn data/bump.grf /dev/null $(TMPDIR)/bump.ord $(TMPDIR)/bump_ord.eps
 					$(EXECS) $(SCOTCHBINDIR)/gout '-Om{e}' -gn data/bump_b100000.grf /dev/null $(TMPDIR)/bump_b100000.ord $(TMPDIR)/bump_ord_b100000.eps
+					awk 'NR == 1 { print; next } { print $$1 "\t" $$1 }' $(TMPDIR)/bump_b100000.ord > $(TMPDIR)/bump_b100000_id.ord
+					$(EXECS) $(SCOTCHBINDIR)/gout '-Om{e}' -gn data/bump_b100000.grf /dev/null $(TMPDIR)/bump_b100000_id.ord $(TMPDIR)/bump_ord_b100000_id.eps
+					$(EXECS) $(SCOTCHBINDIR)/gout '-Om{e}' -gn -mn data/bump_b100000.grf /dev/null /dev/null $(TMPDIR)/bump_ord_b100000_mn.eps
+					grep -v -e CreationDate -e Title $(TMPDIR)/bump_ord_b100000_id.eps > $(TMPDIR)/bump_ord_b100000_id.cmp
+					grep -v -e CreationDate -e Title $(TMPDIR)/bump_ord_b100000_mn.eps > $(TMPDIR)/bump_ord_b100000_mn.cmp
+					$(PROGDIFF) $(TMPDIR)/bump_ord_b100000_id.cmp $(TMPDIR)/bump_ord_b100000_mn.cmp
+					awk 'NR == 3 { $$2 = prev } { prev = $$2; print }' $(TMPDIR)/bump.ord > $(TMPDIR)/bump_dup.ord
+					! $(EXECS) $(SCOTCHBINDIR)/gout '-Om{e}' -gn data/bump.grf /dev/null $(TMPDIR)/bump_dup.ord $(TMPDIR)/bump_ord_dup.eps
 					$(EXECS) $(SCOTCHBINDIR)/gout '-Op{d,e,g,r,s}' data/bump.grf data/bump.xyz $(TMPDIR)/bump_k9.map $(TMPDIR)/bump_k9.eps
 					$(EXECS) $(SCOTCHBINDIR)/gout '-Op{a,e,c,d,l}' data/bump_b100000.grf data/bump_b100000.xyz $(TMPDIR)/bump_k9_b100000.map $(TMPDIR)/bump_k9_b100000.eps
 					$(EXECS) $(SCOTCHBINDIR)/gout '-Ot{c,d,v}' -mn data/bump.grf data/bump.xyz /dev/null $(TMPDIR)/bump_k9.tlp
