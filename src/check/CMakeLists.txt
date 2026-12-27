@@ -828,13 +828,13 @@ if(SCOTCH_BUILD_EXECUTABLES)
 
   # check_prog_gpart
 
-  add_test(NAME gpart_1 COMMAND $<TARGET_FILE:SCOTCH::gpart> 9 ${dat}/bump.grf ${CMAKE_CURRENT_BINARY_DIR}/bump_k9.map -vmt)
+  add_test(NAME gpart_1 COMMAND $<TARGET_FILE:SCOTCH::gpart> 9 ${dat}/bump.grf ${CMAKE_CURRENT_BINARY_DIR}/bump_k9.map -Cd -vmt)
 
-  add_test(NAME gpart_2 COMMAND $<TARGET_FILE:SCOTCH::gpart> 9 ${dat}/bump_b100000.grf ${CMAKE_CURRENT_BINARY_DIR}/bump_k9_b100000.map -vmt)
+  add_test(NAME gpart_2 COMMAND $<TARGET_FILE:SCOTCH::gpart> 9 ${dat}/bump_b100000.grf ${CMAKE_CURRENT_BINARY_DIR}/bump_k9_b100000.map -Cu -vmt)
 
-  add_test(NAME gpart_3 COMMAND $<TARGET_FILE:SCOTCH::gpart> 9 ${dat}/nocoarsen.grf ${CMAKE_CURRENT_BINARY_DIR}/nocoarsen_k9.map -vmt)
+  add_test(NAME gpart_3 COMMAND $<TARGET_FILE:SCOTCH::gpart> 9 ${dat}/nocoarsen.grf ${CMAKE_CURRENT_BINARY_DIR}/nocoarsen_k9.map -Cr -vmt)
 
-  add_test(NAME gpart_4 COMMAND $<TARGET_FILE:SCOTCH::gpart> 5 ${dat}/bump_b100000.grf bump_k5.map -vmt -Mr{bal=0.05,sep=m{vert=120,low=h{pass=10}f{bal=0.05,move=120},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}}}|m{vert=1000,low=r{bal=0.05,sep=m{vert=120,low=h{pass=10}f{bal=0.05,move=120},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}}},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}})
+  add_test(NAME gpart_4 COMMAND $<TARGET_FILE:SCOTCH::gpart> 5 ${dat}/bump_b100000.grf bump_k5.map -Cf -vmt "-Mr{bal=0.05,sep=m{vert=120,low=(h{pass=10}|a)f{bal=0.05,move=120},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}}}|m{vert=1000,low=r{bal=0.05,sep=m{vert=120,low=(h{pass=10}|a)f{bal=0.05,move=120},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}}},asc=b{bnd=f{bal=0.05,move=120},org=f{bal=0.05,move=120}}}")
 
   add_test(NAME gpart_connected_1 COMMAND $<TARGET_FILE:SCOTCH::gpart> 9 ${dat}/compress-coarsen.grf compress-coarsen_k9_cc.map -cc -vmt)
 
