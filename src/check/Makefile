@@ -368,6 +368,7 @@ check_libmetis_v3		:	test_libmetis_v3
 					$(EXECS) ./test_libmetis_v3 data/bump.grf
 					$(EXECS) ./test_libmetis_v3 data/bump_b1.grf
 					$(EXECS) ./test_libmetis_v3 data/bump_imbal_32.grf
+					$(EXECS) ./test_libmetis_v3 data/m4x4_b1_elv.grf
 
 test_libmetis_v3		:	test_libmetis.c			\
 					$(SCOTCHLIBDIR)/libscotch$(LIB)	\
@@ -377,6 +378,7 @@ check_libmetis_v5		:	test_libmetis_v5
 					$(EXECS) ./test_libmetis_v5 data/bump.grf
 					$(EXECS) ./test_libmetis_v5 data/bump_b1.grf
 					$(EXECS) ./test_libmetis_v5 data/bump_imbal_32.grf
+					$(EXECS) ./test_libmetis_v5 data/m4x4_b1_elv.grf
 
 test_libmetis_v5		:	test_libmetis.c			\
 					$(SCOTCHLIBDIR)/libscotch$(LIB)	\

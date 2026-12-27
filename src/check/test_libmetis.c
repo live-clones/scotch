@@ -45,6 +45,8 @@
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 08 aug 2024     **/
 /**                                 to   : 25 nov 2026     **/
+/**                # Version 7.1  : from : 21 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -141,6 +143,59 @@ const SCOTCH_Num            partnbr)
     }
   }
 }
+
+#if (SCOTCH_METIS_VERSION == 5)
+
+/* This routine checks that, if the graph
+** is connected, all parts of the produced
+** partition are connected.
+** It exits on error.
+*/
+
+static
+void
+checkConnected (
+const SCOTCH_Graph * const  grafptr,
+const SCOTCH_Num            baseval,
+const SCOTCH_Num            vertnbr,
+const SCOTCH_Num * const    parttab,              /*+ Based part array           +*/
+const SCOTCH_Num            partnbr,
+SCOTCH_Num * const          comptab)              /*+ Work array of size vertnbr +*/
+{
+  SCOTCH_Num          compnbr;
+  SCOTCH_Num          pusenbr;                    /* Number of non-empty parts */
+  SCOTCH_Num          vertnum;
+
+  if (SCOTCH_graphConnected (grafptr, NULL, &compnbr, comptab) != 0) {
+    SCOTCH_errorPrint ("checkConnected: cannot compute graph components");
+    exit (EXIT_FAILURE);
+  }
+  if (compnbr != 1)                               /* Nothing can be guaranteed on disconnected graphs */
+    return;
+
+  for (vertnum = 0; vertnum < partnbr; vertnum ++) /* Use comptab to flag non-empty parts */
+    comptab[vertnum] = 0;
+  for (vertnum = 0, pusenbr = 0; vertnum < vertnbr; vertnum ++) {
+    SCOTCH_Num          partnum;
+
+    partnum = parttab[vertnum] - baseval;
+    if (comptab[partnum] == 0) {
+      comptab[partnum] = 1;
+      pusenbr ++;
+    }
+  }
+
+  if (SCOTCH_graphConnected (grafptr, parttab, &compnbr, comptab) != 0) { /* Part values need not be un-based */
+    SCOTCH_errorPrint ("checkConnected: cannot compute part components");
+    exit (EXIT_FAILURE);
+  }
+  if (compnbr != pusenbr) {
+    SCOTCH_errorPrint ("checkConnected: parts are not connected (" SCOTCH_NUMSTRING " components for " SCOTCH_NUMSTRING " parts)", compnbr, pusenbr);
+    exit (EXIT_FAILURE);
+  }
+}
+
+#endif /* (SCOTCH_METIS_VERSION == 5) */
 
 /*********************/
 /*                   */
@@ -279,6 +334,37 @@ char *              argv[])
   }
 
   checkPart (baseval, vertnbr, parttab, partnbr);
+
+  options[METIS_OPTION_CONTIG] = 1;               /* Request connected parts */
+
+  if (SCOTCHMETISNAMEC (METIS_PartGraphKway) (&vertnbr, &nconval, verttab, edgetab, velotab, NULL, edlotab,
+                                              &partnbr, awgttab, kbaltab, options, &edgecut, parttab) != METIS_OK) {
+    SCOTCH_errorPrint ("main: error in METIS_V5_PartGraphKway (contiguous)");
+    exit (EXIT_FAILURE);
+  }
+
+  checkPart      (baseval, vertnbr, parttab, partnbr);
+  checkConnected (&grafdat, baseval, vertnbr, parttab, partnbr, peritab);
+
+  if (SCOTCHMETISNAMEC (METIS_PartGraphRecursive) (&vertnbr, &nconval, verttab, edgetab, velotab, NULL, edlotab,
+                                                   &partnbr, awgttab, kbaltab, options, &edgecut, parttab) != METIS_OK) {
+    SCOTCH_errorPrint ("main: error in METIS_V5_PartGraphRecursive (contiguous)");
+    exit (EXIT_FAILURE);
+  }
+
+  checkPart      (baseval, vertnbr, parttab, partnbr);
+  checkConnected (&grafdat, baseval, vertnbr, parttab, partnbr, peritab);
+
+  if (SCOTCHMETISNAMEC (METIS_PartGraphKway) (&vertnbr, &nconval, verttab, edgetab, velotab, NULL, edlotab,
+                                              &partnbr, NULL, kbaltab, options, &edgecut, parttab) != METIS_OK) { /* Uniform part weights */
+    SCOTCH_errorPrint ("main: error in METIS_V5_PartGraphKway (contiguous, uniform)");
+    exit (EXIT_FAILURE);
+  }
+
+  checkPart      (baseval, vertnbr, parttab, partnbr);
+  checkConnected (&grafdat, baseval, vertnbr, parttab, partnbr, peritab);
+
+  options[METIS_OPTION_CONTIG] = -1;              /* Back to default behavior */
 
   if (SCOTCHMETISNAMEC (METIS_NodeND) (&vertnbr, verttab, edgetab, velotab, options, peritab, parttab) != METIS_OK) {
     SCOTCH_errorPrint ("main: error in METIS_V5_NodeND");

@@ -283,6 +283,8 @@ if(BUILD_LIBSCOTCHMETIS)
 
     add_test(NAME test_libmetisv${version}_3 COMMAND $<TARGET_FILE:test_libmetisv${version}> ${dat}/bump_imbal_32.grf)
 
+    add_test(NAME test_libmetisv${version}_4 COMMAND $<TARGET_FILE:test_libmetisv${version}> ${dat}/m4x4_b1_elv.grf)
+
     add_executable(test_libmetis_dualv${version} test_libmetis_dual.c)
     target_compile_definitions(test_libmetis_dualv${version} PRIVATE SCOTCH_METIS_VERSION=${version})
     target_include_directories(test_libmetis_dualv${version} PRIVATE ${GENERATED_INCLUDE_DIR})
