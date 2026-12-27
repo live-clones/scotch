@@ -1,4 +1,4 @@
-/* Copyright 2018,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2018,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -40,7 +40,7 @@
 /**                architecture functions.                 **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 11 sep 2024     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -53,6 +53,11 @@
 /*+ The domain number type. +*/
 
 #define ANUM_MPI                    COMM_INT      /* MPI type for Anum is MPI type for INT */
+
+/*+ Increment of the buffer used to read
+    architecture streams, in bytes.      +*/
+
+#define ARCHLOADMPIBUFFINC          4096
 
 /*+ The architecture class type. +*/
 
@@ -68,6 +73,7 @@ typedef struct ArchMpiClass_ {
 
 int                         archDomMpiType      (const Arch * const, MPI_Datatype * const);
 int                         archDomMpiTypeAnum  (const int, MPI_Datatype * const);
+int                         archLoadMpi         (Arch * restrict const, FILE * const, MPI_Comm);
 
 /*
 **  The macro definitions.

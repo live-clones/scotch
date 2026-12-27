@@ -251,6 +251,8 @@ LIBPTSCOTCHDEPS =	arch_mpi$(OBJ)				\
 			kdgraph_map_rb_map$(OBJ)		\
 			kdgraph_map_rb_part$(OBJ)		\
 			kdgraph_map_st$(OBJ)			\
+			library_arch_mpi$(OBJ)			\
+			library_arch_mpi_f$(OBJ)		\
 			library_context_dgraph$(OBJ)		\
 			library_context_dgraph_f$(OBJ)		\
 			library_dgraph$(OBJ)			\
@@ -2217,6 +2219,19 @@ library_context_f$(OBJ)		:	library_context_f.c			\
 					module.h				\
 					common.h				\
 					scotch.h
+
+library_arch_mpi$(OBJ)		:	library_arch_mpi.c			\
+					module.h				\
+					common.h				\
+					graph.h					\
+					arch.h					\
+					arch_mpi.h				\
+					ptscotch.h
+
+library_arch_mpi_f$(OBJ)	:	library_arch_mpi_f.c			\
+					module.h				\
+					common.h				\
+					ptscotch.h
 
 library_context_dgraph$(OBJ)	:	library_context_dgraph.c		\
 					module.h				\

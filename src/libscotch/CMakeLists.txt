@@ -756,6 +756,8 @@ set(PTSCOTCH_C_SOURCES
   kdgraph_map_rb_part.h
   kdgraph_map_st.c
   kdgraph_map_st.h
+  library_arch_mpi.c
+  library_arch_mpi_f.c
   library_context_dgraph.c
   library_context_dgraph_f.c
   library_dgraph.c

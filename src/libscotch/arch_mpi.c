@@ -1,4 +1,4 @@
-/* Copyright 2018 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2018,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -39,7 +39,7 @@
 /**                generic target architecture functions.  **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 19 feb 2018     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -141,4 +141,229 @@ int                         anumnbr,
 MPI_Datatype * const        typeptr)
 {
   return ((MPI_Type_contiguous (anumnbr, ANUM_MPI, typeptr) == MPI_SUCCESS) ? 0 : 1); /* Created MPI types have to be committed */
+}
+
+/* This routine loads a target architecture
+** from the stream held by a single root
+** process. The root reads the whole stream
+** and broadcasts its contents, from which
+** every process loads the architecture.
+** It returns:
+** - 0   : on success.
+** - !0  : on error.
+*/
+
+static
+int
+archLoadMpiCent (
+Arch * restrict const       archptr,              /*+ Architecture to load            +*/
+FILE * const                stream,               /*+ Stream of root process, or NULL +*/
+const int                   protnum,              /*+ Rank of root process            +*/
+MPI_Comm                    proccomm)             /*+ Communicator                    +*/
+{
+  FILE *              tempptr;                    /* Temporary stream for architecture data */
+  byte *              bufftab;                    /* Buffer for architecture data           */
+  int                 buffnbr;                    /* Size of data, or -1 if root failed     */
+  int                 proclocnum;
+  int                 o;
+
+  if (MPI_Comm_rank (proccomm, &proclocnum) != MPI_SUCCESS) {
+    errorPrint ("archLoadMpiCent: communication error (1)");
+    return (1);
+  }
+
+  bufftab = NULL;
+  buffnbr = 0;
+  if (proclocnum == protnum) {                    /* Root reads whole (possibly decompressed) stream */
+    size_t              buffmax;
+    size_t              buffsiz;
+    size_t              readnbr;
+
+    buffsiz = 0;
+    buffmax = ARCHLOADMPIBUFFINC;
+    if ((bufftab = memAlloc (buffmax)) == NULL) {
+      errorPrint ("archLoadMpiCent: out of memory (1)");
+      buffnbr = -1;
+    }
+    else {
+      do {
+        if (buffsiz == buffmax) {                 /* If buffer full, enlarge it */
+          byte *              bufftmp;
+
+          buffmax += ARCHLOADMPIBUFFINC;
+          if ((bufftmp = memRealloc (bufftab, buffmax)) == NULL) {
+            errorPrint ("archLoadMpiCent: out of memory (2)");
+            buffnbr = -1;
+            break;
+          }
+          bufftab = bufftmp;
+        }
+        readnbr  = fread (bufftab + buffsiz, 1, buffmax - buffsiz, stream);
+        buffsiz += readnbr;
+      } while (readnbr > 0);
+
+      if (buffnbr == 0) {                         /* If no error yet */
+        if (ferror (stream)) {
+          errorPrint ("archLoadMpiCent: cannot read stream");
+          buffnbr = -1;
+        }
+        else if (buffsiz > INT_MAX) {
+          errorPrint ("archLoadMpiCent: stream too large");
+          buffnbr = -1;
+        }
+        else
+          buffnbr = (int) buffsiz;
+      }
+    }
+  }
+
+  if (MPI_Bcast (&buffnbr, 1, MPI_INT, protnum, proccomm) != MPI_SUCCESS) { /* Error flag of root is carried by data size */
+    errorPrint ("archLoadMpiCent: communication error (2)");
+    buffnbr = -1;
+  }
+  if (buffnbr < 0) {                              /* If root failed or communication error */
+    if (bufftab != NULL)
+      memFree (bufftab);
+    return (1);
+  }
+
+  if ((proclocnum != protnum) &&
+      ((bufftab = memAlloc (buffnbr)) == NULL)) {
+    errorPrint ("archLoadMpiCent: out of memory (3)");
+    return (1);
+  }
+
+  if (MPI_Bcast (bufftab, buffnbr, MPI_BYTE, protnum, proccomm) != MPI_SUCCESS) { /* Broadcast architecture data */
+    errorPrint ("archLoadMpiCent: communication error (3)");
+    memFree    (bufftab);
+    return (1);
+  }
+
+  if ((tempptr = tmpfile ()) == NULL) {           /* Every process reads architecture from a local copy */
+    errorPrint ("archLoadMpiCent: cannot create temporary stream");
+    memFree    (bufftab);
+    return (1);
+  }
+  if (fwrite (bufftab, 1, (size_t) buffnbr, tempptr) != (size_t) buffnbr) {
+    errorPrint ("archLoadMpiCent: cannot write temporary stream");
+    memFree    (bufftab);
+    fclose     (tempptr);
+    return (1);
+  }
+  memFree (bufftab);
+  rewind  (tempptr);
+
+  o = archLoad (archptr, tempptr);                /* Read target architecture */
+  fclose (tempptr);
+
+  return (o);
+}
+
+/* This routine loads a target architecture
+** from the streams held by all processes,
+** and checks that all processes loaded the
+** same architecture, by comparing the CRCs
+** of the type name and of the first domain,
+** with its size and weight.
+** It returns:
+** - 0   : on success.
+** - !0  : on error.
+*/
+
+static
+int
+archLoadMpiMulti (
+Arch * restrict const       archptr,              /*+ Architecture to load +*/
+FILE * const                stream,               /*+ Stream of process    +*/
+MPI_Comm                    proccomm)             /*+ Communicator         +*/
+{
+  int64_t             reduloctab[3];
+  int64_t             reduglbtab[3];
+
+  reduloctab[0] =                                 /* Assume everything will be all right */
+  reduloctab[1] =
+  reduloctab[2] = 0;
+  if (archLoad (archptr, stream) != 0)            /* Error message is printed by archLoad() */
+    reduloctab[0] = 1;
+  else {
+    ArchDom             domndat;
+    const char *        nameptr;
+    Anum                domntab[2];
+    UINT32              crcval;
+
+    memSet (&domndat, 0, sizeof (ArchDom));       /* Domain data is a union: unused bytes must be the same for all */
+    if (archDomFrst (archptr, &domndat) != 0) {
+      errorPrint ("archLoadMpiMulti: cannot compute first domain");
+      reduloctab[0] = 1;
+    }
+    else {
+      nameptr    = archName    (archptr);
+      domntab[0] = archDomSize (archptr, &domndat);
+      domntab[1] = archDomWght (archptr, &domndat);
+      crcval = memCrc (nameptr, strlen (nameptr), 0);
+      crcval = memCrc (&domndat, sizeof (ArchDom), crcval);
+      crcval = memCrc (domntab, 2 * sizeof (Anum), crcval);
+      reduloctab[1] =   (int64_t) crcval;
+      reduloctab[2] = - (int64_t) crcval;
+    }
+  }
+
+  if (MPI_Allreduce (reduloctab, reduglbtab, 3, MPI_INT64_T, MPI_MAX, proccomm) != MPI_SUCCESS) { /* Error flag is carried by CRC check */
+    errorPrint ("archLoadMpiMulti: communication error");
+    return (1);
+  }
+  if (reduglbtab[0] != 0)                         /* If some process failed */
+    return (1);
+  if (reduglbtab[1] != - reduglbtab[2]) {         /* If not all CRCs are equal */
+    errorPrint ("archLoadMpiMulti: inconsistent architectures");
+    return (1);
+  }
+
+  return (0);
+}
+
+/* This routine loads a target architecture
+** on all the processes of the given communicator.
+** Either one process holds a non-NULL stream,
+** the contents of which are broadcast to the
+** others, or all of them hold streams to the
+** same architecture, which they all read.
+** It returns:
+** - 0   : on success.
+** - !0  : on error.
+*/
+
+int
+archLoadMpi (
+Arch * restrict const       archptr,              /*+ Architecture to load               +*/
+FILE * const                stream,               /*+ Stream of process, or NULL         +*/
+MPI_Comm                    proccomm)             /*+ Communicator of loading processes  +*/
+{
+  int                 reduloctab[2];
+  int                 reduglbtab[2];
+  int                 procglbnbr;
+  int                 proclocnum;
+
+  if ((MPI_Comm_size (proccomm, &procglbnbr) != MPI_SUCCESS) ||
+      (MPI_Comm_rank (proccomm, &proclocnum) != MPI_SUCCESS)) {
+    errorPrint ("archLoadMpi: communication error (1)");
+    return (1);
+  }
+
+  reduloctab[0] = (stream != NULL) ? 1 : 0;       /* Count number of streams     */
+  reduloctab[1] = (stream != NULL) ? proclocnum : 0; /* Rank of root if only one */
+  if (MPI_Allreduce (reduloctab, reduglbtab, 2, MPI_INT, MPI_SUM, proccomm) != MPI_SUCCESS) {
+    errorPrint ("archLoadMpi: communication error (2)");
+    return (1);
+  }
+
+  if (reduglbtab[0] == procglbnbr)                /* If all processes have a stream (including single process case) */
+    return (archLoadMpiMulti (archptr, stream, proccomm));
+  if (reduglbtab[0] == 1)                         /* If only one stream, broadcast it from its holder */
+    return (archLoadMpiCent (archptr, stream, reduglbtab[1], proccomm));
+
+  errorPrint ((reduglbtab[0] == 0)
+              ? "archLoadMpi: no input stream provided"
+              : "archLoadMpi: invalid number of input streams");
+  return (1);
 }
