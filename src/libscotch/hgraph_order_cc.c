@@ -43,6 +43,8 @@
 /**                                 to   : 06 jun 2018     **/
 /**                # Version 7.0  : from : 26 apr 2021     **/
 /**                                 to   : 14 apr 2026     **/
+/**                # Version 7.1  : from : 21 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -54,6 +56,7 @@
 #include "common.h"
 #include "parser.h"
 #include "graph.h"
+#include "graph_connected.h"
 #include "order.h"
 #include "hgraph.h"
 #include "hgraph_order_cc.h"
@@ -80,81 +83,50 @@ OrderCblk * restrict const                cblkptr, /*+ Single column-block      
 const HgraphOrderCcParam * restrict const paraptr)
 {
   Hgraph              indgrafdat;
-  Gnum * restrict     flagtax;                    /* Flag array                       */
-  Gnum * restrict     roottab;                    /* Array of root indices in queutab */
-  Gnum                rootnbr;                    /* Number of connected components   */
+  Graph               nhlgrafdat;                 /* Non-halo view of halo graph              */
+  Gnum * restrict     comptax;                    /* Component array                          */
+  Gnum * restrict     roottab;                    /* Array of root indices in queutab         */
+  Gnum                rootnbr;                    /* Number of connected components           */
   Gnum                rootnum;
-  Gnum                vrotnum;                    /* Number of found root vertex      */
-  Gnum * restrict     queutab;                    /* Vertex queue and sub-lists       */
-  Gnum                qhedidx;
-  Gnum                qtalidx;
+  Gnum * restrict     queutab;                    /* Sub-lists of vertices of every component */
+  Gnum                vertnum;
   int                 o;
-
-  const Gnum * restrict const verttax = grafptr->s.verttax;
-  const Gnum * restrict const vnhdtax = grafptr->vnhdtax;
-  const Gnum * restrict const edgetax = grafptr->s.edgetax;
 
   if (memAllocGroup ((void **) (void *)
                      &queutab, (size_t) ( grafptr->vnohnbr      * sizeof (Gnum)),
                      &roottab, (size_t) ((grafptr->vnohnbr + 1) * sizeof (Gnum)), /* TRICK: +1 to store end index */
-                     &flagtax, (size_t) ( grafptr->vnohnbr      * sizeof (Gnum)), NULL) == NULL) {
+                     &comptax, (size_t) ( grafptr->vnohnbr      * sizeof (Gnum)), NULL) == NULL) {
     errorPrint ("hgraphOrderCc: out of memory");
     return (1);
   }
-  memSet (flagtax, ~0, grafptr->vnohnbr * sizeof (Gnum)); /* Initialize flag array */
-  flagtax -= grafptr->s.baseval;
+  comptax -= grafptr->s.baseval;
 
-  rootnbr = 0;
-  qhedidx =
-  qtalidx = 0;
-  vrotnum = grafptr->s.baseval;
-  while (qtalidx < grafptr->vnohnbr) {
-    while (flagtax[vrotnum] >= 0)                 /* Search for an unflagged vertex */
-      vrotnum ++;
-
-    roottab[rootnbr] = qtalidx;                   /* Record start vertex of component */
-    flagtax[vrotnum] = rootnbr;                   /* Flag vertex as enqueued          */
-    queutab[qtalidx ++] = vrotnum ++;             /* Enqueue found root vertex        */
-
-    while (qhedidx < qtalidx) {
-      Gnum                vertnum;
-      Gnum                edgenum;
-
-      vertnum = queutab[qhedidx ++];              /* Get vertex from queue */
-#ifdef SCOTCH_DEBUG_ORDER2
-      if ((vertnum < grafptr->s.baseval) || (vertnum >= grafptr->vnohnnd)) {
-        errorPrint ("hgraphOrderCc: internal error (1)");
-        return (1);
-      }
-#endif /* SCOTCH_DEBUG_ORDER2 */
-
-      for (edgenum = verttax[vertnum]; edgenum < vnhdtax[vertnum]; edgenum ++) {
-        Gnum                  vertend;
-
-        vertend = edgetax[edgenum];
-        if (flagtax[vertend] < 0) {               /* If end vertex has never been enqueued */
-          flagtax[vertend] = rootnbr;             /* Flag end vertex                       */
-          queutab[qtalidx ++] = vertend;          /* Enqueue it                            */
-        }
-#ifdef SCOTCH_DEBUG_ORDER2
-        else {
-          if (flagtax[vertend] != rootnbr) {
-            errorPrint ("hgraphOrderCc: internal error (2)");
-            return (1);
-          }
-        }
-#endif /* SCOTCH_DEBUG_ORDER2 */
-      }
-    }
-
-    rootnbr ++;                                   /* One more connected component */
+  nhlgrafdat = grafptr->s;                        /* TRICK: non-halo view of the halo graph, sharing its arrays */
+  nhlgrafdat.vertnbr = grafptr->vnohnbr;          /* Halo vertices are not considered                           */
+  nhlgrafdat.vertnnd = grafptr->vnohnnd;
+  nhlgrafdat.vendtax = grafptr->vnhdtax;          /* Edges to halo vertices are not considered */
+  if (graphConnected (&nhlgrafdat, NULL, &rootnbr, comptax, grafptr->contptr) != 0) {
+    errorPrint ("hgraphOrderCc: cannot compute connected components");
+    memFree    (queutab);                         /* Free group leader */
+    return (1);
   }
-  roottab[rootnbr] = qtalidx;                     /* Record end index */
 
   if (rootnbr == 1) {                             /* If only one connected component                                   */
     memFree (queutab);                            /* Free group leader                                                 */
     return  (hgraphOrderSt (grafptr, ordeptr, ordenum, cblkptr, paraptr->straptr)); /* Perform strategy on whole graph */
   }
+
+  memSet (roottab, 0, (rootnbr + 1) * sizeof (Gnum)); /* Sort vertices by component, keeping them in ascending order */
+  for (vertnum = grafptr->s.baseval; vertnum < grafptr->vnohnnd; vertnum ++)
+    roottab[comptax[vertnum] + 1] ++;             /* Count vertices of every component */
+  for (rootnum = 1; rootnum < rootnbr; rootnum ++)
+    roottab[rootnum] += roottab[rootnum - 1];     /* Compute start indices of components */
+  roottab[rootnbr] = grafptr->vnohnbr;            /* Record end index                    */
+  for (vertnum = grafptr->s.baseval; vertnum < grafptr->vnohnnd; vertnum ++)
+    queutab[roottab[comptax[vertnum]] ++] = vertnum; /* Start indices become those of next components */
+  for (rootnum = rootnbr - 1; rootnum > 0; rootnum --)
+    roottab[rootnum] = roottab[rootnum - 1];      /* Restore start indices */
+  roottab[0] = 0;
 
   if ((cblkptr->cblktab = (OrderCblk *) memAlloc (rootnbr * sizeof (OrderCblk))) == NULL) {
     errorPrint ("hgraphOrderCc: out of memory");

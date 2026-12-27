@@ -1679,6 +1679,7 @@ hgraph_order_cc$(OBJ)		:	hgraph_order_cc.c			\
 					common.h				\
 					parser.h				\
 					graph.h					\
+					graph_connected.h			\
 					order.h					\
 					hgraph.h				\
 					hgraph_order_cc.h			\
