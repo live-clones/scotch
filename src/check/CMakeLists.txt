@@ -475,6 +475,14 @@ if(BUILD_PTSCOTCH)
   add_exec_ptscotch(test_strat_par)
   add_test(NAME test_strat_par COMMAND test_strat_par)
 
+  # test_scotch_arch_load_mpi
+
+  add_exec_ptscotch(test_scotch_arch_load_mpi)
+
+  add_test(NAME test_scotch_arch_load_mpi_k32_k16 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:test_scotch_arch_load_mpi> ${tgt}/k32.tgt ${tgt}/k16.tgt)
+
+  add_test(NAME test_scotch_arch_load_mpi_m16x16_h5 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:test_scotch_arch_load_mpi> ${tgt}/m16x16.tgt ${tgt}/h5.tgt)
+
   # test_scotch_dgraph_band
 
   add_exec_ptscotch(test_scotch_dgraph_band)
@@ -838,6 +846,8 @@ if(BUILD_PTSCOTCH AND SCOTCH_BUILD_EXECUTABLES)
   # check_prog_dgmap
 
   add_test(NAME dgmap_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgmap> ${dat}/bump.grf ${tgt}/k32.tgt ${dev_null} -vmt)
+
+  add_test(NAME dgmap_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgmap> ${dat}/bump.grf %-${tgt}/k32.tgt ${dev_null} -vmt)
 
   # check_prog_dgpart
 

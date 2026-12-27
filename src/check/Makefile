@@ -169,6 +169,7 @@ realclean			:	clean
 					test_scotch_arch			\
 					test_scotch_arch_build			\
 					test_scotch_arch_deco			\
+					test_scotch_arch_load_mpi		\
 					test_scotch_context			\
 					test_scotch_geom_load			\
 					test_scotch_graph_coarsen		\
@@ -256,6 +257,7 @@ ifeq ($(strip $(FCS)),)
 endif
 
 CHECKPTSCOTCH = 	check_strat_par				\
+			check_scotch_arch_load_mpi		\
 			check_scotch_dgraph_check		\
 			check_scotch_dgraph_band		\
 			check_scotch_dgraph_coarsen		\
@@ -592,6 +594,17 @@ test_strat_par			:	test_strat_par.c		\
 
 ##
 
+check_scotch_arch_load_mpi	:	test_scotch_arch_load_mpi
+					$(EXECP3) ./test_scotch_arch_load_mpi $(SCOTCHTGTDIR)/k32.tgt $(SCOTCHTGTDIR)/k16.tgt
+					$(EXECP3) ./test_scotch_arch_load_mpi $(SCOTCHTGTDIR)/m16x16.tgt $(SCOTCHTGTDIR)/h5.tgt
+
+test_scotch_arch_load_mpi	:	test_scotch_arch_load_mpi.c	\
+					test_ptscotch_error_capture.c	\
+					test_scotch_error_capture.c	\
+					$(SCOTCHLIBDIR)/libptscotch$(LIB)
+
+##
+
 check_scotch_dgraph_band	:	test_scotch_dgraph_band
 					$(EXECP3) ./test_scotch_dgraph_band data/bump.grf $(TMPDIR)/test_scotch_dgraph_band.map
 					$(EXECP3) ./test_scotch_dgraph_band data/bump_b100000.grf $(TMPDIR)/test_scotch_dgraph_band.map
@@ -835,6 +848,7 @@ check_prog_dgord		:
 
 check_prog_dgmap		:
 					$(EXECP3) $(SCOTCHBINDIR)/dgmap data/bump.grf $(SCOTCHTGTDIR)/k32.tgt /dev/null -vmt
+					$(EXECP3) $(SCOTCHBINDIR)/dgmap data/bump.grf %-$(SCOTCHTGTDIR)/k32.tgt /dev/null -vmt
 
 check_prog_dgpart		:
 					$(EXECP3) $(SCOTCHBINDIR)/dgpart 9 data/bump.grf /dev/null -Cu -vmt
