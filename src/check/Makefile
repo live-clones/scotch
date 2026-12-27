@@ -174,6 +174,7 @@ realclean			:	clean
 					test_scotch_geom_load			\
 					test_scotch_graph_coarsen		\
 					test_scotch_graph_color			\
+					test_scotch_graph_connected		\
 					test_scotch_graph_diam			\
 					test_scotch_graph_dump2			\
 					test_scotch_graph_dump2.c		\
@@ -217,6 +218,7 @@ CHECKSCOTCH = 		check_common_crc			\
 			check_scotch_geom_load			\
 			check_scotch_graph_coarsen		\
 			check_scotch_graph_color		\
+			check_scotch_graph_connected		\
 			check_scotch_graph_diam			\
 			check_scotch_graph_dump			\
 			check_scotch_graph_induce		\
@@ -493,6 +495,18 @@ check_scotch_graph_color	:	test_scotch_graph_color
 					$(EXECS) ./test_scotch_graph_color data/bump_b100000.grf
 
 test_scotch_graph_color		:	test_scotch_graph_color.c	\
+					$(SCOTCHLIBDIR)/libscotch$(LIB)
+
+##
+
+check_scotch_graph_connected	:	test_scotch_graph_connected
+					$(EXECS) ./test_scotch_graph_connected data/bump.grf
+					$(EXECS) ./test_scotch_graph_connected data/bump_b100000.grf
+					$(EXECS) ./test_scotch_graph_connected data/m4x4_b1_elv.grf
+					$(EXECS) ./test_scotch_graph_connected data/compress-coarsen.grf
+					$(EXECS) ./test_scotch_graph_connected data/disconnected.grf
+
+test_scotch_graph_connected	:	test_scotch_graph_connected.c	\
 					$(SCOTCHLIBDIR)/libscotch$(LIB)
 
 ##

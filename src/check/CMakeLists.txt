@@ -357,6 +357,20 @@ add_test(NAME test_scotch_graph_color_1 COMMAND test_scotch_graph_color ${dat}/b
 
 add_test(NAME test_scotch_graph_color_2 COMMAND test_scotch_graph_color ${dat}/bump_b100000.grf)
 
+# test_graph_connected
+
+add_test_scotch(test_scotch_graph_connected)
+
+add_test(NAME test_scotch_graph_connected_1 COMMAND test_scotch_graph_connected ${dat}/bump.grf)
+
+add_test(NAME test_scotch_graph_connected_2 COMMAND test_scotch_graph_connected ${dat}/bump_b100000.grf)
+
+add_test(NAME test_scotch_graph_connected_3 COMMAND test_scotch_graph_connected ${dat}/m4x4_b1_elv.grf)
+
+add_test(NAME test_scotch_graph_connected_4 COMMAND test_scotch_graph_connected ${dat}/compress-coarsen.grf)
+
+add_test(NAME test_scotch_graph_connected_5 COMMAND test_scotch_graph_connected ${dat}/disconnected.grf)
+
 # test_graph_diam
 
 add_test_scotch(test_scotch_graph_diam)
