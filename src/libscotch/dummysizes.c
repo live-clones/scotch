@@ -57,6 +57,8 @@
 /**                                 to   : 22 jun 2021     **/
 /**                # Version 7.0  : from : 25 aug 2019     **/
 /**                                 to   : 27 dec 2026     **/
+/**                # Version 7.1  : from : 21 dec 2026     **/
+/**                                 to   : 21 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -304,6 +306,7 @@ char *                      argv[])
     subsSuffix ("SCOTCH_STRATLEAFSIMPLE");
     subsSuffix ("SCOTCH_STRATSEPASIMPLE");
     subsSuffix ("SCOTCH_STRATDISCONNECTED");
+    subsSuffix ("SCOTCH_STRATCONNECTED");
 #ifdef SCOTCH_PTSCOTCH
     subsSuffix ("SCOTCH_DGRAPHBUILDGRID3DGRID");
     subsSuffix ("SCOTCH_DGRAPHBUILDGRID3DTORUS");

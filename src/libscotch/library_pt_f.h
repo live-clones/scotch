@@ -53,7 +53,7 @@
 !*                # Version 7.0  : from : 28 jul 2024     **
 !*                                 to   : 29 aug 2025     **
 !*                # Version 7.1  : from : 03 dec 2026     **
-!*                                 to   : 03 dec 2026     **
+!*                                 to   : 27 dec 2026     **
 !*                                                        **
 !***********************************************************
 
@@ -98,6 +98,7 @@
         INTEGER SCOTCH_STRATLEAFSIMPLE
         INTEGER SCOTCH_STRATSEPASIMPLE
         INTEGER SCOTCH_STRATDISCONNECTED
+        INTEGER SCOTCH_STRATCONNECTED
         PARAMETER (SCOTCH_STRATDEFAULT      = 0)
         PARAMETER (SCOTCH_STRATQUALITY      = 1)
         PARAMETER (SCOTCH_STRATSPEED        = 2)
@@ -111,6 +112,7 @@
         PARAMETER (SCOTCH_STRATLEAFSIMPLE   = 16384)
         PARAMETER (SCOTCH_STRATSEPASIMPLE   = 32768)
         PARAMETER (SCOTCH_STRATDISCONNECTED = 65536)
+        PARAMETER (SCOTCH_STRATCONNECTED    = 131072)
 
 !* Size definitions for the SCOTCH opaque
 !* structures. These structures must be

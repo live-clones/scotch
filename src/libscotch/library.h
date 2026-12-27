@@ -128,6 +128,7 @@ typedef DUMMYINT SCOTCH_Num;
 #define SCOTCH_STRATLEAFSIMPLE      0x04000
 #define SCOTCH_STRATSEPASIMPLE      0x08000
 #define SCOTCH_STRATDISCONNECTED    0x10000
+#define SCOTCH_STRATCONNECTED       0x20000
 #endif /* SCOTCH_STRATDEFAULT */
 
 /*+ Opaque objects. The dummy sizes of these
