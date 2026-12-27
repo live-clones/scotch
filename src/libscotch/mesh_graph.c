@@ -1,4 +1,4 @@
-/* Copyright 2003,2004,2009,2016,2018,2020,2021,2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2003,2004,2009,2016,2018,2020,2021,2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -48,7 +48,7 @@
 /**                # Version 6.1  : from : 20 nov 2020     **/
 /**                                 to   : 07 jun 2021     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
-/**                                 to   : 30 aug 2025     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # From a given mesh is created a graph, **/
 /**                  such that all vertices of the graph   **/
@@ -128,8 +128,10 @@ Graph * restrict const        grafptr)            /*+ Graph to build +*/
                      : NULL;
 
   grafptr->velosum = meshptr->vnlosum;
-  grafptr->vnumtax =
-  grafptr->vlbltax = NULL;
+  grafptr->vnumtax = NULL;
+  grafptr->vlbltax = (meshptr->vlbltax != NULL)   /* Keep node part of mesh vertex label array as graph vertex label array */
+                     ? meshptr->vlbltax + meshptr->vnodbas - grafptr->baseval
+                     : NULL;
 
   edgemax = 2 * meshptr->edgenbr;                 /* Compute lower bound on number of edges in graph */
 #ifdef SCOTCH_DEBUG_MESH2
@@ -267,10 +269,14 @@ const Gnum                  noconbr)              /*+ number of common points to
   }
   grafptr->verttax -= grafptr->baseval;
   grafptr->vendtax  = grafptr->verttax + 1;
-  grafptr->velotax  = NULL;                       /* TODO: not implemented */
+  grafptr->velotax  = (meshptr->velotax != NULL)  /* Keep element part of mesh vertex load array as graph vertex load array     */
+                      ? meshptr->velotax + meshptr->velmbas - grafptr->baseval /* Since GRAPHVERTGROUP, no problem on graphFree */
+                      : NULL;
   grafptr->velosum  = meshptr->velosum;
-  grafptr->vnumtax  =
-  grafptr->vlbltax  = NULL;
+  grafptr->vnumtax  = NULL;
+  grafptr->vlbltax  = (meshptr->vlbltax != NULL)  /* Keep element part of mesh vertex label array as graph vertex label array */
+                      ? meshptr->vlbltax + meshptr->velmbas - grafptr->baseval
+                      : NULL;
 
   edgemax = 2 * meshptr->edgenbr;                 /* Compute lower bound on number of edges in graph */
 
