@@ -730,6 +730,17 @@ check_prog_gmk_msh		:	check_prog_mmk
 					$(PROGDIFF) "data/small2_d2.grf" $(TMPDIR)/small2_d3.grf
 					$(EXECS) $(SCOTCHBINDIR)/gmk_msh "data/cube_8.msh" $(TMPDIR)/cube_8_d3.grf -d3
 					$(PROGDIFF) "data/cube_8_d3.grf" $(TMPDIR)/cube_8_d3.grf
+					$(EXECS) $(SCOTCHBINDIR)/gmk_msh "data/small2.msh" $(TMPDIR)/small2_l.grf -l
+					$(PROGDIFF) "data/small2_l.grf" $(TMPDIR)/small2_l.grf
+					$(EXECS) $(SCOTCHBINDIR)/gmk_msh "data/small2.msh" $(TMPDIR)/small2_d1_l.grf -d1 -l
+					$(PROGDIFF) "data/small2_d1_l.grf" $(TMPDIR)/small2_d1_l.grf
+					$(EXECS) $(SCOTCHBINDIR)/gmk_msh "data/small2_lw.msh" $(TMPDIR)/small2_lw.grf
+					$(PROGDIFF) "data/small2_lw.grf" $(TMPDIR)/small2_lw.grf
+					$(EXECS) $(SCOTCHBINDIR)/gmk_msh "data/small2_lw.msh" $(TMPDIR)/small2_lw_d1.grf -d1 -l
+					$(PROGDIFF) "data/small2_lw_d1.grf" $(TMPDIR)/small2_lw_d1.grf
+					$(EXECS) $(SCOTCHBINDIR)/mmk_m2 5 4 -g$(TMPDIR)/m2_5_4_g.xyz $(TMPDIR)/m2_5_4_g.msh
+					$(EXECS) $(SCOTCHBINDIR)/gmk_msh $(TMPDIR)/m2_5_4_g.msh $(TMPDIR)/m2_5_4_l.grf -l
+					$(EXECS) $(SCOTCHBINDIR)/gout -oi -mn $(TMPDIR)/m2_5_4_l.grf $(TMPDIR)/m2_5_4_g.xyz - $(TMPDIR)/m2_5_4_l.iv
 
 check_prog_mmk                  :
 					$(EXECS) $(SCOTCHBINDIR)/mmk_m2 5 1 $(TMPDIR)/m2_5_1.msh

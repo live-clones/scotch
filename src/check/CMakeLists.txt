@@ -671,6 +671,22 @@ if(SCOTCH_BUILD_EXECUTABLES)
   '${CMAKE_COMMAND}' -E compare_files '${dat}/small2_d2.grf' ${CMAKE_CURRENT_BINARY_DIR}/small2_d3.grf")
   set_tests_properties(gmk_msh_dual_3 PROPERTIES FIXTURES_SETUP GMK_GRAPHS)
 
+  add_test(NAME gmk_msh_label COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_msh>' '${dat}/small2.msh' ${CMAKE_CURRENT_BINARY_DIR}/small2_l.grf -l && \
+    '${CMAKE_COMMAND}' -E compare_files '${dat}/small2_l.grf' ${CMAKE_CURRENT_BINARY_DIR}/small2_l.grf")
+
+  add_test(NAME gmk_msh_dual_label COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_msh>' '${dat}/small2.msh' ${CMAKE_CURRENT_BINARY_DIR}/small2_d1_l.grf -d1 -l && \
+    '${CMAKE_COMMAND}' -E compare_files '${dat}/small2_d1_l.grf' ${CMAKE_CURRENT_BINARY_DIR}/small2_d1_l.grf")
+
+  add_test(NAME gmk_msh_mesh_label COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_msh>' '${dat}/small2_lw.msh' ${CMAKE_CURRENT_BINARY_DIR}/small2_lw.grf && \
+    '${CMAKE_COMMAND}' -E compare_files '${dat}/small2_lw.grf' ${CMAKE_CURRENT_BINARY_DIR}/small2_lw.grf")
+
+  add_test(NAME gmk_msh_dual_mesh_label COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::gmk_msh>' '${dat}/small2_lw.msh' ${CMAKE_CURRENT_BINARY_DIR}/small2_lw_d1.grf -d1 -l && \
+    '${CMAKE_COMMAND}' -E compare_files '${dat}/small2_lw_d1.grf' ${CMAKE_CURRENT_BINARY_DIR}/small2_lw_d1.grf")
+
+  add_test(NAME gmk_msh_label_gout COMMAND ${BASH} -c "'$<TARGET_FILE:SCOTCH::mmk_m2>' 5 4 -g${CMAKE_CURRENT_BINARY_DIR}/m2_5_4_g.xyz ${CMAKE_CURRENT_BINARY_DIR}/m2_5_4_g.msh && \
+    '$<TARGET_FILE:SCOTCH::gmk_msh>' ${CMAKE_CURRENT_BINARY_DIR}/m2_5_4_g.msh ${CMAKE_CURRENT_BINARY_DIR}/m2_5_4_l.grf -l && \
+    '$<TARGET_FILE:SCOTCH::gout>' -oi -mn ${CMAKE_CURRENT_BINARY_DIR}/m2_5_4_l.grf ${CMAKE_CURRENT_BINARY_DIR}/m2_5_4_g.xyz - ${CMAKE_CURRENT_BINARY_DIR}/m2_5_4_l.iv")
+
   # check_prog_mcv
 
   foreach(mmk_msh m2_5_1 m2_5_4 m3_5_4_3)
