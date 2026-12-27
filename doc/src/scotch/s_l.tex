@@ -3262,6 +3262,60 @@ $0$ should be provided.
 successfully computed, and $1$ else.
 \end{itemize}
 
+\subsubsection{{\tt SCOTCH\_graphConnected}}
+\label{sec-lib-func-graphconnected}
+
+\begin{itemize}
+\progsyn
+
+{\tt\begin{tabular}{l@{}ll}
+int SCOTCH\_graphConnected ( & const SCOTCH\_Graph * & grafptr, \\
+                             & const SCOTCH\_Num *   & parttab, \\
+                             & SCOTCH\_Num *         & compptr, \\
+                             & SCOTCH\_Num *         & comptab)
+\end{tabular}}
+
+{\tt\begin{tabular}{l@{}ll}
+scotchfgraphconnected ( & doubleprecision (*)   & grafdat, \\
+                        & integer*{\it num} (*) & parttab, \\
+                        & integer*{\it num}     & compnbr, \\
+                        & integer*{\it num} (*) & comptab, \\
+                        & integer               & ierr)
+\end{tabular}}
+
+\progdes
+
+The \texttt{SCOTCH\_graphConnected} routine computes the connected
+components of the given graph. The number of components is placed into
+the integer variable \texttt{compnbr}, pointed to by \texttt{compptr},
+and the \texttt{comptab} array, of size \texttt{vertnbr}, receives the
+component number of each vertex.
+
+If \texttt{parttab} is not \texttt{NULL}, it must hold, for each
+vertex, the number of the part to which this vertex belongs. In this
+case, two neighbor vertices are considered to be connected only if
+they belong to the same part, so that the routine computes the
+connected components of every part. This allows one, for instance, to
+check whether all the parts of a partition are connected. If
+\texttt{parttab} is \texttt{NULL}, the connected components of the
+whole graph are computed. Since, in Fortran, there is no null
+reference, passing a reference to \texttt{grafdat} in the
+\texttt{parttab} field has the same effect.
+
+Like for partition arrays, component numbers are not based: they range
+from $0$ to $(\mathtt{compnbr} - 1)$. Components are numbered in
+ascending order of the smallest index of their vertices, so that the
+result is deterministic and does not depend on the number of threads
+used to compute it. The values of the \texttt{parttab} array, which is
+not based either, are only compared for equality, and can therefore be
+arbitrary.
+
+\progret
+
+\texttt{SCOTCH\_graphConnected} returns $0$ if the connected
+components have been successfully computed, and $1$ else.
+\end{itemize}
+
 \subsubsection{{\tt SCOTCH\_graphData}}
 \label{sec-lib-func-graphdata}
 
