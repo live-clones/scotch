@@ -1,4 +1,4 @@
-/* Copyright 2019,2021,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2019,2021,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -41,6 +41,8 @@
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 25 aug 2019     **/
 /**                                 to   : 30 jul 2024     **/
+/**                # Version 7.1  : from : 21 dec 2026     **/
+/**                                 to   : 28 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -94,7 +96,7 @@ typedef struct TestThreadData_ {
 
 static
 void
-scotchGraphDoUsefulStuff (
+scotchSplitWork (
 ThreadDescriptor * restrict const descptr,
 const Graph * restrict const      grafptr)
 {
@@ -114,19 +116,142 @@ Graph * restrict const      grafptr)
 {
   const int                 thrdnbr = contextThreadNbr (contptr);
 
-  printf ("Sub-context %d (%d) : " GNUMSTRING ", " GNUMSTRING "\n", spltnum, thrdnbr, grafptr->vertnbr, contextIntRandVal (contptr, grafptr->vertnbr));
+  printf ("Sub-context %d (%d) : " GNUMSTRING ", " GNUMSTRING "\n",
+          spltnum, thrdnbr, grafptr->vertnbr, contextIntRandVal (contptr, grafptr->vertnbr));
 
   printf ("Launching multi-threaded work in sub-context\n");
 
-  contextThreadLaunch (contptr,
-                       (ThreadFunc) scotchGraphDoUsefulStuff,
-                       grafptr);
+  contextThreadLaunch (contptr, (ThreadFunc) scotchSplitWork, grafptr);
+}
+
+/* This routine sets or unsets an
+** environment variable.
+** It returns:
+** - void  : in all cases.
+*/
+
+static
+void
+testEnvSet (
+const char * const          nameptr,
+const char * const          valuptr)              /* NULL to unset variable */
+{
+#if ((defined _WIN32) && (! defined __CYGWIN__))
+  _putenv_s (nameptr, (valuptr != NULL) ? valuptr : "");
+#else /* ((defined _WIN32) && (! defined __CYGWIN__)) */
+  if (valuptr != NULL)
+    setenv (nameptr, valuptr, 1);
+  else
+    unsetenv (nameptr);
+#endif /* ((defined _WIN32) && (! defined __CYGWIN__)) */
+}
+
+/* This routine sets the given environment
+** variables, initializes a context, and checks
+** that its deterministic, memory and fixed
+** random seed options are as expected; a
+** negative expected value means: same as
+** the default one.
+** It returns:
+** - 0   : if the options are as expected.
+** - !0  : on error.
+*/
+
+static
+int
+testEnvCheck (
+const char * const          detestr,              /* Value of SCOTCH_DETERMINISTIC, or NULL     */
+const char * const          memostr,              /* Value of SCOTCH_MEMORY, or NULL            */
+const char * const          rafistr,              /* Value of SCOTCH_RANDOM_FIXED_SEED, or NULL */
+const SCOTCH_Num * const    valutab)              /* Expected values; -1 for default ones       */
+{
+  static SCOTCH_Num   dflttab[3] = { -1, -1, -1 }; /* Default values, set at first call */
+  static const int    optitab[3] = { SCOTCH_OPTIONNUMDETERMINISTIC,
+                                     SCOTCH_OPTIONNUMMEMORY,
+                                     SCOTCH_OPTIONNUMRANDOMFIXEDSEED };
+  SCOTCH_Context      contdat;
+  SCOTCH_Num          vgettab[3];
+  int                 optinum;
+  int                 o;
+
+  testEnvSet ("SCOTCH_DETERMINISTIC",     detestr);
+  testEnvSet ("SCOTCH_MEMORY",            memostr);
+  testEnvSet ("SCOTCH_RANDOM_FIXED_SEED", rafistr);
+
+  if (SCOTCH_contextInit (&contdat) != 0) {
+    SCOTCH_errorPrint ("testEnvCheck: cannot initialize context");
+    return (1);
+  }
+
+  o = 0;
+  for (optinum = 0; optinum < 3; optinum ++) {
+    SCOTCH_Num          valuval;
+
+    if (SCOTCH_contextOptionGetNum (&contdat, optitab[optinum], &vgettab[optinum]) != 0) {
+      SCOTCH_errorPrint ("testEnvCheck: cannot get option value");
+      o = 1;
+      break;
+    }
+    if (dflttab[optinum] < 0)                     /* First call records default values */
+      dflttab[optinum] = vgettab[optinum];
+
+    valuval = (valutab[optinum] < 0) ? dflttab[optinum] : valutab[optinum];
+    if (vgettab[optinum] != valuval) {
+      SCOTCH_errorPrint ("testEnvCheck: invalid option value (DETERMINISTIC=%s, MEMORY=%s, RANDOM_FIXED_SEED=%s); option %d is \"" SCOTCH_NUMSTRING "\", should be \"" SCOTCH_NUMSTRING "\"",
+                         (detestr != NULL) ? detestr : "unset", (memostr != NULL) ? memostr : "unset", (rafistr != NULL) ? rafistr : "unset",
+                         optinum, vgettab[optinum], valuval);
+      o = 1;
+    }
+  }
+
+  SCOTCH_contextExit (&contdat);
+
+  testEnvSet ("SCOTCH_DETERMINISTIC",     NULL);
+  testEnvSet ("SCOTCH_MEMORY",            NULL);
+  testEnvSet ("SCOTCH_RANDOM_FIXED_SEED", NULL);
+
+  return (o);
+}
+
+/* This routine checks that environment variables
+** properly set context options.
+** It returns:
+** - 0   : if all options are as expected.
+** - !0  : on error.
+*/
+
+static
+int
+testEnv (void)
+{
+  static const SCOTCH_Num valutab[][3] = { { -1, -1, -1 }, /* Deterministic, memory, fixed random seed */
+                                           { -1,  1, -1 }, /* SCOTCH_MEMORY=1                          */
+                                           { -1,  0, -1 }, /* SCOTCH_MEMORY=0                          */
+                                           {  1, -1,  1 }, /* SCOTCH_DETERMINISTIC=1                   */
+                                           {  0, -1, -1 }, /* SCOTCH_DETERMINISTIC=0                   */
+                                           {  1,  0,  1 }, /* SCOTCH_DETERMINISTIC=1 SCOTCH_MEMORY=0   */
+                                           {  0,  1, -1 }, /* SCOTCH_DETERMINISTIC=0 SCOTCH_MEMORY=1   */
+                                           {  1, -1,  1 }, /* Deterministic implies fixed random seed  */
+                                           { -1, -1,  1 } }; /* SCOTCH_RANDOM_FIXED_SEED=1             */
+  int                 o;
+
+  o  = testEnvCheck (NULL, NULL, NULL, valutab[0]);
+  o |= testEnvCheck (NULL, "1",  NULL, valutab[1]);
+  o |= testEnvCheck (NULL, "0",  NULL, valutab[2]);
+  o |= testEnvCheck ("1",  NULL, NULL, valutab[3]);
+  o |= testEnvCheck ("0",  NULL, NULL, valutab[4]);
+  o |= testEnvCheck ("1",  "0",  NULL, valutab[5]);
+  o |= testEnvCheck ("0",  "1",  NULL, valutab[6]);
+  o |= testEnvCheck ("1",  NULL, "0",  valutab[7]);
+  o |= testEnvCheck (NULL, NULL, "1",  valutab[8]);
+
+  return (o);
 }
 
 /* Context-dependent main task routine. */
 
 int
-SCOTCH_graphDoUsefulStuff (
+SCOTCH_graphWork (
 const SCOTCH_Graph * restrict const libgrafptr)
 {
   CONTEXTDECL        (libgrafptr);
@@ -139,7 +264,7 @@ const SCOTCH_Graph * restrict const libgrafptr)
   printf ("Launching multi-threaded work in provided context\n");
 
   contextThreadLaunch (CONTEXTGETDATA (libgrafptr), /* Fake libScotch routine uses worker threads to perform some task in parallel */
-                       (ThreadFunc) scotchGraphDoUsefulStuff,
+                       (ThreadFunc) scotchSplitWork,
                        (void *) CONTEXTGETOBJECT (libgrafptr));
 
   printf ("Splitting provided context\n");
@@ -226,6 +351,13 @@ char *              argv[])
 
   fclose (fileptr);
 
+  printf ("Checking environment variables\n");
+
+  if (testEnv () != 0) {
+    SCOTCH_errorPrint ("main: environment variables not properly taken into account");
+    exit (EXIT_FAILURE);
+  }
+
   printf ("Using a default context\n");
 
   if (SCOTCH_contextInit (&contdat) != 0) {
@@ -239,7 +371,7 @@ char *              argv[])
     exit (EXIT_FAILURE);
   }
 
-  SCOTCH_graphDoUsefulStuff (&graftab[1]);        /* Do some useful work using the context graph */
+  SCOTCH_graphWork (&graftab[1]);                 /* Do some work using the context graph */
 
   SCOTCH_graphExit   (&graftab[1]);               /* Free the context graph before its bound context */
   SCOTCH_contextExit (&contdat);
@@ -255,7 +387,7 @@ char *              argv[])
     exit (EXIT_FAILURE);
   }
 
-  SCOTCH_graphDoUsefulStuff (&graftab[1]);        /* Do some useful work using the context graph */
+  SCOTCH_graphWork (&graftab[1]);                 /* Do some work using the context graph */
 
   SCOTCH_graphExit   (&graftab[1]);
   SCOTCH_contextExit (&contdat);
@@ -285,7 +417,7 @@ char *              argv[])
     exit (EXIT_FAILURE);
   }
 
-  SCOTCH_graphDoUsefulStuff (&graftab[1]);        /* Do some useful work using the context graph */
+  SCOTCH_graphWork (&graftab[1]);                 /* Do some work using the context graph */
 
   SCOTCH_graphExit   (&graftab[1]);
   SCOTCH_contextExit (&contdat);
@@ -323,7 +455,7 @@ char *              argv[])
     exit (EXIT_FAILURE);
   }
 
-  SCOTCH_graphDoUsefulStuff (&graftab[1]);        /* Do some useful work using the context graph */
+  SCOTCH_graphWork (&graftab[1]);                 /* Do some work using the context graph */
 
   SCOTCH_graphExit   (&graftab[1]);
   SCOTCH_contextExit (&contdat);                  /* Worker threads are released when the context is destroyed */
