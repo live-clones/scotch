@@ -734,6 +734,14 @@ Privilege speed over quality.
 \paragraph{Mapping and partitioning flags}
 
 \begin{itemize}
+\iteme[{\tt SCOTCH\_STRATCONNECTED}]
+Try to make every part connected, by appending the part reconnection
+method (method {\tt n}, see Section~\ref{sec-lib-format-strat-map})
+at the very end of the mapping strategy. Since this method does not
+enforce load balance, the imbalance of the resulting partition may
+exceed the prescribed one. This flag is also taken into account by
+the {\tt SCOTCH\_\lbt strat\lbt Graph\lbt Cluster\lbt Build}
+routine.
 \iteme[{\tt SCOTCH\_STRATRECURSIVE}]
 Use only recursive bipartitioning methods, and not direct k-way
 methods. When this flag is not set, any combination of methods can be
