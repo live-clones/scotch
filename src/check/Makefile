@@ -150,6 +150,7 @@ clean				:
 
 realclean			:	clean
 					-$(RM) 					\
+					test_common_crc				\
 					test_common_file_compress		\
 					test_common_random			\
 					test_common_thread			\
@@ -198,7 +199,8 @@ realclean			:	clean
 ##  Test cases dependencies.
 ##
 
-CHECKSCOTCH = 		check_common_file_compress		\
+CHECKSCOTCH = 		check_common_crc			\
+			check_common_file_compress		\
 			check_common_random			\
 			check_common_thread			\
 			check_arch_deco				\
@@ -275,6 +277,14 @@ CHECKESMUMPS = 		check_libesmumps
 ##
 
 ## Check 'common' first
+
+check_common_crc		:	test_common_crc
+					$(EXECS) ./test_common_crc
+
+test_common_crc			:	test_common_crc.c		\
+					$(SCOTCHLIBDIR)/libscotch$(LIB)
+
+##
 
 check_common_file_compress	:	test_common_file_compress
 					-cp "data/bump_b1.grf" "$(TMPDIR)/bump_b1.grf"

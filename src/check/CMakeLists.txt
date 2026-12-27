@@ -187,6 +187,10 @@ include(FindUnixCommands)
 #  Tests of the sequential libraries  #
 #######################################
 
+# test_common_crc
+
+add_test_scotch(test_common_crc 1)
+
 # test_common_file_compress
 
 add_test_scotch(test_common_file_compress)
