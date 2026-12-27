@@ -60,7 +60,7 @@
 /**                # Version 7.0  : from : 25 aug 2019     **/
 /**                                 to   : 17 dec 2026     **/
 /**                # Version 7.1  : from : 03 dec 2026     **/
-/**                                 to   : 26 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -268,6 +268,7 @@ int                         SCOTCH_graphCoarsenMatch (const SCOTCH_Graph * const
 int                         SCOTCH_graphCoarsenBuild (const SCOTCH_Graph * const, const SCOTCH_Num, SCOTCH_Num * const, SCOTCH_Graph * const, SCOTCH_Num * const);
 int                         SCOTCH_graphQuotient (const SCOTCH_Graph * const, const SCOTCH_Num, SCOTCH_Num * const, SCOTCH_Graph * const);
 int                         SCOTCH_graphColor   (const SCOTCH_Graph * const, SCOTCH_Num * const, SCOTCH_Num * const, const SCOTCH_Num);
+int                         SCOTCH_graphConnected (const SCOTCH_Graph * const, const SCOTCH_Num * const, SCOTCH_Num * const, SCOTCH_Num * const);
 void                        SCOTCH_graphData    (const SCOTCH_Graph * const, SCOTCH_Num * const, SCOTCH_Num * const, SCOTCH_Num ** const, SCOTCH_Num ** const, SCOTCH_Num ** const, SCOTCH_Num ** const, SCOTCH_Num * const, SCOTCH_Num ** const, SCOTCH_Num ** const);
 void                        SCOTCH_graphSize    (const SCOTCH_Graph * const, SCOTCH_Num * const, SCOTCH_Num * const);
 void                        SCOTCH_graphStat    (const SCOTCH_Graph * const, SCOTCH_Num * const, SCOTCH_Num * const, SCOTCH_Num * const, double * const, double * const, SCOTCH_Num * const, SCOTCH_Num * const, double * const, double * const, SCOTCH_Num * const, SCOTCH_Num * const, SCOTCH_Num * const, double * const, double * const);

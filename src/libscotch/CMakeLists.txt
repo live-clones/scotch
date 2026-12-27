@@ -382,6 +382,8 @@ set(SCOTCH_C_SOURCES
   library_graph_coarsen_f.c
   library_graph_color.c
   library_graph_color_f.c
+  library_graph_connected.c
+  library_graph_connected_f.c
   library_graph_diam.c
   library_graph_diam_f.c
   library_graph_dump.c

@@ -1326,6 +1326,7 @@
 #define SCOTCH_graphCoarsenBuild    SCOTCH_NAME_PUBLIC (SCOTCH_graphCoarsenBuild)
 #define SCOTCH_graphCoarsenMatch    SCOTCH_NAME_PUBLIC (SCOTCH_graphCoarsenMatch)
 #define SCOTCH_graphColor           SCOTCH_NAME_PUBLIC (SCOTCH_graphColor)
+#define SCOTCH_graphConnected       SCOTCH_NAME_PUBLIC (SCOTCH_graphConnected)
 #define SCOTCH_graphData            SCOTCH_NAME_PUBLIC (SCOTCH_graphData)
 #define SCOTCH_graphDiamPV          SCOTCH_NAME_PUBLIC (SCOTCH_graphDiamPV)
 #define SCOTCH_graphDump            SCOTCH_NAME_PUBLIC (SCOTCH_graphDump)

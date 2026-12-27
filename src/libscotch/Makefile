@@ -466,6 +466,8 @@ LIBSCOTCHDEPS	=	arch$(OBJ)				\
 			library_graph_coarsen_f$(OBJ)		\
 			library_graph_color$(OBJ)		\
 			library_graph_color_f$(OBJ)		\
+			library_graph_connected$(OBJ)		\
+			library_graph_connected_f$(OBJ)		\
 			library_graph_diam$(OBJ)		\
 			library_graph_diam_f$(OBJ)		\
 			library_graph_dump$(OBJ)		\
@@ -2800,6 +2802,19 @@ library_graph_color$(OBJ)	:	library_graph_color.c			\
 					scotch.h
 
 library_graph_color_f$(OBJ)	:	library_graph_color_f.c			\
+					module.h				\
+					common.h				\
+					scotch.h
+
+library_graph_connected$(OBJ)	:	library_graph_connected.c		\
+					module.h				\
+					common.h				\
+					context.h				\
+					graph.h					\
+					graph_connected.h			\
+					scotch.h
+
+library_graph_connected_f$(OBJ)	:	library_graph_connected_f.c		\
 					module.h				\
 					common.h				\
 					scotch.h
