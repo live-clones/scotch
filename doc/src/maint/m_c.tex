@@ -1654,6 +1654,7 @@ internally, and returns $2$. Else, if the coarse graph would have been
 too large, it returns $1$. Else, it returns $0$.
 
 \subsection{\texttt{graphConnected()}}
+\label{sec-code-graphconnected}
 
 The \texttt{graphConnected()} routine computes the connected
 components of a centralized graph. When it is passed a non-\texttt{NULL}
@@ -1891,6 +1892,89 @@ Whatever the outcome, all threads leave through the same exit point,
 which frees the local hash table on error. After the threads have
 completed, \texttt{graph\lbt Quotient2()} tests both slots and, if any
 is set, frees the partly built coarse graph and returns an error.
+
+\subsection{\texttt{kgraphMapCn()}}
+\label{sec-code-kgraphmapcn}
+
+The \texttt{kgraphMapCn()} routine is the part reconnection k-way
+mapping method. It moves the vertices of the current mapping so that
+every domain of the mapping receives, as much as possible, a connected
+set of vertices. Load balance is not enforced, and fixed vertices are
+never moved.
+
+\subsubsection{Colors of parts}
+
+In a \texttt{Kgraph}, several part indices of the \texttt{parttax}
+array may correspond to the same domain of \texttt{domntab}, for
+instance when fixed vertices are placed in parts of their own. A part
+containing fixed vertices in its middle must not be considered as
+disconnected for this reason. Hence, the
+\texttt{kgraph\lbt Map\lbt Cn\lbt Color()} routine computes, for
+every part index, its \textit{color}, that is, the smallest part
+index having the same domain. To do so, part indices are sorted by
+first terminal number, with \texttt{archDomNum()}, size, with
+\texttt{archDomSize()} and index. Within each run of identical keys,
+domains are equal if one includes the other, as per
+\texttt{archDomIncl()}.
+
+\subsubsection{Detection}
+
+The \texttt{graphConnected()} routine (see
+Section~\ref{sec-code-graphconnected}) is first applied to the vertex
+color array. If the number of components equals the number of colors
+in use, all domains are connected, and the routine returns without
+modifying the mapping. This makes the method cheap when applied to an
+already connected mapping.
+
+\subsubsection{Quotient graph of part components}
+
+Else, \texttt{graphConnected()} is applied to the part indices only,
+and the \texttt{graphQuotient()} routine (see
+Section~\ref{sec-code-graphquotient}) builds the quotient graph of
+these components, which provides their loads and adjacency. The
+components of fixed vertices are kept in this graph, since they
+belong to the topology which is traversed afterwards, but they are
+flagged so as to be never moved.
+
+\subsubsection{Merging of small components}
+
+The merging is performed by the
+\texttt{kgraph\lbt Map\lbt Cn\lbt Merge()} routine. A first call to
+\texttt{graphConnected()}, on the quotient graph and with the colors
+of its vertices, yields the \textit{color components}, that is, the
+sets of adjacent quotient vertices of the same color. For every color,
+the heaviest color component is kept, ties being broken in favor of
+the first one, as well as all color components containing fixed
+vertices. Hence, the fixed components which touch a heavy component
+of their color are part of it, and weigh in its selection. All other
+color components are considered as \textit{small}.
+
+The quotient graph is then traversed in breadth-first order, layer
+after layer, starting from the kept vertices. The vertices of every
+new layer are sorted by ascending index, so that the result is
+deterministic, whatever the number of threads used by
+\texttt{graphConnected()} and \texttt{graphQuotient()}, which may yield
+non-compact quotient graphs with differently ordered adjacencies. Each
+vertex of the layer takes the color of its already colored neighbor
+of smallest load ratio \texttt{colotab[c] / cploavg[c]}, which
+accounts for domain weights; ties are broken in favor of the smallest
+color. The load of the chosen color is updated immediately, so that
+the subsequent vertices of the layer see it. Small components which
+are surrounded by other small components are thus processed once one
+of their neighbors has been colored, while small components which
+cannot be reached from any kept component, because the graph itself
+is not connected, keep their colors.
+
+Finally, every fine vertex whose quotient vertex changed color is
+moved to the \textit{destination} part index of its new color, that
+is, the smallest part index of this color which holds non-fixed
+vertices, so that free vertices are not added to parts created for
+fixed vertices only. If all part indices of the color only hold fixed
+vertices, the color itself, that is, its smallest part index, is
+used. If any vertex moved, the frontier and the mapping costs are
+recomputed by means of the \texttt{kgraphFron()} and
+\texttt{kgraphCost()} routines.
+
 \subsection{\texttt{vgraphSeparateGg()}}
 
 The \texttt{vgraphSeparateGg()} routine computes a vertex separator of
