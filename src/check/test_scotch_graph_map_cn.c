@@ -39,7 +39,7 @@
 /**                the part reconnection mapping method.   **/
 /**                                                        **/
 /**   DATES      : # Version 7.1  : from : 21 dec 2026     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -269,6 +269,38 @@ char *              argv[])
   }
 
   SCOTCH_stratExit (&stradat);
+
+  for (casenum = 0; casenum < 2; casenum ++) {    /* Check the SCOTCH_STRATCONNECTED flag of strategy builders */
+    SCOTCH_Num          compnewnbr;
+
+    SCOTCH_stratInit (&stradat);
+    if (((casenum == 0)
+         ? SCOTCH_stratGraphMapBuild     (&stradat, SCOTCH_STRATCONNECTED, 7, 0.05)
+         : SCOTCH_stratGraphClusterBuild (&stradat, SCOTCH_STRATCONNECTED, 100, 0.5, 0.05)) != 0) {
+      SCOTCH_errorPrint ("main: cannot build connected strategy (%d)", casenum);
+      exit (EXIT_FAILURE);
+    }
+
+    if (casenum == 0) {                           /* Partition graph with connected strategy */
+      if (SCOTCH_graphPart (&grafdat, 7, &stradat, partreftab) != 0) {
+        SCOTCH_errorPrint ("main: cannot compute connected partition");
+        o = 1;
+      }
+      else if (SCOTCH_graphConnected (&grafdat, partreftab, &compnewnbr, compnewtab) != 0) {
+        SCOTCH_errorPrint ("main: cannot compute part components");
+        exit (EXIT_FAILURE);
+      }
+      else {
+        printf ("Connected strategy: " SCOTCH_NUMSTRING " part component(s)\n", compnewnbr);
+        if ((compnbr == 1) && (compnewnbr > 7)) { /* Connected graph: at most one component per part */
+          SCOTCH_errorPrint ("main: parts of connected strategy are not connected");
+          o = 1;
+        }
+      }
+    }
+    SCOTCH_stratExit (&stradat);
+  }
+
   free (workflagtab);
   free (workloadtab);
   free (compnewtab);
