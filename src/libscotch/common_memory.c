@@ -51,7 +51,7 @@
 /**                # Version 6.1  : from : 24 jun 2021     **/
 /**                                 to   : 24 jun 2021     **/
 /**                # Version 7.0  : from : 19 jan 2023     **/
-/**                                 to   : 26 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -339,15 +339,22 @@ size_t                      newsiz)
   byte *              newptr;
   size_t              oldsiz;
 
-  tmpptr = ((byte *) oldptr) - COMMON_MEMORY_SKEW;
-  oldsiz = *((size_t *) tmpptr);
+  if (oldptr != NULL) {                           /* If block existed before      */
+    tmpptr = ((byte *) oldptr) - COMMON_MEMORY_SKEW; /* Get block characteristics */
+    oldsiz = *((size_t *) tmpptr);
+  }
+  else {                                          /* Start from scratch */
+    tmpptr = NULL;
+    oldsiz = 0;
+  }
 
 #ifdef COMMON_PTHREAD_MEMORY
   pthread_mutex_lock (&mutelocdat);               /* Lock local mutex */
 #endif /* COMMON_PTHREAD_MEMORY */
 
 #ifdef COMMON_MEMORY_CHECK
-  memCheckDelist (tmpptr);
+  if (tmpptr != NULL)                             /* If block existed before */
+    memCheckDelist (tmpptr);
 #endif /* COMMON_MEMORY_CHECK */
 
   if ((newptr = realloc (tmpptr, newsiz + COMMON_MEMORY_OVHD)) != NULL) {
@@ -383,6 +390,9 @@ void *                      oldptr)
 {
   byte *              tmpptr;
   size_t              oldsiz;
+
+  if (oldptr == NULL)                             /* Freeing NULL does nothing, as for free() */
+    return;
 
   tmpptr = ((byte *) oldptr) - COMMON_MEMORY_SKEW;
   oldsiz = *((size_t *) tmpptr);
