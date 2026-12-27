@@ -45,6 +45,8 @@
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
 /**                                 to   : 21 dec 2026     **/
+/**                # Version 7.1  : from : 21 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -213,6 +215,13 @@ SCOTCH_Num * const          npart)                /*+ Node partition array to be
 
   SCOTCH_stratInit (&stradat);
   SCOTCH_graphInit (&graftmp);
+  if ((options != NULL) && (options != ne) &&     /* If contiguous parts wanted, use default strategy with reconnection */
+      (options[METIS_OPTION_CONTIG] == 1) &&
+      (SCOTCH_stratGraphMapBuild (&stradat, SCOTCH_STRATCONNECTED, *nparts, 0.01) != 0)) {
+    SCOTCH_errorPrint ("SCOTCH_METIS_PartMeshDual: cannot build strategy");
+    o = METIS_ERROR;
+    goto fail1;
+  }
   if (SCOTCH_graphBuild (&graftmp, baseval, vertnbr, verttab, vendtab, vwgttab, NULL, edgenbr, edgetab, edlotab) != 0) {
     SCOTCH_errorPrint ("SCOTCH_METIS_PartMeshDual: cannot build weighted dual graph");
     o = METIS_ERROR;

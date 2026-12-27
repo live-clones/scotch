@@ -50,6 +50,8 @@
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 21 jan 2023     **/
 /**                                 to   : 21 dec 2026     **/
+/**                # Version 7.1  : from : 21 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -586,9 +588,11 @@ SCOTCH_Num * const          objval,
 SCOTCH_Num * const          part)
 {
   SCOTCH_Num          baseval;
+  SCOTCH_Num          flagval;
   double              kbalval;
 
   baseval = 0;
+  flagval = SCOTCH_STRATDEFAULT;
   if ((options != NULL) && (options != xadj)) {   /* TRICK: for the Fortran interface, null arrays are those equal to xadj */
     baseval = options[METIS_OPTION_NUMBERING];
     if (baseval < 0)                              /* MeTiS v5 fills "options" with -1's to ask for the default behavior */
@@ -597,6 +601,8 @@ SCOTCH_Num * const          part)
       SCOTCH_errorPrint ("METIS_V5_PartGraphKway: invalid numbering option");
       return            (METIS_ERROR_INPUT);
     }
+    if (options[METIS_OPTION_CONTIG] == 1)        /* If contiguous parts wanted */
+      flagval |= SCOTCH_STRATCONNECTED;
   }
   kbalval = (ubvec != NULL) ? (ubvec[0] - 1.0L) : 0.01L;
 
@@ -604,10 +610,10 @@ SCOTCH_Num * const          part)
            (options[METIS_OPTION_OBJTYPE] == METIS_OBJTYPE_VOL))
           ? _SCOTCH_METIS_PartGraph_Volume (nvtxs, ncon, xadj, adjncy, vwgt, vsize, /* Unit sizes if vsize is NULL */
                                             &baseval, nparts, tpwgts, options, objval, part,
-                                            SCOTCH_STRATDEFAULT, &kbalval)
+                                            flagval, &kbalval)
           : _SCOTCH_METIS_PartGraph (nvtxs, ncon, xadj, adjncy, vwgt, adjwgt, /* Vertex sizes not used for edge cut */
                                      &baseval, nparts, tpwgts, options, objval, part,
-                                     SCOTCH_STRATDEFAULT, &kbalval));
+                                     flagval, &kbalval));
 }
 
 /*
@@ -631,9 +637,11 @@ SCOTCH_Num * const          objval,
 SCOTCH_Num * const          part)
 {
   SCOTCH_Num          baseval;
+  SCOTCH_Num          flagval;
   double              kbalval;
 
   baseval = 0;
+  flagval = SCOTCH_STRATRECURSIVE;
   if ((options != NULL) && (options != xadj)) {   /* TRICK: for the Fortran interface, null arrays are those equal to xadj */
     baseval = options[METIS_OPTION_NUMBERING];
     if (baseval < 0)                              /* MeTiS v5 fills "options" with -1's to ask for the default behavior */
@@ -642,6 +650,8 @@ SCOTCH_Num * const          part)
       SCOTCH_errorPrint ("METIS_V5_PartGraphRecursive: invalid numbering option");
       return            (METIS_ERROR_INPUT);
     }
+    if (options[METIS_OPTION_CONTIG] == 1)        /* If contiguous parts wanted */
+      flagval |= SCOTCH_STRATCONNECTED;
   }
   kbalval = (ubvec != NULL) ? (ubvec[0] - 1.0L) : 0.01L;
 
@@ -649,10 +659,10 @@ SCOTCH_Num * const          part)
            (options[METIS_OPTION_OBJTYPE] == METIS_OBJTYPE_VOL))
           ? _SCOTCH_METIS_PartGraph_Volume (nvtxs, ncon, xadj, adjncy, vwgt, vsize, /* Unit sizes if vsize is NULL */
                                             &baseval, nparts, tpwgts, options, objval, part,
-                                            SCOTCH_STRATRECURSIVE, &kbalval)
+                                            flagval, &kbalval)
           : _SCOTCH_METIS_PartGraph (nvtxs, ncon, xadj, adjncy, vwgt, adjwgt, /* Vertex sizes not used for edge cut */
                                      &baseval, nparts, tpwgts, options, objval, part,
-                                     SCOTCH_STRATRECURSIVE, &kbalval));
+                                     flagval, &kbalval));
 }
 
 /*******************/
