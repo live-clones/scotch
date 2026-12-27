@@ -69,6 +69,8 @@
 /**                                 to   : 26 aug 2020     **/
 /**                # Version 7.0  : from : 10 oct 2021     **/
 /**                                 to   : 21 dec 2026     **/
+/**                # Version 7.1  : from : 21 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -111,6 +113,7 @@ static const char *         C_usageList[] = {     /* Usage */
   "                 Default behavior depends on compilation flags",
   "  -c<opt>    : Choose default mapping strategy according to one or several of <opt>:",
   "                 b  : enforce load balance as much as possible",
+  "                 c  : try to make parts connected",
   "                 q  : privilege quality over speed (default)",
   "                 r  : use only recursive bipartitioning",
   "                 s  : privilege speed over quality",
@@ -229,6 +232,10 @@ char *                      argv[])
               case 'B' :
               case 'b' :
                 straval |= SCOTCH_STRATBALANCE;
+                break;
+              case 'C' :
+              case 'c' :
+                straval |= SCOTCH_STRATCONNECTED;
                 break;
               case 'Q' :
               case 'q' :
