@@ -430,6 +430,7 @@ LIBSCOTCHDEPS	=	arch$(OBJ)				\
 			kgraph_check$(OBJ)			\
 			kgraph_cost$(OBJ)			\
 			kgraph_map_bd$(OBJ)			\
+			kgraph_map_cn$(OBJ)			\
 			kgraph_map_cp$(OBJ)			\
 			kgraph_map_df$(OBJ)			\
 			kgraph_map_ex$(OBJ)			\
@@ -2075,6 +2076,18 @@ kgraph_map_bd$(OBJ)		:	kgraph_map_bd.c				\
 					kgraph.h				\
 					kgraph_map_bd.h
 
+kgraph_map_cn$(OBJ)		:	kgraph_map_cn.c				\
+					module.h				\
+					common.h				\
+					graph.h					\
+					graph_connected.h			\
+					graph_quotient_edge.h			\
+					graph_quotient.h			\
+					arch.h					\
+					mapping.h				\
+					kgraph.h				\
+					kgraph_map_cn.h
+
 kgraph_map_cp$(OBJ)		:	kgraph_map_cp.c				\
 					module.h				\
 					common.h				\
@@ -2177,6 +2190,7 @@ kgraph_map_st$(OBJ)		:	kgraph_map_st.c				\
 					bgraph_bipart_st.h			\
 					kgraph.h				\
 					kgraph_map_bd.h				\
+					kgraph_map_cn.h			\
 					kgraph_map_cp.h				\
 					kgraph_map_df.h				\
 					kgraph_map_fm.h				\

@@ -56,6 +56,8 @@
 /**                                 to   : 18 jul 2021     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
 /**                                 to   : 08 oct 2026     **/
+/**                # Version 7.1  : from : 21 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -76,6 +78,7 @@
 #include "bgraph_bipart_st.h"
 #include "kgraph.h"
 #include "kgraph_map_bd.h"
+#include "kgraph_map_cn.h"
 #include "kgraph_map_cp.h"
 #include "kgraph_map_df.h"
 #include "kgraph_map_ex.h"
@@ -94,6 +97,10 @@ static union {
   KgraphMapBdParam          param;
   StratNodeMethodData       padding;
 } kgraphmapstdefaultbd = { { 3, &stratdummy, &stratdummy } };
+
+static union {
+  StratNodeMethodData       padding;
+} kgraphmapstdefaultcn;
 
 static union {
   StratNodeMethodData       padding;
@@ -126,6 +133,7 @@ static union {
 
 static StratMethodTab       kgraphmapstmethtab[] = { /* Mapping methods array */
                               { KGRAPHMAPSTMETHBD, "b",  (StratMethodFunc) kgraphMapBd, &kgraphmapstdefaultbd },
+                              { KGRAPHMAPSTMETHCN, "n",  (StratMethodFunc) kgraphMapCn, &kgraphmapstdefaultcn },
                               { KGRAPHMAPSTMETHCP, "c",  (StratMethodFunc) kgraphMapCp, &kgraphmapstdefaultcp },
                               { KGRAPHMAPSTMETHDF, "d",  (StratMethodFunc) kgraphMapDf, &kgraphmapstdefaultdf },
                               { KGRAPHMAPSTMETHEX, "x",  (StratMethodFunc) kgraphMapEx, &kgraphmapstdefaultex },

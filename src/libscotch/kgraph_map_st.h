@@ -1,4 +1,4 @@
-/* Copyright 1996-1998,2004,2010-2012,2018,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 1996-1998,2004,2010-2012,2018,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -53,6 +53,8 @@
 /**                                 to   : 07 jun 2018     **/
 /**                # Version 7.0  : from : 07 nov 2024     **/
 /**                                 to   : 07 nov 2024     **/
+/**                # Version 7.1  : from : 21 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -64,6 +66,7 @@
 
 typedef enum KgraphMapStMethodType_ {
   KGRAPHMAPSTMETHBD = 0,                          /*+ Band (strategy)               +*/
+  KGRAPHMAPSTMETHCN,                              /*+ Part reconnection             +*/
   KGRAPHMAPSTMETHCP,                              /*+ Old mapping copy              +*/
   KGRAPHMAPSTMETHDF,                              /*+ Diffusion                     +*/
   KGRAPHMAPSTMETHEX,                              /*+ Exactifier                    +*/

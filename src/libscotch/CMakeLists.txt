@@ -333,6 +333,8 @@ set(SCOTCH_C_SOURCES
   kgraph_cost.c
   kgraph_map_bd.c
   kgraph_map_bd.h
+  kgraph_map_cn.c
+  kgraph_map_cn.h
   kgraph_map_cp.c
   kgraph_map_cp.h
   kgraph_map_df.c
