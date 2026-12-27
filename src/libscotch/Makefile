@@ -379,6 +379,7 @@ LIBSCOTCHDEPS	=	arch$(OBJ)				\
 			graph_check$(OBJ)			\
 			graph_clone$(OBJ)			\
 			graph_coarsen$(OBJ)			\
+			graph_connected$(OBJ)			\
 			graph_diam$(OBJ)			\
 			graph_dump$(OBJ)			\
 			graph_ielo$(OBJ)			\
@@ -1438,6 +1439,12 @@ graph_coarsen$(OBJ)		:	graph_coarsen.c				\
 					graph.h					\
 					graph_quotient_edge.h			\
 					graph_coarsen.h
+
+graph_connected$(OBJ)		:	graph_connected.c			\
+					module.h				\
+					common.h				\
+					graph.h					\
+					graph_connected.h
 
 graph_diam$(OBJ)		:	graph_diam.c				\
 					module.h				\

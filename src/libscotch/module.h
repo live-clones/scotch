@@ -57,7 +57,7 @@
 /**                # Version 7.0  : from : 19 feb 2018     **/
 /**                                 to   : 29 dec 2026     **/
 /**                # Version 7.1  : from : 01 oct 2025     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -908,6 +908,7 @@
 #define graphCoarsen                SCOTCH_NAME_INTERN (graphCoarsen)
 #define graphCoarsenBuild           SCOTCH_NAME_INTERN (graphCoarsenBuild)
 #define graphCoarsenMatch           SCOTCH_NAME_INTERN (graphCoarsenMatch)
+#define graphConnected              SCOTCH_NAME_INTERN (graphConnected)
 #define graphDiamPV                 SCOTCH_NAME_INTERN (graphDiamPV)
 #define graphDump                   SCOTCH_NAME_INTERN (graphDump)
 #define graphDump2                  SCOTCH_NAME_INTERN (graphDump2)

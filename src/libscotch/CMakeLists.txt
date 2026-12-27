@@ -44,7 +44,7 @@
 ##                # Version 7.0  : from : 01 sep 2021     ##
 ##                                 to     28 dec 2026     ##
 ##                # Version 7.1  : from : 09 mar 2026     ##
-##                                 to   : 30 jul 2026     ##
+##                                 to   : 27 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -239,6 +239,8 @@ set(SCOTCH_C_SOURCES
   graph_clone.c
   graph_coarsen.c
   graph_coarsen.h
+  graph_connected.c
+  graph_connected.h
   graph_diam.c
   graph_dump.c
   graph_dump.h
