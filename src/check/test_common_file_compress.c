@@ -1,4 +1,4 @@
-/* Copyright 2018,2024,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2018,2024-2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -36,13 +36,13 @@
 /**   AUTHOR     : Francois PELLEGRINI                     **/
 /**                Clement BARTHELEMY                      **/
 /**                                                        **/
-/**   FUNCTION   : This module tests the random number     **/
-/**                generator module.                       **/
+/**   FUNCTION   : This module tests the compressed file   **/
+/**                handling routines.                      **/
 /**                                                        **/
 /**   DATES      : # Version 6.0  : from : 09 jul 2018     **/
 /**                                 to   : 10 jul 2018     **/
 /**                # Version 7.0  : from : 04 jul 2024     **/
-/**                                 to   : 05 jul 2025     **/
+/**                                 to   : 27 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -61,6 +61,8 @@
 #include "../libscotch/common.h"
 
 #include "scotch.h"
+
+#include "test_scotch_error_capture.c"         /* Capture expected errors */
 
 #define C_FILENBR                   2            /* Number of files in list */
 
@@ -89,6 +91,7 @@ int                 argc,
 char *              argv[])
 {
   byte *              bufftab;
+  int                 o;
 
   errorProg (argv[0]);
 
@@ -106,12 +109,17 @@ char *              argv[])
   fileBlockName (C_fileTab, 0) = argv[1];
   fileBlockName (C_fileTab, 1) = argv[2];
 
-  switch (fileBlockOpen (C_fileTab, C_FILENBR)) { /* Open all files */
-    case 2 :
-      errorPrint ("main: (de)compression method not implemented");
-      free       (bufftab);
-      exit       (EXIT_SUCCESS);
+  testErrorCaptureStart ();                       /* Unavailable methods are expected */
+  o = fileBlockOpen (C_fileTab, C_FILENBR);       /* Open all files                   */
+  testErrorCaptureStop ();
+
+  switch (o) {
+    case 2 :                                      /* Method not compiled in: not an error */
+      printf ("%s: (de)compression method not implemented, test skipped\n", argv[0]);
+      free   (bufftab);
+      exit   (EXIT_SUCCESS);
     case 1 :
+      testErrorCapturePrint ();                   /* Show why files could not be opened */
       errorPrint ("main: cannot open files");
       free       (bufftab);
       exit       (EXIT_FAILURE);

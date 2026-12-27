@@ -304,6 +304,7 @@ check_common_file_compress	:	test_common_file_compress
 					$(PROGDIFF) "data/bump_b1.grf" "$(TMPDIR)/bump_b1.grf"
 
 test_common_file_compress	:	test_common_file_compress.c	\
+					test_scotch_error_capture.c	\
 					$(SCOTCHLIBDIR)/libscotch$(LIB)
 
 ##
