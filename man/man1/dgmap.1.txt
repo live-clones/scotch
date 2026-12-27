@@ -28,7 +28,11 @@ DESCRIPTION
   the target architecture file tfile describes either algorithmically-coded
   topologies such as meshes and hypercubes, or decomposition-defined
   architectures created by means of the amk_grf(1) program. See
-  gmap(1) for a description of target architectures. The resulting
+  gmap(1) for a description of target architectures. The target
+  architecture file is read by the root process only, and its contents
+  are sent to all the other processes, unless its name contains a '%-'
+  sequence (see dgscat(1)), in which case all processes read in
+  parallel their own instance of the same file. The resulting
   mapping is stored in file mfile. Optional logging information (such
   as the one produced by option -v) is sent to file lfile. When file
   names are not specified, data is read from standard input and
@@ -126,6 +130,13 @@ EXAMPLES
   of distributed graph fragments).
 
     $ mpirun -np 5 dgpart 7 brol%p-%r.dgr brol.map
+
+  Run dgmap on 5 processing elements to map graph brol.grf onto the
+  target architecture described in file brol.tgt, an instance of which
+  is available to every processing element, and save the resulting
+  mapping to file brol.map.
+
+    $ mpirun -np 5 dgmap brol.grf %-brol.tgt brol.map
 
 SEE ALSO
   dgtst(1), dgscat(1), amk_grf(1), acpl(1), gmap(1), gmtst(1).

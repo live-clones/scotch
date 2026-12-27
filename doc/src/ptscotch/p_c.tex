@@ -52,6 +52,16 @@ Please refer to section \ref{sec-lib-thread} for more information.
 \\
 
 Support for CMake has been added.
+\\
+
+The \texttt{SCOTCH\_\lbt arch\lbt LoadMpi\,()} routine allows one to
+load a target architecture on all of the processes of a communicator,
+either from a single stream the contents of which are sent to all
+processes, or from multiple instances of the same file (see
+Section~\ref{sec-lib-func-archloadmpi}). The \texttt{dgmap} program
+uses it, so that a target architecture file can be read in parallel on
+all processors, by prefixing its name with the ``\texttt{\%-}'' escape
+sequence (see Section~\ref{sec-prog-filename}).
 
 \subsection{Changes in version 6.0 from version 5.1}
 

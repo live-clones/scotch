@@ -2681,6 +2681,62 @@ with the logical unit of the graph file.
 successfully written to {\tt stream}, and $1$ else.
 \end{itemize}
 
+\subsection{Target architecture I/O routines}
+
+\subsubsection{{\tt SCOTCH\_archLoadMpi}}
+\label{sec-lib-func-archloadmpi}
+
+\begin{itemize}
+\progsyn
+
+{\tt\begin{tabular}{l@{}ll}
+int SCOTCH\_archLoadMpi ( & SCOTCH\_Arch * & archptr, \\
+                          & FILE *         & stream,  \\
+                          & MPI\_Comm      & comm)
+\end{tabular}}
+
+{\tt\begin{tabular}{l@{}ll}
+scotchfarchloadmpi ( & doubleprecision (*) & archdat, \\
+                     & integer             & fildes,  \\
+                     & integer             & comm,    \\
+                     & integer             & ierr)
+\end{tabular}}
+
+\progdes
+
+The \texttt{SCOTCH\_archLoadMpi} routine fills, on all of the
+processes of communicator \texttt{comm}, the
+\texttt{SCOTCH\_\lbt Arch} structures pointed to by \texttt{archptr}
+with the target architecture description available from one or several
+streams \texttt{stream}, in the \scotch\ target architecture format
+(please refer to the
+\textit{\scotch\ User's Guide}~\scotchcitesuser\ for a description of
+this format, and of the \texttt{SCOTCH\_\lbt Arch} target architecture
+type). It is the parallel counterpart of the
+\texttt{SCOTCH\_\lbt archLoad} routine of the \libscotch\ library. As
+for the latter, every \texttt{SCOTCH\_\lbt Arch} structure must have
+been initialized beforehand by means of the
+\texttt{SCOTCH\_\lbt archInit} routine.
+
+When only one stream pointer is not \texttt{NULL}, the process which
+holds it reads the whole target architecture description, and sends it
+to all of the other processes. When all stream pointers are non null,
+they must refer to multiple instances of the same target architecture
+description, which all processes read in parallel.
+
+Fortran users must use the \texttt{PXFFILENO} or \texttt{FNUM}
+functions to obtain the number of the Unix file descriptor
+\texttt{fildes} associated with the logical unit of the target
+architecture file. Processes which would pass a \texttt{NULL} stream
+pointer in C must pass descriptor number \texttt{-1} in Fortran.
+
+\progret
+
+\texttt{SCOTCH\_archLoadMpi} returns $0$ if the target architecture
+structures have been successfully filled with the data read on all of
+the processes, and $1$ else.
+\end{itemize}
+
 \subsection{Data handling and exchange routines}
 
 \subsubsection{{\tt SCOTCH\_dgraphGhst}}

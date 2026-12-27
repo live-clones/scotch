@@ -264,7 +264,12 @@ the behavior of the mapping strategy which is used by default. The
 
 The {\it input\_graph\_file} filename can refer either to a
 centralized or to a distributed graph, according to the semantics
-defined in Section~\ref{sec-prog-filename}. The mapping file must be
+defined in Section~\ref{sec-prog-filename}. The
+{\it input\_\lbt target\_\lbt file} filename can refer either to a
+single file, read by the root process only and the contents of which
+are sent to all of the other processes, or, when its name contains
+the ``{\tt \%-}'' escape sequence, to multiple instances of the same
+file, which all processes read in parallel. The mapping file must be
 a centralized file.
 
 \progopt\\*
