@@ -1903,6 +1903,68 @@ upper bound on the local number of coarse vertices, which is
 henceforth always a non-negative number.
 \end{itemize}
 
+\subsubsection{{\tt SCOTCH\_dgraphConnected}}
+\label{sec-lib-func-dgraphconnected}
+
+\begin{itemize}
+\progsyn
+
+{\tt\begin{tabular}{l@{}ll}
+int SCOTCH\_dgraphConnected ( & const SCOTCH\_Dgraph * & grafptr,    \\
+                              & const SCOTCH\_Num *    & partloctab, \\
+                              & SCOTCH\_Num *          & compglbptr, \\
+                              & SCOTCH\_Num *          & comploctab)
+\end{tabular}}
+
+{\tt\begin{tabular}{l@{}ll}
+scotchfdgraphconnected ( & doubleprecision (*)   & grafdat,    \\
+                         & integer*{\it num} (*) & partloctab, \\
+                         & integer*{\it num}     & compglbnbr, \\
+                         & integer*{\it num} (*) & comploctab, \\
+                         & integer               & ierr)
+\end{tabular}}
+
+\progdes
+
+The \texttt{SCOTCH\_dgraphConnected} routine computes the connected
+components of the given distributed graph. The global number of
+components is placed into the integer variable \texttt{compglbnbr},
+pointed to by \texttt{compglbptr}, on all processes, and the
+\texttt{comploctab} array, of size \texttt{vertlocnbr}, receives the
+component number of each local vertex.
+
+If \texttt{partloctab} is not \texttt{NULL}, it must hold, for each
+local vertex, the number of the part to which this vertex belongs. In
+this case, two neighbor vertices are considered to be connected only
+if they belong to the same part, so that the routine computes the
+connected components of every part. This allows one, for instance, to
+check whether all the parts of a distributed partition are connected.
+The part values of ghost vertices are computed internally, so that
+\texttt{partloctab} needs only be of size \texttt{vertlocnbr}. If
+\texttt{partloctab} is \texttt{NULL}, the connected components of the
+whole graph are computed. Since, in Fortran, there is no null
+reference, passing a reference to \texttt{grafdat} in the
+\texttt{partloctab} field has the same effect.
+
+Like for partition arrays, component numbers are not based: they range
+from $0$ to $(\mathtt{compglbnbr} - 1)$. Components are numbered in
+ascending order of the smallest global index of their vertices, so
+that the result is deterministic, and does not depend on the number of
+processes and threads used to compute it. Consequently, it is the same
+as the one that the sequential
+\texttt{SCOTCH\_\lbt graph\lbt Connected} routine would compute on the
+centralized graph, as gathered by the
+\texttt{SCOTCH\_\lbt dgraph\lbt Gather} routine (see
+Section~\ref{sec-lib-func-dgraphgather}). The values of the
+\texttt{partloctab} array, which is not based either, are only
+compared for equality, and can therefore be arbitrary.
+
+\progret
+
+\texttt{SCOTCH\_dgraphConnected} returns $0$ if the connected
+components have been successfully computed, and $1$ else.
+\end{itemize}
+
 \subsubsection{{\tt SCOTCH\_dgraphData}}
 \label{sec-lib-func-dgraphdata}
 
@@ -2091,6 +2153,7 @@ graph handling routine of the \libscotch\ library.
 \end{itemize}
 
 \subsubsection{{\tt SCOTCH\_dgraphGather}}
+\label{sec-lib-func-dgraphgather}
 
 \begin{itemize}
 \progsyn
