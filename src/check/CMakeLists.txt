@@ -978,6 +978,10 @@ if(BUILD_PTSCOTCH AND SCOTCH_BUILD_EXECUTABLES)
 
   add_test(NAME dgpart_3 COMMAND ${BASH} -c "'${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 4 '$<TARGET_FILE:SCOTCH::dgpart>' 50 '${dat}/small1-%r.grf' ${dev_null} -vmt")
 
+  add_test(NAME dgpart_connected_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgpart> 9 ${dat}/compress-coarsen.grf compress-coarsen_k9_dcc.map -cc -vmt)
+
+  add_test(NAME dgpart_connected_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgpart> 9 ${dat}/bump.grf bump_k9_dcbc.map -cbc -vmt)
+
   # check_prog_dgscat-dggath
 
   add_test(NAME test_dgscat COMMAND

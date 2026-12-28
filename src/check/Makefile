@@ -970,6 +970,8 @@ check_prog_dgpart		:
 					$(EXECP3) $(SCOTCHBINDIR)/dgpart 9 data/bump.grf /dev/null -Cu -vmt
 					$(EXECP3) $(SCOTCHBINDIR)/dgpart 9 data/bump_b100000.grf /dev/null -Cd -vmt
 					$(EXECP4) $(SCOTCHBINDIR)/dgpart 50 data/small1-%r.grf /dev/null -vmt
+					$(EXECP3) $(SCOTCHBINDIR)/dgpart 9 data/compress-coarsen.grf $(TMPDIR)/compress-coarsen_k9_dcc.map -cc -vmt
+					$(EXECP3) $(SCOTCHBINDIR)/dgpart 9 data/bump.grf $(TMPDIR)/bump_k9_dcbc.map -cbc -vmt
 
 check_prog_dgscat-dggath	:	TMP := $(shell mktemp -u -t XXXXXX)
 check_prog_dgscat-dggath	:
