@@ -1267,10 +1267,13 @@ dgraph_match_sync_ptop$(OBJ)	:	dgraph_match_sync_ptop.c		\
 					dgraph_match.h
 
 dgraph_quotient$(OBJ)		:	dgraph_quotient.c			\
+					dgraph_quotient_edge.c			\
 					module.h				\
 					common.h				\
 					comm.h					\
-					dgraph.h
+					context.h				\
+					dgraph.h				\
+					dgraph_quotient.h
 
 dgraph_redist$(OBJ)		:	dgraph_redist.c				\
 					module.h				\

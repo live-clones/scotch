@@ -832,6 +832,7 @@
 #define dgraphMatchLy               SCOTCH_NAME_INTERN (dgraphMatchLy)
 #define dgraphMatchSc               SCOTCH_NAME_INTERN (dgraphMatchSc)
 #define dgraphQuotient              SCOTCH_NAME_INTERN (dgraphQuotient)
+#define dgraphQuotient2             SCOTCH_NAME_INTERN (dgraphQuotient2)
 #define dgraphRedist                SCOTCH_NAME_INTERN (dgraphRedist)
 #define dgraphSave                  SCOTCH_NAME_INTERN (dgraphSave)
 #define dgraphScatter               SCOTCH_NAME_INTERN (dgraphScatter)

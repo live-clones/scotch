@@ -40,7 +40,7 @@
 /**                quotienting method.                     **/
 /**                                                        **/
 /**   DATES      : # Version 7.1  : from : 28 feb 2025     **/
-/**                                 to   : 24 dec 2026     **/
+/**                                 to   : 30 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code greatly derives from        **/
 /**                  "dgraph_redist.c" and                 **/
@@ -57,18 +57,25 @@
 #include "module.h"
 #include "common.h"
 #include "comm.h"
+#include "context.h"
 #include "dgraph.h"
 #include "dgraph_quotient.h"
+
+/*****************************************/
+/*                                       */
+/* The edge hash table resizing routine. */
+/*                                       */
+/*****************************************/
 
 static
 int
 dgraphQuotientHashResize (
-DGraphQuotientHash * restrict * hashtabptr,
+DgraphQuotientHash * restrict * hashtabptr,
 Gnum * const                    hashmaxptr,
 Gnum * const                    hashmskptr,
-Gnum                            coarvertlocnum)
+Gnum                            vertlocnum)
 {
-  DGraphQuotientHash * restrict hashtab;
+  DgraphQuotientHash * restrict hashtab;
   Gnum                          hashold;          /* Size of old hash table (half of new) */
   Gnum                          hashsiz;
   Gnum                          hashmax;
@@ -81,14 +88,15 @@ Gnum                            coarvertlocnum)
   hashsiz = *hashmaxptr << 3;
   hashmsk = hashsiz - 1;
 
-  if ((hashtab = memRealloc ((void*) *hashtabptr, (size_t) (hashsiz * sizeof (DGraphQuotientHash)))) == NULL) {
+  if ((hashtab = memRealloc ((void*) *hashtabptr, (size_t) (hashsiz * sizeof (DgraphQuotientHash)))) == NULL) {
     errorPrint ("dgraphQuotientHashResize: out of memory");
     return (1);
   }
+  *hashtabptr = hashtab;                          /* Old table no longer exists, even if an error occurs below */
 
-  memSet (hashtab + hashold, ~0, hashold * sizeof (DGraphQuotientHash));
+  memSet (hashtab + hashold, ~0, hashold * sizeof (DgraphQuotientHash));
 
-  for (hashbas = hashold - 1; hashtab[hashbas].coarvertlocnum == coarvertlocnum; hashbas --) ; /* Start index of first segment to reconsider is last empty slot */
+  for (hashbas = hashold - 1; hashtab[hashbas].vertlocnum == vertlocnum; hashbas --) ; /* Start index of first segment to reconsider is last empty slot */
 
   hashnnd = hashold;                              /* First segment to reconsider ends at the end of the old array */
 
@@ -96,15 +104,15 @@ Gnum                            coarvertlocnum)
     Gnum                hashnum;
 
     for (hashnum = hashbas; hashnum < hashnnd; hashnum ++) { /* Re-compute position of vertices in new table */
-      if (hashtab[hashnum].coarvertlocnum == coarvertlocnum) { /* If hash slot used in this pass             */
-        Gnum                coarvertlocend;
+      if (hashtab[hashnum].vertlocnum == vertlocnum) { /* If hash slot used in this pass                     */
+        Gnum                vertlocend;
         Gnum                hashnew;
 
-        coarvertlocend = hashtab[hashnum].coarvertlocend;
-        for (hashnew = (coarvertlocend * DGRAPHQUOTIENTHASHPRIME) & hashmsk; ; hashnew = (hashnew + 1) & hashmsk) {
-          if (hashnew == hashnum)                 /* If hash slot is the same              */
-            break;                                /* There is nothing to do                */
-          if (hashtab[hashnew].coarvertlocnum != coarvertlocnum) { /* If new slot is empty */
+        vertlocend = hashtab[hashnum].vertlocend;
+        for (hashnew = (vertlocend * DGRAPHQUOTIENTHASHPRIME) & hashmsk; ; hashnew = (hashnew + 1) & hashmsk) {
+          if (hashnew == hashnum)                 /* If hash slot is the same      */
+            break;                                /* There is nothing to do        */
+          if (hashtab[hashnew].vertlocnum != vertlocnum) { /* If new slot is empty */
 #ifdef SCOTCH_DEBUG_DGRAPH2
             if ((hashnew > hashnum) && (hashnew < hashnnd)) { /* If vertex is not moved either before its old position or after the end of the segment */
               errorPrint ("dgraphQuotientHashResize: internal error");
@@ -112,7 +120,7 @@ Gnum                            coarvertlocnum)
             }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
             hashtab[hashnew] = hashtab[hashnum];  /* Copy data to new slot */
-            hashtab[hashnum].coarvertlocnum = ~0; /* Make old slot empty   */
+            hashtab[hashnum].vertlocnum = ~0;     /* Make old slot empty   */
             break;
           }
         }
@@ -122,7 +130,6 @@ Gnum                            coarvertlocnum)
     hashbas = 0;                                  /* Start of second segment is beginning of array              */
   }                                               /* After second segment, hashsta = hashend = 0 and loop stops */
 
-  *hashtabptr = hashtab;
   *hashmaxptr = hashmax;
   *hashmskptr = hashmsk;
 
@@ -131,56 +138,260 @@ Gnum                            coarvertlocnum)
 
 /******************************************/
 /*                                        */
-/* The distributed quotienting routine    */
+/* The edge array building subroutines.   */
+/*                                        */
+/******************************************/
+
+#define DGRAPHQUOTIENTEDGENAME      dgraphQuotientEdgeLl
+#define DGRAPHQUOTIENTEDLOTAB
+#include "dgraph_quotient_edge.c"
+#undef DGRAPHQUOTIENTEDLOTAB
+#undef DGRAPHQUOTIENTEDGENAME
+
+#define DGRAPHQUOTIENTEDGENAME      dgraphQuotientEdgeLu
+#include "dgraph_quotient_edge.c"
+#undef DGRAPHQUOTIENTEDGENAME
+
+#define DGRAPHQUOTIENTEDGENAME      dgraphQuotientEdgeLn
+#define DGRAPHQUOTIENTEDLONONE
+#include "dgraph_quotient_edge.c"
+#undef DGRAPHQUOTIENTEDLONONE
+#undef DGRAPHQUOTIENTEDGENAME
+
+#define DGRAPHQUOTIENTPARTTAB
+
+#define DGRAPHQUOTIENTEDGENAME      dgraphQuotientEdgeLlPt
+#define DGRAPHQUOTIENTEDLOTAB
+#include "dgraph_quotient_edge.c"
+#undef DGRAPHQUOTIENTEDLOTAB
+#undef DGRAPHQUOTIENTEDGENAME
+
+#define DGRAPHQUOTIENTEDGENAME      dgraphQuotientEdgeLuPt
+#include "dgraph_quotient_edge.c"
+#undef DGRAPHQUOTIENTEDGENAME
+
+#define DGRAPHQUOTIENTEDGENAME      dgraphQuotientEdgeLnPt
+#define DGRAPHQUOTIENTEDLONONE
+#include "dgraph_quotient_edge.c"
+#undef DGRAPHQUOTIENTEDLONONE
+#undef DGRAPHQUOTIENTEDGENAME
+
+#undef DGRAPHQUOTIENTPARTTAB
+
+static DgraphQuotientEdgeFunc dgraphquotientedgefunctab[2][3] = { /* Indexed by presence of part array and kind of edge loads */
+                                { dgraphQuotientEdgeLl,   dgraphQuotientEdgeLu,   dgraphQuotientEdgeLn   },
+                                { dgraphQuotientEdgeLlPt, dgraphQuotientEdgeLuPt, dgraphQuotientEdgeLnPt } };
+
+/******************************************/
+/*                                        */
+/* The threaded edge merging routines.    */
+/*                                        */
+/******************************************/
+
+#ifndef DGRAPHQUOTIENTNOTHREAD
+
+/* This routine aggregates a sum, max and or
+** reduction of partial coarse graph parameters
+** computed by multiple threads. The number of
+** coarse edges is not reduced, as it is the
+** sum of the numbers of coarse edges of the
+** threads, which are all needed anyway.
+*/
+
+static
+void
+dgraphQuotientReduce (
+DgraphQuotientThread * restrict const tlocptr,    /* Pointer to local thread block  */
+DgraphQuotientThread * restrict const tremptr,    /* Pointer to remote thread block */
+const void * const                    globptr)    /* Not used                       */
+{
+  (void) globptr;                                 /* No global data needed */
+
+  tlocptr->velolocsum += tremptr->velolocsum;     /* Sum vertex loads        */
+  if (tremptr->degrlocmax > tlocptr->degrlocmax)  /* Take maximum of degrees */
+    tlocptr->degrlocmax = tremptr->degrlocmax;
+  tlocptr->retuval |= tremptr->retuval;           /* Aggregate return values */
+}
+
+/* This routine performs a prefix scan
+** sum operation on a single Gnum value,
+** backed by a temporary area.
+*/
+
+static
+void
+dgraphQuotientScan (
+Gnum * restrict const       tlocptr,              /* Pointer to local area   */
+Gnum * restrict const       tremptr,              /* Pointer to remote area  */
+const int                   srcpval,              /* Source phase value      */
+const int                   dstpval,              /* Destination phase value */
+const void * const          globptr)              /* Not used                */
+{
+  (void) globptr;                                 /* No global data needed */
+
+  tlocptr[dstpval] = tlocptr[srcpval] + ((tremptr == NULL) ? 0 : tremptr[srcpval]);
+}
+#endif /* DGRAPHQUOTIENTNOTHREAD */
+
+/* This routine is the threaded core of the
+** merging of the edges of the coarse graph.
+** Every thread merges the edges of the coarse
+** vertices of its range into its own edge
+** sub-array, which starts at an index computed
+** from upper bounds on the numbers of coarse
+** edges. Then, a scan operation yields the
+** start index of the sub-array of every thread
+** in the compact edge array, and every thread
+** adjusts accordingly the vertex indices of its
+** range. Moving the edge sub-arrays is left to
+** the calling routine, as sub-arrays may
+** overlap.
+** When DGRAPHQUOTIENTNOTHREAD is set, this
+** routine is launched on thread 0 only,
+** whatever the number of threads of the
+** context. Thread 0 then processes all the
+** coarse vertices, its edge sub-array is
+** already in place, and no scan or reduction
+** is performed.
+** It returns:
+** - void  : in all cases.
+*/
+
+static
+void
+dgraphQuotient3 (
+ThreadDescriptor * restrict const   descptr,
+DgraphQuotientData * restrict const quotptr)
+{
+  int                 o;
+
+  const int                             thrdnum     = threadNum (descptr);
+  DgraphQuotientThread * restrict const thrdptr     = &quotptr->thrdtab[thrdnum];
+  const Dgraph * restrict const         coargrafptr = quotptr->coargrafptr;
+  const Gnum                            baseval     = coargrafptr->baseval;
+
+  thrdptr->edgelocnbr = 0;                        /* Assume thread will do nothing */
+  thrdptr->velolocsum = 0;
+  thrdptr->degrlocmax = 0;
+  o = 0;                                          /* Assume everything will be all right */
+
+  if (thrdptr->vertlocbas < thrdptr->vertlocnnd) { /* If thread has coarse vertices to process */
+    const size_t        coarhashsiz = quotptr->coarhashsiz * sizeof (DgraphQuotientHash);
+
+    if ((thrdptr->hashtab = memAlloc (coarhashsiz)) == NULL) {
+      errorPrint ("dgraphQuotient3: out of memory");
+      o = 1;
+    }
+    else {
+      memSet (thrdptr->hashtab, ~0, coarhashsiz);
+      o = quotptr->edgefuncptr (quotptr, thrdptr); /* Merge edges of coarse vertices of range */
+      memFree (thrdptr->hashtab);                 /* Hash table may have been resized         */
+    }
+  }
+
+#ifndef DGRAPHQUOTIENTNOTHREAD
+  thrdptr->scantab[0] = thrdptr->edgelocnbr;      /* All threads, including idle and failed ones, must take part */
+  threadScan (descptr, &thrdptr->scantab[0], sizeof (DgraphQuotientThread), (ThreadScanFunc) dgraphQuotientScan, NULL);
+  thrdptr->edgelocdst = thrdptr->scantab[0] - thrdptr->edgelocnbr + baseval; /* Start index in compact edge array */
+
+  if ((o == 0) && (thrdptr->edgelocdst != thrdptr->edgelocbas)) { /* If vertex indices of range have to be adjusted */
+    Gnum                coarvertlocnum;
+    Gnum                coaredgelocdlt;
+
+    Gnum * restrict const coarvertloctax = coargrafptr->vertloctax;
+
+    for (coarvertlocnum = thrdptr->vertlocbas, coaredgelocdlt = thrdptr->edgelocbas - thrdptr->edgelocdst;
+         coarvertlocnum < thrdptr->vertlocnnd; coarvertlocnum ++)
+      coarvertloctax[coarvertlocnum] -= coaredgelocdlt;
+  }
+#else /* DGRAPHQUOTIENTNOTHREAD */
+  thrdptr->edgelocdst = baseval;                  /* Edge sub-array of thread 0 is already in place */
+#endif /* DGRAPHQUOTIENTNOTHREAD */
+
+  thrdptr->retuval = o;                           /* Value to be reduced, if several threads */
+#ifndef DGRAPHQUOTIENTNOTHREAD
+  threadReduce (descptr, thrdptr, sizeof (DgraphQuotientThread), (ThreadReduceFunc) dgraphQuotientReduce, 0, NULL);
+#endif /* DGRAPHQUOTIENTNOTHREAD */
+}
+
+/******************************************/
+/*                                        */
+/* The distributed quotienting routines.  */
 /*                                        */
 /******************************************/
 
 /* This routine builds a distributed graph
 ** from the distributed fine graph topology
-** and a user-provided fine to quotient
-** array.
-** Each local fine vertex is sent to the
-** process which owns its coarse vertex, as
-** a record made of: the coarse vertex index,
-** the number of coarse neighbors of the fine
-** vertex, the load of the fine vertex (if
-** any), and, for each such coarse neighbor,
-** its index and the load of the fine edge
-** (if any).
-** Every coarse vertex must receive at
-** least one fine vertex. This is checked
-** by the owner of each coarse vertex, at no
-** extra communication cost, the error being
+** and a fine to quotient array, which has to
+** be of the size of the number of local and
+** ghost vertices of the fine graph, and the
+** local part of which only has to be filled.
+** Coarse vertices are distributed according
+** to the given vertex range array if it is
+** not NULL, else evenly.
+** Local fine vertices whose coarse vertex is
+** local are read directly from the fine graph
+** arrays. Other ones are sent to the process
+** which owns their coarse vertex, as a record
+** made of: the coarse vertex index, the number
+** of coarse neighbors of the fine vertex, the
+** load of the fine vertex (if vertex loads
+** are built and the fine graph has some), and,
+** for each such coarse neighbor, its index and
+** the load of the fine edge (if edge loads are
+** built and the fine graph has some).
+** When a part array is given, edges whose ends
+** belong to different parts are dropped.
+** When DGRAPHQUOTIENTLOCL is set, all coarse
+** vertices of local fine vertices are local,
+** so that no data has to be exchanged: the
+** only collective operation is that of
+** dgraphBuild2(), which carries errors.
+** Every coarse vertex must receive at least
+** one fine vertex. This is checked by the
+** owner of each coarse vertex, at no extra
+** communication cost, the error being
 ** propagated by the collective of
 ** dgraphBuild2().
+** Coarse edges are merged by multiple threads,
+** over ranges of coarse vertices. The order of
+** the fine vertices of every coarse vertex, and
+** thus the coarse graph, do not depend on the
+** number of threads.
 ** It returns:
 ** - 0  : if the graph has been coarsened.
 ** - 1  : on error.
 */
 
 int
-dgraphQuotient (
-Dgraph * restrict const       finegrafptr,        /*+ Graph to coarsen                                       +*/
-Dgraph * restrict const       coargrafptr,        /*+ Quotient graph to build                                +*/
-const Gnum * const            coargsttab,         /*+ Pointer to un-based user-provided fine-to-coarse array +*/
-const Gnum                    coarvertnbr,        /*+ User-provided number of coarse vertices                +*/
-Context * restrict const      contptr)
+dgraphQuotient2 (
+Dgraph * restrict const       finegrafptr,        /*+ Graph to coarsen                                      +*/
+Dgraph * restrict const       coargrafptr,        /*+ Quotient graph to build                               +*/
+const Gnum * restrict const   coargsttab,         /*+ Pointer to un-based fine-to-coarse array, with ghosts +*/
+const Gnum                    coarvertnbr,        /*+ Number of coarse vertices                             +*/
+const Cnum * restrict const   coarprocvrttab,     /*+ Coarse vertex range array, or NULL for even spread    +*/
+const Gnum * restrict const   partgsttax,         /*+ Based part array, ghosts included, or NULL            +*/
+const int                     flagval,            /*+ Flags                                                 +*/
+Context * restrict const      contptr)            /*+ Execution context                                     +*/
 {
+  DgraphQuotientData            quotdat;
   const Gnum * restrict         coargsttax;
   int * restrict                fineprocloctax;   /* Array of process destinations of local vertices     */
+  Gnum                          fineproclocsiz;   /* Size of process destination array                   */
+  Gnum * restrict               coarvrefloctax;   /* Start of fine vertex references of coarse vertices  */
+  Gnum * restrict               finevrefloctab;   /* Array of fine vertex references                     */
+  Gnum                          finevreflocnbr;   /* Number of fine vertex references                    */
   Gnum                          finevertlocnum;
   Gnum                          fineedgelocnum;
+  Gnum                          coarvertlocadj;
   Gnum                          coarvertlocnum;
-  Gnum                          coaredgelocnum;
   Gnum                          coarvertglbnum;
-  Gnum                          coarvertlocfil;   /* Number of local non-empty coarse vertices           */
-  Gnum                          coarvelolocsum;   /* Sum of local coarse vertex loads                    */
-  Gnum                          coardegrlocmax;   /* Maximum local coarse degree                         */
-  Gnum                          coarhashnbr;      /* Number of edges in hash table                       */
-  Gnum                          coarhashmsk;      /* Hash table mask                                     */
+  Gnum                          coarvelolocsiz;   /* Size of coarse vertex load array                    */
+  Gnum                          coaredgelocsiz;   /* Upper bound on number of local coarse edges         */
+  Gnum                          coaredlolocsiz;   /* Size of coarse edge load array                      */
+  Gnum                          coaredgelocnbr;
+  Gnum                          coarcostlocnbr;   /* Overall cost of coarse vertices, for thread ranges  */
   Gnum                          coarhashsiz;      /* Hash table size                                     */
-  Gnum                          coarhashmax;      /* Hash table maximum number of edges                  */
-  DGraphQuotientHash * restrict coarhashtab;      /* End vertex hash table                               */
   Cnum * restrict               dsndcnttab;       /* Count array for sent data                           */
   Cnum * restrict               dsnddsptab;       /* Displacement array for sent data                    */
   Cnum * restrict               drcvcnttab;       /* Count array for received data                       */
@@ -193,15 +404,13 @@ Context * restrict const      contptr)
   Cnum                          dsnddatnbr;
   Cnum                          drcvdatidx;
   Cnum                          dsnddatidx;
-  Gnum                          dstvertlocadj;
-  Gnum                          dstvertlocnbr;
-  Gnum                          dstvertlocnum;
-  Gnum                          dstedgelocnbr;
+  Gnum                          dstvertlocnbr;    /* Number of received fine vertices                    */
+  Gnum                          dstedgelocnbr;    /* Number of received fine edges                       */
   Cnum                          dstvertloctmp;    /* Vertex and edge numbers, as (Cnum)s                 */
   Cnum                          dstedgeloctmp;
-  Gnum * restrict               dstdatidxloctab;  /* Index of data of each received fine vertex          */
-  Gnum * restrict               frstloctax;       /* First received fine vertex per coarse vertex        */
-  Gnum * restrict               nextloctab;       /* Next received fine vertex in coarse vertex list     */
+  DgraphQuotientThread *        thrdtab;
+  int                           thrdnbr;          /* Number of threads which merge edges                 */
+  int                           thrdnum;
   int                           cheklocval;
   int                           chekglbval;
   int                           procnum;
@@ -209,37 +418,56 @@ Context * restrict const      contptr)
   const int                     procglbnbr     = finegrafptr->procglbnbr;
   const int                     proclocnum     = finegrafptr->proclocnum;
   const Gnum                    baseval        = finegrafptr->baseval;
-  const Gnum * restrict const   fineveloloctax = finegrafptr->veloloctax;
-  const Gnum * restrict const   fineedloloctax = finegrafptr->edloloctax;
+  const Gnum * restrict const   finevertloctax = finegrafptr->vertloctax;
+  const Gnum * restrict const   finevendloctax = finegrafptr->vendloctax;
+  const Gnum * restrict const   fineedgegsttax = finegrafptr->edgegsttax;
+  const Gnum * restrict const   fineveloloctax = ((flagval & DGRAPHQUOTIENTVELO) != 0) ? finegrafptr->veloloctax : NULL; /* Fine loads used only if coarse loads built */
+  const Gnum * restrict const   fineedloloctax = ((flagval & DGRAPHQUOTIENTEDLO) != 0) ? finegrafptr->edloloctax : NULL;
 
   coargrafptr->flagval   |= (DGRAPHFREEALL ^ DGRAPHFREECOMM) | DGRAPHVERTGROUP | DGRAPHEDGEGROUP;
   coargrafptr->baseval    = baseval;
   coargrafptr->vertglbnbr = coarvertnbr;
-  coargrafptr->vertlocnbr = DATASIZE (coarvertnbr, procglbnbr, proclocnum); /* Spread coarse vertices evenly */
+  coargrafptr->vertlocnbr = (coarprocvrttab != NULL) /* Use provided distribution, or spread coarse vertices evenly */
+                            ? (Gnum) (coarprocvrttab[proclocnum + 1] - coarprocvrttab[proclocnum])
+                            : DATASIZE (coarvertnbr, procglbnbr, proclocnum);
   coargrafptr->vertlocnnd = coargrafptr->vertlocnbr + baseval;
   coargrafptr->proclocnum = proclocnum;
+  coarvertlocadj = (coarprocvrttab != NULL)
+                   ? ((Gnum) coarprocvrttab[proclocnum] - baseval)
+                   : DATASCAN (coarvertnbr, procglbnbr, proclocnum);
+#ifdef SCOTCH_DEBUG_DGRAPH2
+  if ((coarprocvrttab != NULL) &&
+      ((Gnum) (coarprocvrttab[procglbnbr] - coarprocvrttab[0]) != coarvertnbr)) {
+    errorPrint ("dgraphQuotient2: invalid parameters");
+    return (1);
+  }
+  if (((flagval & DGRAPHQUOTIENTLOCL) != 0) && (coarprocvrttab == NULL)) {
+    errorPrint ("dgraphQuotient2: invalid flags");
+    return (1);
+  }
+#endif /* SCOTCH_DEBUG_DGRAPH2 */
 
   if (dgraphHaloSync (finegrafptr, (byte *) coargsttab, GNUM_MPI) != 0) { /* Share coarse vertex indices */
-    errorPrint ("dgraphQuotient: cannot propagate coarse vertex indices");
+    errorPrint ("dgraphQuotient2: cannot propagate coarse vertex indices");
     return (1);
   }
   coargsttax = coargsttab - baseval;              /* Array is restricted after halo */
 
-  cheklocval     = 1;                             /* Assume an error */
+  cheklocval     = 1;                             /* Assume an error   */
+  finevreflocnbr = 0;                             /* No references yet */
   dsndcnttab     = NULL;
-  fineprocloctax = NULL;
-  nextloctab     = NULL;
-  coarhashtab    = NULL;
+  thrdtab        = NULL;
+  coarvelolocsiz = ((flagval & DGRAPHQUOTIENTVELO) != 0) ? coargrafptr->vertlocnbr : 0;
 
   if (memAllocGroup ((void **) (void *)
                      &coargrafptr->vertloctax, (size_t) ((coargrafptr->vertlocnbr + 1) * sizeof (Gnum)), /* Create compact array */
-                     &coargrafptr->veloloctax, (size_t) ((coargrafptr->vertlocnbr)     * sizeof (Gnum)), NULL) == NULL) {
-    errorPrint ("dgraphQuotient: out of memory (1)");
+                     &coargrafptr->veloloctax, (size_t) (coarvelolocsiz                * sizeof (Gnum)), NULL) == NULL) {
+    errorPrint ("dgraphQuotient2: out of memory (1)");
     goto fail1;                                   /* Coarse graph arrays are still NULL */
   }
   coargrafptr->vertloctax -= baseval;
   coargrafptr->vendloctax  = coargrafptr->vertloctax + 1;
-  coargrafptr->veloloctax -= baseval;
+  coargrafptr->veloloctax  = ((flagval & DGRAPHQUOTIENTVELO) != 0) ? (coargrafptr->veloloctax - baseval) : NULL;
 
   if (memAllocGroup ((void **) (void *)           /* Allocate distributed graph private data */
                      &coargrafptr->procdsptab, (size_t) ((procglbnbr + 1) * sizeof (Cnum)),
@@ -248,51 +476,81 @@ Context * restrict const      contptr)
                      &coargrafptr->procngbtab, (size_t) (procglbnbr       * sizeof (int)),
                      &coargrafptr->procrcvtab, (size_t) (procglbnbr       * sizeof (Cnum)),
                      &coargrafptr->procsndtab, (size_t) (procglbnbr       * sizeof (Cnum)), NULL) == NULL) {
-    errorPrint ("dgraphQuotient: out of memory (2)");
+    errorPrint ("dgraphQuotient2: out of memory (2)");
     goto fail1;
   }
 
   coargrafptr->procvrttab[0] = baseval;
   for (procnum = 0; procnum < procglbnbr; procnum ++) {
-    coargrafptr->procvrttab[procnum + 1] = DATASCAN (coarvertnbr, procglbnbr, procnum + 1) + baseval;
+    coargrafptr->procvrttab[procnum + 1] = (coarprocvrttab != NULL)
+                                           ? coarprocvrttab[procnum + 1]
+                                           : (Cnum) (DATASCAN (coarvertnbr, procglbnbr, procnum + 1) + baseval);
     coargrafptr->proccnttab[procnum] = coargrafptr->procvrttab[procnum + 1] - coargrafptr->procvrttab[procnum];
   }
 
-  if ((memAllocGroup ((void **) (void *)
-                      &dsndcnttab, (size_t) ((procglbnbr * 2) * sizeof (Cnum)),
-                      &drcvcnttab, (size_t) ((procglbnbr * 2) * sizeof (Cnum)), NULL) == NULL) ||
-      ((fineprocloctax = memAlloc (finegrafptr->vertlocnbr * sizeof (int))) == NULL)) {
-    errorPrint ("dgraphQuotient: out of memory (3)");
+  fineproclocsiz = ((flagval & DGRAPHQUOTIENTLOCL) != 0) ? 0 : finegrafptr->vertlocnbr;
+  if (memAllocGroup ((void **) (void *)
+                     &dsndcnttab,     (size_t) ((procglbnbr * 2)              * sizeof (Cnum)),
+                     &drcvcnttab,     (size_t) ((procglbnbr * 2)              * sizeof (Cnum)),
+                     &coarvrefloctax, (size_t) ((coargrafptr->vertlocnbr + 1) * sizeof (Gnum)),
+                     &fineprocloctax, (size_t) (fineproclocsiz                * sizeof (int)), NULL) == NULL) {
+    errorPrint ("dgraphQuotient2: out of memory (3)");
     goto fail1;
   }
-  memSet (dsndcnttab, 0, procglbnbr * 2 * sizeof (Cnum)); /* Some process might not send data to some other processes */
+  memSet (dsndcnttab, 0, procglbnbr * 2 * sizeof (Cnum)); /* Some process might not send data to some other processes  */
+  memSet (drcvcnttab, 0, procglbnbr * 2 * sizeof (Cnum)); /* Nothing received when coarse vertices are local           */
+  memSet (coarvrefloctax, 0, (coargrafptr->vertlocnbr + 1) * sizeof (Gnum)); /* No reference yet for any coarse vertex */
+  memSet (coargrafptr->vertloctax + baseval, 0, (coargrafptr->vertlocnbr + 1) * sizeof (Gnum)); /* TRICK: count edges  */
+  coarvrefloctax -= baseval;
   fineprocloctax -= baseval;
 
-  for (finevertlocnum = baseval; finevertlocnum < finegrafptr->vertlocnnd; finevertlocnum ++) { /* Count data to send to each process */
-    int                 procmin;
-    int                 procmax;
+  for (finevertlocnum = baseval; finevertlocnum < finegrafptr->vertlocnnd; finevertlocnum ++) { /* Count references and data to send to each process */
+    Gnum                fineedgekptnbr;           /* Number of fine edges kept */
 
     coarvertglbnum = coargsttax[finevertlocnum];
     if ((coarvertglbnum < baseval) || (coarvertglbnum >= (coarvertnbr + baseval))) {
-      errorPrint ("dgraphQuotient: invalid coarse vertex index");
+      errorPrint ("dgraphQuotient2: invalid coarse vertex index");
       goto fail1;
     }
-    for (procmin = 0, procmax = procglbnbr; (procmax - procmin) > 1; ) { /* Find owner process by dichotomy; empty processes are skipped */
-      int                 procmed;
+    for (fineedgelocnum = finevertloctax[finevertlocnum], fineedgekptnbr = 0;
+         fineedgelocnum < finevendloctax[finevertlocnum]; fineedgelocnum ++) {
+      Gnum                finevertgstend;
 
-      procmed = (procmax + procmin) / 2;
-      if (coargrafptr->procvrttab[procmed] <= coarvertglbnum)
-        procmin = procmed;
-      else
-        procmax = procmed;
+      finevertgstend = fineedgegsttax[fineedgelocnum];
+      if (((partgsttax == NULL) || (partgsttax[finevertgstend] == partgsttax[finevertlocnum])) &&
+          (coargsttax[finevertgstend] != coarvertglbnum))
+        fineedgekptnbr ++;                        /* One more edge kept */
     }
-    fineprocloctax[finevertlocnum] = procmin;
 
-    dsndcnttab[2 * procmin] ++;                   /* One more vertex */
-    for (fineedgelocnum = finegrafptr->vertloctax[finevertlocnum];
-         fineedgelocnum < finegrafptr->vendloctax[finevertlocnum]; fineedgelocnum ++) {
-      if (coargsttax[finegrafptr->edgegsttax[fineedgelocnum]] != coarvertglbnum)
-        dsndcnttab[2 * procmin + 1] ++;           /* One more edge */
+    coarvertlocnum = coarvertglbnum - coarvertlocadj;
+    if ((coarvertlocnum >= baseval) && (coarvertlocnum < coargrafptr->vertlocnnd)) { /* If coarse vertex is local */
+      coarvrefloctax[coarvertlocnum] ++;          /* One more reference for this coarse vertex                    */
+      coargrafptr->vertloctax[coarvertlocnum] += fineedgekptnbr;
+      finevreflocnbr ++;
+      if ((flagval & DGRAPHQUOTIENTLOCL) == 0)
+        fineprocloctax[finevertlocnum] = proclocnum;
+    }
+    else {                                        /* Coarse vertex is remote */
+      int                 procmin;
+      int                 procmax;
+
+      if ((flagval & DGRAPHQUOTIENTLOCL) != 0) {
+        errorPrint ("dgraphQuotient2: coarse vertex index not local");
+        goto fail1;
+      }
+      for (procmin = 0, procmax = procglbnbr; (procmax - procmin) > 1; ) { /* Find owner process by dichotomy; empty processes are skipped */
+        int                 procmed;
+
+        procmed = (procmax + procmin) / 2;
+        if (coargrafptr->procvrttab[procmed] <= coarvertglbnum)
+          procmin = procmed;
+        else
+          procmax = procmed;
+      }
+      fineprocloctax[finevertlocnum] = procmin;
+
+      dsndcnttab[2 * procmin] ++;                 /* One more vertex */
+      dsndcnttab[2 * procmin + 1] += (Cnum) fineedgekptnbr;
     }
   }
 
@@ -300,18 +558,15 @@ Context * restrict const      contptr)
 fail1:
 #ifdef SCOTCH_DEBUG_DGRAPH2
   if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, finegrafptr->proccomm) != MPI_SUCCESS) {
-    errorPrint ("dgraphQuotient: communication error (1)");
+    errorPrint ("dgraphQuotient2: communication error (1)");
     chekglbval = 1;
   }
 #else /* SCOTCH_DEBUG_DGRAPH2 */
   chekglbval = cheklocval;
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
-  if (chekglbval != 0)
-    goto fail2;
-
-  if (MPI_Alltoall (dsndcnttab, 2, CNUM_MPI,      /* Get amounts of vertex and edge data to receive */
-                    drcvcnttab, 2, CNUM_MPI, finegrafptr->proccomm) != MPI_SUCCESS) {
-    errorPrint ("dgraphQuotient: communication error (2)");
+  if (chekglbval != 0) {
+    if ((flagval & DGRAPHQUOTIENTLOCL) != 0)      /* If no exchange, error is propagated by dgraphBuild2() */
+      goto fail3;
     goto fail2;
   }
 
@@ -320,6 +575,14 @@ fail1:
 
   dsnddsptab = coargrafptr->procrcvtab;           /* TRICK: use private arrays as temporary displacement arrays */
   drcvdsptab = coargrafptr->procsndtab;
+  if ((flagval & DGRAPHQUOTIENTLOCL) == 0) {      /* If data may have to be exchanged               */
+    if (MPI_Alltoall (dsndcnttab, 2, CNUM_MPI,    /* Get amounts of vertex and edge data to receive */
+                      drcvcnttab, 2, CNUM_MPI, finegrafptr->proccomm) != MPI_SUCCESS) {
+      errorPrint ("dgraphQuotient2: communication error (2)");
+      goto fail2;
+    }
+  }
+
   for (procnum = 0, drcvdatidx = dsnddatidx = 0, dstvertloctmp = dstedgeloctmp = 0;
        procnum < procglbnbr; procnum ++) {        /* Compute start indices for data send and receive arrays */
     Cnum                dsndcntval;
@@ -351,213 +614,261 @@ fail1:
     drcvdatidx = drcvdspval;
   }
 
-  dstvertlocnbr = (Gnum) dstvertloctmp;           /* Number of received fine vertices                           */
-  dstedgelocnbr = (Gnum) dstedgeloctmp;           /* Number of received fine edges, upper bound on coarse edges */
+  dstvertlocnbr = (Gnum) dstvertloctmp;
+  dstedgelocnbr = (Gnum) dstedgeloctmp;
+  for (coarvertlocnum = baseval, coaredgelocsiz = dstedgelocnbr; /* Compute upper bound on number of local coarse edges */
+       coarvertlocnum < coargrafptr->vertlocnnd; coarvertlocnum ++)
+    coaredgelocsiz += coargrafptr->vertloctax[coarvertlocnum];
+  finevreflocnbr += dstvertlocnbr;
+
+  cheklocval     = 0;                             /* Assume everything will be all right */
+  coaredlolocsiz = ((flagval & DGRAPHQUOTIENTEDLO) != 0) ? coaredgelocsiz : 0;
   if (memAllocGroup ((void **) (void *)
-                     &coargrafptr->edgeloctax, (size_t) ((dstedgelocnbr * 2) * sizeof (Gnum)), /* "* 2" for edloloctax */
-                     &dsnddattab,              (size_t) (dsnddatnbr          * sizeof (Gnum)),
-                     &drcvdattab,              (size_t) (drcvdatnbr          * sizeof (Gnum)), NULL) == NULL) { /* TRICK: freed when edge array is shrunk */
-    errorPrint ("dgraphQuotient: out of memory (4)");
+                     &coargrafptr->edgeloctax, (size_t) ((coaredgelocsiz + coaredlolocsiz) * sizeof (Gnum)),
+                     &dsnddattab,              (size_t) (dsnddatnbr * sizeof (Gnum)),
+                     &drcvdattab,              (size_t) (drcvdatnbr * sizeof (Gnum)),
+                     &finevrefloctab,          (size_t) (finevreflocnbr * sizeof (Gnum)), NULL) == NULL) { /* TRICK: freed when edge array is shrunk */
+    errorPrint ("dgraphQuotient2: out of memory (4)");
     cheklocval = 1;
   }
-#ifdef SCOTCH_DEBUG_DGRAPH2
-  if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, finegrafptr->proccomm) != MPI_SUCCESS) {
-    errorPrint ("dgraphQuotient: communication error (3)");
-    chekglbval = 1;
+  if ((flagval & DGRAPHQUOTIENTLOCL) != 0) {      /* If no exchange, error is propagated by dgraphBuild2() */
+    if (cheklocval != 0)
+      goto fail3;
   }
-#else /* SCOTCH_DEBUG_DGRAPH2 */
-  chekglbval = cheklocval;
-#endif /* SCOTCH_DEBUG_DGRAPH2 */
-  if (chekglbval != 0)
-    goto fail2;
-  coargrafptr->edgeloctax -= baseval;
-  coargrafptr->edloloctax  = coargrafptr->edgeloctax + dstedgelocnbr;
-
-  for (finevertlocnum = baseval; finevertlocnum < finegrafptr->vertlocnnd; finevertlocnum ++) { /* Record data to send */
-    Gnum                fineedgelocnnd;
-    Cnum                dsnddegidx;               /* Index of degree slot */
-    Gnum                coardegrval;
-    int                 procngbnum;
-
-    procngbnum     = fineprocloctax[finevertlocnum]; /* Retrieve destination process number */
-    dsnddatidx     = dsnddsptab[procngbnum];
-    coarvertglbnum = coargsttax[finevertlocnum];
-
-    dsnddattab[dsnddatidx ++] = coarvertglbnum;   /* Record coarse vertex number */
-    dsnddegidx = dsnddatidx ++;                   /* Degree will be set later    */
-    if (fineveloloctax != NULL)
-      dsnddattab[dsnddatidx ++] = fineveloloctax[finevertlocnum]; /* Record vertex load if needed */
-
-    for (fineedgelocnum = finegrafptr->vertloctax[finevertlocnum], fineedgelocnnd = finegrafptr->vendloctax[finevertlocnum], coardegrval = 0;
-         fineedgelocnum < fineedgelocnnd; fineedgelocnum ++) {
-      Gnum                coarvertend;
-
-      coarvertend = coargsttax[finegrafptr->edgegsttax[fineedgelocnum]];
-      if (coarvertend != coarvertglbnum) {        /* If edge is not collapsed */
-        dsnddattab[dsnddatidx ++] = coarvertend;  /* Record coarse end vertex */
-        if (fineedloloctax != NULL)
-          dsnddattab[dsnddatidx ++] = fineedloloctax[fineedgelocnum]; /* Record edge load if needed */
-        coardegrval ++;
-      }
+  else {
+#ifdef SCOTCH_DEBUG_DGRAPH2
+    if (MPI_Allreduce (&cheklocval, &chekglbval, 1, MPI_INT, MPI_MAX, finegrafptr->proccomm) != MPI_SUCCESS) {
+      errorPrint ("dgraphQuotient2: communication error (3)");
+      chekglbval = 1;
     }
-    dsnddattab[dsnddegidx] = coardegrval;         /* Record number of coarse neighbors */
-    dsnddsptab[procngbnum] = dsnddatidx;
+#else /* SCOTCH_DEBUG_DGRAPH2 */
+    chekglbval = cheklocval;
+#endif /* SCOTCH_DEBUG_DGRAPH2 */
+    if (chekglbval != 0)
+      goto fail2;
   }
-  memFree (fineprocloctax + baseval);             /* Free array of destination processes */
-  fineprocloctax = NULL;
+  coargrafptr->edgeloctax -= baseval;
+  coargrafptr->edloloctax  = ((flagval & DGRAPHQUOTIENTEDLO) != 0) ? (coargrafptr->edgeloctax + coaredgelocsiz) : NULL;
 
-  for (procnum = 0, dsnddatidx = 0;               /* Recompute dsnddsptab */
-       procnum < procglbnbr; procnum ++) {
-    dsnddsptab[procnum] = dsnddatidx;
-    dsnddatidx += dsndcnttab[procnum];
-  }
+  if ((flagval & DGRAPHQUOTIENTLOCL) == 0) {      /* If data may have to be exchanged */
+    for (finevertlocnum = baseval; finevertlocnum < finegrafptr->vertlocnnd; finevertlocnum ++) { /* Record data to send */
+      Gnum                fineedgelocnnd;
+      Cnum                dsnddegidx;             /* Index of degree slot */
+      Gnum                coardegrval;
+      int                 procngbnum;
 
-  if (commAlltoallv (dsnddattab, dsndcnttab, dsnddsptab, GNUM_MPI, /* Exchange graph data */
-                     drcvdattab, drcvcnttab, drcvdsptab, GNUM_MPI, finegrafptr->proccomm) != MPI_SUCCESS) {
-    errorPrint ("dgraphQuotient: communication error (4)");
-    goto fail2;
-  }
-  memFree (dsndcnttab);                           /* Free group leader of count arrays */
-  dsndcnttab = NULL;
+      procngbnum = fineprocloctax[finevertlocnum]; /* Retrieve destination process number                         */
+      if (procngbnum == proclocnum)               /* If coarse vertex is local, fine vertex will be read directly */
+        continue;
 
-  coarvelolocsum = 0;
-  coardegrlocmax = 0;
-  coaredgelocnum = baseval;
+      dsnddatidx     = dsnddsptab[procngbnum];
+      coarvertglbnum = coargsttax[finevertlocnum];
 
-  if (memAllocGroup ((void **) (void *)
-                     &nextloctab,      (size_t) (dstvertlocnbr           * sizeof (Gnum)),
-                     &dstdatidxloctab, (size_t) (dstvertlocnbr           * sizeof (Gnum)),
-                     &frstloctax,      (size_t) (coargrafptr->vertlocnbr * sizeof (Gnum)), NULL) == NULL) {
-    errorPrint ("dgraphQuotient: out of memory (5)");
-    goto fail3;                                   /* Error will be propagated by dgraphBuild2 */
-  }
-  memSet (frstloctax, ~0, coargrafptr->vertlocnbr * sizeof (Gnum));
-  frstloctax -= baseval;
+      dsnddattab[dsnddatidx ++] = coarvertglbnum; /* Record coarse vertex number */
+      dsnddegidx = dsnddatidx ++;                 /* Degree will be set later    */
+      if (fineveloloctax != NULL)
+        dsnddattab[dsnddatidx ++] = fineveloloctax[finevertlocnum]; /* Record vertex load if needed */
 
-  for (coarhashsiz = 32; coarhashsiz < finegrafptr->degrglbmax; coarhashsiz <<= 1) ; /* Compute size of hash table */
-  coarhashsiz <<= 1;                              /* Hash table will be filled at most to 1/4 of its capacity      */
-  if ((coarhashtab = memAlloc (coarhashsiz * sizeof (DGraphQuotientHash))) == NULL) { /* Allocate hash table       */
-    errorPrint ("dgraphQuotient: out of memory (6)");
-    goto fail3;
-  }
-  memSet (coarhashtab, ~0, coarhashsiz * sizeof (DGraphQuotientHash)); /* Initialize hash table */
+      for (fineedgelocnum = finevertloctax[finevertlocnum], fineedgelocnnd = finevendloctax[finevertlocnum], coardegrval = 0;
+           fineedgelocnum < fineedgelocnnd; fineedgelocnum ++) {
+        Gnum                finevertgstend;
+        Gnum                coarvertend;
 
-  dstvertlocadj = coargrafptr->procvrttab[proclocnum] - baseval;
-  for (dstvertlocnum = 0, drcvdatidx = 0, coarvertlocfil = 0; drcvdatidx < drcvdatnbr; dstvertlocnum ++) { /* Chain received fine vertices per coarse vertex */
-    Gnum                dstdegrval;
+        finevertgstend = fineedgegsttax[fineedgelocnum];
+        if ((partgsttax != NULL) && (partgsttax[finevertgstend] != partgsttax[finevertlocnum])) /* If edge across parts, drop it */
+          continue;
+        coarvertend = coargsttax[finevertgstend];
+        if (coarvertend != coarvertglbnum) {      /* If edge is not collapsed  */
+          dsnddattab[dsnddatidx ++] = coarvertend; /* Record coarse end vertex */
+          if (fineedloloctax != NULL)
+            dsnddattab[dsnddatidx ++] = fineedloloctax[fineedgelocnum]; /* Record edge load if needed */
+          coardegrval ++;
+        }
+      }
+      dsnddattab[dsnddegidx] = coardegrval;       /* Record number of coarse neighbors */
+      dsnddsptab[procngbnum] = dsnddatidx;
+    }
 
-    coarvertlocnum = drcvdattab[drcvdatidx ++] - dstvertlocadj; /* Get local coarse vertex index */
+    for (procnum = 0, dsnddatidx = 0;             /* Recompute dsnddsptab */
+         procnum < procglbnbr; procnum ++) {
+      dsnddsptab[procnum] = dsnddatidx;
+      dsnddatidx += dsndcnttab[procnum];
+    }
+
+    if (commAlltoallv (dsnddattab, dsndcnttab, dsnddsptab, GNUM_MPI, /* Exchange graph data */
+                       drcvdattab, drcvcnttab, drcvdsptab, GNUM_MPI, finegrafptr->proccomm) != MPI_SUCCESS) {
+      errorPrint ("dgraphQuotient2: communication error (4)");
+      goto fail2;
+    }
+
+    for (drcvdatidx = 0; drcvdatidx < drcvdatnbr; ) { /* Count received fine vertices and edges per coarse vertex */
+      Gnum                finedegrval;
+
+      coarvertlocnum = drcvdattab[drcvdatidx ++] - coarvertlocadj; /* Get local coarse vertex index */
 #ifdef SCOTCH_DEBUG_DGRAPH2
-    if ((coarvertlocnum < baseval) || (coarvertlocnum >= coargrafptr->vertlocnnd)) {
-      errorPrint ("dgraphQuotient: internal error (1)");
+      if ((coarvertlocnum < baseval) || (coarvertlocnum >= coargrafptr->vertlocnnd)) {
+        errorPrint ("dgraphQuotient2: internal error (1)");
+        goto fail3;
+      }
+#endif /* SCOTCH_DEBUG_DGRAPH2 */
+      finedegrval = drcvdattab[drcvdatidx];
+      coarvrefloctax[coarvertlocnum] ++;
+      coargrafptr->vertloctax[coarvertlocnum] += finedegrval;
+      drcvdatidx += (flveval - 1) + finedegrval * fledval; /* Skip to next fine vertex record */
+    }
+  }
+
+  for (coarvertlocnum = baseval; coarvertlocnum < coargrafptr->vertlocnnd; coarvertlocnum ++) {
+    if (coarvrefloctax[coarvertlocnum] == 0) {    /* If some local coarse vertex is empty: user error, checked in all builds */
+      errorPrint ("dgraphQuotient2: empty coarse vertex (" GNUMSTRING ")", coarvertlocnum + coarvertlocadj);
+      goto fail3;                                 /* Error will be propagated by dgraphBuild2 */
+    }
+  }
+
+  {                                               /* Turn counts into start indices */
+    Gnum                finevreflocidx;
+    Gnum                coaredgelocidx;
+
+    for (coarvertlocnum = baseval, finevreflocidx = 0, coaredgelocidx = baseval;
+         coarvertlocnum < coargrafptr->vertlocnnd; coarvertlocnum ++) {
+      Gnum                finevrefloctmp;
+      Gnum                coaredgeloctmp;
+
+      finevrefloctmp = coarvrefloctax[coarvertlocnum];
+      coaredgeloctmp = coargrafptr->vertloctax[coarvertlocnum];
+      coarvrefloctax[coarvertlocnum]          = finevreflocidx;
+      coargrafptr->vertloctax[coarvertlocnum] = coaredgelocidx; /* TRICK: start of edge sub-array from upper bounds */
+      finevreflocidx += finevrefloctmp;
+      coaredgelocidx += coaredgeloctmp;
+    }
+    coarvrefloctax[coarvertlocnum]          = finevreflocidx;
+    coargrafptr->vertloctax[coarvertlocnum] = coaredgelocidx;
+#ifdef SCOTCH_DEBUG_DGRAPH2
+    if ((finevreflocidx != finevreflocnbr) || ((coaredgelocidx - baseval) != coaredgelocsiz)) {
+      errorPrint ("dgraphQuotient2: internal error (2)");
       goto fail3;
     }
 #endif /* SCOTCH_DEBUG_DGRAPH2 */
-    dstdatidxloctab[dstvertlocnum] = drcvdatidx;  /* Record position of degree */
-    dstdegrval = drcvdattab[drcvdatidx];
-
-    if (frstloctax[coarvertlocnum] == ~0)         /* If first fine vertex received for this coarse vertex */
-      coarvertlocfil ++;
-    nextloctab[dstvertlocnum]  = frstloctax[coarvertlocnum]; /* Link fine vertex to coarse vertex list */
-    frstloctax[coarvertlocnum] = dstvertlocnum;
-
-    drcvdatidx += (flveval - 1) + dstdegrval * fledval; /* Skip to next fine vertex record */
-  }
-  if (coarvertlocfil != coargrafptr->vertlocnbr) { /* If some local coarse vertex is empty */
-    for (coarvertlocnum = baseval; frstloctax[coarvertlocnum] != ~0; coarvertlocnum ++) ;
-    errorPrint ("dgraphQuotient: empty coarse vertex (" GNUMSTRING ")", coarvertlocnum + dstvertlocadj);
-    goto fail3;                                   /* Error will be propagated by dgraphBuild2 */
   }
 
-  coarhashmsk = coarhashsiz - 1;
-  coarhashmax = coarhashsiz >> 2;                 /* Use hash table at 1/4 of its capacity */
-  for (coarvertlocnum = baseval; coarvertlocnum < coargrafptr->vertlocnnd; coarvertlocnum ++) {
-    Gnum                coarveloval;              /* Load of coarse vertex   */
-    Gnum                coaredgetmp;              /* Start of edge sub-array */
+  for (finevertlocnum = baseval; finevertlocnum < finegrafptr->vertlocnnd; finevertlocnum ++) { /* Fill references, local ones first */
+    coarvertlocnum = coargsttax[finevertlocnum] - coarvertlocadj;
+    if ((coarvertlocnum >= baseval) && (coarvertlocnum < coargrafptr->vertlocnnd))
+      finevrefloctab[coarvrefloctax[coarvertlocnum] ++] = finevertlocnum;
+  }
+  for (drcvdatidx = 0; drcvdatidx < drcvdatnbr; ) { /* Then received ones, in order of reception */
+    coarvertlocnum = drcvdattab[drcvdatidx ++] - coarvertlocadj;
+    finevrefloctab[coarvrefloctax[coarvertlocnum] ++] = ~((Gnum) drcvdatidx); /* Record index of degree slot */
+    drcvdatidx += (flveval - 1) + drcvdattab[drcvdatidx] * fledval;
+  }
+  memMov (coarvrefloctax + baseval + 1, coarvrefloctax + baseval, coargrafptr->vertlocnbr * sizeof (Gnum)); /* Restore start indices */
+  coarvrefloctax[baseval] = 0;
 
-    coargrafptr->vertloctax[coarvertlocnum] =     /* Set vertex edge index */
-    coaredgetmp = coaredgelocnum;
-    coarveloval = 0;
-    coarhashnbr = 0;                              /* Start from scratch in the hash table */
+#ifndef DGRAPHQUOTIENTNOTHREAD
+  thrdnbr = contextThreadNbr (contptr);
+#else /* DGRAPHQUOTIENTNOTHREAD */
+  thrdnbr = 1;                                    /* Routine will be run on thread 0 only */
+#endif /* DGRAPHQUOTIENTNOTHREAD */
+  if ((thrdtab = memAlloc (thrdnbr * sizeof (DgraphQuotientThread))) == NULL) {
+    errorPrint ("dgraphQuotient2: out of memory (5)");
+    goto fail3;
+  }
 
-    for (dstvertlocnum = frstloctax[coarvertlocnum]; /* For all received fine vertices */
-         dstvertlocnum != ~0; dstvertlocnum = nextloctab[dstvertlocnum]) {
-      Cnum                drcvdatnnd;
+  coarcostlocnbr = coaredgelocsiz + coargrafptr->vertlocnbr; /* Balance threads with respect to edges and vertices */
+  for (thrdnum = 0; thrdnum < thrdnbr; thrdnum ++) { /* Compute ranges of coarse vertices of all threads           */
+    Gnum                coarvertlocmin;
+    Gnum                coarvertlocmax;
+    Gnum                coarcostlocval;
 
-      drcvdatidx  = dstdatidxloctab[dstvertlocnum];
-      drcvdatnnd  = drcvdatidx + 1 + drcvdattab[drcvdatidx] * fledval + (flveval - 2); /* End of fine vertex record */
-      drcvdatidx ++;                              /* Skip degree */
-      coarveloval += (fineveloloctax != NULL) ? drcvdattab[drcvdatidx ++] : 1;
+    coarcostlocval = (Gnum) DATASCAN (coarcostlocnbr, thrdnbr, thrdnum);
+    for (coarvertlocmin = baseval, coarvertlocmax = coargrafptr->vertlocnnd; /* Find first vertex of range by dichotomy */
+         coarvertlocmin < coarvertlocmax; ) {
+      Gnum                coarvertlocmed;
 
-      while (drcvdatidx < drcvdatnnd) {           /* For all coarse neighbors of fine vertex           */
-        Gnum                coarvertend;          /* Number of coarse vertex which is end of fine edge */
-        Gnum                coaredloval;
-        Gnum                hashnum;
-
-        coarvertend = drcvdattab[drcvdatidx ++];
-        coaredloval = (fineedloloctax != NULL) ? drcvdattab[drcvdatidx ++] : 1;
-        for (hashnum = (coarvertend * DGRAPHQUOTIENTHASHPRIME) & coarhashmsk; ; hashnum = (hashnum + 1) & coarhashmsk) {
-          if (coarhashtab[hashnum].coarvertlocnum != coarvertlocnum) { /* If slot unused in this pass */
-            coarhashtab[hashnum].coarvertlocnum = coarvertlocnum; /* Mark it in reference array       */
-            coarhashtab[hashnum].coarvertlocend = coarvertend;
-            coarhashtab[hashnum].coaredgelocnum = coaredgelocnum;
-            coargrafptr->edgeloctax[coaredgelocnum] = coarvertend; /* One more edge created */
-            coargrafptr->edloloctax[coaredgelocnum] = coaredloval;
-            coaredgelocnum ++;
-
-            if (++ coarhashnbr > coarhashmax) {   /* Table should not be filled-in to capacity */
-              if (dgraphQuotientHashResize (&coarhashtab, &coarhashmax, &coarhashmsk, coarvertlocnum) != 0) {
-                errorPrint ("dgraphQuotient: out of memory (7)");
-                goto fail3;
-              }
-            }
-            break;                                /* Give up hashing */
-          }
-          if (coarhashtab[hashnum].coarvertlocend == coarvertend) { /* If coarse edge already exists */
-            coargrafptr->edloloctax[coarhashtab[hashnum].coaredgelocnum] += coaredloval;
-            break;                                /* Give up hashing */
-          }
-        }
-      }
+      coarvertlocmed = (coarvertlocmin + coarvertlocmax) / 2;
+      if (((coargrafptr->vertloctax[coarvertlocmed] - baseval) + (coarvertlocmed - baseval)) < coarcostlocval)
+        coarvertlocmin = coarvertlocmed + 1;
+      else
+        coarvertlocmax = coarvertlocmed;
     }
-
-    coargrafptr->veloloctax[coarvertlocnum] = coarveloval; /* Set coarse vertex load      */
-    coarvelolocsum += coarveloval;
-    coaredgetmp = coaredgelocnum - coaredgetmp;   /* Compute degree of current vertex */
-    if (coardegrlocmax < coaredgetmp)
-      coardegrlocmax = coaredgetmp;
+    thrdtab[thrdnum].vertlocbas = coarvertlocmin;
+    thrdtab[thrdnum].edgelocbas = coargrafptr->vertloctax[coarvertlocmin];
+    if (thrdnum > 0)
+      thrdtab[thrdnum - 1].vertlocnnd = coarvertlocmin;
   }
-  coargrafptr->vertloctax[coargrafptr->vertlocnnd] = coaredgelocnum; /* Mark end of compact edge array */
+  thrdtab[thrdnbr - 1].vertlocnnd = coargrafptr->vertlocnnd;
 
+  for (coarhashsiz = 32; coarhashsiz < finegrafptr->degrglbmax; coarhashsiz <<= 1) ; /* Compute size of hash table */
+  coarhashsiz <<= 1;                              /* Hash table will be filled at most to 1/4 of its capacity      */
+
+  quotdat.finegrafptr    = finegrafptr;
+  quotdat.coargrafptr    = coargrafptr;
+  quotdat.coargsttax     = coargsttax;
+  quotdat.partgsttax     = partgsttax;
+  quotdat.coarvrefloctax = coarvrefloctax;
+  quotdat.finevrefloctab = finevrefloctab;
+  quotdat.drcvdattab     = drcvdattab;
+  quotdat.coarhashsiz    = coarhashsiz;
+  quotdat.thrdtab        = thrdtab;
+  quotdat.edgefuncptr    = dgraphquotientedgefunctab[(partgsttax != NULL) ? 1 : 0]
+                                                    [((flagval & DGRAPHQUOTIENTEDLO) == 0) ? 2 : ((fineedloloctax != NULL) ? 0 : 1)];
+
+#ifndef DGRAPHQUOTIENTNOTHREAD
+  contextThreadLaunch       (contptr, (ThreadFunc) dgraphQuotient3, (void *) &quotdat);
+#else /* DGRAPHQUOTIENTNOTHREAD */
+  contextThreadLaunchSingle (contptr, (ThreadFunc) dgraphQuotient3, (void *) &quotdat);
+#endif /* DGRAPHQUOTIENTNOTHREAD */
+
+  if (thrdtab[0].retuval != 0)                    /* If some thread failed */
+    goto fail3;
+
+  for (thrdnum = 0, coaredgelocnbr = 0; thrdnum < thrdnbr; thrdnum ++) { /* Compact edge sub-arrays, in ascending order */
+    if ((thrdtab[thrdnum].edgelocnbr > 0) &&
+        (thrdtab[thrdnum].edgelocdst != thrdtab[thrdnum].edgelocbas))
+      memMov (coargrafptr->edgeloctax + thrdtab[thrdnum].edgelocdst,
+              coargrafptr->edgeloctax + thrdtab[thrdnum].edgelocbas,
+              thrdtab[thrdnum].edgelocnbr * sizeof (Gnum));
+    coaredgelocnbr += thrdtab[thrdnum].edgelocnbr; /* Sum numbers of coarse edges of threads */
+  }
+  if (coargrafptr->edloloctax != NULL) {          /* Compact edge load sub-arrays right after edge array */
+    for (thrdnum = 0; thrdnum < thrdnbr; thrdnum ++) {
+      if (thrdtab[thrdnum].edgelocnbr > 0)
+        memMov (coargrafptr->edgeloctax + coaredgelocnbr + thrdtab[thrdnum].edgelocdst,
+                coargrafptr->edloloctax + thrdtab[thrdnum].edgelocbas,
+                thrdtab[thrdnum].edgelocnbr * sizeof (Gnum));
+    }
+  }
+  coargrafptr->vertloctax[coargrafptr->vertlocnnd] = coaredgelocnbr + baseval; /* Mark end of compact edge array */
   coargrafptr->edgelocnbr =
-  coargrafptr->edgelocsiz = coaredgelocnum - baseval; /* Array is compact                           */
-  if (coargrafptr->edgelocnbr > 0) {              /* If edge array can be shrunk                    */
-    Gnum *              coaredgeloctab;           /* TRICK: also frees send and receive data arrays */
+  coargrafptr->edgelocsiz = coaredgelocnbr;       /* Array is compact */
 
-    memMov (coargrafptr->edgeloctax + coaredgelocnum, /* Compact edge load array right after edge array */
-            coargrafptr->edloloctax + baseval,
-            coargrafptr->edgelocnbr * sizeof (Gnum));
-    if ((coaredgeloctab = memRealloc (coargrafptr->edgeloctax + baseval, coargrafptr->edgelocnbr * 2 * sizeof (Gnum))) != NULL) /* Shrinking should never fail */
+  {
+    Gnum *              coaredgeloctab;           /* TRICK: also frees send, receive and reference arrays */
+
+    if ((coaredgeloctab = memRealloc (coargrafptr->edgeloctax + baseval, coaredgelocnbr * (((flagval & DGRAPHQUOTIENTEDLO) != 0) ? 2 : 1) * sizeof (Gnum))) != NULL) /* Shrinking should never fail */
       coargrafptr->edgeloctax = coaredgeloctab - baseval;
-    coargrafptr->edloloctax = coargrafptr->edgeloctax + coargrafptr->edgelocnbr;
+    coargrafptr->edloloctax = ((flagval & DGRAPHQUOTIENTEDLO) != 0) ? (coargrafptr->edgeloctax + coaredgelocnbr) : NULL;
   }
 
-  memFree (nextloctab);                           /* Free group leader */
-  nextloctab = NULL;
-  memFree (coarhashtab);
-  coarhashtab = NULL;
+  coargrafptr->velolocsum = ((flagval & DGRAPHQUOTIENTVELO) != 0) ? thrdtab[0].velolocsum : coargrafptr->vertlocnbr;
+  coargrafptr->degrglbmax = thrdtab[0].degrlocmax; /* Save local maximum degree before subsequent reduction */
+
+  memFree (thrdtab);
+  thrdtab = NULL;
+  memFree (dsndcnttab);                           /* Free group leader of count and reference index arrays */
+  dsndcnttab = NULL;
 
   if (dgraphBuild2 (coargrafptr, baseval, coargrafptr->vertlocnbr, coargrafptr->vertlocnbr,
-                    coargrafptr->vertloctax, coargrafptr->vendloctax, coargrafptr->veloloctax, coarvelolocsum, NULL, NULL,
+                    coargrafptr->vertloctax, coargrafptr->vendloctax, coargrafptr->veloloctax, coargrafptr->velolocsum, NULL, NULL,
                     coargrafptr->edgelocnbr, coargrafptr->edgelocsiz, coargrafptr->edgeloctax, NULL, coargrafptr->edloloctax,
-                    coardegrlocmax) != 0) {       /* Collective, may also carry errors of other processes */
-    errorPrint ("dgraphQuotient: cannot build quotient graph");
+                    coargrafptr->degrglbmax) != 0) { /* Collective, may also carry errors of other processes */
+    errorPrint ("dgraphQuotient2: cannot build quotient graph");
     goto fail2;
   }
 
 #ifdef SCOTCH_DEBUG_DGRAPH2
   if (dgraphCheck (coargrafptr) != 0) {           /* Check graph consistency */
-    errorPrint ("dgraphQuotient: inconsistent graph data");
+    errorPrint ("dgraphQuotient2: inconsistent graph data");
     dgraphFree (coargrafptr);
     return (1);
   }
@@ -568,15 +879,35 @@ fail1:
 fail3:                                            /* Local error after data exchange: propagate it through the collective of dgraphBuild2 */
   dgraphBuild2 (coargrafptr, baseval, -1, -1, NULL, NULL, NULL, 0, NULL, NULL, 0, 0, NULL, NULL, NULL, 0);
 fail2:
-  if (nextloctab != NULL)
-    memFree (nextloctab);                         /* Free group leader */
-  if (coarhashtab != NULL)
-    memFree (coarhashtab);
-  if (fineprocloctax != NULL)
-    memFree (fineprocloctax + baseval);
+  if (thrdtab != NULL)
+    memFree (thrdtab);
   if (dsndcnttab != NULL)
     memFree (dsndcnttab);                         /* Free group leader */
   dgraphFree (coargrafptr);
 
   return (1);
+}
+
+/* This routine builds a distributed graph
+** from the distributed fine graph topology
+** and a user-provided fine to quotient
+** array, the local part of which only has to
+** be filled. Coarse vertices are spread
+** evenly across processes, and coarse vertex
+** and edge loads are always built.
+** It returns:
+** - 0  : if the graph has been coarsened.
+** - 1  : on error.
+*/
+
+int
+dgraphQuotient (
+Dgraph * restrict const       finegrafptr,        /*+ Graph to coarsen                                       +*/
+Dgraph * restrict const       coargrafptr,        /*+ Quotient graph to build                                +*/
+const Gnum * restrict const   coargsttab,         /*+ Pointer to un-based user-provided fine-to-coarse array +*/
+const Gnum                    coarvertnbr,        /*+ User-provided number of coarse vertices                +*/
+Context * restrict const      contptr)
+{
+  return (dgraphQuotient2 (finegrafptr, coargrafptr, coargsttab, coarvertnbr, NULL, NULL,
+                           DGRAPHQUOTIENTVELO | DGRAPHQUOTIENTEDLO, contptr));
 }
