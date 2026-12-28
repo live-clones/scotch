@@ -502,6 +502,187 @@ actual size only when they are valid, and a failed shrinking keeps
 the larger arrays, as for the multinode array in
 \texttt{dgraph\lbt Coarsen()}.
 
+\subsection{\texttt{dgraphConnected()}}
+\label{sec-code-dgraphconnected}
+
+The \texttt{dgraph\lbt Connected()} routine is the distributed
+counterpart of \texttt{graph\lbt Connected()} (see
+Section~\ref{sec-code-graphconnected}). It computes the connected
+components of a distributed graph, possibly restricted to the
+vertices of the same part when it is passed a non-\texttt{NULL}
+\texttt{partloctax} array. Components are numbered from $0$ to
+$(\mathtt{compglbnbr} - 1)$, in ascending order of the smallest global
+number of their vertices, so that the result is identical to that of
+\texttt{graph\lbt Connected()} on the centralized graph, whatever the
+number of processes and threads.
+
+The routine first computes the ghost edge array of the graph, if it
+is not already present, and extends the part array, if any, to the
+ghost vertices by means of a halo exchange. Then, it calls the
+recursive \texttt{dgraph\lbt Connected2()} routine.
+
+\subsubsection{Labels}
+
+The algorithm handles a parent array \texttt{vepa\lbt gst\lbt tax}, of
+size \texttt{vertgstnbr}, in which every vertex holds a
+\textit{label}, that is, the global number of a vertex of the same
+component, not greater than its own. Labels only decrease, and a
+vertex whose label is its own global number is a \textit{root}. When
+labels have converged, every vertex holds the global number of the
+smallest vertex of its component, which is the root of the component.
+
+The algorithm combines two strategies, chosen at each level of
+recursion depending on the locality of the edges, after the adaptive
+approach of Jain, Flick, Pan, Green and Aluru. When most edges are
+local, the local contraction of the distributed union-find algorithm
+of Manne and Patwary is efficient. Else, rounds of hooking and pointer
+jumping are performed on all vertices, as in the algorithm of
+Shiloach and Vishkin, simplified as in the FastSV algorithm of Zhang,
+Azad and Hu. The full references of these papers are given in the
+\texttt{NOTES} section of the header of
+\texttt{dgraph\_\lbt connected.c}.
+
+\subsubsection{Recursive core}
+
+At each level of recursion, \texttt{dgraph\lbt Connected2()} performs
+the following steps:
+\begin{enumerate}
+\item
+if the graph is held by a single process, a sequential view of its
+local part is set by \texttt{dgraph\lbt Connected\lbt View()}, and
+\texttt{graph\lbt Connected()} is called on it. Since
+\texttt{graph\lbt Connected()} only follows edges from their end of
+greater index, ghost vertices are never accessed;
+\item
+if the sum of the numbers of vertices and arcs of the graph is not
+greater than \texttt{DGRAPH\lbt CONNECTED\lbt GATHSIZ}, the graph is
+centralized on all processes, and its components are computed by
+\texttt{dgraph\lbt Connected\lbt Gath()}, by means of
+\texttt{graph\lbt Connected()};
+\item
+else, isolated vertices, that is, vertices which have no neighbor in
+their part, are counted. Unless the \texttt{DGRAPH\lbt CONNECTED\lbt
+NOLOCL} flag is set, the local components of every process are
+computed by \texttt{graph\lbt Connected()}, on the local view of the
+graph, at no communication cost. The smallest vertex of every local
+component becomes its root, and all its vertices are labeled with it.
+The numbers of local components and of isolated vertices are summed
+across processes, in the same reduction that shares the error flag;
+\item
+if all vertices are isolated, components are trivial, and they are
+numbered by \texttt{dgraph\lbt Connected\lbt Finish()};
+\item
+if the ratio of non-isolated local components to non-isolated
+vertices is not greater than \texttt{DGRAPH\lbt CONNECTED\lbt
+LOCLRAT}, local contraction is deemed effective. The quotient graph
+of the local components is built, and all its vertices are local to
+the process which owns their fine vertices;
+\item
+else, hooking and pointer jumping rounds are performed, until either
+labels converge, in which case components are numbered by
+\texttt{dgraph\lbt Connected\lbt Finish()}, or the ratio of
+non-isolated roots to non-isolated vertices is not greater than
+\texttt{DGRAPH\lbt CONNECTED\lbt HOOKRAT}, in which case the global
+quotient graph of the roots is built;
+\item
+the quotient graph is processed by a recursive call, and the
+component indices of its vertices are prolonged to the fine graph.
+\end{enumerate}
+The recursive call on a global quotient graph is passed the
+\texttt{DGRAPH\lbt CONNECTED\lbt NOLOCL} flag, since edges which were
+not local before contraction will not be local afterwards either. The
+thresholds of the adaptive algorithm are defined in
+\texttt{dgraph\_\lbt connected.h}.
+
+\subsubsection{Hooking and pointer jumping}
+
+In every round, labels of ghost vertices are first obtained by a halo
+exchange. Then, every local vertex computes the smallest label of its
+neighbors of the same part. If it is smaller than its own label,
+which is the global number of its root, both the vertex and its root
+are hooked to it. Hooking requests to remote roots are gathered in the
+\texttt{pushtab} array, and sent to their owners by
+\texttt{dgraph\lbt Connected\lbt Push()}, which only lowers labels.
+The numbers of changed vertices and of roots are then summed across
+processes. If no label changed, labels have converged. Else, pointer
+jumping is performed by \texttt{dgraph\lbt Connected\lbt Jump()}:
+every vertex jumps as far as possible across local ancestors, and
+queries the parent of its first remote ancestor, by means of
+\texttt{dgraph\lbt Connected\lbt Fetch()}. The queries are held in
+the \texttt{quertab} array, and the local vertex of each query in the
+\texttt{quvetab} array. Jumping rounds are repeated until no label
+changes on any process, which is told by a flag reduced by a maximum
+operation; then, every vertex points to a root.
+
+\texttt{dgraph\lbt Connected\lbt Fetch()} replaces every global vertex
+number of a query array by the data associated with this vertex by its
+owner. Queries are sorted, and duplicate queries are sent only once.
+Both \texttt{dgraph\lbt Connected\lbt Fetch()} and
+\texttt{dgraph\lbt Connected\lbt Push()} rely on
+\texttt{dgraph\lbt Connected\lbt Send()}, which sends an array of
+sorted pairs of \texttt{Gnum} values to the processes owning their
+first value, by means of an all-to-all exchange of counts followed by
+a personalized all-to-all exchange of data. All counts and
+displacements are of type \texttt{Cnum}.
+
+\subsubsection{Quotient graph}
+
+The quotient graph is built by
+\texttt{dgraph\lbt Connected\lbt Quotient()}. Every root becomes a
+coarse vertex, and coarse vertices are numbered in ascending order of
+their roots. To do so, the numbers of local roots of all processes are
+gathered by an all-gather operation, which yields the coarse vertex
+range array of the roots. Since every vertex label is not greater
+than the vertex number, the root of a local vertex which is not itself
+a root has already received its coarse number when it is local; else,
+its coarse number is fetched from its owner, unless all roots are
+known to be local.
+
+The parent array, which now holds the coarse vertex numbers of all
+local vertices, and is therefore called \texttt{coargsttax} in
+\texttt{dgraph\lbt Connected\lbt Quotient()}, is then passed to
+\texttt{dgraph\lbt Quotient2()} (see
+Section~\ref{sec-code-dgraphquotient}), without the flags which build
+vertex and edge loads, and with the part array of the computation, so
+that edges across parts are dropped. \texttt{dgraph\lbt Quotient2()}
+also performs the halo exchange which fills the ghost entries of
+\texttt{coargsttax}. When all roots are local, as after local
+contraction, the coarse vertex range array of the roots is passed
+along with the \texttt{DGRAPH\lbt QUOTIENT\lbt LOCL} flag, so that
+coarse vertices are kept on the processes owning their roots, and no
+vertex nor edge data is exchanged. Else, coarse vertices are spread
+evenly across processes, which balances the coarse graph. The ghost
+edge array of the quotient graph is then computed, for the subsequent
+halo exchanges.
+
+Since edges across parts have been dropped, the quotient graph has no
+part array. Because coarse vertices are numbered in the same order as
+their smallest fine vertices, numbering components in ascending order
+of their smallest coarse vertex yields the same numbering as on the
+fine graph.
+
+\subsubsection{Numbering of components}
+
+When labels have converged, \texttt{dgraph\lbt Connected\lbt
+Finish()} counts the local roots, and gathers the numbers of roots of
+all processes, so as to compute the number of the first component of
+every process. Roots receive consecutive component numbers, in
+ascending order. Every other vertex receives the component number of
+its root. When the root is local, it has already been numbered, since
+it has a smaller index; else, its component number is fetched from the
+owner of the root.
+
+\subsubsection{Error handling}
+
+Error handling is ``best effort''. Error flags are carried by the
+collective communications that the algorithm performs anyway, such
+as the reductions of the recursive core, or the gathering of the
+numbers of roots. When no such collective follows a local operation
+which may fail, such as a memory allocation,
+\texttt{dgraph\lbt Connected\lbt Check()} shares the error flag with
+all processes in debug mode only. Else, it is a macro which returns
+the local flag, so that the failed process returns on its own.
+
 \subsection{\texttt{dgraphFold()} and \texttt{dgraphFoldDup()}}
 
 The \texttt{dgraph\lbt Fold()} routine creates a ``folded''
