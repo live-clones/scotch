@@ -249,6 +249,7 @@ LIBPTSCOTCHDEPS =	arch_mpi$(OBJ)				\
 			hdgraph_order_st$(OBJ)			\
 			kdgraph$(OBJ)				\
 			kdgraph_gather$(OBJ)			\
+			kdgraph_map_cn$(OBJ)			\
 			kdgraph_map_rb$(OBJ)			\
 			kdgraph_map_rb_map$(OBJ)		\
 			kdgraph_map_rb_part$(OBJ)		\
@@ -1979,6 +1980,25 @@ kdgraph_gather$(OBJ)		:	kdgraph_gather.c			\
 					dgraph.h				\
 					kdgraph.h
 
+kdgraph_map_cn$(OBJ)		:	kdgraph_map_cn.c			\
+					module.h				\
+					common.h				\
+					comm.h					\
+					context.h				\
+					parser.h				\
+					arch.h					\
+					graph.h					\
+					mapping.h				\
+					kgraph.h				\
+					kgraph_map_cn.h				\
+					dgraph.h				\
+					dgraph_connected.h			\
+					dgraph_quotient.h			\
+					dmapping.h				\
+					kdgraph.h				\
+					kdgraph_map_rb.h			\
+					kdgraph_map_cn.h
+
 kdgraph_map_rb$(OBJ)		:	kdgraph_map_rb.c			\
 					module.h				\
 					common.h				\
@@ -2047,6 +2067,7 @@ kdgraph_map_st$(OBJ)		:	kdgraph_map_st.c			\
 					kgraph.h				\
 					kgraph_map_st.h				\
 					kdgraph.h				\
+					kdgraph_map_cn.h			\
 					kdgraph_map_rb.h			\
 					kdgraph_map_st.h
 

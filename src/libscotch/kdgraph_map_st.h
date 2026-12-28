@@ -1,4 +1,4 @@
-/* Copyright 2008,2018,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2008,2018,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -47,6 +47,8 @@
 /**                                 to   : 07 jun 2018     **/
 /**                # Version 7.0  : from : 07 nov 2024     **/
 /**                                 to   : 07 nov 2024     **/
+/**                # Version 7.1  : from : 28 dec 2026     **/
+/**                                 to   : 28 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -57,7 +59,8 @@
 /*+ Method types. +*/
 
 typedef enum KdgraphMapStMethodType_ {
-  KDGRAPHMAPSTMETHRB = 0,                         /*+ Dual Recursive Bipartitioning +*/
+  KDGRAPHMAPSTMETHCN = 0,                         /*+ Part reconnection             +*/
+  KDGRAPHMAPSTMETHRB,                             /*+ Dual Recursive Bipartitioning +*/
   KDGRAPHMAPSTMETHNBR                             /*+ Number of methods             +*/
 } KdgraphMapStMethodType;
 

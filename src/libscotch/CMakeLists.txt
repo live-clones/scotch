@@ -764,6 +764,8 @@ set(PTSCOTCH_C_SOURCES
   kdgraph.c
   kdgraph.h
   kdgraph_gather.c
+  kdgraph_map_cn.c
+  kdgraph_map_cn.h
   kdgraph_map_rb.c
   kdgraph_map_rb.h
   kdgraph_map_rb_map.c

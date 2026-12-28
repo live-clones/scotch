@@ -997,6 +997,7 @@
 #define kdgraphInit                 SCOTCH_NAME_INTERN (kdgraphInit)
 #define kdgraphExit                 SCOTCH_NAME_INTERN (kdgraphExit)
 #define kdgraphGather               SCOTCH_NAME_INTERN (kdgraphGather)
+#define kdgraphMapCn                SCOTCH_NAME_INTERN (kdgraphMapCn)
 #define kdgraphMapRb                SCOTCH_NAME_INTERN (kdgraphMapRb)
 #define kdgraphMapRbAdd2            SCOTCH_NAME_INTERN (kdgraphMapRbAdd2)
 #define kdgraphMapRbAddBoth         SCOTCH_NAME_INTERN (kdgraphMapRbAddBoth)

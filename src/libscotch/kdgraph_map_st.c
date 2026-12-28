@@ -1,4 +1,4 @@
-/* Copyright 2008-2011,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2008-2011,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -44,6 +44,8 @@
 /**                                 to   : 14 apr 2011     **/
 /**                # Version 7.0  : from : 20 jan 2023     **/
 /**                                 to   : 07 nov 2024     **/
+/**                # Version 7.1  : from : 28 dec 2026     **/
+/**                                 to   : 28 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -65,6 +67,7 @@
 #include "kgraph.h"
 #include "kgraph_map_st.h"
 #include "kdgraph.h"
+#include "kdgraph_map_cn.h"
 #include "kdgraph_map_rb.h"
 #include "kdgraph_map_st.h"
 
@@ -73,11 +76,16 @@
 */
 
 static union {
+  StratNodeMethodData       padding;
+} kdgraphmapstdefaultcn;
+
+static union {
   KdgraphMapRbParam         param;
   StratNodeMethodData       padding;
 } kdgraphmapstdefaultrb = { { &stratdummy, &stratdummy, 0.05 } };
 
 static StratMethodTab       kdgraphmapstmethtab[] = { /* Mapping methods array */
+                              { KDGRAPHMAPSTMETHCN, "n",  (StratMethodFunc) kdgraphMapCn, &kdgraphmapstdefaultcn },
                               { KDGRAPHMAPSTMETHRB, "r",  (StratMethodFunc) kdgraphMapRb, &kdgraphmapstdefaultrb },
                               { -1,                 NULL, (StratMethodFunc) NULL,         NULL } };
 
