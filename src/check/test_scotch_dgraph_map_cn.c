@@ -66,6 +66,24 @@
 #define TEST_STRATDISC              "r{sep=q{strat=h{pass=1}},seq=r{sep=h{pass=1}}x{bal=0}}" /* Strategy yielding disconnected parts */
 #define TEST_CASENBR                3             /* Number of test cases */
 
+/* This routine compares two part numbers,
+** for sorting them in ascending order.
+** It returns:
+** - <0, 0 or >0  : as expected by qsort().
+*/
+
+static
+int
+testPartCompare (
+const void * const          part0ptr,
+const void * const          part1ptr)
+{
+  const SCOTCH_Num    part0val = *((const SCOTCH_Num *) part0ptr);
+  const SCOTCH_Num    part1val = *((const SCOTCH_Num *) part1ptr);
+
+  return ((part0val > part1val) - (part0val < part1val));
+}
+
 /*********************/
 /*                   */
 /* The main routine. */
@@ -298,6 +316,79 @@ char *              argv[])
     free (partglbtab);
     free (compglbtab);
     SCOTCH_archExit (&archdat);
+  }
+
+  for (casenum = 0; casenum < 2; casenum ++) {    /* Check the SCOTCH_STRATCONNECTED flag of strategy builders */
+    SCOTCH_Strat        stradat;
+    SCOTCH_Arch         archdat;
+    SCOTCH_Num          compnewnbr;
+    SCOTCH_Num          partusenbr;
+    SCOTCH_Num *        partglbtab;               /* Gathered mapping, on process 0         */
+    int *               partcnttab;               /* Counts and displacements for gathering */
+    int *               partdsptab;
+    int                 procnum;
+    int                 chekval;
+
+    SCOTCH_stratInit (&stradat);
+
+    if (((casenum == 0)
+         ? SCOTCH_stratDgraphMapBuild     (&stradat, SCOTCH_STRATCONNECTED, procglbnbr, 7, 0.05)
+         : SCOTCH_stratDgraphClusterBuild (&stradat, SCOTCH_STRATCONNECTED, procglbnbr, 100, 0.5, 0.05)) != 0) {
+      SCOTCH_errorPrint ("main: cannot build connected strategy (%d)", casenum);
+      exit (EXIT_FAILURE);
+    }
+
+    SCOTCH_archInit (&archdat);                   /* Partition, or cluster on variable-sized architecture */
+    if (((casenum == 0) ? SCOTCH_archCmplt (&archdat, 7) : SCOTCH_archVcmplt (&archdat)) != 0) {
+      SCOTCH_errorPrint ("main: cannot build architecture (%d)", casenum);
+      exit (EXIT_FAILURE);
+    }
+    if (SCOTCH_dgraphMap (&grafdat, &archdat, &stradat, parttab) != 0) {
+      SCOTCH_errorPrint ("main: cannot compute connected mapping (%d)", casenum);
+      exit (EXIT_FAILURE);
+    }
+    if (SCOTCH_dgraphConnected (&grafdat, parttab, &compnewnbr, compnewtab) != 0) {
+      SCOTCH_errorPrint ("main: cannot compute part components");
+      exit (EXIT_FAILURE);
+    }
+
+    partglbtab = NULL;                            /* Count parts in use on process 0, since part numbers may be sparse */
+    if (((partcnttab = malloc (procglbnbr * 2 * sizeof (int))) == NULL) ||
+        ((proclocnum == 0) && ((partglbtab = malloc ((vertglbnbr + 1) * sizeof (SCOTCH_Num))) == NULL))) {
+      SCOTCH_errorPrint ("main: out of memory (3)");
+      exit (EXIT_FAILURE);
+    }
+    partdsptab = partcnttab + procglbnbr;
+
+    procnum = (int) vertlocnbr;
+    MPI_Gather (&procnum, 1, MPI_INT, partcnttab, 1, MPI_INT, 0, proccomm);
+    for (procnum = 0, partdsptab[0] = 0; procnum < (procglbnbr - 1); procnum ++)
+      partdsptab[procnum + 1] = partdsptab[procnum] + partcnttab[procnum];
+    MPI_Gatherv (parttab, (int) vertlocnbr, SCOTCH_NUM_MPI, partglbtab, partcnttab, partdsptab, SCOTCH_NUM_MPI, 0, proccomm);
+
+    chekval = 0;
+    if (proclocnum == 0) {
+      SCOTCH_Num          vertnum;
+
+      qsort (partglbtab, vertglbnbr, sizeof (SCOTCH_Num), testPartCompare);
+      for (vertnum = 0, partusenbr = 0; vertnum < vertglbnbr; vertnum ++) {
+        if ((vertnum == 0) || (partglbtab[vertnum] != partglbtab[vertnum - 1]))
+          partusenbr ++;
+      }
+      printf ("Connected strategy (%d): " SCOTCH_NUMSTRING " part component(s) for " SCOTCH_NUMSTRING " part(s)\n",
+              casenum, compnewnbr, partusenbr);
+      if ((compnbr == 1) && (compnewnbr != partusenbr)) { /* Connected graph: one component per part */
+        SCOTCH_errorPrint ("main: parts of connected strategy are not connected (%d)", casenum);
+        chekval = 1;
+      }
+      free (partglbtab);
+    }
+    MPI_Bcast (&chekval, 1, MPI_INT, 0, proccomm);
+    o |= chekval;
+
+    free (partcnttab);
+    SCOTCH_archExit  (&archdat);
+    SCOTCH_stratExit (&stradat);
   }
 
   free (compnewtab);
