@@ -313,6 +313,10 @@ information. The currently available flags are the following.
 \begin{itemize}
 \iteme[{\tt b}]
 Enforce load balance as much as possible.
+\iteme[{\tt c}]
+Try to make every part connected, by applying the parallel part
+reconnection method at the very end of the strategy, at the expense of
+load balance.
 \iteme[{\tt q}]
 Privilege quality over speed. This is the default behavior.
 \iteme[{\tt s}]

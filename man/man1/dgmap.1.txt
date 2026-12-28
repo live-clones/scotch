@@ -73,6 +73,8 @@ OPTIONS
   -copt     Choose default mapping strategy according to one or
               several options among:
               b  enforce load balance as much as possible.
+              c  try to make parts connected, at the expense of load
+                 balance.
               q  privilege quality over speed (default).
               s  privilege speed over quality.
               t  enforce safety.
