@@ -61,7 +61,7 @@
 /**                # Version 7.0  : from : 27 aug 2019     **/
 /**                                 to   : 27 dec 2026     **/
 /**                # Version 7.1  : from : 09 mar 2026     **/
-/**                                 to   : 09 mar 2026     **/
+/**                                 to   : 28 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -161,6 +161,7 @@ int                         SCOTCH_dgraphBuild  (SCOTCH_Dgraph * const, const SC
 int                         SCOTCH_dgraphBuildGrid3D (SCOTCH_Dgraph * const, const SCOTCH_Num, const SCOTCH_Num, const SCOTCH_Num, const SCOTCH_Num, const SCOTCH_Num, const SCOTCH_Num);
 int                         SCOTCH_dgraphCoarsen (SCOTCH_Dgraph * const, const SCOTCH_Num, const double, const SCOTCH_Num, SCOTCH_Dgraph * const, SCOTCH_Num * const);
 SCOTCH_Num                  SCOTCH_dgraphCoarsenVertLocMax (const SCOTCH_Dgraph * const, const SCOTCH_Num);
+int                         SCOTCH_dgraphConnected (const SCOTCH_Dgraph * const, const SCOTCH_Num * const, SCOTCH_Num * const, SCOTCH_Num * const);
 int                         SCOTCH_dgraphGather (const SCOTCH_Dgraph * const, SCOTCH_Graph * const);
 int                         SCOTCH_dgraphGrow   (SCOTCH_Dgraph * const, const SCOTCH_Num, SCOTCH_Num * const, const SCOTCH_Num, SCOTCH_Num * const);
 int                         SCOTCH_dgraphInducePart (SCOTCH_Dgraph * const, const SCOTCH_Num * const, const SCOTCH_Num, const SCOTCH_Num, SCOTCH_Dgraph * const);

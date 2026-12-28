@@ -57,7 +57,7 @@
 /**                # Version 7.0  : from : 19 feb 2018     **/
 /**                                 to   : 29 dec 2026     **/
 /**                # Version 7.1  : from : 01 oct 2025     **/
-/**                                 to   : 27 dec 2026     **/
+/**                                 to   : 28 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -1259,6 +1259,7 @@
 #define SCOTCH_dgraphCheck          SCOTCH_NAME_PUBLIC (SCOTCH_dgraphCheck)
 #define SCOTCH_dgraphCoarsen        SCOTCH_NAME_PUBLIC (SCOTCH_dgraphCoarsen)
 #define SCOTCH_dgraphCoarsenVertLocMax SCOTCH_NAME_PUBLIC (SCOTCH_dgraphCoarsenVertLocMax)
+#define SCOTCH_dgraphConnected      SCOTCH_NAME_PUBLIC (SCOTCH_dgraphConnected)
 #define SCOTCH_dgraphCorderExit     SCOTCH_NAME_PUBLIC (SCOTCH_dgraphCorderExit)
 #define SCOTCH_dgraphCorderInit     SCOTCH_NAME_PUBLIC (SCOTCH_dgraphCorderInit)
 #define SCOTCH_dgraphData           SCOTCH_NAME_PUBLIC (SCOTCH_dgraphData)

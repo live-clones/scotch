@@ -44,7 +44,7 @@
 ##                # Version 7.0  : from : 01 sep 2021     ##
 ##                                 to     28 dec 2026     ##
 ##                # Version 7.1  : from : 09 mar 2026     ##
-##                                 to   : 27 dec 2026     ##
+##                                 to   : 28 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -787,6 +787,8 @@ set(PTSCOTCH_C_SOURCES
   library_dgraph_check_f.c
   library_dgraph_coarsen.c
   library_dgraph_coarsen_f.c
+  library_dgraph_connected.c
+  library_dgraph_connected_f.c
   library_dgraph_f.c
   library_dgraph_gather.c
   library_dgraph_gather_f.c

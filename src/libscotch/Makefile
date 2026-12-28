@@ -269,6 +269,8 @@ LIBPTSCOTCHDEPS =	arch_mpi$(OBJ)				\
 			library_dgraph_check_f$(OBJ)		\
 			library_dgraph_coarsen$(OBJ)		\
 			library_dgraph_coarsen_f$(OBJ)		\
+			library_dgraph_connected$(OBJ)		\
+			library_dgraph_connected_f$(OBJ)	\
 			library_dgraph_gather$(OBJ)		\
 			library_dgraph_gather_f$(OBJ)		\
 			library_dgraph_grow$(OBJ)		\
@@ -2412,6 +2414,19 @@ library_dgraph_coarsen$(OBJ)	:	library_dgraph_coarsen.c		\
 					ptscotch.h
 
 library_dgraph_coarsen_f$(OBJ)	:	library_dgraph_coarsen_f.c		\
+					module.h				\
+					common.h				\
+					ptscotch.h
+
+library_dgraph_connected$(OBJ)	:	library_dgraph_connected.c		\
+					module.h				\
+					common.h				\
+					context.h				\
+					dgraph.h				\
+					dgraph_connected.h			\
+					ptscotch.h
+
+library_dgraph_connected_f$(OBJ)	:	library_dgraph_connected_f.c		\
 					module.h				\
 					common.h				\
 					ptscotch.h
