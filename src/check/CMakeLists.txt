@@ -45,7 +45,7 @@
 ##                # Version 7.0  : from : 01 sep 2021     ##
 ##                                 to     28 dec 2026     ##
 ##                # Version 7.1  : from : 15 may 2026     ##
-##                                 to     27 dec 2026     ##
+##                                 to     28 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -538,6 +538,16 @@ if(BUILD_PTSCOTCH)
   add_test_ptscotch(test_scotch_dgraph_coarsen ${dat}/bump_b100000.grf)
 
   add_test_ptscotch(test_scotch_dgraph_coarsen ${dat}/m4x4_b1.grf)
+
+  # test_scotch_dgraph_connected
+
+  add_exec_ptscotch(test_scotch_dgraph_connected)
+
+  add_test_ptscotch(test_scotch_dgraph_connected ${dat}/bump.grf)
+
+  add_test_ptscotch(test_scotch_dgraph_connected ${dat}/bump_b100000.grf)
+
+  add_test_ptscotch(test_scotch_dgraph_connected ${dat}/m4x4_b1.grf)
 
   # test_scotch_dgraph_order
 

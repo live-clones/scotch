@@ -188,6 +188,7 @@ realclean			:	clean
 					test_scotch_dgraph_band			\
 					test_scotch_dgraph_check		\
 					test_scotch_dgraph_coarsen		\
+					test_scotch_dgraph_connected		\
 					test_scotch_dgraph_order		\
 					test_scotch_dgraph_grow			\
 					test_scotch_dgraph_induce		\
@@ -269,6 +270,7 @@ CHECKPTSCOTCH = 	check_strat_par				\
 			check_scotch_dgraph_check		\
 			check_scotch_dgraph_band		\
 			check_scotch_dgraph_coarsen		\
+			check_scotch_dgraph_connected		\
 			check_scotch_dgraph_order		\
 			check_scotch_dgraph_grow		\
 			check_scotch_dgraph_induce     		\
@@ -668,6 +670,16 @@ check_scotch_dgraph_coarsen	:	test_scotch_dgraph_coarsen
 					$(EXECP3) ./test_scotch_dgraph_coarsen data/m4x4_b1.grf
 
 test_scotch_dgraph_coarsen	:	test_scotch_dgraph_coarsen.c	\
+					$(SCOTCHLIBDIR)/libptscotch$(LIB)
+
+##
+
+check_scotch_dgraph_connected	:	test_scotch_dgraph_connected
+					$(EXECP3) ./test_scotch_dgraph_connected data/bump.grf
+					$(EXECP3) ./test_scotch_dgraph_connected data/bump_b100000.grf
+					$(EXECP3) ./test_scotch_dgraph_connected data/m4x4_b1.grf
+
+test_scotch_dgraph_connected	:	test_scotch_dgraph_connected.c	\
 					$(SCOTCHLIBDIR)/libptscotch$(LIB)
 
 ##
