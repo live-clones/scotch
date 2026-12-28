@@ -43,7 +43,7 @@
 ##   DATES      : # Version 6.0  : from : 01 sep 2014     ##
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
-##                                 to     26 dec 2026     ##
+##                                 to     28 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -867,9 +867,9 @@ if(BUILD_PTSCOTCH AND SCOTCH_BUILD_EXECUTABLES)
 
   # check_prog_dgpart
 
-  add_test(NAME dgpart_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgpart> 9 ${dat}/bump.grf ${dev_null} -vmt)
+  add_test(NAME dgpart_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgpart> 9 ${dat}/bump.grf ${dev_null} -Cu -vmt)
 
-  add_test(NAME dgpart_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgpart> 9 ${dat}/bump_b100000.grf ${dev_null} -vmt)
+  add_test(NAME dgpart_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 3 $<TARGET_FILE:SCOTCH::dgpart> 9 ${dat}/bump_b100000.grf ${dev_null} -Cd -vmt)
 
   add_test(NAME dgpart_3 COMMAND ${BASH} -c "'${MPIEXEC_EXECUTABLE}' ${MPIEXEC_PREFLAGS_STR} ${MPIEXEC_NUMPROC_FLAG} 4 '$<TARGET_FILE:SCOTCH::dgpart>' 50 '${dat}/small1-%r.grf' ${dev_null} -vmt")
 
