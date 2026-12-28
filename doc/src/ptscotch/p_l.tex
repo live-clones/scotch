@@ -887,6 +887,12 @@ mapping methods, which can be combined by means of strategy
 operators. The strategy operators that can be used in mapping
 strategies are listed below, by increasing precedence.
 \begin{itemize}
+\iteme[{\it strat1$\:$}{\it strat2}]
+Combination operator. Strategy {\it strat2\/} is applied to the mapping
+resulting from the application of strategy {\it strat1\/} to the
+current mapping. Typically, the first method used should compute an
+initial mapping from scratch, and every following method should use
+the result of the previous one as its starting point.
 \iteme[{\tt (}{\it strat\/}{\tt )}]
 Grouping operator.
 The strategy enclosed within the parentheses is treated as a single
@@ -948,6 +954,15 @@ are listed below.
 \end{itemize}
 The currently available parallel mapping methods are the following.
 \begin{itemize}
+\iteme[{\tt n}]
+Part reconnection method. For every domain which comprises several
+connected components, the heaviest component is kept, while the other,
+smaller, components are merged into neighbor domains, so that every
+target domain receives, as much as possible, a connected set of
+vertices. It is the parallel counterpart of the sequential method of
+the same name, and yields the same result for a given input mapping,
+whatever the number of processes and threads. This method does not
+take load balance into account. It has no parameters.
 \iteme[{\tt r}]
 Dual recursive bipartitioning method. The parameters of the dual recursive
 bipartitioning method are given below.

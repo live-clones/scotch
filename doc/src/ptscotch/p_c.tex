@@ -13,6 +13,13 @@
 
 \subsection{Changes in version 7.1 from version 7.0}
 
+A parallel part reconnection mapping method has been added. It moves
+the smaller connected components of disconnected parts to neighbor
+parts; see method \texttt{n} in
+Section~\ref{sec-lib-format-strat-pmap},
+page~\pageref{sec-lib-format-strat-pmap}.
+\\
+
 The \texttt{SCOTCH\_dgraphQuotient} routine allows one to compute the
 quotient graph of a distributed graph, \eg, to coalesce vertices which
 should not be separated; see
