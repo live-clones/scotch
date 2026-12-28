@@ -593,6 +593,14 @@ if(BUILD_PTSCOTCH)
 
   add_test_ptscotch(test_scotch_dgraph_map_build ${dat}/bump_b100000.grf)
 
+  # test_scotch_dgraph_map_cn
+
+  add_exec_ptscotch(test_scotch_dgraph_map_cn)
+
+  add_test_ptscotch(test_scotch_dgraph_map_cn ${dat}/bump.grf)
+
+  add_test_ptscotch(test_scotch_dgraph_map_cn ${dat}/bump_b100000.grf)
+
   # test_scotch_dgraph_quotient
 
   add_exec_ptscotch(test_scotch_dgraph_quotient)
