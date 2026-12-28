@@ -2075,6 +2075,84 @@ which frees the local hash table on error. After the threads have
 completed, \texttt{graph\lbt Quotient2()} tests both slots and, if any
 is set, frees the partly built coarse graph and returns an error.
 
+\subsection{\texttt{kdgraphMapCn()}}
+\label{sec-code-kdgraphmapcn}
+
+The \texttt{kdgraph\lbt Map\lbt Cn()} routine is the distributed
+counterpart of the \texttt{kgraph\lbt Map\lbt Cn()} k-way mapping
+method (see Section~\ref{sec-code-kgraphmapcn}), of strategy
+letter~\texttt{n}. It moves the vertices of the current distributed
+mapping so that every domain of the mapping receives, as much as
+possible, a connected set of vertices. Load balance is not
+enforced. Since \ptscotch\ does not handle fixed vertices yet, all
+vertices can be moved.
+
+\subsubsection{Colors of parts}
+
+Distributed mappings are made of fragments, held by the processes
+which computed them, and whose vertices may belong to other
+processes. The terminal domain number of every local vertex is
+therefore first obtained by means of the \texttt{dmap\lbt Term()}
+routine, which redistributes the fragment data to the owners of the
+vertices. Since terminal domain numbers can be sparse, for instance
+with variable-sized architectures, the
+\texttt{kdgraph\lbt Map\lbt Cn\lbt Color()} routine numbers them
+compactly: every process sorts the distinct terminal numbers of its
+local vertices, these arrays are gathered on all processes and merged,
+and the index of every terminal number in the merged array, found by
+dichotomy, becomes the \textit{color} of its vertices.
+
+\subsubsection{Detection}
+
+The connected components of the colors are computed by
+\texttt{dgraph\lbt Connected()} (see
+Section~\ref{sec-code-dgraphconnected}). If their number is equal to
+the number of colors, every part is connected, and the mapping is
+left unchanged.
+
+\subsubsection{Quotient graph of part components}
+
+If some parts happen to be disconnected, the color of every component
+is computed by a maximum reduction on an array of size
+\texttt{compglbnbr}, every process setting the colors of the
+components of its local vertices. The extra slot of this array carries
+the error flag. The distributed quotient graph of the components is
+built by \texttt{dgraph\lbt Quotient()}, and centralized on all
+processes by \texttt{dgraph\lbt Gather\lbt All()}. The target
+average load of every color is computed from the weight of its
+terminal domain, relatively to that of the initial domain.
+
+\subsubsection{Merging of small components}
+
+All processes apply the \texttt{kgraph\lbt Map\lbt Cn\lbt Merge()}
+routine of the sequential method to the centralized quotient graph,
+with no fixed vertex flag array. Since this routine is deterministic,
+and since component numbers and colors depend neither on the
+distribution of the graph nor on the number of threads, all processes
+compute the same new colors. Then, every process applies the new
+colors to its local vertices.
+
+\subsubsection{Updating the mapping}
+
+Since the fragments held by a process may contain vertices of other
+processes, all processes replace their fragments by a single fragment,
+built by the \texttt{kdgraph\lbt Map\lbt Cn\lbt Remap()} routine, which
+holds their local vertices. The domains of this fragment are the
+terminal domains of the colors of the local vertices, obtained by
+\texttt{arch\lbt Dom\lbt Term()}. The fragment is created by
+\texttt{kdgraph\lbt Map\lbt Rb\lbt Add2()}, whose arrays are allocated
+separately, as expected by \texttt{dmap\lbt Exit()}.
+
+\subsubsection{Error handling}
+
+As for \texttt{dgraph\lbt Connected()}, error handling is ``best
+effort''. Error flags are carried by the collective communications of
+the algorithm, such as the gathering of the numbers of terminals, or
+the reduction of the colors of the components. When no such
+collective follows a local operation which may fail, the
+\texttt{kdgraph\lbt Map\lbt Cn\lbt Check()} routine shares the error
+flag with all processes in debug mode only.
+
 \subsection{\texttt{kgraphMapCn()}}
 \label{sec-code-kgraphmapcn}
 
