@@ -47,7 +47,7 @@
 /**                # Version 7.0  : from : 27 aug 2019     **/
 /**                                 to   : 14 dec 2026     **/
 /**                # Version 7.1  : from : 09 mar 2026     **/
-/**                                 to   : 27 dec 2026     **/
+/**                                 to   : 28 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -453,6 +453,9 @@ const double                kbalval)              /*+ Desired imbalance ratio   
   stringSubst (bufftab, "<KBAL>", kbaltab);
   stringSubst (bufftab, "<VERT>", verttab);
 
+  if ((flagval & SCOTCH_STRATCONNECTED) != 0)     /* If connected parts wanted, reconnect them at the very end */
+    strcat (bufftab, "n");
+
   return (SCOTCH_stratDgraphMap (straptr, bufftab));
 }
 
@@ -530,6 +533,9 @@ const double                bbalval)              /*+ Maximum imbalance ratio   
   stringSubst (bufftab, "<DENS>", denstab);
   stringSubst (bufftab, "<PWGT>", pwgttab);
   stringSubst (bufftab, "<VERT>", verttab);
+
+  if ((flagval & SCOTCH_STRATCONNECTED) != 0)     /* If connected clusters wanted, reconnect them at the very end */
+    strcat (bufftab, "n");
 
   return (SCOTCH_stratDgraphMap (straptr, bufftab));
 }
