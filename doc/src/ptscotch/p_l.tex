@@ -847,9 +847,18 @@ handled by the calling software.
 Privilege speed over quality.
 \end{itemize}
 
-%% \paragraph{Mapping and partitioning flags}
+\paragraph{Mapping and partitioning flags}
 
-%% \begin{itemize}
+\begin{itemize}
+\iteme[{\tt SCOTCH\_STRATCONNECTED}]
+Try to make every part connected, by appending the parallel part
+reconnection method (method {\tt n}, see
+Section~\ref{sec-lib-format-strat-pmap}) at the very end of the
+parallel mapping strategy. Since this method does not enforce load
+balance, the imbalance of the resulting partition may exceed the
+prescribed one. This flag is taken into account by the
+{\tt SCOTCH\_\lbt strat\lbt Dgraph\lbt Map\lbt Build} and
+{\tt SCOTCH\_\lbt strat\lbt Dgraph\lbt Cluster\lbt Build} routines.
 %% \iteme[{\tt SCOTCH\_STRATRECURSIVE}]
 %% Use only recursive bipartitioning methods, and not direct k-way
 %% methods. When this flag is not set, any combination of methods can be
@@ -857,7 +866,7 @@ Privilege speed over quality.
 %% preferences.
 %% \iteme[{\tt SCOTCH\_STRATREMAP}]
 %% Use the strategy for remapping an existing partition.
-%% \end{itemize}
+\end{itemize}
 
 \paragraph{Ordering flags}
 
