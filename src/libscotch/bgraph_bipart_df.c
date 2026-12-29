@@ -53,7 +53,7 @@
 /**                # Version 6.0  : from : 07 nov 2011     **/
 /**                                 to   : 08 aug 2013     **/
 /**                # Version 7.0  : from : 08 jun 2018     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -172,11 +172,10 @@ BgraphBipartDfData * restrict const loopptr)
 
 #ifndef BGRAPHBIPARTDFNOTHREAD
   const int                           thrdnbr = threadNbr (descptr);
-  const int                           thrdnum = threadNum (descptr);
 #else /* BGRAPHBIPARTDFNOTHREAD */
-  const int                           thrdnbr = 1;
-  const int                           thrdnum = 0;
+  const int                           thrdnbr = 1; /* Routine is run on thread 0 only */
 #endif /* BGRAPHBIPARTDFNOTHREAD */
+  const int                           thrdnum = threadNum (descptr);
   Bgraph * restrict const             grafptr = loopptr->grafptr;
   const Gnum * restrict const         verttax = grafptr->s.verttax;
   const Gnum * restrict const         vendtax = grafptr->s.vendtax;
@@ -482,12 +481,12 @@ const BgraphBipartDfParam * const paraptr)        /*+ Method parameters +*/
   BgraphBipartDfData  loopdat;
   Gnum                compload0;
 
-  const int                 thrdnbr = contextThreadNbr (grafptr->contptr);
 #ifndef BGRAPHBIPARTDFNOTHREAD
-  const int                 thrdlst = thrdnbr - 1;
+  const int                 thrdnbr = contextThreadNbr (grafptr->contptr);
 #else /* BGRAPHBIPARTDFNOTHREAD */
-  const int                 thrdlst = 0;
+  const int                 thrdnbr = 1;          /* Only thread 0 will run bgraphBipartDfLoop() */
 #endif /* BGRAPHBIPARTDFNOTHREAD */
+  const int                 thrdlst = thrdnbr - 1;
 
 #ifdef SCOTCH_DEBUG_BGRAPH1
   if ((grafptr->s.flagval & BGRAPHHASANCHORS) == 0) { /* Method valid only if graph has anchors */
@@ -520,7 +519,7 @@ const BgraphBipartDfParam * const paraptr)        /*+ Method parameters +*/
 #ifndef BGRAPHBIPARTDFNOTHREAD
   contextThreadLaunch (grafptr->contptr, (ThreadFunc) bgraphBipartDfLoop, (void *) &loopdat);
 #else /* BGRAPHBIPARTDFNOTHREAD */
-  bgraphBipartDfLoop (NULL, &loopdat);
+  contextThreadLaunchSingle (grafptr->contptr, (ThreadFunc) bgraphBipartDfLoop, (void *) &loopdat);
 #endif /* BGRAPHBIPARTDFNOTHREAD */
 
   if (loopdat.abrtval == 1) {                     /* If threads aborted before computing anything */

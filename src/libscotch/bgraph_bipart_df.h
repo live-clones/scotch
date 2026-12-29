@@ -1,4 +1,4 @@
-/* Copyright 2007,2011,2012,2018,2019,2021,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2011,2012,2018,2019,2021,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,13 +46,17 @@
 /**                # Version 6.0  : from : 08 nov 2011     **/
 /**                                 to   : 05 apr 2018     **/
 /**                # Version 7.0  : from : 08 jun 2018     **/
-/**                                 to   : 09 aug 2024     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
 /*
 **  The defines.
 */
+
+#if ((! defined SCOTCH_PTHREAD) && (! defined BGRAPHBIPARTDFNOTHREAD))
+#define BGRAPHBIPARTDFNOTHREAD
+#endif /* ((! defined SCOTCH_PTHREAD) && (! defined BGRAPHBIPARTDFNOTHREAD)) */
 
 /* Small non-zero float value. */
 
