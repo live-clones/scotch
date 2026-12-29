@@ -41,13 +41,17 @@
 /**                bipartitioning method.                  **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 15 feb 2023     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
 /*
 **  The defines.
 */
+
+#if ((! defined SCOTCH_PTHREAD) && (! defined BGRAPHBIPARTGANOTHREAD))
+#define BGRAPHBIPARTGANOTHREAD
+#endif /* ((! defined SCOTCH_PTHREAD) && (! defined BGRAPHBIPARTGANOTHREAD)) */
 
 /*
 **  The type and structure definitions.

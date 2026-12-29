@@ -48,7 +48,7 @@
 /**                  anchor of part 1.                     **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 15 feb 2023     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -129,11 +129,10 @@ BgraphBipartGaData * restrict const loopptr)
 
 #ifndef BGRAPHBIPARTGANOTHREAD
   const int                           thrdnbr = threadNbr (descptr);
-  const int                           thrdnum = threadNum (descptr);
 #else /* BGRAPHBIPARTGANOTHREAD */
-  const int                           thrdnbr = 1;
-  const int                           thrdnum = 0;
+  const int                           thrdnbr = 1; /* Routine is run on thread 0 only */
 #endif /* BGRAPHBIPARTGANOTHREAD */
+  const int                           thrdnum = threadNum (descptr);
   Bgraph * restrict const             grafptr = loopptr->grafptr;
   BgraphBipartGaSort * const          sorttab = loopptr->sorttab; /* [norestrict: async] */
   Gnum * const                        matetab = loopptr->matetab; /* [norestrict: async] */
@@ -330,7 +329,7 @@ const BgraphBipartGaParam * const paraptr)        /* Method parameters */
 #ifndef BGRAPHBIPARTGANOTHREAD
   contextThreadLaunch (grafptr->contptr, (ThreadFunc) bgraphBipartGaLoop, (void *) &loopdat);
 #else /* BGRAPHBIPARTGANOTHREAD */
-  bgraphBipartGaLoop (NULL, &loopdat);
+  contextThreadLaunchSingle (grafptr->contptr, (ThreadFunc) bgraphBipartGaLoop, (void *) &loopdat); /* The context may have threads, even if not used here */
 #endif /* BGRAPHBIPARTGANOTHREAD */
 
   memFree (loopdat.thrdtab);                      /* Free group leader */
