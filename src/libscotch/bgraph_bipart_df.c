@@ -82,6 +82,8 @@ BgraphBipartDfThread * restrict const blocptr,    /* Pointer to local block  */
 BgraphBipartDfThread * restrict const bremptr,    /* Pointer to remote block */
 const void * const                    globptr)    /* Unused                  */
 {
+  (void) globptr;                                 /* No global data needed */
+
   blocptr->vanctab[0] += bremptr->vanctab[0];     /* Accumulate external gains */
   blocptr->vanctab[1] += bremptr->vanctab[1];
 }
@@ -93,6 +95,8 @@ BgraphBipartDfThread * restrict const blocptr,    /* Pointer to local block  */
 BgraphBipartDfThread * restrict const bremptr,    /* Pointer to remote block */
 const void * const                    globptr)    /* Unused                  */
 {
+  (void) globptr;                                 /* No global data needed */
+
   blocptr->veexsum  += bremptr->veexsum;          /* Accumulate external gains */
   blocptr->veexsum1 += bremptr->veexsum1;
 }
@@ -106,6 +110,8 @@ const int                             srcpval,    /* Source phase value      */
 const int                             dstpval,    /* Destination phase value */
 const void * const                    globptr)    /* Unused                  */
 {
+  (void) globptr;                                 /* No global data needed */
+
   if (bremptr != NULL) {
     blocptr->fronnnd[dstpval]      = blocptr->fronnnd[srcpval]      + bremptr->fronnnd[srcpval]; /* Compute positions of frontier sub-arrays */
     blocptr->compload1[dstpval]    = blocptr->compload1[srcpval]    + bremptr->compload1[srcpval]; /* Accumulate graph properties            */
