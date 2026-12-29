@@ -1,4 +1,4 @@
-/* Copyright 2010,2018,2019,2021 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2010,2018,2019,2021,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,13 +46,21 @@
 /**                # Version 6.1  : from : 21 nov 2021     **/
 /**                                 to   : 23 nov 2021     **/
 /**                # Version 7.0  : from : 23 aug 2019     **/
-/**                                 to   : 26 nov 2021     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code derives from the code of    **/
 /**                  kgraph_map_rb_part.h for the vertex   **/
 /**                  overlapped graph partitioning.        **/
 /**                                                        **/
 /************************************************************/
+
+/*
+**  The defines.
+*/
+
+#if ((! defined SCOTCH_PTHREAD) && (! defined WGRAPHPARTRBNOTHREAD))
+#define WGRAPHPARTRBNOTHREAD
+#endif /* ((! defined SCOTCH_PTHREAD) && (! defined WGRAPHPARTRBNOTHREAD)) */
 
 /*
 **  The type and structure definitions.
