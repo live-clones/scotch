@@ -61,7 +61,7 @@
 /**                # Version 7.0  : from : 28 jul 2018     **/
 /**                                 to   : 29 dec 2026     **/
 /**                # Version 7.1  : from : 18 aug 2023     **/
-/**                                 to   : 05 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -140,6 +140,8 @@ GraphCoarsenThread * restrict const tlocptr,      /* Pointer to local thread blo
 GraphCoarsenThread * restrict const tremptr,      /* Pointer to remote thread block */
 const void * const                  globptr)      /* Unused                         */
 {
+  (void) globptr;                                 /* No global data needed */
+
   tlocptr->coaredgebas += tremptr->coaredgebas;   /* Sum number of local edges     */
   tlocptr->coaredloadj += tremptr->coaredloadj;   /* Sum edge load sum adjustments */
   if (tremptr->coardegrmax > tlocptr->coardegrmax) /* Take maximum of degrees      */
@@ -155,11 +157,13 @@ static
 void
 graphCoarsenScan (
 Gnum * restrict const       tlocptr,              /* Pointer to local area   */
-Gnum * restrict const       tremptr,              /* Pointer to lremote area */
+Gnum * restrict const       tremptr,              /* Pointer to remote area  */
 const int                   srcpval,              /* Source phase value      */
 const int                   dstpval,              /* Destination phase value */
 const void * const          globptr)              /* Unused                  */
 {
+  (void) globptr;                                 /* No global data needed */
+
   tlocptr[dstpval] = tlocptr[srcpval] + ((tremptr == NULL) ? 0 : tremptr[srcpval]);
 }
 #endif /* GRAPHCOARSENNOTHREAD */
