@@ -55,7 +55,7 @@
 /**                # Version 6.1  : from : 24 aug 2020     **/
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 19 feb 2018     **/
-/**                                 to   : 27 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -1094,6 +1094,7 @@
 #define stratTestSave               SCOTCH_NAME_INTERN (stratTestSave)
 
 #define threadLaunch                SCOTCH_NAME_INTERN (threadLaunch)
+#define threadLaunchSingle          SCOTCH_NAME_INTERN (threadLaunchSingle)
 #define threadReduce                SCOTCH_NAME_INTERN (threadReduce)
 #define threadScan                  SCOTCH_NAME_INTERN (threadScan)
 

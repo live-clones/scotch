@@ -58,7 +58,7 @@
 /**                # Version 6.1  : from : 02 apr 2021     **/
 /**                                 to   : 24 jun 2021     **/
 /**                # Version 7.0  : from : 03 jun 2018     **/
-/**                                 to   : 27 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -476,6 +476,7 @@ void                        threadContextImport1 (ThreadContext * const, const i
 void                        threadContextImport2 (ThreadContext * const, const int);
 int                         threadContextNbr    (ThreadContext * const);
 void                        threadLaunch        (ThreadContext * const, ThreadFunc const, void * const);
+void                        threadLaunchSingle  (ThreadContext * const, ThreadFunc const, void * const);
 void                        threadReduce        (const ThreadDescriptor * const, void * const, const size_t, ThreadReduceFunc const, const int, const void * const);
 void                        threadScan          (const ThreadDescriptor * const, void * const, const size_t, ThreadScanFunc const, const void * const);
 
@@ -513,6 +514,7 @@ int                         contextValuesSetInt (Context * const, const int, con
 #define contextIntRandVal2(c)       intRandVal2 ((c)->randptr)
 
 #define contextThreadLaunch(c,f,d)  threadLaunch ((c)->thrdptr, (f), (d))
+#define contextThreadLaunchSingle(c,f,d) threadLaunchSingle ((c)->thrdptr, (f), (d))
 #define contextThreadNbr(c)         threadContextNbr ((c)->thrdptr)
 
 #define DATASIZE(n,p,i)             ((INT) (((n) + ((p) - 1 - (i))) / (p)))

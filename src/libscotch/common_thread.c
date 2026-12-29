@@ -41,7 +41,7 @@
 /**   DATES      : # Version 6.0  : from : 04 jul 2012     **/
 /**                                 to   : 27 apr 2015     **/
 /**                # Version 7.0  : from : 03 jun 2018     **/
-/**                                 to   : 08 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -87,6 +87,35 @@ threadContextParam (
 ThreadContext * const       contptr)
 {
   return ((void *) contptr->paraptr);
+}
+
+/* This routine, called by the master thread,
+** runs the given task on the master thread
+** only, as if it were part of a concurrent
+** run, whatever the number of threads of the
+** given thread context. It is used to run
+** routines that are written for a single
+** thread, and that must not be launched on
+** the other threads of the context. As the
+** latter do not take part in the run, the
+** task must not perform any barrier, reduce
+** or scan operation on the context.
+** It returns:
+** - void  : in all cases.
+*/
+
+void
+threadLaunchSingle (
+ThreadContext * const       contptr,
+ThreadFunc const            funcptr,              /* Function to launch  */
+void * const                paraptr)              /* Function parameters */
+{
+  ThreadDescriptor    thrddat;
+
+  thrddat.contptr = contptr;                      /* Fill master descriptor */
+  thrddat.thrdnum = 0;
+
+  funcptr (&thrddat, paraptr);                    /* Run function alone */
 }
 
 #ifdef COMMON_PTHREAD
