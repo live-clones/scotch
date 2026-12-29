@@ -201,7 +201,7 @@ char *              argv[])
         errorPrint ("main: random state cannot be loaded");
         exit       (EXIT_FAILURE);
       default :
-        SCOTCH_errorPrint ("main: could not save random state");
+        errorPrint ("main: could not save random state");
         exit       (EXIT_FAILURE);
     }
   }
