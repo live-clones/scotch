@@ -54,7 +54,7 @@
 /**                # Version 7.0  : from : 14 jan 2020     **/
 /**                                 to   : 24 dec 2026     **/
 /**                # Version 7.1  : from : 02 oct 2026     **/
-/**                                 to   : 24 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -516,6 +516,8 @@ DgraphCoarsenThread * restrict const  tlocptr,    /* Pointer to local thread blo
 DgraphCoarsenThread * restrict const  tremptr,    /* Pointer to remote thread block */
 const void * const                    globptr)    /* Unused                         */
 {
+  (void) globptr;                                 /* No global data needed */
+
   tlocptr->velolocsum += tremptr->velolocsum;     /* Sum vertex loads        */
   tlocptr->edgelocnbr += tremptr->edgelocnbr;     /* Sum number of edges     */
   if (tremptr->degrlocmax > tlocptr->degrlocmax)  /* Take maximum of degrees */
@@ -537,6 +539,8 @@ const int                   srcpval,              /* Source phase value      */
 const int                   dstpval,              /* Destination phase value */
 const void * const          globptr)              /* Unused                  */
 {
+  (void) globptr;                                 /* No global data needed */
+
   tlocptr[dstpval] = tlocptr[srcpval] + ((tremptr == NULL) ? 0 : tremptr[srcpval]);
 }
 
