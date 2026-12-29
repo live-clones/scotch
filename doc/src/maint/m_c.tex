@@ -852,6 +852,178 @@ interleaved (proc.~3) sufficed to fill-in the first receiver
 (proc.~4), so the first communication of the sender receiver (proc.~7)
 was towards the next receiver (proc.~5).
 
+\subsection{\texttt{dgraphQuotient()}}
+\label{sec-code-dgraphquotient}
+
+The \texttt{dgraph\lbt Quotient()} routine is the distributed
+counterpart of \texttt{graph\lbt Quotient()} (see
+Section~\ref{sec-code-graphquotient}). It creates a distributed
+quotient graph from a distributed fine graph, using a fine-to-coarse
+vertex array of size \texttt{vertgstnbr}, the local part of which
+only has to be filled on input. Coarse vertices are spread evenly
+across processes, and coarse vertex and edge loads are always built.
+Coarse vertex loads are the sums of the loads of their fine vertices.
+Coarse edge loads are the sums of the loads of the fine edges they
+merge or, when the fine graph has no edge loads, the numbers of these
+fine edges.
+
+\texttt{dgraph\lbt Quotient()} is a mere wrapper around the internal
+\texttt{dgraph\lbt Quotient2()} routine, which is also used by
+\texttt{dgraph\lbt Connected()} (see
+Section~\ref{sec-code-dgraphconnected}). The behavior of
+\texttt{dgraph\lbt Quotient2()} is tuned by the following parameters
+and flags:
+\begin{itemize}
+\iteme[\texttt{coarprocvrttab}]
+  If not \texttt{NULL}, this vertex range array, of size
+  $(\mathtt{procglbnbr} + 1)$, defines the distribution of coarse
+  vertices across processes. Else, coarse vertices are spread evenly,
+  as in \texttt{dgraph\lbt Quotient()}.
+\iteme[\texttt{partgsttax}]
+  If not \texttt{NULL}, this based part array, ghost vertices
+  included, tells which fine edges must be dropped, that is, those
+  whose ends belong to different parts.
+\iteme[\texttt{DGRAPH\lbt QUOTIENT\lbt VELO}]
+  Coarse vertex loads are built.
+\iteme[\texttt{DGRAPH\lbt QUOTIENT\lbt EDLO}]
+  Coarse edge loads are built.
+\iteme[\texttt{DGRAPH\lbt QUOTIENT\lbt LOCL}]
+  The coarse vertices of all local fine vertices are local, so that no
+  data has to be exchanged. This flag requires a non-\texttt{NULL}
+  range array, which is checked when \texttt{SCOTCH\_\lbt DEBUG\_\lbt
+  DGRAPH2} is set.
+\end{itemize}
+
+\subsubsection{Gathering fine vertices}
+
+First, the coarse vertex indices of ghost vertices are obtained by a
+halo exchange of the fine-to-coarse array. Then, every process counts,
+for each of its local fine vertices, the number of its \textit{kept}
+fine edges, that is, edges which do not link two fine vertices of the
+same coarse vertex and, when a part array is given, which do not link
+fine vertices of different parts. Out-of-range coarse vertex indices
+result from user errors, and are checked for in all builds.
+
+When the coarse vertex of a fine vertex is local, the fine vertex will
+be read directly from the fine graph arrays. Else, the owner of its
+coarse vertex is found by dichotomy in the coarse vertex range array,
+and the fine vertex is sent to it as a record made of: its coarse
+vertex index; the number of its kept edges; its load, if vertex loads
+are built and the fine graph has some; then, for each kept edge, the
+coarse index of its end and, if edge loads are built and the fine
+graph has some, the load of the fine edge. Records are exchanged by
+means of an all-to-all exchange of counts, followed by a personalized
+all-to-all exchange of data. Unlike in \texttt{dgraph\lbt Coarsen\lbt
+Build()}, no fine vertex is sent by a process to itself. When
+\texttt{DGRAPH\lbt QUOTIENT\lbt LOCL} is set, no communication takes
+place at all.
+\\
+
+On every process, the fine vertices of every local coarse vertex are
+then gathered as \textit{fine vertex references} in the
+\texttt{fine\lbt vref\lbt loc\lbt tab} array. A non-negative
+reference is the index of a local fine vertex, while a negative
+reference is the complement of the index of the degree slot of the
+record of a received fine vertex, in the \texttt{drcvdattab} receive
+array. Local fine vertices come first, in ascending order, then
+received ones, in order of reception. The \texttt{coar\lbt vref\lbt
+loc\lbt tax} array is to \texttt{fine\lbt vref\lbt loc\lbt tab}
+what a vertex array is to an edge array: it is indexed by local
+coarse vertex numbers, and the references of coarse vertex
+\texttt{coar\lbt vert\lbt loc\lbt num} span from
+\texttt{coar\lbt vref\lbt loc\lbt tax[coar\lbt vert\lbt loc\lbt
+num]} to \texttt{coar\lbt vref\lbt loc\lbt tax[coar\lbt vert\lbt
+loc\lbt num + 1]}, excluded. A local coarse vertex which receives no
+reference is empty: this user error is checked for by the owner of the
+coarse vertex, in all builds, at no extra communication cost.
+
+\subsubsection{Merging coarse edges}
+
+While references are counted, the vertex array of the coarse graph
+accumulates the numbers of kept fine edges of the references of every
+local coarse vertex, which are upper bounds on its degree. Their sum,
+\texttt{coaredgelocsiz}, is the size of the edge array of the coarse
+graph, which is allocated together with the send, receive and
+reference arrays. Once turned into start indices, these upper bounds
+define an edge sub-array for every coarse vertex.
+
+Coarse edges are then merged by the threaded routine
+\texttt{dgraph\lbt Quotient3()}. Local coarse vertices are split into
+as many ranges as there are threads, balanced with respect to the sum
+of the upper bounds on numbers of coarse edges and of the numbers of
+coarse vertices. Since this cost is an increasing function of the
+coarse vertex index, the bounds of the ranges are found by dichotomy
+on the vertex array. Each thread allocates its own hash table, which
+works as described in Section~\ref{sec-type-hash-table}, and is
+resized by \texttt{dgraph\lbt Quotient\lbt Hash\lbt Resize()} when
+needed. Then, it merges the edges of the coarse vertices of its range,
+by traversing their references in order, and writes them
+contiguously from the start index of the sub-array of its first coarse
+vertex.
+
+The edge merging routines are generated from the
+\texttt{dgraph\_\lbt quotient\_\lbt edge.c} template file, which is
+included six times into \texttt{dgraph\_\lbt quotient.c}. The
+\texttt{dgraph\lbt Quotient\lbt Edge\lbt Ll()} routine sums the loads
+of fine edges into coarse edge loads, the \texttt{dgraph\lbt
+Quotient\lbt Edge\lbt Lu()} routine counts the fine edges merged into
+every coarse edge, when the fine graph has no edge loads, and the
+\texttt{dgraph\lbt Quotient\lbt Edge\lbt Ln()} routine builds no coarse
+edge loads. Their \texttt{Pt} variants also drop the edges of local
+fine vertices whose ends belong to different parts; the records of
+received fine vertices have already been filtered by their senders.
+The routine to use is selected from the \texttt{dgraph\lbt quotient\lbt
+edge\lbt functab} array.
+\\
+
+After merging, a scan operation on the numbers of coarse edges of the
+threads yields the start index of the edge sub-array of every thread
+in the compact edge array, and every thread adjusts accordingly the
+vertex indices of its range. A reduction computes the number of local
+coarse edges, the sum of coarse vertex loads and the maximum local
+degree, and aggregates the error flags of the threads. Then,
+\texttt{dgraph\lbt Quotient2()} moves the edge sub-arrays of the
+threads to their final positions, in ascending order, since sub-arrays
+can only move towards the beginning of the edge array, and the edge
+loads, if any, right after the compact edge array. Finally, the edge
+array is shrunk to its exact size, which also frees the send, receive
+and reference arrays, and the distributed graph is completed by
+\texttt{dgraph\lbt Build2()}.
+
+Since the order of the references of every coarse vertex does not
+depend on the number of threads, and since every coarse vertex is
+processed by a single thread, the coarse graph does not depend on the
+number of threads either. Hence, unlike in \texttt{graph\lbt
+Quotient()}, no sorting of coarse edges is required in deterministic
+mode.
+
+When \texttt{DGRAPH\lbt QUOTIENT\lbt NOTHREAD} is set, which is always
+the case when \texttt{SCOTCH\_\lbt PTHREAD} is not,
+\texttt{dgraph\lbt Quotient3()} is launched on thread~$0$ only, by
+means of \texttt{context\lbt Thread\lbt Launch\lbt Single()}, whatever
+the number of threads of the context. Thread~$0$ then processes all
+local coarse vertices, its edge sub-array is already in place, and no
+scan or reduction is performed.
+
+\subsubsection{Error handling}
+
+Error handling is ``best effort''. Before the exchange of fine vertex
+records, local errors, such as memory allocation failures or invalid
+coarse vertex indices, are shared with all processes in debug mode
+only, by way of an all-reduce operation, when
+\texttt{SCOTCH\_\lbt DEBUG\_\lbt DGRAPH2} is set. Else, the failing
+process returns on its own.
+
+After the exchange, and at any time when \texttt{DGRAPH\lbt QUOTIENT\lbt
+LOCL} is set, local errors, such as empty coarse vertices or failures
+of the threaded core, are propagated by the collective operation of
+\texttt{dgraph\lbt Build2()}, which all processes perform anyway: the
+failing process calls it with a negative number of vertices, so that
+all processes return an error. Within \texttt{dgraph\lbt Quotient3()},
+all threads, including idle and failed ones, take part in the scan and
+reduction operations, which aggregate their error flags into the
+block of thread~$0$.
+
 \subsection{\texttt{dmeshDgraphDual()}}
 
 The \texttt{dmeshDgraphDual()} routine creates a dual distributed
