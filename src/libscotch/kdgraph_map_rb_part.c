@@ -49,7 +49,7 @@
 /**                # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 03 jun 2018     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -197,7 +197,7 @@ KdgraphMapRbPartThread * const  fldthrdptr)
   return (o);
 }
 
-#ifdef SCOTCH_PTHREAD_MPI
+#ifndef KDGRAPHMAPRBPARTNOTHREAD
 static
 void
 kdgraphMapRbPartFold3 (
@@ -211,7 +211,7 @@ KdgraphMapRbPartThread * restrict const fldthrdtab)
       fldthrdtab[thrdnum].orggrafptr = NULL;      /* Indicate an error */
   }
 }
-#endif /* SCOTCH_PTHREAD_MPI */
+#endif /* KDGRAPHMAPRBPARTNOTHREAD */
 
 static
 int
@@ -221,9 +221,9 @@ Dmapping * restrict const               mappptr,
 const ArchDom * restrict const          domnsubtab,
 KdgraphMapRbPartGraph * restrict const  fldgrafptr)
 {
-#ifdef SCOTCH_PTHREAD_MPI
+#ifndef KDGRAPHMAPRBPARTNOTHREAD
   int                     thrdprolvl;
-#endif /* SCOTCH_PTHREAD_MPI */
+#endif /* KDGRAPHMAPRBPARTNOTHREAD */
   KdgraphMapRbPartThread  fldthrdtab[2];
   int                     fldprocnbr0;            /* Number of processes in first part            */
   int                     fldprocnum;
@@ -311,7 +311,7 @@ KdgraphMapRbPartGraph * restrict const  fldgrafptr)
   fldthrdtab[fldpartval ^ 1].fldprocnum  = -1;    /* Other part will not be in communicator */
   fldthrdtab[fldpartval ^ 1].fldproccomm = MPI_COMM_NULL;
 
-#ifdef SCOTCH_PTHREAD_MPI
+#ifndef KDGRAPHMAPRBPARTNOTHREAD
   MPI_Query_thread (&thrdprolvl);                 /* Get thread level of MPI implementation                    */
   if ((thrdprolvl >= MPI_THREAD_MULTIPLE) &&      /* If we can use multiple threads                            */
       (contextThreadNbr (actgrafptr->contptr) > 1) && /* And there is a need to                                */
@@ -331,7 +331,7 @@ KdgraphMapRbPartGraph * restrict const  fldgrafptr)
          (fldthrdtab[1].orggrafptr == NULL));
   }
   else
-#endif /* SCOTCH_PTHREAD_MPI */
+#endif /* KDGRAPHMAPRBPARTNOTHREAD */
     o = kdgraphMapRbPartFold2 (&fldthrdtab[0]) || /* Perform inductions in sequence */
         kdgraphMapRbPartFold2 (&fldthrdtab[1]);
 
