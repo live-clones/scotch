@@ -123,6 +123,12 @@
 #endif /* COMMON_PTHREAD_AFFINITY_LINUX */
 #endif /* SCOTCH_PTHREAD_AFFINITY_LINUX */
 
+/*+ MPI threaded routines require threading. +*/
+
+#if ((defined SCOTCH_PTHREAD_MPI) && (! defined SCOTCH_PTHREAD))
+#undef SCOTCH_PTHREAD_MPI
+#endif /* ((defined SCOTCH_PTHREAD_MPI) && (! defined SCOTCH_PTHREAD)) */
+
 /*
 ** Debug values.
 */
