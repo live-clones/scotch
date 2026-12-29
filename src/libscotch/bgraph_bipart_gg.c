@@ -58,7 +58,7 @@
 /**                # Version 6.0  : from : 23 feb 2011     **/
 /**                                 to   : 01 may 2016     **/
 /**                # Version 7.0  : from : 12 sep 2019     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -134,11 +134,7 @@ BgraphBipartGgData * restrict const passptr)
   Gnum                    permnum;                /* Current permutation index                       */
   INT                     passnum;
 
-#ifndef BGRAPHBIPARTGGNOTHREAD
-  const int                     thrdnum = threadNum (descptr);
-#else /* BGRAPHBIPARTGGNOTHREAD */
-  const int                     thrdnum = 0;
-#endif /* BGRAPHBIPARTGGNOTHREAD */
+  const int                     thrdnum = threadNum (descptr); /* Always 0 when routine is run on thread 0 only */
   Bgraph * restrict const       grafptr = passptr->grafptr;
   const Gnum                    vertnnd = grafptr->s.vertnnd;
   const Gnum * restrict const   verttax = grafptr->s.verttax;
@@ -362,7 +358,7 @@ const BgraphBipartGgParam * const paraptr)        /*+ Method parameters +*/
 
   contextThreadLaunch (grafptr->contptr, (ThreadFunc) bgraphBipartGg2, (void *) &passdat);
 #else /* BGRAPHBIPARTGGNOTHREAD */
-  bgraphBipartGg2 (NULL, &passdat);
+  contextThreadLaunchSingle (grafptr->contptr, (ThreadFunc) bgraphBipartGg2, (void *) &passdat); /* The context may have threads, even if not used here */
 #endif /* BGRAPHBIPARTGGNOTHREAD */
 
   for (thrdnum = 0, thrdbst = -1; thrdnum < thrdnbr; thrdnum ++) { /* Find best thread */

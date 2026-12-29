@@ -52,9 +52,17 @@
 /**                # Version 6.0  : from : 23 feb 2011     **/
 /**                                 to   : 05 apr 2018     **/
 /**                # Version 7.0  : from : 17 jan 2023     **/
-/**                                 to   : 19 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
+
+/*
+**  The defines.
+*/
+
+#if ((! defined SCOTCH_PTHREAD) && (! defined BGRAPHBIPARTGGNOTHREAD))
+#define BGRAPHBIPARTGGNOTHREAD
+#endif /* ((! defined SCOTCH_PTHREAD) && (! defined BGRAPHBIPARTGGNOTHREAD)) */
 
 /*
 **  The type and structure definitions.
