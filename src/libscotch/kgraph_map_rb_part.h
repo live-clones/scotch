@@ -1,4 +1,4 @@
-/* Copyright 2008,2011,2014,2018,2021,2023,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2008,2011,2014,2018,2021,2023,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,9 +46,17 @@
 /**                # Version 6.0  : from : 03 mar 2011     **/
 /**                                 to   : 07 jun 2018     **/
 /**                # Version 7.0  : from : 06 may 2021     **/
-/**                                 to   : 16 jul 2024     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
+
+/*
+**  The defines.
+*/
+
+#if ((! defined SCOTCH_PTHREAD) && (! defined KGRAPHMAPRBPARTNOTHREAD))
+#define KGRAPHMAPRBPARTNOTHREAD
+#endif /* ((! defined SCOTCH_PTHREAD) && (! defined KGRAPHMAPRBPARTNOTHREAD)) */
 
 /*
 **  The type and structure definitions.
