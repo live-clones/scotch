@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.0  : from : 05 jan 2010     **/
 /**                                 to   : 04 nov 2012     **/
 /**                # Version 7.0  : from : 03 aug 2018     **/
-/**                                 to   : 21 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -136,11 +136,10 @@ KgraphMapDfData * restrict const  loopptr)
 
 #ifndef KGRAPHMAPDFNOTHREAD
   const int                           thrdnbr = threadNbr (descptr);
-  const int                           thrdnum = threadNum (descptr);
 #else /* KGRAPHMAPDFNOTHREAD */
-  const int                           thrdnbr = 1;
-  const int                           thrdnum = 0;
+  const int                           thrdnbr = 1; /* Routine is run on thread 0 only */
 #endif /* KGRAPHMAPDFNOTHREAD */
+  const int                           thrdnum = threadNum (descptr);
   const Kgraph * restrict const       grafptr = loopptr->grafptr;
   const Gnum                          baseval = grafptr->s.baseval;
   float * restrict const              vanctab = loopptr->vanctab;
@@ -604,7 +603,7 @@ const KgraphMapDfParam * const paraptr)           /*+ Method parameters +*/
 #ifndef KGRAPHMAPDFNOTHREAD
   contextThreadLaunch (grafptr->contptr, (ThreadFunc) kgraphMapDfLoop, (void *) &loopdat);
 #else /* KGRAPHMAPDFNOTHREAD */
-  kgraphMapDfLoop (NULL, &loopdat);
+  contextThreadLaunchSingle (grafptr->contptr, (ThreadFunc) kgraphMapDfLoop, (void *) &loopdat); /* The context may have threads, even if not used here */
 #endif /* KGRAPHMAPDFNOTHREAD */
 
   memFree (loopdat.vanctab);                      /* Free group leader */
