@@ -1,4 +1,4 @@
-/* Copyright 2006-2008,2010,2018,2019,2022,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2006-2008,2010,2018,2019,2022,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -46,9 +46,17 @@
 /**                # Version 6.0  : from : 07 jun 2018     **/
 /**                                 to   : 30 apr 2019     **/
 /**                # Version 7.0  : from : 28 aug 2019     **/
-/**                                 to   : 19 jan 2023     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
+
+/*
+**  The defines.
+*/
+
+#if ((! defined SCOTCH_PTHREAD_MPI) && (! defined HDGRAPHORDERNDNOTHREAD))
+#define HDGRAPHORDERNDNOTHREAD
+#endif /* ((! defined SCOTCH_PTHREAD_MPI) && (! defined HDGRAPHORDERNDNOTHREAD)) */
 
 /*
 **  The type and structure definitions.
@@ -101,9 +109,9 @@ typedef struct HdgraphOrderNdData_ {
 static int                  hdgraphOrderNd2     (Hdgraph * const, DorderCblk * const, const HdgraphOrderNdParam * const);
 static int                  hdgraphOrderNdFold  (Hdgraph * restrict const, const Gnum, const Gnum * restrict const, const Gnum, const Gnum * restrict const, HdgraphOrderNdGraph * restrict const);
 static int                  hdgraphOrderNdFold2 (HdgraphOrderNdData * const);
-#ifdef SCOTCH_PTHREAD_MPI
+#ifndef HDGRAPHORDERNDNOTHREAD
 static void                 hdgraphOrderNdFold3 (ThreadDescriptor * restrict const, HdgraphOrderNdData * restrict const);
-#endif /* SCOTCH_PTHREAD_MPI */
+#endif /* HDGRAPHORDERNDNOTHREAD */
 #endif /* SCOTCH_HDGRAPH_ORDER_ND */
 
 int                         hdgraphOrderNd      (Hdgraph * const, DorderCblk * const, const HdgraphOrderNdParam * const);

@@ -45,7 +45,7 @@
 /**                # Version 6.0  : from : 12 sep 2012     **/
 /**                                 to   : 01 may 2019     **/
 /**                # Version 7.0  : from : 27 aug 2019     **/
-/**                                 to   : 23 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -117,7 +117,7 @@ HdgraphOrderNdData * const  fldthrdptr)           /* Pointer to thread data */
   return (o);
 }
 
-#ifdef SCOTCH_PTHREAD_MPI
+#ifndef HDGRAPHORDERNDNOTHREAD
 static
 void
 hdgraphOrderNdFold3 (
@@ -131,7 +131,7 @@ HdgraphOrderNdData * restrict const fldthrdtab)
       fldthrdtab[thrdnum].orggrafptr = NULL;      /* Indicate an error */
   }
 }
-#endif /* SCOTCH_PTHREAD_MPI */
+#endif /* HDGRAPHORDERNDNOTHREAD */
 
 static
 int
@@ -143,9 +143,9 @@ const Gnum                            indlistnbr1, /* Number of vertices in subg
 const Gnum * restrict const           indlisttab1, /* List of vertices in subgraph 1   */
 HdgraphOrderNdGraph * restrict const  fldgrafptr)
 {
-#ifdef SCOTCH_PTHREAD_MPI
+#ifndef HDGRAPHORDERNDNOTHREAD
   int                 thrdprolvl;
-#endif /* SCOTCH_PTHREAD_MPI */
+#endif /* HDGRAPHORDERNDNOTHREAD */
   HdgraphOrderNdData  fldthrdtab[2];
   MPI_Comm            fldproccomm;
   int                 fldprocnbr;
@@ -202,7 +202,7 @@ HdgraphOrderNdGraph * restrict const  fldgrafptr)
   fldthrdtab[1].fldgrafptr  = fldgrafptr;
   fldthrdtab[1].fldpartval  = 1;
 
-#ifdef SCOTCH_PTHREAD_MPI
+#ifndef HDGRAPHORDERNDNOTHREAD
   MPI_Query_thread (&thrdprolvl);                 /* Get thread level of MPI implementation                 */
   if ((thrdprolvl >= MPI_THREAD_MULTIPLE) &&      /* If we can use multiple threads                         */
       (contextThreadNbr (orggrafptr->contptr) > 1)) { /* And there is a need to                             */
@@ -224,7 +224,7 @@ HdgraphOrderNdGraph * restrict const  fldgrafptr)
     o[1] = (fldthrdtab[1].orggrafptr == NULL) ? 1 : 0;
   }
   else
-#endif /* SCOTCH_PTHREAD_MPI */
+#endif /* HDGRAPHORDERNDNOTHREAD */
   {
     fldthrdtab[1].orggrafptr = orggrafptr;
 
