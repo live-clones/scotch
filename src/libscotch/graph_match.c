@@ -42,7 +42,7 @@
 /**   DATES      : # Version 6.0  : from : 05 oct 2012     **/
 /**                                 to   : 30 aug 2020     **/
 /**                # Version 7.0  : from : 28 jul 2018     **/
-/**                                 to   : 23 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -208,7 +208,9 @@ const int                   thrdnbr)
   if ((coarptr->finevfixnbr > 0) || (coarptr->fineparotax != NULL))
     fumaval |= 2;
 
-#ifndef GRAPHMATCHNOTHREAD
+#ifdef GRAPHMATCHNOTHREAD
+  (void) thrdnbr;                                 /* Matching is sequential, whatever the number of threads */
+#else /* GRAPHMATCHNOTHREAD */
   if ((deteval == 0) && (thrdnbr > 1)) {          /* If non-deterministic behavior accepted and several threads available */
     if ((coarptr->finelocktax = memAlloc (finegrafptr->vertnbr * sizeof (int))) == NULL) {
       errorPrint ("graphMatchInit: out of memory");
@@ -276,21 +278,19 @@ GraphCoarsenData * const          coarptr)        /* [norestrict] because of ret
   Gnum                finevertnum;
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
-#ifdef SCOTCH_PTHREAD
+#ifndef GRAPHMATCHNOTHREAD
   const int                   thrdnbr = threadNbr (descptr);
-  const int                   thrdnum = threadNum (descptr);
+#endif /* GRAPHMATCHNOTHREAD */
+  const int                   thrdnum = threadNum (descptr); /* Always 0 when routine is run on thread 0 only */
   GraphCoarsenThread * const  thrdptr = &coarptr->thrdtab[thrdnum];
-#else /* SCOTCH_PTHREAD */
-  GraphCoarsenThread * const  thrdptr = &coarptr->thrdtab[0];
-#endif /* SCOTCH_PTHREAD */
 
   if (coarptr->finelocktax == NULL) {             /* If sequential, deterministic processing wanted */
-#ifdef SCOTCH_PTHREAD
+#ifndef GRAPHCOARSENNOTHREAD
     if (thrdnum != 0) {                           /* Only thread 0 will perform the work    */
       threadBarrier (descptr);                    /* End-of-routine synchronization barrier */
       return;
     }
-#endif /* SCOTCH_PTHREAD */
+#endif /* GRAPHCOARSENNOTHREAD */
 
     finevertbas = coarptr->finegrafptr->baseval;  /* Work on all graph fine vertices */
     finevertnnd = coarptr->finegrafptr->vertnnd;
@@ -306,35 +306,35 @@ GraphCoarsenData * const          coarptr)        /* [norestrict] because of ret
     errorPrint ("graphMatch: out of memory");
     coarptr->retutab[GRAPHCOARSENERRORSLOT (0)] = 1; /* Phase 0: matching        */
     if (coarptr->finelocktax == NULL) {           /* If only thread 0 is working */
-#ifdef SCOTCH_PTHREAD
+#ifndef GRAPHCOARSENNOTHREAD
       threadBarrier (descptr);                    /* End-of-routine synchronization barrier */
-#endif /* SCOTCH_PTHREAD */
+#endif /* GRAPHCOARSENNOTHREAD */
       return;                                     /* Thread 0 returns */
     }
   }
 
   memSet (coarptr->finematetax + finevertbas, ~0, finevertsiz * sizeof (Gnum)); /* Initialize (local part of) mate array */
+#ifndef GRAPHMATCHNOTHREAD
   if (coarptr->finelocktax != NULL) {
     memSet (coarptr->finelocktax + finevertbas, 0, finevertsiz * sizeof (int)); /* Initialize local part of lock array for concurrent acces */
 
     threadBarrier (descptr);                      /* Synchronization for mating arrays and error flags */
 
-    if (coarptr->retutab[GRAPHCOARSENERRORSLOT (0)] != 0) { /* If some queue allocation failed */
-      if (thrdptr->finequeutab != NULL)           /* If someone else's allocation failed       */
-        memFree (thrdptr->finequeutab);           /* Free our own queue                        */
-#ifdef SCOTCH_PTHREAD
-      if (thrdnum == 0)                           /* Thread 0 frees the lock array, which no longer is used */
-#endif /* SCOTCH_PTHREAD */
+    if (coarptr->retutab[GRAPHCOARSENERRORSLOT (0)] != 0) { /* If some queue allocation failed              */
+      if (thrdptr->finequeutab != NULL)           /* If someone else's allocation failed                    */
+        memFree (thrdptr->finequeutab);           /* Free our own queue                                     */
+      if (thrdnum == 0)                           /* Thread 0 frees the lock array, which is no longer used */
         memFree (coarptr->finelocktax + coarptr->finegrafptr->baseval);
       return;
     }
   }
+#endif /* GRAPHMATCHNOTHREAD */
 
   graphMatchQueueSort (coarptr, thrdptr, finevertbas, finevertnnd);
 
   thrdptr->coarvertnbr = 0;                       /* No coarse vertices created yet */
 
-#ifdef SCOTCH_PTHREAD
+#ifndef GRAPHMATCHNOTHREAD
   if (coarptr->finelocktax != NULL) {
     graphmatchfunctab[coarptr->fumaval] (coarptr, thrdptr); /* Call parallel matching routine */
 
@@ -357,7 +357,7 @@ GraphCoarsenData * const          coarptr)        /* [norestrict] because of ret
     threadBarrier (descptr);                      /* coarptr->coarvertnbr must be known to all */
   }
   else
-#endif /* SCOTCH_PTHREAD */
+#endif /* GRAPHMATCHNOTHREAD */
   {
     graphmatchfunctab[coarptr->fumaval & ~4] (coarptr, thrdptr); /* Call sequential matching routine                            */
     coarptr->coarvertnbr = thrdptr->coarvertnbr;  /* Global number of coarse vertices is that computed by (sequential) thread 0 */
@@ -373,14 +373,14 @@ GraphCoarsenData * const          coarptr)        /* [norestrict] because of ret
       break;
     }
   }
-#ifdef SCOTCH_PTHREAD
+#ifndef GRAPHMATCHNOTHREAD
   if (coarptr->finelocktax != NULL)               /* If concurrent matching, checks are performed after last barrier */
     threadBarrier (descptr);                      /* Make error flags of all checks known to all threads             */
-#endif /* SCOTCH_PTHREAD */
+#endif /* GRAPHMATCHNOTHREAD */
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
-#ifdef SCOTCH_PTHREAD
+#ifndef GRAPHCOARSENNOTHREAD
   if (coarptr->finelocktax == NULL)               /* If only thread 0 is working                         */
     threadBarrier (descptr);                      /* End-of-routine synchronization barrier for thread 0 */
-#endif /* SCOTCH_PTHREAD */
+#endif /* GRAPHCOARSENNOTHREAD */
 }

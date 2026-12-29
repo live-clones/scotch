@@ -1,4 +1,4 @@
-/* Copyright 2012,2015,2018-2021,2023 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2012,2015,2018-2021,2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -42,13 +42,17 @@
 /**   DATES      : # Version 6.0  : from : 02 oct 2012     **/
 /**                                 to   : 21 feb 2020     **/
 /**                # Version 7.0  : from : 01 aug 2018     **/
-/**                                 to   : 19 jan 2023     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
 /*
 **  The defines.
 */
+
+#if ((defined GRAPHCOARSENNOTHREAD) && (! defined GRAPHMATCHNOTHREAD))
+#define GRAPHMATCHNOTHREAD                        /* Matching cannot be threaded when coarsening is not */
+#endif /* ((defined GRAPHCOARSENNOTHREAD) && (! defined GRAPHMATCHNOTHREAD)) */
 
 /** Prime number for cache-friendly perturbations. **/
 

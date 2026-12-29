@@ -59,7 +59,7 @@
 /**                # Version 6.0  : from : 09 mar 2011     **/
 /**                                 to   : 29 apr 2019     **/
 /**                # Version 7.0  : from : 28 jul 2018     **/
-/**                                 to   : 23 dec 2026     **/
+/**                                 to   : 29 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -169,10 +169,11 @@ const void * const          globptr)              /* Unused                  */
 ** return together if it is set. Errors of phase 5
 ** are only taken into account by graphCoarsen2(),
 ** once all threads have completed. In the single-
-** threaded case, only thread 0 works, and it
-** tests the slots after the same steps, and
-** returns after having reached the end-of-routine
-** barrier if other (idle) threads wait for it.
+** threaded case, thread 0 tests the slots after
+** the same steps. When GRAPHCOARSENNOTHREAD is
+** set, this routine is launched on thread 0 only,
+** whatever the number of threads of the context,
+** so that no barrier is ever performed.
 ** It returns:
 ** - void: in all cases.
 */
@@ -188,25 +189,25 @@ GraphCoarsenData * restrict const coarptr)
   Gnum                          coarhashnbr;      /* Size of neighbor vertex hash table */
   Gnum                          coaredgebas;      /* Start of local edge sub-array      */
 
-#ifdef SCOTCH_PTHREAD
+#ifndef GRAPHCOARSENNOTHREAD
   const int                           thrdnbr     = threadNbr (descptr);
   const int                           thrdnum     = threadNum (descptr);
   GraphCoarsenThread * const          thrdptr     = &coarptr->thrdtab[thrdnum];
-#else /* SCOTCH_PTHREAD */
+#else /* GRAPHCOARSENNOTHREAD */
   GraphCoarsenThread * restrict const thrdptr     = &coarptr->thrdtab[0];
-#endif /* SCOTCH_PTHREAD */
+#endif /* GRAPHCOARSENNOTHREAD */
   const Graph * restrict const        finegrafptr = coarptr->finegrafptr;
   Gnum * const                        finecoartax = coarptr->finematetax; /* [norestrict] */
   Graph * const                       coargrafptr = coarptr->coargrafptr; /* [norestrict] */
   const Gnum                          baseval     = finegrafptr->baseval;
 
-#ifdef SCOTCH_PTHREAD
+#ifndef GRAPHCOARSENNOTHREAD
   thrdptr->finevertbas = baseval + DATASCAN (finegrafptr->vertnbr, thrdnbr, thrdnum);
   thrdptr->finevertnnd = baseval + DATASCAN (finegrafptr->vertnbr, thrdnbr, thrdnum + 1);
-#else /* SCOTCH_PTHREAD */
+#else /* GRAPHCOARSENNOTHREAD */
   thrdptr->finevertbas = baseval;
   thrdptr->finevertnnd = finegrafptr->vertnnd;
-#endif /* SCOTCH_PTHREAD */
+#endif /* GRAPHCOARSENNOTHREAD */
 
   if ((coarptr->flagval & GRAPHCOARSENUSEMATE) == 0) { /* If matching data not provided */
     graphMatch (descptr, coarptr);                /* Perform threaded matching          */
@@ -222,16 +223,7 @@ GraphCoarsenData * restrict const coarptr)
   else
     coarvertnbr = coarptr->coarvertnbr;           /* Get provided number of vertices */
 
-#ifdef GRAPHCOARSENNOTHREAD
-#ifdef SCOTCH_PTHREAD
-  if (thrdnum != 0) {                             /* Only thread 0 will perform the work    */
-    threadBarrier (descptr);                      /* End-of-routine synchronization barrier */
-    return;
-  }
-#endif /* SCOTCH_PTHREAD */
-  thrdptr->finevertbas = baseval;                 /* Now thread 0 takes care of all vertices */
-  thrdptr->finevertnnd = finegrafptr->vertnnd;
-#else /* GRAPHCOARSENNOTHREAD */
+#ifndef GRAPHCOARSENNOTHREAD
   if (thrdnum == 0)                               /* Thread 0 populates the graph data structure */
 #endif /* GRAPHCOARSENNOTHREAD */
   {
@@ -361,14 +353,8 @@ GraphCoarsenData * restrict const coarptr)
     Gnum                finevertnum;
     Gnum                coarvertnum;
 
-    if (coarptr->retutab[GRAPHCOARSENERRORSLOT (1)] != 0) { /* In case phase 1 failed */
-#ifdef GRAPHCOARSENNOTHREAD
-#ifdef SCOTCH_PTHREAD
-      threadBarrier (descptr);                    /* End-of-routine synchronization barrier for thread 0 */
-#endif /* SCOTCH_PTHREAD */
-#endif /* GRAPHCOARSENNOTHREAD */
+    if (coarptr->retutab[GRAPHCOARSENERRORSLOT (1)] != 0) /* In case phase 1 failed */
       return;
-    }
 
     coarmulttax = coarptr->coarmulttab - baseval; /* Only thread 0 knows coarptr->coarmulttab */
     for (finevertnum = thrdptr->finevertbas, finevertnnd = thrdptr->finevertnnd, coarvertnum = baseval; /* Finalize finecoartab array */
@@ -388,11 +374,6 @@ GraphCoarsenData * restrict const coarptr)
     if (coarvertnum != (coarvertnbr + baseval)) {
       errorPrint ("graphCoarsen3: internal error (2)");
       coarptr->retutab[GRAPHCOARSENERRORSLOT (2)] = 1; /* Phase 2 */
-#ifdef GRAPHCOARSENNOTHREAD
-#ifdef SCOTCH_PTHREAD
-      threadBarrier (descptr);                    /* End-of-routine synchronization barrier for thread 0 */
-#endif /* SCOTCH_PTHREAD */
-#endif /* GRAPHCOARSENNOTHREAD */
       return;
     }
 #endif /* SCOTCH_DEBUG_GRAPH2 */
@@ -466,14 +447,8 @@ GraphCoarsenData * restrict const coarptr)
   else
 #endif /* GRAPHCOARSENNOTHREAD */
   {
-    if (coarptr->retutab[GRAPHCOARSENERRORSLOT (3)] != 0) { /* In case phase 3 failed */
-#ifdef GRAPHCOARSENNOTHREAD
-#ifdef SCOTCH_PTHREAD
-      threadBarrier (descptr);                    /* End-of-routine synchronization barrier for thread 0 */
-#endif /* SCOTCH_PTHREAD */
-#endif /* GRAPHCOARSENNOTHREAD */
+    if (coarptr->retutab[GRAPHCOARSENERRORSLOT (3)] != 0) /* In case phase 3 failed */
       return;
-    }
 
     thrdptr->coaredgebas = baseval;               /* Start from the beginning */
   }
@@ -511,12 +486,6 @@ GraphCoarsenData * restrict const coarptr)
       }
     }
   }
-
-#ifdef GRAPHCOARSENNOTHREAD
-#ifdef SCOTCH_PTHREAD
-  threadBarrier (descptr);                        /* End-of-routine synchronization barrier for thread 0 */
-#endif /* SCOTCH_PTHREAD */
-#endif /* GRAPHCOARSENNOTHREAD */
 }
 
 /* This routine is the sequential core of the
@@ -539,11 +508,11 @@ GraphCoarsenData * restrict const     coarptr)
   const Graph * restrict const  finegrafptr = coarptr->finegrafptr;
   const Gnum                    finevertnbr = finegrafptr->vertnbr;
   const Gnum                    baseval     = finegrafptr->baseval;
-#ifdef SCOTCH_PTHREAD
+#ifndef GRAPHCOARSENNOTHREAD
   const int                     thrdnbr     = contextThreadNbr (coarptr->contptr);
-#else /* SCOTCH_PTHREAD */
-  const int                     thrdnbr     = 1;
-#endif /* SCOTCH_PTHREAD */
+#else /* GRAPHCOARSENNOTHREAD */
+  const int                     thrdnbr     = 1;  /* Only thread 0 will run graphCoarsen3() */
+#endif /* GRAPHCOARSENNOTHREAD */
 
   for (coarhashmsk = 31; coarhashmsk < finegrafptr->degrmax; coarhashmsk = coarhashmsk * 2 + 1) ; /* Compute size of hash table */
   coarptr->coarhashmsk = coarhashmsk * 4 + 3;     /* Record it for (local) hash table allocation */
@@ -587,7 +556,11 @@ GraphCoarsenData * restrict const     coarptr)
   if (coargrafptr != NULL)                        /* Coarse graph does not exist yet */
     coargrafptr->verttax = NULL;
 
+#ifndef GRAPHCOARSENNOTHREAD
   contextThreadLaunch (coarptr->contptr, (ThreadFunc) graphCoarsen3, (void *) coarptr);
+#else /* GRAPHCOARSENNOTHREAD */
+  contextThreadLaunchSingle (coarptr->contptr, (ThreadFunc) graphCoarsen3, (void *) coarptr);
+#endif /* GRAPHCOARSENNOTHREAD */
 
   memFree (coarptr->thrdtab);
 
