@@ -44,7 +44,7 @@
 /**                # Version 6.0  : from : 14 feb 2011     **/
 /**                                 to   : 12 apr 2015     **/
 /**                # Version 7.0  : from : 18 feb 2018     **/
-/**                                 to   : 17 dec 2026     **/
+/**                                 to   : 30 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -186,7 +186,7 @@ const Anum * restrict const velotab)
     veloval = velotab[vertnum];
     if (veloval <= 0) {                           /* Target weights cannot be negative nor null */
       errorPrint ("archCmpltwArchBuild2: invalid parameters (2)");
-      memFree    (velotab);
+      memFree    (vecwtab);
       return (1);
     }
 
