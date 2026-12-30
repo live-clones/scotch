@@ -171,7 +171,7 @@ const Anum * restrict const velotab)
   }
 
   if (vertnbr > (ANUMMAX / (Anum) sizeof (ArchCmpltwLoad))) { /* Test overflow without overflowing */
-    errorPrint ("archCmpltwArchLoad2: invalid architecture size (1)");
+    errorPrint ("archCmpltwArchBuild2: invalid architecture size (1)");
     return (1);
   }
 
@@ -191,7 +191,7 @@ const Anum * restrict const velotab)
     }
 
     if (veloval > (ANUMMAX - velosum)) {          /* Test overflow without overflowing */
-      errorPrint ("archCmpltwArchLoad2: invalid architecture size (2)");
+      errorPrint ("archCmpltwArchBuild2: invalid architecture size (2)");
       memFree    (vecwtab);
       return (1);
     }
