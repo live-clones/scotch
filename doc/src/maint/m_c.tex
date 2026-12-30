@@ -1032,15 +1032,16 @@ edge\lbt functab} array.
 After merging, a scan operation on the numbers of coarse edges of the
 threads yields the start index of the edge sub-array of every thread
 in the compact edge array, and every thread adjusts accordingly the
-vertex indices of its range. A reduction computes the number of local
-coarse edges, the sum of coarse vertex loads and the maximum local
-degree, and aggregates the error flags of the threads. Then,
-\texttt{dgraph\lbt Quotient2()} moves the edge sub-arrays of the
-threads to their final positions, in ascending order, since sub-arrays
-can only move towards the beginning of the edge array, and the edge
-loads, if any, right after the compact edge array. Finally, the edge
-array is shrunk to its exact size, which also frees the send, receive
-and reference arrays, and the distributed graph is completed by
+vertex indices of its range. A reduction computes the sum of coarse
+vertex loads and the maximum local degree, and aggregates the error
+flags of the threads. The number of local coarse edges is not reduced:
+\texttt{dgraph\lbt Quotient2()} sums the numbers of coarse edges of
+the threads while it moves their edge sub-arrays to their final
+positions, in ascending order, since sub-arrays can only move towards
+the beginning of the edge array, and the edge loads, if any, right
+after the compact edge array. Finally, the edge array is shrunk to its
+exact size, which also frees the send, receive and reference arrays,
+and the distributed graph is completed by
 \texttt{dgraph\lbt Build2()}.
 
 Since the order of the references of every coarse vertex does not
