@@ -36,6 +36,7 @@
 ##                Cedric LACHAT (v6.0)                    ##
 ##                Amaury JACQUES (v6.0)                   ##
 ##                Clement BARTHELEMY                      ##
+##                Xavier MULLER                           ##
 ##                                                        ##
 ##   FUNCTION   : Secondary configuration file for CMake  ##
 ##                                                        ##
@@ -43,6 +44,8 @@
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
 ##                                 to     14 oct 2026     ##
+##                # Version 7.1  : from : 28 dec 2026     ##
+##                                 to     31 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -122,6 +125,11 @@ if(NOT INTSIZE STREQUAL "")
     add_definitions(-DINTSIZE64)
   else()
     message(FATAL_ERROR "Invalid integer size value")
+  endif()
+  # Set IDXSIZE to match INTSIZE by default, as in common.h
+  if(IDXSIZE STREQUAL "")
+    set(IDXSIZE "${INTSIZE}")
+    add_definitions(-DIDXSIZE${INTSIZE})
   endif()
 endif()
 
@@ -223,6 +231,27 @@ set(GENERATED_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/include)
 set(LIBSCOTCH_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/libscotch)
 file(MAKE_DIRECTORY ${GENERATED_INCLUDE_DIR})
 
+#############################
+# Side-by-side installation #
+#############################
+
+# Add a suffix to distinguish between different variants of the Scotch library.
+# This suffix is applied to all libraries and executables that depend on INTSIZE and IDXSIZE.
+# CMake files and public headers are installed in a dedicated directory.
+if(SCOTCH_VARIANT AND NOT INTSIZE STREQUAL "")
+  if(INTSIZE STREQUAL IDXSIZE)
+    set(VARIANT_SUFFIX "_${INTSIZE}")
+  else()
+    set(VARIANT_SUFFIX "_${INTSIZE}_${IDXSIZE}")
+  endif()
+
+  set(EXPORT_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch/variant${VARIANT_SUFFIX})
+  set(PUBLIC_HEADER_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/scotch${VARIANT_SUFFIX})
+else()
+  set(EXPORT_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
+  set(PUBLIC_HEADER_DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+endif()
+
 # Build Scotch and PT-Scotch libraries
 add_subdirectory(libscotch)
 
@@ -267,3 +296,44 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/SCOTCHConfig.cmake
   ${CMAKE_CURRENT_BINARY_DIR}/SCOTCHConfigVersion.cmake
   COMPONENT libscotch
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
+
+# Install man pages
+set(scotch_man_pages
+acpl
+amk_ccc
+amk_grf
+atst
+gbase
+gcv
+gdump
+gmap
+gmk_hy
+gmk_m2
+gmk_msh
+gmtst
+gord
+gotst
+gout
+gtst
+mcv
+mmk_m2
+mord
+mtst
+)
+
+if(SCOTCH_BUILD_EXECUTABLES)
+  foreach(f IN LISTS scotch_man_pages)
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../man/man1/${f}.1
+      DESTINATION ${CMAKE_INSTALL_DATADIR}/man/man1 COMPONENT scotch
+      RENAME ${f}${VARIANT_SUFFIX}.1)
+  endforeach()
+
+  if(BUILD_PTSCOTCH)
+    set(ptscotch_man_pages dgmap dgord dgscat dgtst)
+    foreach(f IN LISTS ptscotch_man_pages)
+      install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../man/man1/${f}.1
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/man/man1 COMPONENT ptscotch
+        RENAME ${f}${VARIANT_SUFFIX}.1)
+    endforeach()
+  endif(BUILD_PTSCOTCH)
+endif(SCOTCH_BUILD_EXECUTABLES)

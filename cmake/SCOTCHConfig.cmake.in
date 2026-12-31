@@ -1,4 +1,4 @@
-## Copyright 2014-2016,2021-2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+## Copyright 2014-2016,2021-2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 ##
 ## This file is part of the Scotch software package for static mapping,
 ## graph partitioning and sparse matrix ordering.
@@ -43,10 +43,20 @@
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
 ##                                 to     28 dec 2026     ##
+##                # Version 7.1  : from : 28 dec 2026     ##
+##                                 to     31 dec 2026     ##
 ##                                                        ##
 ############################################################
 
 # The SCOTCH package configuration file.
+#
+# Optional input variables (must be set before calling find_package):
+#   - SCOTCH_INTSIZE : integer size (32 or 64)
+#   - SCOTCH_IDXSIZE : index size   (32 or 64)
+# Used to select a specific variant of the Scotch library when variants have
+# been installed side by side. Otherwise, only verifies that the single installed
+# library matches the requested integer and index sizes.
+# If not specified, SCOTCH_IDXSIZE will default to SCOTCH_INTSIZE.
 #
 # Available components:
 #   - PTSCOTCH           : PT-Scotch library and its dependencies
@@ -59,14 +69,17 @@
 #
 # CMake example :
 #
-#   find_package(SCOTCH 7.0.19 COMPONENTS PTSCOTCH REQUIRED)
+#   set(SCOTCH_INTSIZE 32)
+#   set(SCOTCH_IDXSIZE 64)
+#   find_package(SCOTCH 7.1 COMPONENTS PTSCOTCH REQUIRED)
 #
 #   add_executable(example example.c)
-#   target_link_libraries(example PRIVATE SCOTCH::ptscotch SCOTCH::ptscotcherr)
+#   target_link_libraries(example PRIVATE SCOTCH::scotch SCOTCH::ptscotch SCOTCH::ptscotcherr)
 #
 # If find_package succeeds then the following variables are provided:
 #
 # Scotch specific variables:
+#   - SCOTCH_AVAILABLE_VARIANTS   : list available variants of the Scotch library
 #   - SCOTCH_AVAILABLE_COMPONENTS : list of components currently available on the system
 #   - SCOTCH_<component>_FOUND    : TRUE if the corresponding component is loaded
 #   - SCOTCH_DETERMINISTIC        : determinism level Scotch was built with (NONE, FIXED_SEED or FULL)
@@ -88,106 +101,257 @@ set(SCOTCH_VERSION @SCOTCH_VERSION_LONG@)
 # Relocatable package
 @PACKAGE_INIT@
 
-set_and_check(@PROJECT_NAME@_INCLUDE_DIR "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@")
 set_and_check(@PROJECT_NAME@_LIBRARY_DIR "@PACKAGE_CMAKE_INSTALL_LIBDIR@")
 
-# Add scotch target file
-include("${CMAKE_CURRENT_LIST_DIR}/scotchTargets.cmake")
-
-get_target_property(SCOTCH_INTSIZE SCOTCH::scotch INTSIZE)
-get_target_property(SCOTCH_IDXSIZE SCOTCH::scotch IDXSIZE)
-get_target_property(SCOTCH_DETERMINISTIC SCOTCH::scotch DETERMINISTIC)
-get_target_property(SCOTCH_NAME_SUFFIX SCOTCH::scotch NAME_SUFFIX)
-get_target_property(SCOTCH_THREADS SCOTCH::scotch THREADS)
-get_target_property(_USE_ZLIB SCOTCH::scotch USE_ZLIB)
-get_target_property(_USE_LZMA SCOTCH::scotch USE_LZMA)
-get_target_property(_USE_BZ2  SCOTCH::scotch USE_BZ2)
-
-# Manage dependencies
-include(CMakeFindDependencyMacro)
-
-if(SCOTCH_THREADS)
-  find_dependency(Threads REQUIRED)
-endif()
-
-if(_USE_ZLIB)
-  find_dependency(ZLIB REQUIRED)
-  unset(_USE_ZLIB)
-endif()
-
-if(_USE_LZMA)
-  find_dependency(LibLZMA REQUIRED)
-  unset(_USE_LZMA)
-endif()
-
-if(_USE_BZ2)
-  unset(_USE_BZ2)
-  find_dependency(BZip2 REQUIRED)
-endif()
-
-set(_SCOTCH_COMPONENTS_LIST PTSCOTCH EXECUTABLES LIBSCOTCH_METIS LIBSCOTCH_PARMETIS LIBESMUMPS LIBPTESMUMPS)
-set(SCOTCH_AVAILABLE_COMPONENTS ${_SCOTCH_COMPONENTS_LIST})
-
-set(_SCOTCH_PTSCOTCH_AVAILABLE YES)
-if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/ptscotchTargets.cmake")
-  set(_SCOTCH_PTSCOTCH_AVAILABLE NO)
-  list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS PTSCOTCH)
-endif()
-
-set(_SCOTCH_EXECUTABLES_AVAILABLE YES)
-if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/scotchExecutablesTargets.cmake")
-  set(_SCOTCH_EXECUTABLES_AVAILABLE NO)
-  list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS EXECUTABLES)
-endif()
-
-set(_SCOTCH_LIBSCOTCH_METIS_AVAILABLE YES)
-if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/scotchmetisTargets.cmake")
-  set(_SCOTCH_LIBSCOTCH_METIS_AVAILABLE NO)
-  list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS LIBSCOTCH_METIS)
-endif()
-
-set(_SCOTCH_LIBSCOTCH_PARMETIS_AVAILABLE YES)
-if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/ptscotchparmetisTargets.cmake" OR NOT _SCOTCH_PTSCOTCH_AVAILABLE)
-  set(_SCOTCH_LIBSCOTCH_PARMETIS_AVAILABLE NO)
-  list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS LIBSCOTCH_PARMETIS)
-endif()
-
-set(_SCOTCH_LIBESMUMPS_AVAILABLE YES)
-if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/esmumpsTargets.cmake")
-  set(_SCOTCH_LIBESMUMPS_AVAILABLE NO)
-  list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS LIBESMUMPS)
-endif()
-
-set(_SCOTCH_LIBPTESMUMPS_AVAILABLE YES)
-if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/ptesmumpsTargets.cmake" OR NOT _SCOTCH_PTSCOTCH_AVAILABLE)
-  set(_SCOTCH_LIBPTESMUMPS_AVAILABLE NO)
-  list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS LIBPTESMUMPS)
-endif()
-
-# Properly warn the user if a requested component is not available or doesn't exist
-foreach(comp ${SCOTCH_FIND_COMPONENTS})
-  if (NOT comp IN_LIST _SCOTCH_COMPONENTS_LIST)
-    set(SCOTCH_${comp}_FOUND NO)
-    foreach(c ${_SCOTCH_COMPONENTS_LIST})
-      string(APPEND tmp "  ${c}")
-      if(NOT ${_SCOTCH_${c}_AVAILABLE})
-        string(APPEND tmp " (not available)\n")
-      else()
-        string(APPEND tmp "\n")
-      endif()
-    endforeach()
-    set(SCOTCH_NOT_FOUND_MESSAGE "Unsupported component: ${comp}\nPossible SCOTCH components are :\n${tmp}")
+# Side-by-side variants are detected here, at find time, rather than recorded
+# at build time, because this file is shared by all the installed variants and
+# is overwritten by each of them, whatever its own SCOTCH_VARIANT value
+function(getVariantSizes name)
+  if(${name} MATCHES "^variant_([0-9]+)_([0-9]+)$")
+    set(_SCOTCH_INTSIZE ${CMAKE_MATCH_1} PARENT_SCOPE)
+    set(_SCOTCH_IDXSIZE ${CMAKE_MATCH_2} PARENT_SCOPE)
+  elseif(${name} MATCHES "^variant_([0-9]+)$")
+    set(_SCOTCH_INTSIZE ${CMAKE_MATCH_1} PARENT_SCOPE)
+    set(_SCOTCH_IDXSIZE ${CMAKE_MATCH_1} PARENT_SCOPE)
   else()
-    if(NOT ${_SCOTCH_${comp}_AVAILABLE})
-      set(SCOTCH_${comp}_FOUND NO)
-      set(SCOTCH_NOT_FOUND_MESSAGE "Requested ${comp} component is not available.")
-    else()
-      set(SCOTCH_${comp}_FOUND YES)
+    message(FATAL_ERROR "Invalid SCOTCH variant folder")
+  endif()
+endfunction()
+
+# Check default install
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/scotchTargets.cmake")
+  if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/scotchDefaultSizes.cmake")
+    include("${CMAKE_CURRENT_LIST_DIR}/scotchDefaultSizes.cmake")
+  else() # Else, assume that of the C int type
+    get_property(_SCOTCH_LANGUAGES GLOBAL PROPERTY ENABLED_LANGUAGES)
+    if("C" IN_LIST _SCOTCH_LANGUAGES)             # check_type_size() needs C or C++ to be enabled
+      set(_SCOTCH_LANGUAGE C)
+    elseif("CXX" IN_LIST _SCOTCH_LANGUAGES)
+      set(_SCOTCH_LANGUAGE CXX)
+    endif()
+    if(DEFINED _SCOTCH_LANGUAGE)
+      include(CheckTypeSize)
+      set(CMAKE_REQUIRED_QUIET TRUE)
+      check_type_size(int _SCOTCH_C_INT_BYTES LANGUAGE ${_SCOTCH_LANGUAGE})
+      set(CMAKE_REQUIRED_QUIET FALSE)
+      math(EXPR _SCOTCH_C_INT_BITS "${_SCOTCH_C_INT_BYTES} * 8")
+    else()                                        # E.g. Fortran-only project: int has 32 bits on all supported platforms
+      set(_SCOTCH_C_INT_BITS 32)
+    endif()
+    set(_SCOTCH_DEFAULT_INTSIZE "${_SCOTCH_C_INT_BITS}")
+    set(_SCOTCH_DEFAULT_IDXSIZE "${_SCOTCH_C_INT_BITS}")
+  endif()
+  if(_SCOTCH_DEFAULT_INTSIZE STREQUAL _SCOTCH_DEFAULT_IDXSIZE)
+    set(_SCOTCH_DEFAULT_VARIANT "variant_${_SCOTCH_DEFAULT_INTSIZE}")
+  else()
+    set(_SCOTCH_DEFAULT_VARIANT "variant_${_SCOTCH_DEFAULT_INTSIZE}_${_SCOTCH_DEFAULT_IDXSIZE}")
+  endif()
+  set(_SCOTCH_DEFAULT_FOUND ON)
+endif()
+
+# List variants
+file(GLOB _SEARCH_VARIANTS LIST_DIRECTORIES true "${CMAKE_CURRENT_LIST_DIR}/variant_*")
+foreach(item ${_SEARCH_VARIANTS})
+  if(IS_DIRECTORY "${item}")
+    get_filename_component(_SCOTCH_VARIANT "${item}" NAME)
+    if(EXISTS ${CMAKE_CURRENT_LIST_DIR}/${_SCOTCH_VARIANT}/scotchTargets.cmake)
+      list(APPEND SCOTCH_AVAILABLE_VARIANTS ${_SCOTCH_VARIANT})
     endif()
   endif()
 endforeach()
+unset(_SEARCH_VARIANTS)
 
-check_required_components(SCOTCH)
+# Select target folder depending on SCOTCH_INTSIZE and SCOTCH_IDXSIZE
+if(NOT SCOTCH_INTSIZE AND NOT SCOTCH_IDXSIZE)
+  if(_SCOTCH_DEFAULT_FOUND)
+    set(_SCOTCH_TARGET_FOLDER ${CMAKE_CURRENT_LIST_DIR})
+    set(SCOTCH_INTSIZE "${_SCOTCH_DEFAULT_INTSIZE}")
+    set(SCOTCH_IDXSIZE "${_SCOTCH_DEFAULT_IDXSIZE}")
+    set(_SCOTCH_DEFAULT_USED ON)
+  else()
+    if(NOT SCOTCH_AVAILABLE_VARIANTS)
+      message(FATAL_ERROR "Invalid SCOTCH installation, missing target files")
+    else()
+      list(GET SCOTCH_AVAILABLE_VARIANTS 0 _SCOTCH_SELECTED_VARIANT) # order is as follows: _32, _32_64, _64, _64_32
+      getVariantSizes(_SCOTCH_SELECTED_VARIANT)
+      set(SCOTCH_INTSIZE ${_SCOTCH_INTSIZE})
+      set(SCOTCH_IDXSIZE ${_SCOTCH_IDXSIZE})
+      set(_SCOTCH_TARGET_FOLDER "${CMAKE_CURRENT_LIST_DIR}/${_SCOTCH_SELECTED_VARIANT}")
+    endif()
+  endif()
+elseif(SCOTCH_INTSIZE)
+  if(NOT SCOTCH_IDXSIZE)
+    if(_SCOTCH_DEFAULT_FOUND AND (SCOTCH_INTSIZE STREQUAL _SCOTCH_DEFAULT_INTSIZE))
+      set(SCOTCH_IDXSIZE ${_SCOTCH_DEFAULT_IDXSIZE}) # Default installation matches on integer size only
+    else()
+      set(SCOTCH_IDXSIZE ${SCOTCH_INTSIZE})
+    endif()
+  endif()
+  if(_SCOTCH_DEFAULT_FOUND AND (SCOTCH_INTSIZE STREQUAL _SCOTCH_DEFAULT_INTSIZE) AND (SCOTCH_IDXSIZE STREQUAL _SCOTCH_DEFAULT_IDXSIZE))
+    set(_SCOTCH_TARGET_FOLDER ${CMAKE_CURRENT_LIST_DIR})
+    set(_SCOTCH_DEFAULT_USED ON)
+  elseif((SCOTCH_INTSIZE STREQUAL SCOTCH_IDXSIZE) AND (EXISTS "${CMAKE_CURRENT_LIST_DIR}/variant_${SCOTCH_INTSIZE}"))
+    set(_SCOTCH_TARGET_FOLDER "${CMAKE_CURRENT_LIST_DIR}/variant_${SCOTCH_INTSIZE}")
+  elseif(EXISTS "${CMAKE_CURRENT_LIST_DIR}/variant_${SCOTCH_INTSIZE}_${SCOTCH_IDXSIZE}")
+    set(_SCOTCH_TARGET_FOLDER "${CMAKE_CURRENT_LIST_DIR}/variant_${SCOTCH_INTSIZE}_${SCOTCH_IDXSIZE}")
+  else()
+    set(SCOTCH_FOUND FALSE)
+  endif()
+else()
+  set(SCOTCH_FOUND FALSE)
+  set(SCOTCH_NOT_FOUND_MESSAGE "find_package(SCOTCH) requires at least SCOTCH_INTSIZE or both SCOTCH_INTSIZE and SCOTCH_IDXSIZE to select a variant.")
+endif()
+
+# Check include directory depending of the situation, only if a variant
+# was selected, so that the message listing the available variants is shown
+if(NOT DEFINED _SCOTCH_TARGET_FOLDER)
+elseif(_SCOTCH_DEFAULT_USED)
+  set_and_check(SCOTCH_INCLUDE_DIR "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@")
+elseif(SCOTCH_INTSIZE STREQUAL SCOTCH_IDXSIZE)
+  set_and_check(SCOTCH_INCLUDE_DIR "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@/scotch_${SCOTCH_INTSIZE}")
+else()
+  set_and_check(SCOTCH_INCLUDE_DIR "@PACKAGE_CMAKE_INSTALL_INCLUDEDIR@/scotch_${SCOTCH_INTSIZE}_${SCOTCH_IDXSIZE}")
+endif()
+
+# Add error message if not found
+if(DEFINED SCOTCH_FOUND AND NOT DEFINED SCOTCH_NOT_FOUND_MESSAGE)
+  set(SCOTCH_NOT_FOUND_MESSAGE "SCOTCH variant SCOTCH_INTSIZE=${SCOTCH_INTSIZE},SCOTCH_IDXSIZE=${SCOTCH_IDXSIZE} was not found.\n")
+  string(APPEND SCOTCH_NOT_FOUND_MESSAGE "Available variants :\n")
+  if(_SCOTCH_DEFAULT_FOUND)
+    string(APPEND SCOTCH_NOT_FOUND_MESSAGE "  SCOTCH_INTSIZE=${_SCOTCH_DEFAULT_INTSIZE} SCOTCH_IDXSIZE=${_SCOTCH_DEFAULT_IDXSIZE} (default)\n")
+  endif()
+  foreach(v ${SCOTCH_AVAILABLE_VARIANTS})
+    getVariantSizes(v)
+    string(APPEND SCOTCH_NOT_FOUND_MESSAGE "  SCOTCH_INTSIZE=${_SCOTCH_INTSIZE} SCOTCH_IDXSIZE=${_SCOTCH_IDXSIZE}\n")
+  endforeach()
+endif()
+
+if(DEFINED _SCOTCH_TARGET_FOLDER)
+  # Add scotch target file
+  include("${_SCOTCH_TARGET_FOLDER}/scotchTargets.cmake")
+
+  get_target_property(_SCOTCH_LIB_INTSIZE SCOTCH::scotch INTSIZE)
+  get_target_property(_SCOTCH_LIB_IDXSIZE SCOTCH::scotch IDXSIZE)
+  get_target_property(SCOTCH_DETERMINISTIC SCOTCH::scotch DETERMINISTIC)
+  get_target_property(SCOTCH_NAME_SUFFIX SCOTCH::scotch NAME_SUFFIX)
+  get_target_property(SCOTCH_THREADS SCOTCH::scotch THREADS)
+  get_target_property(_USE_ZLIB SCOTCH::scotch USE_ZLIB)
+  get_target_property(_USE_LZMA SCOTCH::scotch USE_LZMA)
+  get_target_property(_USE_BZ2  SCOTCH::scotch USE_BZ2)
+
+  # Verify that the loaded library matches the requested INTSIZE and IDXSIZE.
+  if(DEFINED SCOTCH_INTSIZE)
+    if(NOT DEFINED SCOTCH_IDXSIZE)
+      set(SCOTCH_IDXSIZE ${SCOTCH_INTSIZE})
+    endif()
+    if(NOT (_SCOTCH_LIB_INTSIZE STREQUAL SCOTCH_INTSIZE AND _SCOTCH_LIB_IDXSIZE STREQUAL SCOTCH_IDXSIZE))
+      set(SCOTCH_FOUND NO)
+      set(SCOTCH_NOT_FOUND_MESSAGE "Requested SCOTCH variant SCOTCH_INTSIZE=${SCOTCH_INTSIZE},SCOTCH_IDXSIZE=${SCOTCH_IDXSIZE} was not found.")
+      if(NOT SCOTCH_FIND_REQUIRED)
+        string(APPEND SCOTCH_NOT_FOUND_MESSAGE "\nSCOTCH variant SCOTCH_INTSIZE=${_SCOTCH_LIB_INTSIZE},SCOTCH_IDXSIZE=${_SCOTCH_LIB_IDXSIZE} used instead.")
+      endif()
+    endif()
+  endif()
+
+  set(SCOTCH_INTSIZE ${_SCOTCH_LIB_INTSIZE})
+  set(SCOTCH_IDXSIZE ${_SCOTCH_LIB_IDXSIZE})
+  unset(_SCOTCH_LIB_INTSIZE)
+  unset(_SCOTCH_LIB_IDXSIZE)
+
+  # Manage dependencies
+  include(CMakeFindDependencyMacro)
+
+  if(SCOTCH_THREADS)
+    find_dependency(Threads REQUIRED)
+  endif()
+
+  if(_USE_ZLIB)
+    find_dependency(ZLIB REQUIRED)
+    unset(_USE_ZLIB)
+  endif()
+
+  if(_USE_LZMA)
+    find_dependency(LibLZMA REQUIRED)
+    unset(_USE_LZMA)
+  endif()
+
+  if(_USE_BZ2)
+    unset(_USE_BZ2)
+    find_dependency(BZip2 REQUIRED)
+  endif()
+
+  # Add default Scotch install corresponding variant if missing
+  if(_SCOTCH_DEFAULT_FOUND AND NOT "${_SCOTCH_DEFAULT_VARIANT}" IN_LIST SCOTCH_AVAILABLE_VARIANTS)
+    list(INSERT SCOTCH_AVAILABLE_VARIANTS 0 "${_SCOTCH_DEFAULT_VARIANT}")
+  endif()
+endif()
+
+# Search available components, only if a variant was selected
+if(DEFINED _SCOTCH_TARGET_FOLDER)
+  set(_SCOTCH_COMPONENTS_LIST PTSCOTCH EXECUTABLES LIBSCOTCH_METIS LIBSCOTCH_PARMETIS LIBESMUMPS LIBPTESMUMPS)
+  set(SCOTCH_AVAILABLE_COMPONENTS ${_SCOTCH_COMPONENTS_LIST})
+
+  set(_SCOTCH_PTSCOTCH_AVAILABLE YES)
+  if(NOT EXISTS "${_SCOTCH_TARGET_FOLDER}/ptscotchTargets.cmake")
+    set(_SCOTCH_PTSCOTCH_AVAILABLE NO)
+    list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS PTSCOTCH)
+  endif()
+
+  set(_SCOTCH_EXECUTABLES_AVAILABLE YES)
+  if(NOT EXISTS "${_SCOTCH_TARGET_FOLDER}/scotchExecutablesTargets.cmake")
+    set(_SCOTCH_EXECUTABLES_AVAILABLE NO)
+    list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS EXECUTABLES)
+  endif()
+
+  set(_SCOTCH_LIBSCOTCH_METIS_AVAILABLE YES)
+  if(NOT EXISTS "${_SCOTCH_TARGET_FOLDER}/scotchmetisTargets.cmake")
+    set(_SCOTCH_LIBSCOTCH_METIS_AVAILABLE NO)
+    list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS LIBSCOTCH_METIS)
+  endif()
+
+  set(_SCOTCH_LIBSCOTCH_PARMETIS_AVAILABLE YES)
+  if(NOT EXISTS "${_SCOTCH_TARGET_FOLDER}/ptscotchparmetisTargets.cmake" OR NOT _SCOTCH_PTSCOTCH_AVAILABLE)
+    set(_SCOTCH_LIBSCOTCH_PARMETIS_AVAILABLE NO)
+    list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS LIBSCOTCH_PARMETIS)
+  endif()
+
+  set(_SCOTCH_LIBESMUMPS_AVAILABLE YES)
+  if(NOT EXISTS "${_SCOTCH_TARGET_FOLDER}/esmumpsTargets.cmake")
+    set(_SCOTCH_LIBESMUMPS_AVAILABLE NO)
+    list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS LIBESMUMPS)
+  endif()
+
+  set(_SCOTCH_LIBPTESMUMPS_AVAILABLE YES)
+  if(NOT EXISTS "${_SCOTCH_TARGET_FOLDER}/ptesmumpsTargets.cmake" OR NOT _SCOTCH_PTSCOTCH_AVAILABLE)
+    set(_SCOTCH_LIBPTESMUMPS_AVAILABLE NO)
+    list(REMOVE_ITEM SCOTCH_AVAILABLE_COMPONENTS LIBPTESMUMPS)
+  endif()
+
+  # Properly warn the user if a requested component is not available or doesn't exist
+  foreach(comp ${SCOTCH_FIND_COMPONENTS})
+    if (NOT comp IN_LIST _SCOTCH_COMPONENTS_LIST)
+      set(SCOTCH_${comp}_FOUND NO)
+      foreach(c ${_SCOTCH_COMPONENTS_LIST})
+        string(APPEND _SCOTCH_COMPONENTS_TEXT "  ${c}")
+        if(NOT ${_SCOTCH_${c}_AVAILABLE})
+          string(APPEND _SCOTCH_COMPONENTS_TEXT " (not available)\n")
+        else()
+          string(APPEND _SCOTCH_COMPONENTS_TEXT "\n")
+        endif()
+      endforeach()
+      set(SCOTCH_NOT_FOUND_MESSAGE "Unsupported component: ${comp}\nPossible SCOTCH components are :\n${_SCOTCH_COMPONENTS_TEXT}")
+    else()
+      if(NOT ${_SCOTCH_${comp}_AVAILABLE})
+        set(SCOTCH_${comp}_FOUND NO)
+        set(SCOTCH_NOT_FOUND_MESSAGE "Requested ${comp} component is not available.")
+      else()
+        set(SCOTCH_${comp}_FOUND YES)
+      endif()
+    endif()
+  endforeach()
+
+  check_required_components(SCOTCH)
+endif()
 
 if(NOT DEFINED SCOTCH_FOUND OR (${SCOTCH_FOUND}))
   # Populate SCOTCH_<component>_FOUND variables
@@ -197,7 +361,7 @@ if(NOT DEFINED SCOTCH_FOUND OR (${SCOTCH_FOUND}))
       set(SCOTCH_${comp}_FOUND ${_SCOTCH_${comp}_AVAILABLE}) # load all available components
     else()
       if(NOT DEFINED SCOTCH_${comp}_FOUND)
-        set(SCOTCH_${comp}_FOUND NO) # unloaded components
+        set(SCOTCH_${comp}_FOUND NO) # tell the user that the components is not found
       endif()
     endif()
   endforeach()
@@ -205,39 +369,54 @@ if(NOT DEFINED SCOTCH_FOUND OR (${SCOTCH_FOUND}))
   # Include necessary components
 
   if(SCOTCH_PTSCOTCH_FOUND OR SCOTCH_LIBSCOTCH_PARMETIS_FOUND OR SCOTCH_LIBPTESMUMPS_FOUND)
-    include("${CMAKE_CURRENT_LIST_DIR}/ptscotchTargets.cmake")
+    include("${_SCOTCH_TARGET_FOLDER}/ptscotchTargets.cmake")
     find_dependency(MPI REQUIRED)
   endif()
 
   if(SCOTCH_EXECUTABLES_FOUND)
-    include("${CMAKE_CURRENT_LIST_DIR}/scotchExecutablesTargets.cmake")
+    include("${_SCOTCH_TARGET_FOLDER}/scotchExecutablesTargets.cmake")
     if(SCOTCH_PTSCOTCH_FOUND)
-      include("${CMAKE_CURRENT_LIST_DIR}/ptscotchExecutablesTargets.cmake")
+      include("${_SCOTCH_TARGET_FOLDER}/ptscotchExecutablesTargets.cmake")
     endif()
     if(SCOTCH_LIBSCOTCH_PARMETIS_FOUND)
-      include("${CMAKE_CURRENT_LIST_DIR}/ptscotchparmetisExecutablesTargets.cmake")
+      include("${_SCOTCH_TARGET_FOLDER}/ptscotchparmetisExecutablesTargets.cmake")
     endif()
   endif()
 
   if(SCOTCH_LIBSCOTCH_METIS_FOUND)
-    include("${CMAKE_CURRENT_LIST_DIR}/scotchmetisTargets.cmake")
+    include("${_SCOTCH_TARGET_FOLDER}/scotchmetisTargets.cmake")
   endif()
 
   if(SCOTCH_LIBSCOTCH_PARMETIS_FOUND)
-    include("${CMAKE_CURRENT_LIST_DIR}/ptscotchparmetisTargets.cmake")
+    include("${_SCOTCH_TARGET_FOLDER}/ptscotchparmetisTargets.cmake")
   endif()
 
   if(SCOTCH_LIBESMUMPS_FOUND)
-    include("${CMAKE_CURRENT_LIST_DIR}/esmumpsTargets.cmake")
+    include("${_SCOTCH_TARGET_FOLDER}/esmumpsTargets.cmake")
   endif()
 
   if(SCOTCH_LIBPTESMUMPS_FOUND)
-    include("${CMAKE_CURRENT_LIST_DIR}/ptesmumpsTargets.cmake")
+    include("${_SCOTCH_TARGET_FOLDER}/ptesmumpsTargets.cmake")
   endif()
 endif()
 
+unset(_SCOTCH_INTSIZE)
+unset(_SCOTCH_IDXSIZE)
+unset(_SCOTCH_C_INT_BYTES)
+unset(_SCOTCH_C_INT_BITS)
+unset(_SCOTCH_LANGUAGES)
+unset(_SCOTCH_LANGUAGE)
+unset(_SCOTCH_VARIANT)
+unset(_SCOTCH_SELECTED_VARIANT)
+unset(_SCOTCH_DEFAULT_INTSIZE)
+unset(_SCOTCH_DEFAULT_IDXSIZE)
+unset(_SCOTCH_DEFAULT_VARIANT)
+unset(_SCOTCH_DEFAULT_FOUND)
+unset(_SCOTCH_DEFAULT_USED)
+unset(_SCOTCH_TARGET_FOLDER)
 unset(_SCOTCH_FIND_COMPONENTS_LENGTH)
-foreach(comp in _SCOTCH_COMPONENTS_LIST)
+foreach(comp IN LISTS _SCOTCH_COMPONENTS_LIST)
   unset(_SCOTCH_${comp}_AVAILABLE)
 endforeach()
 unset(_SCOTCH_COMPONENTS_LIST)
+unset(_SCOTCH_COMPONENTS_TEXT)

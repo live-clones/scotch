@@ -35,6 +35,7 @@
 ##                Amaury JACQUES                          ##
 ##                Florent PRUVOST                         ##
 ##                Marc FUENTES                            ##
+##                Xavier MULLER                           ##
 ##                                                        ##
 ##   FUNCTION   : Secondary configuration file for CMake  ##
 ##                                                        ##
@@ -42,6 +43,8 @@
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
 ##                                 to     23 dec 2026     ##
+##                # Version 7.1  : from : 28 dec 2026     ##
+##                                 to     31 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -90,7 +93,8 @@ foreach(version 3 5)
   add_dependencies(scotchmetisv${version} metis_h)
 
   set_target_properties(scotchmetisv${version} PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
-    SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
+    SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE}
+    OUTPUT_NAME scotchmetisv${version}${VARIANT_SUFFIX})
   target_compile_definitions(scotchmetisv${version} PUBLIC SCOTCH_METIS_VERSION=${version})
   if(SCOTCH_METIS_PREFIX)
     target_compile_definitions(scotchmetisv${version} PUBLIC SCOTCH_METIS_PREFIX)
@@ -100,7 +104,7 @@ foreach(version 3 5)
     $<BUILD_INTERFACE:${LIBSCOTCH_INCLUDE_DIR}>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<BUILD_INTERFACE:${GENERATED_INCLUDE_DIR}>
-    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+    $<INSTALL_INTERFACE:${PUBLIC_HEADER_DESTINATION}>)
 
   target_link_libraries(scotchmetisv${version} PRIVATE scotch)
   if(NOT "${LIBSCOTCHERR}" STREQUAL "")
@@ -120,7 +124,7 @@ foreach(version 3 5)
     COMPONENT libscotch
     FILE scotchmetisTargets.cmake
     NAMESPACE SCOTCH::
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
+    DESTINATION ${EXPORT_DESTINATION})
   if(INSTALL_METIS_HEADERS)
     install(TARGETS scotchmetisv${version}
       COMPONENT libscotch
@@ -128,7 +132,7 @@ foreach(version 3 5)
       RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
       ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
       LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-      PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+      PUBLIC_HEADER DESTINATION ${PUBLIC_HEADER_DESTINATION})
   else()
     install(TARGETS scotchmetisv${version}
       COMPONENT libscotch
@@ -172,7 +176,8 @@ if(BUILD_PTSCOTCH)
     add_library(SCOTCH::ptscotchparmetisv${version} ALIAS ptscotchparmetisv${version})
 
     set_target_properties(ptscotchparmetisv${version} PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
-      SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
+      SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE}
+      OUTPUT_NAME ptscotchparmetisv${version}${VARIANT_SUFFIX})
     target_compile_definitions(ptscotchparmetisv${version} PUBLIC SCOTCH_PTSCOTCH SCOTCH_METIS_VERSION=${version})
     if(SCOTCH_METIS_PREFIX)
       target_compile_definitions(ptscotchparmetisv${version} PUBLIC SCOTCH_METIS_PREFIX)
@@ -203,7 +208,7 @@ if(BUILD_PTSCOTCH)
       COMPONENT libptscotch
       FILE ptscotchparmetisTargets.cmake
       NAMESPACE SCOTCH::
-      DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
+      DESTINATION ${EXPORT_DESTINATION})
 
     if(INSTALL_METIS_HEADERS)
       install(TARGETS ptscotchparmetisv${version}
@@ -212,7 +217,7 @@ if(BUILD_PTSCOTCH)
         RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
         ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+        PUBLIC_HEADER DESTINATION ${PUBLIC_HEADER_DESTINATION})
     else()
       install(TARGETS ptscotchparmetisv${version}
         COMPONENT libptscotch
@@ -225,13 +230,14 @@ if(BUILD_PTSCOTCH)
       # adm2dgr
       add_executable(adm2dgr adm2dgr.c adm2dgr.h)
       add_executable(SCOTCH::adm2dgr ALIAS adm2dgr)
+      set_target_properties(adm2dgr PROPERTIES OUTPUT_NAME adm2dgr${VARIANT_SUFFIX})
       target_link_libraries(adm2dgr PRIVATE ptscotchparmetisv${version} ptscotch scotch ptscotcherrexit)
       install(TARGETS adm2dgr EXPORT ptscotchparmetisExecutablesTargets COMPONENT ptscotch RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
       install(EXPORT ptscotchparmetisExecutablesTargets
         COMPONENT ptscotch
         FILE ptscotchparmetisExecutablesTargets.cmake
         NAMESPACE SCOTCH::
-        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
+        DESTINATION ${EXPORT_DESTINATION})
     endif()
   endforeach(version 3)
 endif()

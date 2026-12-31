@@ -1,4 +1,4 @@
-## Copyright 2014-2016,2021-2023 IPB, Universite de Bordeaux, INRIA & CNRS
+## Copyright 2014-2016,2021-2023,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 ##
 ## This file is part of the Scotch software package for static mapping,
 ## graph partitioning and sparse matrix ordering.
@@ -36,6 +36,7 @@
 ##                Florent PRUVOST                         ##
 ##                Marc FUENTES                            ##
 ##                Francois PELLEGRINI                     ##
+##                Xavier MULLER                           ##
 ##                                                        ##
 ##   FUNCTION   : Secondary configuration file for CMake  ##
 ##                                                        ##
@@ -44,7 +45,7 @@
 ##                # Version 7.0  : from : 01 sep 2021     ##
 ##                                 to     21 apr 2022     ##
 ##                # Version 7.1  : from : 11 dec 2022     ##
-##                                 to     01 nov 2023     ##
+##                                 to     31 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -95,7 +96,8 @@ add_library(SCOTCH::esmumps ALIAS esmumps)
 
 set_target_properties(esmumps PROPERTIES PUBLIC_HEADER "${GENERATED_INCLUDE_DIR}/esmumps.h")
 set_target_properties(esmumps PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
-  SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
+  SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE}
+  OUTPUT_NAME esmumps${VARIANT_SUFFIX})
 
 if(APPLE)
   set_target_properties(esmumps PROPERTIES LINK_FLAGS "-undefined dynamic_lookup")
@@ -104,7 +106,7 @@ endif()
 target_include_directories(esmumps PRIVATE
   $<BUILD_INTERFACE:${LIBSCOTCH_INCLUDE_DIR}>
   $<BUILD_INTERFACE:${GENERATED_INCLUDE_DIR}>
-  $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+  $<INSTALL_INTERFACE:${PUBLIC_HEADER_DESTINATION}>)
 
 target_link_libraries(esmumps PRIVATE scotch)
 if(NOT "${LIBSCOTCHERR}" STREQUAL "")
@@ -128,7 +130,7 @@ install(EXPORT esmumpsTargets
   COMPONENT libscotch
   FILE esmumpsTargets.cmake
   NAMESPACE SCOTCH::
-  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
+  DESTINATION ${EXPORT_DESTINATION})
 
 install(TARGETS esmumps
   COMPONENT libscotch
@@ -136,7 +138,7 @@ install(TARGETS esmumps
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-  PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+  PUBLIC_HEADER DESTINATION ${PUBLIC_HEADER_DESTINATION})
 
 # Dummy PTEsMUMPS library file
 if(BUILD_PTSCOTCH)
@@ -150,12 +152,13 @@ if(BUILD_PTSCOTCH)
   set_target_properties(ptesmumps PROPERTIES PUBLIC_HEADER "${GENERATED_INCLUDE_DIR}/esmumps.h")
 
   set_target_properties(ptesmumps PROPERTIES VERSION ${SCOTCH_VERSION_LONG}
-    SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE})
+    SOVERSION ${SCOTCH_VERSION}.${SCOTCH_RELEASE}
+    OUTPUT_NAME ptesmumps${VARIANT_SUFFIX})
 
   target_include_directories(ptesmumps PRIVATE
     $<BUILD_INTERFACE:${LIBSCOTCH_INCLUDE_DIR}>
     $<BUILD_INTERFACE:${GENERATED_INCLUDE_DIR}>
-    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
+    $<INSTALL_INTERFACE:${PUBLIC_HEADER_DESTINATION}>)
 
   target_link_libraries(ptesmumps PRIVATE ptscotch)
   if(NOT "${LIBPTSCOTCHERR}" STREQUAL "")
@@ -167,7 +170,7 @@ if(BUILD_PTSCOTCH)
     COMPONENT libptscotch
     FILE ptesmumpsTargets.cmake
     NAMESPACE SCOTCH::
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
+    DESTINATION ${EXPORT_DESTINATION})
 
   install(TARGETS ptesmumps
     COMPONENT libptscotch
@@ -175,5 +178,5 @@ if(BUILD_PTSCOTCH)
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+    PUBLIC_HEADER DESTINATION ${PUBLIC_HEADER_DESTINATION})
 endif()

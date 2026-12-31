@@ -1,4 +1,4 @@
-## Copyright 2014-2016,2021-2023,2025 IPB, Universite de Bordeaux, INRIA & CNRS
+## Copyright 2014-2016,2021-2023,2025,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 ##
 ## This file is part of the Scotch software package for static mapping,
 ## graph partitioning and sparse matrix ordering.
@@ -35,6 +35,7 @@
 ##                Florent PRUVOST                         ##
 ##                Cedric LACHAT                           ##
 ##                Amaury JACQUES                          ##
+##                Xavier MULLER                           ##
 ##                                                        ##
 ##   FUNCTION   : Secondary configuration file for CMake  ##
 ##                                                        ##
@@ -42,6 +43,8 @@
 ##                                 to     01 sep 2021     ##
 ##                # Version 7.0  : from : 01 sep 2021     ##
 ##                                 to     10 jun 2025     ##
+##                # Version 7.1  : from : 28 dec 2026     ##
+##                                 to     31 dec 2026     ##
 ##                                                        ##
 ############################################################
 
@@ -65,6 +68,8 @@ function(add_scotch_exe)
     ${GENERATED_INCLUDE_DIR}/scotch.h
     ${LIBSCOTCH_INCLUDE_DIR}/common.h)
   add_executable(SCOTCH::${file_we} ALIAS ${file_we})
+  set_target_properties(${file_we} PROPERTIES OUTPUT_NAME ${file_we}${VARIANT_SUFFIX})
+
   target_include_directories(${file_we} PRIVATE ${GENERATED_INCLUDE_DIR} ${CMAKE_CURRENT_SOURCE_DIR})
   target_compile_definitions(${file_we} PRIVATE "SCOTCH_CODENAME=\"${SCOTCH_CODENAME}\"")
   if(Threads_FOUND)
@@ -125,7 +130,7 @@ install(EXPORT scotchExecutablesTargets
   COMPONENT scotch
   FILE scotchExecutablesTargets.cmake
   NAMESPACE SCOTCH::
-  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
+  DESTINATION ${EXPORT_DESTINATION})
 
 # Executables linked against the libPTScotch library
 if(BUILD_PTSCOTCH)
@@ -147,6 +152,8 @@ if(BUILD_PTSCOTCH)
       ${LIBSCOTCH_INCLUDE_DIR}/common.h
       ${GENERATED_INCLUDE_DIR}/ptscotch.h)
     add_executable(SCOTCH::${file_we} ALIAS ${file_we})
+    set_target_properties(${file_we} PROPERTIES OUTPUT_NAME ${file_we}${VARIANT_SUFFIX})
+
     target_compile_definitions(${file_we} PRIVATE "SCOTCH_CODENAME=\"${SCOTCH_CODENAME}\"")
     if(Threads_FOUND)
       target_compile_definitions(${file_we} PRIVATE SCOTCH_PTHREAD COMMON_PTHREAD)
@@ -176,5 +183,5 @@ if(BUILD_PTSCOTCH)
     COMPONENT ptscotch
     FILE ptscotchExecutablesTargets.cmake
     NAMESPACE SCOTCH::
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/scotch)
+    DESTINATION ${EXPORT_DESTINATION})
  endif(BUILD_PTSCOTCH)

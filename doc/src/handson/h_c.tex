@@ -130,6 +130,107 @@ against a 64-bit-\texttt{int} implementation of MPI.
   #endif /* ((MPI_VERSION < 4) || (defined COMMON_MPI_COMM_INT)) */
 \end{lstlisting}
 
+\subsubsection{Side-by-side installation with CMake}
+\label{sec-c-variants}
+
+Starting from \textsc{v7.1.0}, several variants of the \scotch\
+libraries, which differ by the widths of their
+\texttt{SCOTCH\_\lbt Num} and \texttt{SCOTCH\_\lbt Idx} types, can be
+installed side by side with CMake. These widths are defined by way of
+the \texttt{INTSIZE} and \texttt{IDXSIZE} CMake variables, which can
+be set to \texttt{32} or \texttt{64}, and which correspond to the
+\texttt{INTSIZE32}, \texttt{INTSIZE64}, \texttt{IDXSIZE32} and
+\texttt{IDXSIZE64} flags described above.
+
+When \texttt{INTSIZE} is set, \texttt{IDXSIZE} defaults to the same
+value if left unset. By default, \texttt{SCOTCH\_\lbt VARIANT} is
+\texttt{OFF}: whatever the values of these variables, the libraries
+are built and installed without any suffix, as in previous versions,
+so that only one variant of the library can be installed at a time;
+this is the default variant. When \texttt{SCOTCH\_\lbt VARIANT} is
+set to \texttt{ON} and \texttt{INTSIZE} is specified, the variant is
+installed with a suffix given in Table~\ref{tab-c-variant-suffix}.
+This suffix is appended to the names of all libraries, executables,
+and manual pages of the variant, except for the error-handling
+libraries \texttt{libscotcherr*} and \texttt{libptscotcherr*} (see
+Section~\ref{sec-c-scotcherr}). The header files of the variant are
+installed in directory \texttt{include/\lbt scotch<suffix>}, and its
+variant-specific CMake files in \texttt{lib/\lbt cmake/\lbt scotch/\lbt
+variant<suffix>}. The common \texttt{SCOTCHConfig.cmake} and
+\texttt{SCOTCHConfigVersion.cmake} files are always installed in
+\texttt{lib/\lbt cmake/\lbt scotch/}. This convention allows
+\texttt{SCOTCHConfig.cmake} to locate the requested variant (see
+Section~\ref{sec-c-select-variant}), whatever the order in which the
+variants have been installed.
+
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{|c|c|l|}
+    \hline
+    \texttt{INTSIZE} & \texttt{IDXSIZE} & Suffix \\
+    \hline
+    32 & undefined or 32 & \texttt{\_32}     \\
+    32 & 64              & \texttt{\_32\_64} \\
+    64 & undefined or 64 & \texttt{\_64}     \\
+    64 & 32              & \texttt{\_64\_32} \\
+    \hline
+  \end{tabular}
+  \caption{Suffix of a \scotch\ variant, according to the values of the
+    \texttt{INTSIZE} and \texttt{IDXSIZE} CMake variables.}
+  \label{tab-c-variant-suffix}
+\end{table}
+
+Side-by-side installation only prevents the files of the different
+variants from overwriting each other. Since all variants expose
+routines with the same names, linking several variants into the same
+program still requires the use of the
+\texttt{SCOTCH\_\lbt NAME\_\lbt SUFFIX} flag (see
+Section~\ref{sec-c-integer}).
+
+\begin{center}
+\framebox{\begin{minipage}[t]{0.9\textwidth}%
+\noi
+\textbf{RULE}: To make \scotch\ variants coexist, use the
+\texttt{SCOTCH\_\lbt NAME\_\lbt SUFFIX} flag.
+\end{minipage}}
+\end{center}
+
+\subsubsection{Selecting a \scotch\ variant with CMake}
+\label{sec-c-select-variant}
+
+When no variant is requested, the \texttt{SCOTCH\lbt Config.cmake}
+file of the \scotch\ CMake package selects the default variant, if it
+is installed, or else the first installed variant in the following
+order: \texttt{\_32}, \texttt{\_32\_64}, \texttt{\_64},
+\texttt{\_64\_32}.
+
+To request a specific variant, one must set the
+\texttt{SCOTCH\_\lbt INTSIZE} variable, and possibly the
+\texttt{SCOTCH\_\lbt IDXSIZE} variable, which defaults to the value of
+\texttt{SCOTCH\_\lbt INTSIZE}, before calling
+\texttt{find\_\lbt package(SCOTCH)}. The default variant is selected if
+it is installed and the requested widths are equal to those it was
+built with, which are recorded in its
+\texttt{scotch\lbt Default\lbt Sizes.cmake} file; when
+\texttt{SCOTCH\_\lbt IDXSIZE} is not set, only the integer width is
+compared. If the requested variant is not installed, the
+package is not found, and the installed variants are listed in the
+error message. Setting \texttt{SCOTCH\_\lbt IDXSIZE} alone is an error.
+
+\begin{lstlisting}
+set(SCOTCH_INTSIZE 32)
+set(SCOTCH_IDXSIZE 64)
+find_package(SCOTCH 7.1 REQUIRED)
+
+# The user can now link against SCOTCH::<target>
+# The proper include directory is propagated by the target
+\end{lstlisting}
+
+For more detailed information about the \scotch\ CMake package, one
+may refer to the comments at the beginning of the installed
+\texttt{SCOTCH\lbt Config.cmake} file (\texttt{cmake/\lbt
+  SCOTCH\lbt Config.cmake.in} in the \scotch\ sources).
+
 \subsection{Linking with the proper \scotch\ library}
 
 Users should make sure that they link their programs with the proper

@@ -116,8 +116,19 @@ Some structuring options can be set during this phase, by using the
     Indeed, this index data type should be able to index any byte in
     the virtual memory of the computer. Consequently, on modern
     architectures, this variable should always refer to 64-bit
-    integers. If it is not set, the defaut compiler word size will be
-    used (recommended for 64-bit platforms).
+    integers. If it is not set, the value of INTSIZE will be used if
+    INTSIZE is set, and else the default compiler word size (the
+    latter is recommended for 64-bit platforms).
+
+  - SCOTCH_VARIANT:BOOL (default value OFF): set this flag to ON
+    to install a variant of the Scotch library alongside others under
+    the same Scotch CMake package. In this mode, when INTSIZE is set,
+    file names and the header directory are suffixed according to the
+    values of INTSIZE and IDXSIZE. Otherwise, the default variant of
+    the libraries and executables is installed under their plain
+    names, as in previous versions. Variants can be installed in any
+    order. The selection of a variant by "find_package(SCOTCH)" is
+    described in the Scotch hands-on guide.
 
   - THREADS:BOOL (default value ON): set this flag to ON to use
     threads within Scotch and PT-Scotch. POSIX Pthreads and native
