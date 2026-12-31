@@ -53,7 +53,7 @@
 /**                # Version 6.0  : from : 07 nov 2011     **/
 /**                                 to   : 08 aug 2013     **/
 /**                # Version 7.0  : from : 08 jun 2018     **/
-/**                                 to   : 29 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -74,7 +74,6 @@
 /*                                  */
 /************************************/
 
-#ifndef BGRAPHBIPARTDFNOTHREAD
 static
 void
 bgraphBipartDfReduceVanc (
@@ -129,7 +128,6 @@ const void * const                    globptr)    /* Unused                  */
     blocptr->commgainextn[dstpval] = blocptr->commgainextn[srcpval];
   }
 }
-#endif /* BGRAPHBIPARTDFNOTHREAD */
 
 /******************************/
 /*                            */
@@ -176,11 +174,7 @@ BgraphBipartDfData * restrict const loopptr)
   INT                   passnum;
   Anum                  distval;
 
-#ifndef BGRAPHBIPARTDFNOTHREAD
   const int                           thrdnbr = threadNbr (descptr);
-#else /* BGRAPHBIPARTDFNOTHREAD */
-  const int                           thrdnbr = 1; /* Routine is run on thread 0 only */
-#endif /* BGRAPHBIPARTDFNOTHREAD */
   const int                           thrdnum = threadNum (descptr);
   Bgraph * restrict const             grafptr = loopptr->grafptr;
   const Gnum * restrict const         verttax = grafptr->s.verttax;
@@ -215,9 +209,7 @@ BgraphBipartDfData * restrict const loopptr)
     errorPrint ("bgraphBipartDfLoop: out of memory");
     loopptr->abrtval = 1;
   }
-#ifndef BGRAPHBIPARTDFNOTHREAD
-  threadBarrier (descptr);                        /* Check that all allocations went well */
-#endif /* BGRAPHBIPARTDFNOTHREAD */
+  threadBarrier (descptr);                        /* Check that all allocations went well        */
   if (loopptr->abrtval == 1) {                    /* If any thread could not allocate its arrays */
     if (ielstax != NULL)                          /* Free local array if necessary (not based)   */
       memFree (ielstax);
@@ -269,9 +261,7 @@ BgraphBipartDfData * restrict const loopptr)
   if (veextax != NULL) {
     loopptr->thrdtab[thrdnum].veexsum  = veexsum;
     loopptr->thrdtab[thrdnum].veexsum1 = veexsum1;
-#ifndef BGRAPHBIPARTDFNOTHREAD
     threadReduce (descptr, &loopptr->thrdtab[thrdnum], sizeof (BgraphBipartDfThread), (ThreadReduceFunc) bgraphBipartDfReduceVeex, thrdlst, NULL);
-#endif /* BGRAPHBIPARTDFNOTHREAD */
     veexsum  = loopptr->thrdtab[thrdnum].veexsum; /* Will be useful for thread (thrdlst) only */
     veexsum1 = loopptr->thrdtab[thrdnum].veexsum1;
 
@@ -285,9 +275,7 @@ BgraphBipartDfData * restrict const loopptr)
     difotax[vertnnd - 1] = loopptr->vanctab[1] * ielstax[vertnnd - 1];
   }
 
-#ifndef BGRAPHBIPARTDFNOTHREAD
   threadBarrier (descptr);                        /* Wait until all array values have been computed */
-#endif /* BGRAPHBIPARTDFNOTHREAD */
 
   if (loopptr->abrtval == 1) {                    /* If any thread decided to quit */
     memFree (ielstax + vertbas);
@@ -379,9 +367,7 @@ BgraphBipartDfData * restrict const loopptr)
         loopptr->thrdtab[thrdnum].vanctab[0] = vancval0;
         loopptr->thrdtab[thrdnum].vanctab[1] = vancval1;
         if (veextax != NULL) {
-#ifndef BGRAPHBIPARTDFNOTHREAD
           threadReduce (descptr, &loopptr->thrdtab[thrdnum], sizeof (BgraphBipartDfThread), (ThreadReduceFunc) bgraphBipartDfReduceVanc, thrdlst, NULL);
-#endif /* BGRAPHBIPARTDFNOTHREAD */
         }
       }
 
@@ -396,9 +382,7 @@ BgraphBipartDfData * restrict const loopptr)
     difntax = (float *) difotax;                  /* Casts to prevent IBM compiler from yelling */
     difotax = (float *) difttax;
 
-#ifndef BGRAPHBIPARTDFNOTHREAD
     threadBarrier (descptr);
-#endif /* BGRAPHBIPARTDFNOTHREAD */
 
     if (loopptr->abrtval != 0) {                  /* If all threads need to abort       */
       difotax = difntax;                          /* Roll-back to keep last valid array */
@@ -409,9 +393,7 @@ BgraphBipartDfData * restrict const loopptr)
   for (vertnum = vertbas; vertnum < vertnnd; vertnum ++) /* Update part according to diffusion state */
     parttax[vertnum] = (difotax[vertnum] <= 0.0F) ? 0 : 1;
 
-#ifndef BGRAPHBIPARTDFNOTHREAD
   threadBarrier (descptr);
-#endif /* BGRAPHBIPARTDFNOTHREAD */
 
   veloval = 1;
   for (vertnum = vertbas, fronnbr = 0, commloadextn = commgainextn = commloadintn = compload1 = compsize1 = 0;
@@ -457,9 +439,7 @@ BgraphBipartDfData * restrict const loopptr)
   loopptr->thrdtab[thrdnum].commloadintn[0] = commloadintn;
   loopptr->thrdtab[thrdnum].commgainextn[0] = commgainextn;
 
-#ifndef BGRAPHBIPARTDFNOTHREAD
   threadScan (descptr, (void *) &loopptr->thrdtab[thrdnum], sizeof (BgraphBipartDfThread), (ThreadScanFunc) bgraphBipartDfScan, NULL);
-#endif /* BGRAPHBIPARTDFNOTHREAD */
 
   if (thrdnum != 0)                               /* If thread is not first one, gather frontier sub-array */
     memCpy (grafptr->frontab + loopptr->thrdtab[thrdnum].fronnnd[0] - fronnbr, frontab, fronnbr * sizeof (Gnum));
