@@ -44,7 +44,7 @@
 /**                # Version 7.0  : from : 28 jul 2018     **/
 /**                                 to   : 29 dec 2026     **/
 /**                # Version 7.1  : from : 09 sep 2024     **/
-/**                                 to   : 18 jan 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -288,12 +288,10 @@ GraphCoarsenData * const          coarptr)        /* [norestrict] because of ret
   GraphCoarsenThread * const  thrdptr = &coarptr->thrdtab[thrdnum];
 
   if (coarptr->finelocktax == NULL) {             /* If sequential, deterministic processing wanted */
-#ifndef GRAPHCOARSENNOTHREAD
-    if (thrdnum != 0) {                           /* Only thread 0 will perform the work    */
-      threadBarrier (descptr);                    /* End-of-routine synchronization barrier */
+    if (thrdnum != 0) {                           /* Only thread 0 will perform the work            */
+      threadBarrier (descptr);                    /* End-of-routine synchronization barrier         */
       return;
     }
-#endif /* GRAPHCOARSENNOTHREAD */
 
     finevertbas = coarptr->finegrafptr->baseval;  /* Work on all graph fine vertices */
     finevertnnd = coarptr->finegrafptr->vertnnd;
@@ -307,12 +305,10 @@ GraphCoarsenData * const          coarptr)        /* [norestrict] because of ret
   thrdptr->finequeudlt = 2;                       /* For sort queue */
   if ((thrdptr->finequeutab = memAlloc (finevertsiz * thrdptr->finequeudlt * sizeof (Gnum))) == NULL) { /* Allocate (local or global) processing queue */
     errorPrint ("graphMatch: out of memory");
-    coarptr->retutab[GRAPHCOARSENERRORSLOT (0)] = 1; /* Phase 0: matching        */
-    if (coarptr->finelocktax == NULL) {           /* If only thread 0 is working */
-#ifndef GRAPHCOARSENNOTHREAD
+    coarptr->retutab[GRAPHCOARSENERRORSLOT (0)] = 1; /* Phase 0: matching                   */
+    if (coarptr->finelocktax == NULL) {           /* If only thread 0 is working            */
       threadBarrier (descptr);                    /* End-of-routine synchronization barrier */
-#endif /* GRAPHCOARSENNOTHREAD */
-      return;                                     /* Thread 0 returns */
+      return;                                     /* Thread 0 returns                       */
     }
   }
 
@@ -382,8 +378,6 @@ GraphCoarsenData * const          coarptr)        /* [norestrict] because of ret
 #endif /* GRAPHMATCHNOTHREAD */
 #endif /* SCOTCH_DEBUG_GRAPH2 */
 
-#ifndef GRAPHCOARSENNOTHREAD
   if (coarptr->finelocktax == NULL)               /* If only thread 0 is working                         */
     threadBarrier (descptr);                      /* End-of-routine synchronization barrier for thread 0 */
-#endif /* GRAPHCOARSENNOTHREAD */
 }
