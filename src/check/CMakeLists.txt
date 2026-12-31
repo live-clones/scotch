@@ -1014,7 +1014,7 @@ if(BUILD_PTSCOTCH AND SCOTCH_BUILD_EXECUTABLES)
 
   # check_prog_dfull
 
-  add_test(NAME dfull_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:SCOTCH::dgord> ${dat}/bump.grf bump_f.ord -vt)
+  add_test(NAME dfull_1 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:SCOTCH::dgord> ${dat}/bump.grf bump_df.ord -vt)
 
-  add_test(NAME dfull_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:SCOTCH::dgpart> 3 ${dat}/bump.grf bump_f.map -vmt)
+  add_test(NAME dfull_2 COMMAND ${MPIEXEC_EXECUTABLE} ${MPIEXEC_PREFLAGS} ${MPIEXEC_NUMPROC_FLAG} 4 $<TARGET_FILE:SCOTCH::dgpart> 3 ${dat}/bump.grf bump_df.map -vmt)
 endif(BUILD_PTSCOTCH AND SCOTCH_BUILD_EXECUTABLES)
