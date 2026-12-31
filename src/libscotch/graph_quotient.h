@@ -41,7 +41,7 @@
 /**                functions.                              **/
 /**                                                        **/
 /**   DATES      : # Version 7.1  : from : 24 jan 2025     **/
-/**                                 to   : 24 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code greatly derives from that   **/
 /**                  in "graph_coarsen.h".                 **/
@@ -129,9 +129,7 @@ typedef struct {
 */
 
 #ifdef SCOTCH_GRAPH_QUOTIENT
-#ifndef GRAPHQUOTIENTNOTHREAD
 static int                  graphQuotientEdgeCt (const GraphQuotientData * restrict const, GraphQuotientThread * restrict const);
-#endif /* GRAPHQUOTIENTNOTHREAD */
 static int                  graphQuotientEdgeLl (const GraphQuotientData * restrict const, GraphQuotientThread * restrict const);
 static int                  graphQuotientEdgeLu (const GraphQuotientData * restrict const, GraphQuotientThread * restrict const);
 #endif /* SCOTCH_GRAPH_QUOTIENT */

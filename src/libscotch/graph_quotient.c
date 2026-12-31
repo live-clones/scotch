@@ -40,7 +40,7 @@
 /**                quotient functions.                     **/
 /**                                                        **/
 /**   DATES      : # Version 7.1  : from : 24 jan 2025     **/
-/**                                 to   : 29 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code greatly derives from that   **/
 /**                  in "graph_coarsen.c".                 **/
@@ -180,13 +180,11 @@ Gnum                            coarvertnum)
 #include "graph_quotient_edge.c"
 #undef GRAPHQUOTIENTEDGENAME
 
-#ifndef GRAPHQUOTIENTNOTHREAD                     /* Only relevant when threads are enabled */
 #define GRAPHQUOTIENTEDGENAME        graphQuotientEdgeCt
 #define GRAPHQUOTIENTEDGECOUNT                    /* Local coarse edge count routine */
 #include "graph_quotient_edge.c"
 #undef GRAPHQUOTIENTEDGENAME
 #undef GRAPHQUOTIENTEDGECOUNT
-#endif /* GRAPHQUOTIENTNOTHREAD */
 
 /*****************************/
 /*                           */
@@ -194,7 +192,6 @@ Gnum                            coarvertnum)
 /*                           */
 /*****************************/
 
-#ifndef GRAPHQUOTIENTNOTHREAD
 
 /* This routine aggregates a sum and max
 ** reduction of partial coarse graph
@@ -235,7 +232,6 @@ const void * const          globptr)              /* Unused                  */
 
   tlocptr[dstpval] = tlocptr[srcpval] + ((tremptr == NULL) ? 0 : tremptr[srcpval]);
 }
-#endif /* GRAPHQUOTIENTNOTHREAD */
 
 /* This routine is the threaded core of the building
 ** of the quotient graph from the fine graph.
@@ -255,8 +251,8 @@ const void * const          globptr)              /* Unused                  */
 ** closes this phase.
 ** When GRAPHQUOTIENTNOTHREAD is set, this routine
 ** is launched on thread 0 only, whatever the
-** number of threads of the context, so that no
-** barrier is ever performed.
+** number of threads of the context, and performs
+** the single-threaded steps.
 ** It returns:
 ** - void  : in all cases.
 */
@@ -277,9 +273,7 @@ GraphQuotientData * restrict const  coarptr)
   Gnum                coarvertfil;                /* Coarse vertices reached first      */
   Gnum                deteval;                    /* Flag set if deterministic behavior */
 
-#ifndef GRAPHQUOTIENTNOTHREAD
   const int                             thrdnbr     = threadNbr (descptr);
-#endif /* GRAPHQUOTIENTNOTHREAD */
   const int                             thrdnum     = threadNum (descptr); /* Always 0 when routine is run on thread 0 only */
   GraphQuotientThread * const           thrdptr     = &coarptr->thrdtab[thrdnum];
   const Graph * restrict const          finegrafptr = coarptr->finegrafptr;
@@ -289,17 +283,10 @@ GraphQuotientData * restrict const  coarptr)
 
   coarvertnbr = coarptr->coarvertnbr;             /* Get provided number of vertices */
 
-#ifndef GRAPHQUOTIENTNOTHREAD
   thrdptr->finevertbas = baseval + DATASCAN (finegrafptr->vertnbr, thrdnbr, thrdnum);
   thrdptr->finevertnnd = baseval + DATASCAN (finegrafptr->vertnbr, thrdnbr, thrdnum + 1);
-#else /* GRAPHQUOTIENTNOTHREAD */
-  thrdptr->finevertbas = baseval;                 /* Thread 0 takes care of all vertices */
-  thrdptr->finevertnnd = finegrafptr->vertnnd;
-#endif /* GRAPHQUOTIENTNOTHREAD */
 
-#ifndef GRAPHQUOTIENTNOTHREAD
   if (thrdnum == 0)                               /* Thread 0 populates the graph data structure */
-#endif /* GRAPHQUOTIENTNOTHREAD */
   {
     Gnum *              frsttab;
     Gnum *              nexttab;
@@ -340,8 +327,7 @@ GraphQuotientData * restrict const  coarptr)
   }
 
 #ifndef GRAPHQUOTIENTNOTHREAD
-  if (thrdnbr > 1)
-    threadBarrier (descptr);                      /* Ensure frsttax and nexttax has been allocated */
+  threadBarrier (descptr);                        /* Ensure frsttax and nexttax has been allocated */
 #endif /* GRAPHQUOTIENTNOTHREAD */
   if (coarptr->retutab[GRAPHQUOTIENTERRORSLOT (0)] != 0) /* After barrier, in case memory allocation failed */
     return;                                       /* All threads give up                                    */
@@ -353,11 +339,9 @@ GraphQuotientData * restrict const  coarptr)
     Gnum                coarvertnum;              /* Number of current coarse vertex */
 
     coarvertnum = finecoartax[finevertnum];       /* Get coarse vertex number */
-#ifndef GRAPHQUOTIENTNOTHREAD
-    if (thrdnbr > 1)                              /* If more than one thread */
+    if (thrdnbr > 1)                              /* If more than one thread  */
       nexttax[finevertnum] = __sync_lock_test_and_set (&frsttax[coarvertnum], finevertnum);
     else
-#endif /* GRAPHQUOTIENTNOTHREAD */
     {
       nexttax[finevertnum] = frsttax[coarvertnum];
       frsttax[coarvertnum] = finevertnum;
@@ -367,7 +351,6 @@ GraphQuotientData * restrict const  coarptr)
   }
   thrdptr->coarvertfil = coarvertfil;
 
-#ifndef GRAPHQUOTIENTNOTHREAD
   threadBarrier (descptr);
 
   if (thrdnbr > 1) {                              /* Sum counts of all threads */
@@ -376,11 +359,8 @@ GraphQuotientData * restrict const  coarptr)
     for (thrdtmp = 0, coarvertfil = 0; thrdtmp < thrdnbr; thrdtmp ++)
       coarvertfil += coarptr->thrdtab[thrdtmp].coarvertfil;
   }
-#endif /* GRAPHQUOTIENTNOTHREAD */
   if (coarvertfil != coarvertnbr) {               /* If some coarse vertex is empty: user error, checked in all builds */
-#ifndef GRAPHQUOTIENTNOTHREAD
-    if (thrdnum == 0)                             /* Only thread 0 reports the error */
-#endif /* GRAPHQUOTIENTNOTHREAD */
+    if (thrdnum == 0)                             /* Only thread 0 reports the error                                   */
     {
       Gnum                coarvertnum;
 
@@ -428,7 +408,6 @@ GraphQuotientData * restrict const  coarptr)
   thrdptr->coarhashsiz = coarhashsiz;
   thrdptr->coarhashmax = coarhashsiz >> 2;        /* Use hash table at 1/4 of its capacity */
 
-#ifndef GRAPHQUOTIENTNOTHREAD
   if (thrdnbr > 1) {                              /* If more than one thread                            */
     threadBarrier (descptr);                      /* Ensure all of nexttax and frsttax has been written */
     if (coarptr->retutab[GRAPHQUOTIENTERRORSLOT (1)] != 0) /* In case memory allocation failed          */
@@ -486,7 +465,6 @@ GraphQuotientData * restrict const  coarptr)
     thrdptr->coaredgebas = thrdptr->scantab[0] - thrdptr->coaredgebas + baseval; /* Adjust value to have real edge start index */
   }
   else
-#endif /* GRAPHQUOTIENTNOTHREAD */
   {
     if (coarptr->retutab[GRAPHQUOTIENTERRORSLOT (1)] != 0) /* If memory allocation failed */
       goto fail;
@@ -504,23 +482,16 @@ GraphQuotientData * restrict const  coarptr)
 
   thrdptr->coaredgebas -= coaredgebas;            /* Compute accurate number of local edges */
 
-#ifndef GRAPHQUOTIENTNOTHREAD
-  if (thrdnbr > 1)
-    threadReduce (descptr, thrdptr, sizeof (GraphQuotientThread), (ThreadReduceFunc) graphQuotientReduce, 0, NULL); /* Sum edloadj and get maximum of degrmax */
-#endif /* GRAPHQUOTIENTNOTHREAD */
+  threadReduce (descptr, thrdptr, sizeof (GraphQuotientThread), (ThreadReduceFunc) graphQuotientReduce, 0, NULL); /* Sum edloadj and get maximum of degrmax */
   if (coarptr->retutab[GRAPHQUOTIENTERRORSLOT (3)] != 0) /* In case hash table resizing failed */
     return;
 
-#ifndef GRAPHQUOTIENTNOTHREAD
   if (thrdnum == 0)
-#endif /* GRAPHQUOTIENTNOTHREAD */
   {
     coargrafptr->edgenbr = thrdptr->coaredgebas;
     coargrafptr->edlosum = thrdptr->coaredloadj + finegrafptr->edlosum;
     coargrafptr->degrmax = thrdptr->coardegrmax;
-#ifndef GRAPHQUOTIENTNOTHREAD
     if ((coarptr->flagval & GRAPHQUOTIENTNOCOMPACT) == 0) /* If graph is compact */
-#endif /* GRAPHQUOTIENTNOTHREAD */
     {
       size_t              coaredlooft;
       byte *              coaredgetab;
@@ -545,9 +516,7 @@ GraphQuotientData * restrict const  coarptr)
     Gnum                    sortnum;
     GraphQuotientEdgeSort * sorttab;
 
-#ifndef GRAPHQUOTIENTNOTHREAD
     threadBarrier (descptr);                      /* Ensure all coarse graph data has been written by thread 0 */
-#endif /* GRAPHQUOTIENTNOTHREAD */
 
     if (memAllocGroup ((void **) (void *)
                        &sorttab,     (size_t) (coargrafptr->degrmax * sizeof (GraphQuotientEdgeSort)),
@@ -613,10 +582,8 @@ GraphQuotientData * restrict const  coarptr)
   for (coarhashsiz = 32; coarhashsiz < finegrafptr->degrmax; coarhashsiz <<= 1) ; /* Compute size of hash table */
   coarptr->coarhashsiz = coarhashsiz;             /* Record it for subsequent local hash table allocation       */
 
-#ifndef GRAPHQUOTIENTNOTHREAD
   if (thrdnbr <= 1)                               /* If no multithreading, coarse graph will always be compact */
-#endif /* GRAPHQUOTIENTNOTHREAD */
-    coarptr->flagval &= ~GRAPHQUOTIENTNOCOMPACT;  /* Non-compact graphs always imply more than one thread */
+    coarptr->flagval &= ~GRAPHQUOTIENTNOCOMPACT;  /* Non-compact graphs always imply more than one thread      */
 
   if ((coarptr->thrdtab = memAlloc (thrdnbr * sizeof (GraphQuotientThread))) == NULL) {
     errorPrint ("graphQuotient2: out of memory");
