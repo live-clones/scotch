@@ -227,6 +227,14 @@ Graph-related quantities are passed as {\tt SCOTCH\_\lbt Num}s,
 while system-related values such as file handles, as well as
 return values of \libscotch\ routines, are always passed as
 {\tt int}s.
+The \texttt{scotch.h} include file defines the
+\texttt{SCOTCH\_\lbt NUMSIZE} and \texttt{SCOTCH\_\lbt IDXSIZE}
+macros, which give the sizes in bytes of the \texttt{SCOTCH\_\lbt Num}
+and \texttt{SCOTCH\_\lbt Idx} types, respectively, as well as the
+\texttt{SCOTCH\_\lbt NUMMAX} macro, which gives the maximum value of a
+\texttt{SCOTCH\_\lbt Num}. As these macros are literal values, they
+can be tested by the preprocessor, \eg, to select the code that suits
+the integer types of the \libscotch\ library being used.
 
 Because of the variability of library integer type sizes, one must be
 careful when using the Fortran interface of \scotch, as it does not
@@ -8696,6 +8704,17 @@ placed before the ``{\tt -lmetis}'' one (and of course before the
 other \metis\ routines than the ones redefined by \scotch\ are used,
 the ``{\tt -lmetis}'' argument can be omitted. See
 Section~\ref{sec-examples} for an example.
+
+The \texttt{metis.h} include file provided by \scotch\ defines the
+\texttt{idx\_t} and \texttt{real\_t} types of the \metis\ v5
+interface as \texttt{SCOTCH\_\lbt Num} and \texttt{double},
+respectively. Their widths in bits are given by the
+\texttt{IDXTYPE\lbt WIDTH} and \texttt{REALTYPE\lbt WIDTH} macros,
+which are literal values that can be tested by the preprocessor. If
+these macros are defined by the user before including
+\texttt{metis.h}, their values must match those of \scotch, else
+compilation stops with an error. Other \texttt{metis.h} type-related
+definitions are also provided, if they have not been defined before.
 
 \subsubsection{{\tt METIS\_EdgeND}}
 
