@@ -41,18 +41,10 @@
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 05 jun 2018     **/
 /**                                 to   : 08 dec 2026     **/
+/**                # Version 7.1  : from : 31 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /************************************************************/
-
-/*
-**  The defines.
-*/
-
-/*+ Barrier return flag. +*/
-
-#ifndef PTHREAD_BARRIER_SERIAL_THREAD
-#define PTHREAD_BARRIER_SERIAL_THREAD -1
-#endif /* PTHREAD_BARRIER_SERIAL_THREAD */
 
 /*
 **  The type and structure definitions.

@@ -60,7 +60,7 @@
 /**                # Version 7.0  : from : 03 jun 2018     **/
 /**                                 to   : 29 dec 2026     **/
 /**                # Version 7.1  : from : 14 jul 2026     **/
-/**                                 to   : 26 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -172,6 +172,10 @@
 #include <sched.h>
 #endif /* COMMON_PTHREAD_AFFINITY_LINUX */
 #endif /* COMMON_PTHREAD */
+
+#ifndef PTHREAD_BARRIER_SERIAL_THREAD             /* Barrier return flag, needed by threadBarrier() even without Pthreads */
+#define PTHREAD_BARRIER_SERIAL_THREAD -1
+#endif /* PTHREAD_BARRIER_SERIAL_THREAD */
 
 /*
 **  Working definitions.
@@ -362,6 +366,7 @@ typedef struct ThreadContext_ ThreadContext;
 
 typedef struct ThreadDescriptor_ {
   ThreadContext *           contptr;              /*+ Pointer to thread context +*/
+  int                       thrdnbr;              /*+ Copy of number of threads +*/
   int                       thrdnum;              /*+ Thread instance number    +*/
 } ThreadDescriptor;
 
@@ -527,8 +532,8 @@ int                         contextValuesSetInt (Context * const, const int, con
 #define fileBlockFile(b,i)          ((b)[i].fileptr)
 #define fileBlockName(b,i)          ((b)[i].nameptr)
 
-#define threadBarrier(t)            threadContextBarrier ((t)->contptr)
-#define threadNbr(t)                threadContextNbr ((t)->contptr)
+#define threadBarrier(t)            (((t)->thrdnbr <= 1) ? PTHREAD_BARRIER_SERIAL_THREAD : threadContextBarrier ((t)->contptr))
+#define threadNbr(t)                ((t)->thrdnbr)
 #define threadNum(t)                ((t)->thrdnum)
 
 #define contextRandom(c)            ((c)->randptr)

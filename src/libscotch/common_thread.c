@@ -42,6 +42,8 @@
 /**                                 to   : 27 apr 2015     **/
 /**                # Version 7.0  : from : 03 jun 2018     **/
 /**                                 to   : 29 dec 2026     **/
+/**                # Version 7.1  : from : 31 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -97,9 +99,10 @@ ThreadContext * const       contptr)
 ** routines that are written for a single
 ** thread, and that must not be launched on
 ** the other threads of the context. As the
-** latter do not take part in the run, the
-** task must not perform any barrier, reduce
-** or scan operation on the context.
+** thread descriptor of the task records a
+** single thread, the barrier, reduce and scan
+** operations performed by the task return
+** immediately.
 ** It returns:
 ** - void  : in all cases.
 */
@@ -113,7 +116,8 @@ void * const                paraptr)              /* Function parameters */
   ThreadDescriptor    thrddat;
 
   thrddat.contptr = contptr;                      /* Fill master descriptor */
-  thrddat.thrdnum = 0;
+  thrddat.thrdnum = 0;                            /* Fake a single thread   */
+  thrddat.thrdnbr = 1;
 
   funcptr (&thrddat, paraptr);                    /* Run function alone */
 }
@@ -166,6 +170,7 @@ const int * const           coretab)
 
   for (thrdnum = 1; thrdnum < thrdnbr; thrdnum ++) { /* Launch threads from 1 to (thrdnbr - 1) */
     desctab[thrdnum].contptr = contptr;
+    desctab[thrdnum].thrdnbr = thrdnbr;
     desctab[thrdnum].thrdnum = thrdnum;
     corenum = threadProcessCoreNum (contptr, (coretab != NULL) ? coretab[thrdnum] : thrdnum);
 
@@ -178,6 +183,7 @@ const int * const           coretab)
     }
   }
   desctab[0].contptr = contptr;
+  desctab[0].thrdnbr = thrdnbr;
   desctab[0].thrdnum = 0;
   corenum = threadProcessCoreNum (contptr, (coretab != NULL) ? coretab[0] : 0);
   threadCreate (&desctab[0], 0, corenum);         /* Set affinity of local thread (slaves use saved main thread mask) */
@@ -436,6 +442,7 @@ void * const                paraptr)              /* Function parameters */
   ThreadDescriptor    thrddat;
 
   thrddat.contptr = contptr;                      /* Fill master descriptor */
+  thrddat.thrdnbr = contptr->thrdnbr;
   thrddat.thrdnum = 0;
 
   if (contptr->thrdnbr == 1) {                    /* If thread system not started, run function alone */
@@ -481,7 +488,7 @@ const void * const              globptr)          /* Global data for reduction  
   int                 thrdmsk;
 
   ThreadContext * const contptr = thrdptr->contptr; /* Fast accesses */
-  const int             thrdnbr = contptr->thrdnbr;
+  const int             thrdnbr = thrdptr->thrdnbr;
   const int             thrdnum = thrdptr->thrdnum;
 
 #ifdef COMMON_DEBUG
@@ -529,7 +536,7 @@ const int                       rootnum,          /* Root of reduction          
 const void * const              globptr)          /* Global data for reduction     */
 {
   ThreadContext * const contptr = thrdptr->contptr; /* Fast accesses */
-  const int             thrdnbr = contptr->thrdnbr;
+  const int             thrdnbr = thrdptr->thrdnbr;
   const int             thrdnum = thrdptr->thrdnum;
 
 #ifdef COMMON_DEBUG
@@ -586,7 +593,7 @@ const void * const              globptr)          /* Global data for reduction  
   int                 phasnum;                    /* Phase number                */
 
   ThreadContext * const contptr = thrdptr->contptr; /* Fast accesses */
-  const int             thrdnbr = contptr->thrdnbr;
+  const int             thrdnbr = thrdptr->thrdnbr;
   const int             thrdnum = thrdptr->thrdnum;
 
   if (thrdnbr <= 1)                               /* If thread system not started, nothing to do */
@@ -631,7 +638,7 @@ const void * const              globptr)          /* Global data for reduction  
   int                 thrdtmp;
 
   ThreadContext * const contptr = thrdptr->contptr; /* Fast accesses */
-  const int             thrdnbr = contptr->thrdnbr;
+  const int             thrdnbr = thrdptr->thrdnbr;
   const int             thrdnum = thrdptr->thrdnum;
 
   if (thrdnbr <= 1)                               /* If thread system not started, nothing to do */
@@ -699,6 +706,7 @@ const int                   thrdnum)              /*+ Number of thread in its ou
     ThreadDescriptor        thrddat;
 
     thrddat.contptr = contptr;
+    thrddat.thrdnbr = contptr->thrdnbr;
     thrddat.thrdnum = thrdnum;
 
     threadWait (&thrddat);                        /* Lock slave threads */
@@ -773,6 +781,7 @@ void * const                paraptr)              /* Function parameters */
   ThreadDescriptor    thrddat;
 
   thrddat.contptr = contptr;                      /* Fill master descriptor */
+  thrddat.thrdnbr = contptr->thrdnbr;
   thrddat.thrdnum = 0;
 
   funcptr (&thrddat, paraptr);                    /* Run function alone */
