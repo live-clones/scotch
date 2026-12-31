@@ -46,7 +46,7 @@
 /**                # Version 7.0  : from : 08 aug 2024     **/
 /**                                 to   : 25 nov 2026     **/
 /**                # Version 7.1  : from : 21 dec 2026     **/
-/**                                 to   : 27 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -197,6 +197,71 @@ SCOTCH_Num * const          comptab)              /*+ Work array of size vertnbr
 
 #endif /* (SCOTCH_METIS_VERSION == 5) */
 
+/* This routine checks that the widths, limits
+** and formats of the integer and floating-point
+** types provided by "metis.h" and "scotch.h"
+** match the actual types. Widths must also be
+** usable by the preprocessor.
+** It exits on error.
+*/
+
+#if ((IDXTYPEWIDTH != 32) && (IDXTYPEWIDTH != 64))
+#error "test_libmetis: invalid IDXTYPEWIDTH value"
+#endif /* ((IDXTYPEWIDTH != 32) && (IDXTYPEWIDTH != 64)) */
+#if (IDXTYPEWIDTH != (SCOTCH_NUMSIZE * 8))
+#error "test_libmetis: IDXTYPEWIDTH does not match SCOTCH_NUMSIZE"
+#endif /* (IDXTYPEWIDTH != (SCOTCH_NUMSIZE * 8)) */
+#if ((SCOTCH_IDXSIZE != 4) && (SCOTCH_IDXSIZE != 8))
+#error "test_libmetis: invalid SCOTCH_IDXSIZE value"
+#endif /* ((SCOTCH_IDXSIZE != 4) && (SCOTCH_IDXSIZE != 8)) */
+#if (REALTYPEWIDTH != 64)
+#error "test_libmetis: invalid REALTYPEWIDTH value"
+#endif /* (REALTYPEWIDTH != 64) */
+
+static
+void
+checkTypes (void)
+{
+  char                strgtab[64];
+  idx_t               idxval;
+  real_t              realval;
+
+  if (((sizeof (idx_t) * 8) != IDXTYPEWIDTH) ||
+      ((sizeof (real_t) * 8) != REALTYPEWIDTH) ||
+      (sizeof (SCOTCH_Num) != SCOTCH_NUMSIZE) ||
+      (sizeof (SCOTCH_Idx) != SCOTCH_IDXSIZE)) {
+    SCOTCH_errorPrint ("checkTypes: invalid type widths");
+    exit (EXIT_FAILURE);
+  }
+
+  if ((IDX_MAX != SCOTCH_NUMMAX) ||
+      (IDX_MIN != (- IDX_MAX - 1)) ||
+      (iabs (IDX_MIN + 1) != IDX_MAX)) {
+    SCOTCH_errorPrint ("checkTypes: invalid limits of idx_t");
+    exit (EXIT_FAILURE);
+  }
+
+  sprintf (strgtab, "%" PRIDX, (idx_t) IDX_MIN);
+  if ((sscanf (strgtab, "%" SCIDX, &idxval) != 1) ||
+      (idxval != IDX_MIN) ||
+      (strtoidx (strgtab, NULL, 10) != IDX_MIN)) {
+    SCOTCH_errorPrint ("checkTypes: invalid formats of idx_t");
+    exit (EXIT_FAILURE);
+  }
+
+  sprintf (strgtab, "%" PRREAL, (real_t) -1.5);
+  if ((sscanf (strgtab, "%" SCREAL, &realval) != 1) ||
+      (realval != -1.5) ||
+      (strtoreal (strgtab, NULL) != -1.5) ||
+      (rabs (realval) != 1.5) ||
+      (REAL_MAX     != DBL_MAX) ||
+      (REAL_MIN     != DBL_MIN) ||
+      (REAL_EPSILON != DBL_EPSILON)) {
+    SCOTCH_errorPrint ("checkTypes: invalid limits or formats of real_t");
+    exit (EXIT_FAILURE);
+  }
+}
+
 /*********************/
 /*                   */
 /* The main routine. */
@@ -238,6 +303,8 @@ char *              argv[])
     SCOTCH_errorPrint ("usage: %s graph_file", argv[0]);
     exit (EXIT_FAILURE);
   }
+
+  checkTypes ();                                  /* Check types of "metis.h" and "scotch.h" */
 
   if (SCOTCH_graphInit (&grafdat) != 0) {         /* Initialize source graph */
     SCOTCH_errorPrint ("main: cannot initialize graph");
