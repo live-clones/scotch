@@ -61,7 +61,7 @@
 /**                # Version 7.0  : from : 28 jul 2018     **/
 /**                                 to   : 29 dec 2026     **/
 /**                # Version 7.1  : from : 18 aug 2023     **/
-/**                                 to   : 29 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -111,13 +111,11 @@
 #include "graph_quotient_edge.c"
 #undef GRAPHQUOTIENTEDGENAME
 
-#ifndef GRAPHCOARSENNOTHREAD                      /* Only relevant when threads are enabled */
 #define GRAPHQUOTIENTEDGENAME       graphCoarsenEdgeCt
 #define GRAPHQUOTIENTEDGECOUNT                    /* Local coarse edge count routine */
 #include "graph_quotient_edge.c"
 #undef GRAPHQUOTIENTEDGENAME
 #undef GRAPHQUOTIENTEDGECOUNT
-#endif /* GRAPHCOARSENNOTHREAD */
 
 /***************************/
 /*                         */
@@ -125,7 +123,6 @@
 /*                         */
 /***************************/
 
-#ifndef GRAPHCOARSENNOTHREAD
 
 /* This routine aggregates a sum and max
 ** reduction of partial coarse graph
@@ -166,7 +163,6 @@ const void * const          globptr)              /* Unused                  */
 
   tlocptr[dstpval] = tlocptr[srcpval] + ((tremptr == NULL) ? 0 : tremptr[srcpval]);
 }
-#endif /* GRAPHCOARSENNOTHREAD */
 
 /* This routine is the threaded core of the building
 ** of the coarse graph from the fine graph.
@@ -196,7 +192,7 @@ const void * const          globptr)              /* Unused                  */
 ** the same steps. When GRAPHCOARSENNOTHREAD is
 ** set, this routine is launched on thread 0 only,
 ** whatever the number of threads of the context,
-** so that no barrier is ever performed.
+** and performs the single-threaded steps.
 ** It returns:
 ** - void: in all cases.
 */
@@ -212,25 +208,16 @@ GraphCoarsenData * restrict const coarptr)
   Gnum                          coarhashnbr;      /* Size of neighbor vertex hash table */
   Gnum                          coaredgebas;      /* Start of local edge sub-array      */
 
-#ifndef GRAPHCOARSENNOTHREAD
   const int                           thrdnbr     = threadNbr (descptr);
   const int                           thrdnum     = threadNum (descptr);
   GraphCoarsenThread * const          thrdptr     = &coarptr->thrdtab[thrdnum];
-#else /* GRAPHCOARSENNOTHREAD */
-  GraphCoarsenThread * restrict const thrdptr     = &coarptr->thrdtab[0];
-#endif /* GRAPHCOARSENNOTHREAD */
   const Graph * restrict const        finegrafptr = coarptr->finegrafptr;
   Gnum * const                        finecoartax = coarptr->finematetax; /* [norestrict] */
   Graph * const                       coargrafptr = coarptr->coargrafptr; /* [norestrict] */
   const Gnum                          baseval     = finegrafptr->baseval;
 
-#ifndef GRAPHCOARSENNOTHREAD
   thrdptr->finevertbas = baseval + DATASCAN (finegrafptr->vertnbr, thrdnbr, thrdnum);
   thrdptr->finevertnnd = baseval + DATASCAN (finegrafptr->vertnbr, thrdnbr, thrdnum + 1);
-#else /* GRAPHCOARSENNOTHREAD */
-  thrdptr->finevertbas = baseval;
-  thrdptr->finevertnnd = finegrafptr->vertnnd;
-#endif /* GRAPHCOARSENNOTHREAD */
 
   if ((coarptr->flagval & GRAPHCOARSENUSEMATE) == 0) { /* If matching data not provided */
     graphMatch (descptr, coarptr);                /* Perform threaded matching          */
@@ -246,9 +233,7 @@ GraphCoarsenData * restrict const coarptr)
   else
     coarvertnbr = coarptr->coarvertnbr;           /* Get provided number of vertices */
 
-#ifndef GRAPHCOARSENNOTHREAD
   if (thrdnum == 0)                               /* Thread 0 populates the graph data structure */
-#endif /* GRAPHCOARSENNOTHREAD */
   {
     GraphCoarsenMulti * coarmulttab;              /* [norestrict]                     */
     Gnum                coarmultsiz;              /* Size of embedded multinode array */
@@ -308,7 +293,6 @@ GraphCoarsenData * restrict const coarptr)
     }
   }
 
-#ifndef GRAPHCOARSENNOTHREAD
   if (thrdnbr > 1) {                              /* If more than one thread */
     Gnum                finevertnum;
     Gnum                finevertnnd;
@@ -370,7 +354,6 @@ GraphCoarsenData * restrict const coarptr)
     }
   }
   else
-#endif /* GRAPHCOARSENNOTHREAD */
   {
     Gnum                finevertnnd;
     Gnum                finevertnum;
@@ -413,7 +396,6 @@ GraphCoarsenData * restrict const coarptr)
   else
     memSet (thrdptr->coarhashtab, ~0, coarhashnbr * sizeof (GraphQuotientHash)); /* Initialize (local) hash table */
 
-#ifndef GRAPHCOARSENNOTHREAD
   if (thrdnbr > 1) {                              /* If more than one thread                                      */
     threadBarrier (descptr);                      /* Ensure all of finecoartax has been written (or memory error) */
 
@@ -468,7 +450,6 @@ GraphCoarsenData * restrict const coarptr)
     thrdptr->coaredgebas = thrdptr->scantab[0] - thrdptr->coaredgebas + baseval; /* Adjust value to have real edge start index */
   }
   else
-#endif /* GRAPHCOARSENNOTHREAD */
   {
     if (coarptr->retutab[GRAPHCOARSENERRORSLOT (3)] != 0) /* In case phase 3 failed */
       return;
@@ -483,19 +464,14 @@ GraphCoarsenData * restrict const coarptr)
 
   thrdptr->coaredgebas -= coaredgebas;            /* Compute accurate number of local edges */
 
-#ifndef GRAPHCOARSENNOTHREAD
-  if (thrdnbr > 1)
-    threadReduce (descptr, thrdptr, sizeof (GraphCoarsenThread), (ThreadReduceFunc) graphCoarsenReduce, 0, NULL); /* Sum edloadj and get maximum of degrmax */
+  threadReduce (descptr, thrdptr, sizeof (GraphCoarsenThread), (ThreadReduceFunc) graphCoarsenReduce, 0, NULL); /* Sum edloadj and get maximum of degrmax */
 
   if (thrdnum == 0)
-#endif /* GRAPHCOARSENNOTHREAD */
   {
     coargrafptr->edgenbr = thrdptr->coaredgebas;
     coargrafptr->edlosum = thrdptr->coaredloadj + finegrafptr->edlosum;
     coargrafptr->degrmax = thrdptr->coardegrmax;
-#ifndef GRAPHCOARSENNOTHREAD
     if ((coarptr->flagval & GRAPHCOARSENNOCOMPACT) == 0) /* If graph is compact */
-#endif /* GRAPHCOARSENNOTHREAD */
     {
       size_t              coaredlooft;
       byte *              coaredgetab;
@@ -555,10 +531,8 @@ GraphCoarsenData * restrict const     coarptr)
   if (memoval != 0)                               /* If willing to save momory, request a compact graph */
     coarptr->flagval &= ~GRAPHCOARSENNOCOMPACT;
 
-#ifndef GRAPHCOARSENNOTHREAD
   if (thrdnbr <= 1)                               /* If no multithreading, coarse graph will always be compact */
-#endif /* GRAPHCOARSENNOTHREAD */
-    coarptr->flagval &= ~GRAPHCOARSENNOCOMPACT;   /* Non-compact graphs always imply more than one thread */
+    coarptr->flagval &= ~GRAPHCOARSENNOCOMPACT;   /* Non-compact graphs always imply more than one thread      */
 
   if ((coarptr->flagval & GRAPHCOARSENUSEMATE) == 0) { /* If mating array not provided          */
     if (graphMatchInit (coarptr, thrdnbr) != 0) { /* Initialize global data needed for matching */

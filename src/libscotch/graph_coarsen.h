@@ -59,7 +59,7 @@
 /**                # Version 7.0  : from : 28 jul 2018     **/
 /**                                 to   : 23 dec 2026     **/
 /**                # Version 7.1  : from : 09 sep 2024     **/
-/**                                 to   : 18 jan 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -183,9 +183,7 @@ typedef struct GraphCoarsenData_ {
 */
 
 #ifdef SCOTCH_GRAPH_COARSEN
-#ifndef GRAPHCOARSENNOTHREAD
 static int                  graphCoarsenEdgeCt  (const GraphCoarsenData * restrict const, GraphCoarsenThread * restrict const);
-#endif /* GRAPHCOARSENNOTHREAD */
 static int                  graphCoarsenEdgeLl  (const GraphCoarsenData * restrict const, GraphCoarsenThread * restrict const);
 static int                  graphCoarsenEdgeLu  (const GraphCoarsenData * restrict const, GraphCoarsenThread * restrict const);
 #endif /* SCOTCH_GRAPH_COARSEN */
