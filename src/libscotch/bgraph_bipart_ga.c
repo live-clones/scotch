@@ -48,7 +48,7 @@
 /**                  anchor of part 1.                     **/
 /**                                                        **/
 /**   DATES      : # Version 7.0  : from : 15 feb 2023     **/
-/**                                 to   : 29 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -127,11 +127,7 @@ BgraphBipartGaData * restrict const loopptr)
   Context *           contptr;                    /* Pointer to active local context                     */
   IntRandContext      randdat;                    /* Local random context                                */
 
-#ifndef BGRAPHBIPARTGANOTHREAD
   const int                           thrdnbr = threadNbr (descptr);
-#else /* BGRAPHBIPARTGANOTHREAD */
-  const int                           thrdnbr = 1; /* Routine is run on thread 0 only */
-#endif /* BGRAPHBIPARTGANOTHREAD */
   const int                           thrdnum = threadNum (descptr);
   Bgraph * restrict const             grafptr = loopptr->grafptr;
   BgraphBipartGaSort * const          sorttab = loopptr->sorttab; /* [norestrict: async] */
@@ -155,11 +151,9 @@ BgraphBipartGaData * restrict const loopptr)
     loopptr->abrtval = 1;
   }
 
-#ifndef BGRAPHBIPARTGANOTHREAD
   threadBarrier (descptr);                        /* Check that local memory allocation went well */
-#endif /* BGRAPHBIPARTGANOTHREAD */
-  if (loopptr->abrtval == 1) {                    /* If any process decided to quit */
-    if (demetab != NULL)                          /* Free local array if necessary  */
+  if (loopptr->abrtval == 1) {                    /* If any process decided to quit               */
+    if (demetab != NULL)                          /* Free local array if necessary                */
       memFree (demetab);
     return;
   }
@@ -216,9 +210,7 @@ BgraphBipartGaData * restrict const loopptr)
       sorttab[sortnum].parttab = parttab;
     }
 
-#ifndef BGRAPHBIPARTGANOTHREAD
     threadBarrier (descptr);
-#endif /* BGRAPHBIPARTGANOTHREAD */
 
     if (thrdnum == 0)                             /* Main thread sorts the individuals by ascending cost */
       bgraphBipartGaSort (loopptr->sorttab, sortnbr);
@@ -239,9 +231,7 @@ BgraphBipartGaData * restrict const loopptr)
       intSort2asc1 (loopptr->matetab, sortnbr / 2);
     }
 
-#ifndef BGRAPHBIPARTGANOTHREAD
     threadBarrier (descptr);
-#endif /* BGRAPHBIPARTGANOTHREAD */
 
     for (sortnum = sortbas, parttab = demeptr[1]; sortnum < sortnnd; sortnum += 2) { /* Create offsprings */
       Gnum                vecridx;                /* Crossover point for individuals to be mated          */
@@ -260,9 +250,7 @@ BgraphBipartGaData * restrict const loopptr)
       parttab += vertnbr;                         /* Move to next offspring */
     }
 
-#ifndef BGRAPHBIPARTGANOTHREAD
     threadBarrier (descptr);                      /* Parents of all threads must have been read before sorttab is rewritten */
-#endif /* BGRAPHBIPARTGANOTHREAD */
 
     demetmp    = demeptr[0];                      /* Swap pointers for current and new demes */
     demeptr[0] = demeptr[1];
@@ -278,9 +266,7 @@ BgraphBipartGaData * restrict const loopptr)
     }
   }
 
-#ifndef BGRAPHBIPARTGANOTHREAD
   threadBarrier (descptr);                        /* Make sure champion is copied before local memory is freed */
-#endif /* BGRAPHBIPARTGANOTHREAD */
 
   memFree (demetab);
 }
