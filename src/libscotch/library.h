@@ -60,7 +60,7 @@
 /**                # Version 7.0  : from : 25 aug 2019     **/
 /**                                 to   : 17 dec 2026     **/
 /**                # Version 7.1  : from : 03 dec 2026     **/
-/**                                 to   : 27 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -79,6 +79,11 @@ typedef DUMMYINT SCOTCH_Num;
 
 #define SCOTCH_NUMMAX               DUMMYMAXINT
 #define SCOTCH_NUMSTRING            DUMMYNUMSTRING
+
+/*+ Integer type sizes in bytes, for the preprocessor. +*/
+
+#define SCOTCH_IDXSIZE              DUMMYSIZEBYTEIDX
+#define SCOTCH_NUMSIZE              DUMMYSIZEBYTENUM
 
 /*+ Version flags. +*/
 

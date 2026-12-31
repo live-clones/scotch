@@ -181,6 +181,7 @@ char *                      argv[])
 #endif /* SCOTCH_NAME_SUFFIX */
   char                chartab[CHARMAX];
   char                chartmp[CHARMAX];
+  char                numftab[16];                /* Integer format, without "%"           */
   char *              substab[SUBSMAX][2];        /* Substitution array                    */
   char *              suffptr;                    /* Pointer to suffix array               */
   int                 subsnbr;
@@ -255,11 +256,14 @@ char *                      argv[])
   subsFill ("DUMMYINT", EXPAND (INT));
   subsFill ("DUMMYMAXINT", EXPAND (INTVALMAX));
   subsFill ("DUMMYNUMSTRING", "\"" GNUMSTRING "\"");
+  sprintf  (numftab, "\"%s\"", GNUMSTRING + 1);   /* Skip the leading "%" of the format string */
+  subsFill ("DUMMYNUMFORMAT", numftab);
   subsFill ("DUMMYVERSION", EXPAND (SCOTCH_VERSION_NUM));
   subsFill ("DUMMYRELEASE", EXPAND (SCOTCH_RELEASE_NUM));
   subsFill ("DUMMYPATCHLEVEL", EXPAND (SCOTCH_PATCHLEVEL_NUM));
   subsFill ("DUMMYSIZEBYTEIDX", subsSizeByte (sizeof (IDX)));
   subsFill ("DUMMYSIZEBYTENUM", subsSizeByte (sizeof (INT)));
+  subsFill ("DUMMYSIZEBITNUM", subsSizeByte (sizeof (INT) * 8));
   subsFill ("DUMMYSIZEARCHDOM", subsSize (sizeof (ArchDom)));
   subsFill ("DUMMYSIZEARCH", subsSize (sizeof (Arch)));
   subsFill ("DUMMYSIZEGEOM", subsSize (sizeof (Geom)));

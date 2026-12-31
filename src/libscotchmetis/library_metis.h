@@ -9,7 +9,7 @@
 **  the libScotchMeTiS library.                         **
 **                                                      **
 *********************************************************/
-/* Copyright 2007,2010,2012,2018,2019,2021,2024 IPB, Universite de Bordeaux, INRIA & CNRS
+/* Copyright 2007,2010,2012,2018,2019,2021,2024,2026 IPB, Universite de Bordeaux, INRIA & CNRS
 **
 ** This file is part of the Scotch software package for static mapping,
 ** graph partitioning and sparse matrix ordering.
@@ -62,6 +62,8 @@
 /**                                 to   : 30 dec 2021     **/
 /**                # Version 7.0  : from : 11 aug 2024     **/
 /**                                 to   : 12 dec 2024     **/
+/**                # Version 7.1  : from : 31 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -178,10 +180,56 @@ typedef DUMMYINT SCOTCH_Num;
 
 #ifndef SCOTCH_METIS_DATATYPES
 #define SCOTCH_METIS_DATATYPES
+
+#include <float.h>                                /* For the limits of real_t */
+
 typedef SCOTCH_Num          idx_t;
 typedef double              real_t;
 
-#define IDXTYPEWIDTH                      (sizeof (idx_t) * 8)
+/*+ Type widths in bits, for the preprocessor; if set by the user, they must match. +*/
+
+#ifdef IDXTYPEWIDTH
+#if (IDXTYPEWIDTH != DUMMYSIZEBITNUM)
+#error "IDXTYPEWIDTH does not match the width of the Scotch integer type"
+#endif /* (IDXTYPEWIDTH != DUMMYSIZEBITNUM) */
+#else /* IDXTYPEWIDTH */
+#define IDXTYPEWIDTH                DUMMYSIZEBITNUM
+#endif /* IDXTYPEWIDTH */
+
+#ifdef REALTYPEWIDTH
+#if (REALTYPEWIDTH != 64)
+#error "REALTYPEWIDTH does not match the width of real_t, which is always double"
+#endif /* (REALTYPEWIDTH != 64) */
+#else /* REALTYPEWIDTH */
+#define REALTYPEWIDTH               64
+#endif /* REALTYPEWIDTH */
+
+/*+ Type limits and formats, as in MeTiS v5. +*/
+
+#ifndef IDX_MAX
+#define IDX_MAX                     DUMMYMAXINT
+#define IDX_MIN                     (- DUMMYMAXINT - 1)
+#define PRIDX                       DUMMYNUMFORMAT
+#define SCIDX                       DUMMYNUMFORMAT
+#if (IDXTYPEWIDTH == 32)
+#define iabs                        abs
+#define strtoidx                    strtol
+#else /* (IDXTYPEWIDTH == 32) */
+#define iabs                        llabs
+#define strtoidx                    strtoll
+#endif /* (IDXTYPEWIDTH == 32) */
+#endif /* IDX_MAX */
+
+#ifndef REAL_MAX
+#define REAL_MAX                    DBL_MAX
+#define REAL_MIN                    DBL_MIN
+#define REAL_EPSILON                DBL_EPSILON
+#define REALEPSILON                 1e-12
+#define PRREAL                      "lf"
+#define SCREAL                      "lf"
+#define rabs                        fabs
+#define strtoreal                   strtod
+#endif /* REAL_MAX */
 #endif /* SCOTCH_METIS_DATATYPES */
 
 /*
