@@ -1237,8 +1237,8 @@ the case when \texttt{SCOTCH\_\lbt PTHREAD} is not,
 \texttt{dgraph\lbt Quotient3()} is launched on thread~$0$ only, by
 means of \texttt{context\lbt Thread\lbt Launch\lbt Single()}, whatever
 the number of threads of the context. Thread~$0$ then processes all
-local coarse vertices, its edge sub-array is already in place, and no
-scan or reduction is performed.
+local coarse vertices, its edge sub-array is already in place, and its
+scan and reduction operations return immediately.
 
 \subsubsection{Error handling}
 
@@ -1788,10 +1788,12 @@ macros traverse the one or two fine vertices of each multinode, and
 the hash tables, which are sized after the maximum degree of the fine
 graph, are never resized.
 In the single-threaded case, the same steps are performed by
-thread~$0$ only, without barriers. When the code is compiled with
-\texttt{GRAPH\lbt COARSEN\lbt NOTHREAD}, only thread~$0$ works, the
-other threads waiting at the end-of-routine barrier, which thread~$0$
-must reach on all of its exit paths.
+thread~$0$ only, its barriers, scans and reductions returning
+immediately. This is also the case when the code is compiled with
+\texttt{GRAPH\lbt COARSEN\lbt NOTHREAD}, since \texttt{graph\lbt
+Coarsen3()} is then launched on thread~$0$ only, by means of
+\texttt{context\lbt Thread\lbt Launch\lbt Single()}, whatever the
+number of threads of the context.
 
 \subsubsection{Handling errors}
 
