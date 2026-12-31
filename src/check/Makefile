@@ -92,6 +92,12 @@ EXECP8			?= $(EXECPPROG) -n 8 $(EXECPFLAGS)
 PROGDIFF		?= diff -q
 PROGSED			?= sed
 
+ifeq ($(origin SCOTCH_CHECK_NOTMPDELETE)$(findstring -DSCOTCH_CHECK_NOTMPDELETE,$(CFLAGS)),undefined)
+  TMPDIRCLEAN		= $(RM) -r
+else
+  TMPDIRCLEAN		= echo "Temporary files kept in"
+endif
+
 ##
 ##  General inference rules.
 ##
@@ -130,20 +136,30 @@ PROGSED			?= sed
 nothing				:
 
 check				:	realclean
-					$(MAKE) CC="$(CCS)" CCD="$(CCS)" SCOTCHLIBS="$(LIBSCOTCH)" METISLIB="$(LIBMETIS)" $(CHECKSCOTCH)
-					$(MAKE) CC="$(CCS)" CCD="$(CCS)" FC="$(FCS)" SCOTCHLIBS="$(LIBSCOTCH)" METISLIB="$(LIBMETIS)" $(CHECKSCOTCHF)
+					tmpdir=`mktemp -d "$(TMPDIR)/scotch_check.XXXXXX"` && \
+					$(MAKE) TMPDIR="$$tmpdir" CC="$(CCS)" CCD="$(CCS)" SCOTCHLIBS="$(LIBSCOTCH)" METISLIB="$(LIBMETIS)" $(CHECKSCOTCH) && \
+					$(MAKE) TMPDIR="$$tmpdir" CC="$(CCS)" CCD="$(CCS)" FC="$(FCS)" SCOTCHLIBS="$(LIBSCOTCH)" METISLIB="$(LIBMETIS)" $(CHECKSCOTCHF) && \
+					$(TMPDIRCLEAN) "$$tmpdir"
 
 check_full			:	realclean
-					$(MAKE) CC="$(CCS) -DSCOTCH_DEBUG_FULL" CCD="$(CCS)" SCOTCHLIBS="$(LIBSCOTCH)" METISLIB="$(LIBMETIS)" check_prog_full
+					tmpdir=`mktemp -d "$(TMPDIR)/scotch_check.XXXXXX"` && \
+					$(MAKE) TMPDIR="$$tmpdir" CC="$(CCS) -DSCOTCH_DEBUG_FULL" CCD="$(CCS)" SCOTCHLIBS="$(LIBSCOTCH)" METISLIB="$(LIBMETIS)" check_prog_full && \
+					$(TMPDIRCLEAN) "$$tmpdir"
 
 ptcheck				:	realclean
-					$(MAKE) CFLAGS="$(CFLAGS) -DSCOTCH_PTSCOTCH" CC="$(CCP)" SCOTCHLIBS="$(LIBPTSCOTCH)" METISLIB="$(LIBPARMETIS)" $(CHECKPTSCOTCH)
+					tmpdir=`mktemp -d "$(TMPDIR)/scotch_check.XXXXXX"` && \
+					$(MAKE) TMPDIR="$$tmpdir" CFLAGS="$(CFLAGS) -DSCOTCH_PTSCOTCH" CC="$(CCP)" SCOTCHLIBS="$(LIBPTSCOTCH)" METISLIB="$(LIBPARMETIS)" $(CHECKPTSCOTCH) && \
+					$(TMPDIRCLEAN) "$$tmpdir"
 
 ptcheck_full			:	realclean
-					$(MAKE) CFLAGS="$(CFLAGS) -DSCOTCH_PTSCOTCH" CC="$(CCP)" SCOTCHLIBS="$(LIBPTSCOTCH)" METISLIB="$(LIBPARMETIS)" check_prog_dfull
+					tmpdir=`mktemp -d "$(TMPDIR)/scotch_check.XXXXXX"` && \
+					$(MAKE) TMPDIR="$$tmpdir" CFLAGS="$(CFLAGS) -DSCOTCH_PTSCOTCH" CC="$(CCP)" SCOTCHLIBS="$(LIBPTSCOTCH)" METISLIB="$(LIBPARMETIS)" check_prog_dfull && \
+					$(TMPDIRCLEAN) "$$tmpdir"
 
 escheck				:	realclean
-					$(MAKE) CFLAGS="$(CFLAGS)" CC="$(CCP)" SCOTCHLIBS="$(LIBESMUMPS)" $(CHECKESMUMPS)
+					tmpdir=`mktemp -d "$(TMPDIR)/scotch_check.XXXXXX"` && \
+					$(MAKE) TMPDIR="$$tmpdir" CFLAGS="$(CFLAGS)" CC="$(CCP)" SCOTCHLIBS="$(LIBESMUMPS)" $(CHECKESMUMPS) && \
+					$(TMPDIRCLEAN) "$$tmpdir"
 
 clean				:
 					-$(RM) *~ *$(OBJ)
