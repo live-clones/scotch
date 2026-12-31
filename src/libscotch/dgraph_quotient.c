@@ -40,7 +40,7 @@
 /**                quotienting method.                     **/
 /**                                                        **/
 /**   DATES      : # Version 7.1  : from : 28 feb 2025     **/
-/**                                 to   : 30 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /**   NOTES      : # This code greatly derives from        **/
 /**                  "dgraph_redist.c" and                 **/
@@ -188,7 +188,6 @@ static DgraphQuotientEdgeFunc dgraphquotientedgefunctab[2][3] = { /* Indexed by 
 /*                                        */
 /******************************************/
 
-#ifndef DGRAPHQUOTIENTNOTHREAD
 
 /* This routine aggregates a sum, max and or
 ** reduction of partial coarse graph parameters
@@ -231,7 +230,6 @@ const void * const          globptr)              /* Not used                */
 
   tlocptr[dstpval] = tlocptr[srcpval] + ((tremptr == NULL) ? 0 : tremptr[srcpval]);
 }
-#endif /* DGRAPHQUOTIENTNOTHREAD */
 
 /* This routine is the threaded core of the
 ** merging of the edges of the coarse graph.
@@ -251,8 +249,8 @@ const void * const          globptr)              /* Not used                */
 ** whatever the number of threads of the
 ** context. Thread 0 then processes all the
 ** coarse vertices, its edge sub-array is
-** already in place, and no scan or reduction
-** is performed.
+** already in place, and the scan and reduction
+** operations return immediately.
 ** It returns:
 ** - void  : in all cases.
 */
@@ -289,7 +287,6 @@ DgraphQuotientData * restrict const quotptr)
     }
   }
 
-#ifndef DGRAPHQUOTIENTNOTHREAD
   thrdptr->scantab[0] = thrdptr->edgelocnbr;      /* All threads, including idle and failed ones, must take part */
   threadScan (descptr, &thrdptr->scantab[0], sizeof (DgraphQuotientThread), (ThreadScanFunc) dgraphQuotientScan, NULL);
   thrdptr->edgelocdst = thrdptr->scantab[0] - thrdptr->edgelocnbr + baseval; /* Start index in compact edge array */
@@ -304,14 +301,9 @@ DgraphQuotientData * restrict const quotptr)
          coarvertlocnum < thrdptr->vertlocnnd; coarvertlocnum ++)
       coarvertloctax[coarvertlocnum] -= coaredgelocdlt;
   }
-#else /* DGRAPHQUOTIENTNOTHREAD */
-  thrdptr->edgelocdst = baseval;                  /* Edge sub-array of thread 0 is already in place */
-#endif /* DGRAPHQUOTIENTNOTHREAD */
 
   thrdptr->retuval = o;                           /* Value to be reduced, if several threads */
-#ifndef DGRAPHQUOTIENTNOTHREAD
   threadReduce (descptr, thrdptr, sizeof (DgraphQuotientThread), (ThreadReduceFunc) dgraphQuotientReduce, 0, NULL);
-#endif /* DGRAPHQUOTIENTNOTHREAD */
 }
 
 /******************************************/
