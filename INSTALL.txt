@@ -358,6 +358,15 @@ process numbers are printed, so that users can attach a debugger to a
 given (set of) process(es), and user action is required for launching
 the parallel programs, by typing ENTER whenever necessary.
 
+Test programs write their output files in a directory created for
+each run of a test target, named "scotch_check.XXXXXX" (where "XXXXXX"
+is a random string), in the directory given by the "TMPDIR" variable,
+which is "/tmp" by default. This directory is removed when all the
+tests succeed, and is kept otherwise, so that its files can be
+inspected. It can also be kept on success by defining
+"SCOTCH_CHECK_NOTMPDELETE", either as a non-empty environment variable
+or by compiling with the "-DSCOTCH_CHECK_NOTMPDELETE" flag set.
+
 
 ### Installation
 

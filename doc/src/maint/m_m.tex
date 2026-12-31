@@ -212,6 +212,13 @@ parallel code, ``\texttt{make ptcheck}''. A contribution that modifies
 a data structure is also tested with ``\texttt{make check\_full}'',
 which rebuilds with ``\texttt{-DSCOTCH\_DEBUG\_FULL}'' so as to
 activate the \texttt{Check} methods and the internal assertions.
+Each run of these targets writes its output files in a new directory
+``\texttt{scotch\_\lbt check.XXXXXX}'' of the directory given by
+``\texttt{TMPDIR}'' (``\texttt{/tmp}'' by default). This directory is
+removed on success, unless
+``\texttt{SCOTCH\_\lbt CHECK\_\lbt NOTMPDELETE}'' is defined
+as a non-empty environment variable or as a compilation flag, and is
+always kept on failure, so that its files can be inspected.
 
 The spacing rules of Section~\ref{sec-style} are checked by the scripts
 of Section~\ref{sec-linter}.
