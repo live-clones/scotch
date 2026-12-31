@@ -44,7 +44,7 @@
 /**   DATES      : # Version 6.0  : from : 05 jan 2010     **/
 /**                                 to   : 04 nov 2012     **/
 /**                # Version 7.0  : from : 03 aug 2018     **/
-/**                                 to   : 29 dec 2026     **/
+/**                                 to   : 31 dec 2026     **/
 /**                                                        **/
 /************************************************************/
 
@@ -134,11 +134,7 @@ KgraphMapDfData * restrict const  loopptr)
   int                           velsmsk;
   int                           mappflag = 0;     /* Flag set if we are computing a mapping  */
 
-#ifndef KGRAPHMAPDFNOTHREAD
   const int                           thrdnbr = threadNbr (descptr);
-#else /* KGRAPHMAPDFNOTHREAD */
-  const int                           thrdnbr = 1; /* Routine is run on thread 0 only */
-#endif /* KGRAPHMAPDFNOTHREAD */
   const int                           thrdnum = threadNum (descptr);
   const Kgraph * restrict const       grafptr = loopptr->grafptr;
   const Gnum                          baseval = grafptr->s.baseval;
@@ -252,9 +248,7 @@ KgraphMapDfData * restrict const  loopptr)
     difntax[vertnum].mdidval = 0.0F;
   }
 
-#ifndef KGRAPHMAPDFNOTHREAD
   threadBarrier (descptr);                        /* Make sure all of velstax is written */
-#endif /* KGRAPHMAPDFNOTHREAD */
 
   if (loopptr->abrtval == 1) {
     memFree (sorttab);
@@ -288,9 +282,7 @@ KgraphMapDfData * restrict const  loopptr)
     difntax[vertnum].mdidval = 0.0F;              /* Do not consider migration costs for anchors */
   }
 
-#ifndef KGRAPHMAPDFNOTHREAD
   threadBarrier (descptr);
-#endif /* KGRAPHMAPDFNOTHREAD */
 
   if (loopptr->abrtval == 1) {                    /* If process alone or some decided to quit */
     memFree (sorttab);                            /* Free local array                         */
@@ -530,9 +522,7 @@ endloop2 : ;
     difntax = (KgraphMapDfVertex *) difotax;      /* Casts to prevent IBM compiler from yelling */
     difotax = (KgraphMapDfVertex *) difttax;
 fail: ;                                           /* If overflow occured, resume here */
-#ifndef KGRAPHMAPDFNOTHREAD
     threadBarrier (descptr);
-#endif /* KGRAPHMAPDFNOTHREAD */
 
     if (loopptr->abrtval == 1)                    /* If all threads need to abort */
       break;
